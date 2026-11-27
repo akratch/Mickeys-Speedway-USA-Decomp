@@ -166,17 +166,19 @@ def _records(data, start, size, what):
     return [Record.decode(data, start + i) for i in range(0, size, RECORD_SIZE)]
 
 
-def decode(rom: bytes, cfg, *, exclude_modules=(), exclude_rows=()) -> Tables:
+def decode(rom: bytes, cfg, *, exclude_modules=(), exclude_rows=(), exclude_main=False) -> Tables:
     """Decode tables; an edited outside catalog may omit selected inputs.
 
-    Omitted header cells/ORT rows are never interpreted, and omitted module
-    image/table ranges are never sliced. Defaults retain the exact retail API.
+    The outside catalog can skip the resident table along with selected header
+    cells, ORT rows, and module images and records.
     """
-    main_rom = cfg.main_table_rom
-    count = struct.unpack_from(">I", rom, main_rom)[0]
-    if 4 + count * RECORD_SIZE > cfg.main_table_block:
-        raise FormatError(f"main table count {count} overflows its {cfg.main_table_block:#x}-byte block")
-    main = _records(rom, main_rom + 4, count * RECORD_SIZE, "main table")
+    main = []
+    if not exclude_main:
+        main_rom = cfg.main_table_rom
+        count = struct.unpack_from(">I", rom, main_rom)[0]
+        if 4 + count * RECORD_SIZE > cfg.main_table_block:
+            raise FormatError(f"main table count {count} overflows its {cfg.main_table_block:#x}-byte block")
+        main = _records(rom, main_rom + 4, count * RECORD_SIZE, "main table")
     ort = [None if i in exclude_rows else OrtRow.decode(rom, cfg.ort_rom + 4 * i)
            for i in range(cfg.ort_count)]
     modules = []

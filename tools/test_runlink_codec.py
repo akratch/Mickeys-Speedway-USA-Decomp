@@ -126,13 +126,19 @@ class CodecTests(unittest.TestCase):
         from unittest import mock
         original = codec.Header.decode
         poisoned = bytearray(self.rom)
+        main_start = self.cfg.main_table_rom
+        poisoned[main_start:main_start + self.cfg.main_table_block] = bytes([255]) * self.cfg.main_table_block
         poisoned[self.cfg.headers_rom:self.cfg.headers_rom + 32] = bytes([255]) * 32
         poisoned[self.cfg.ort_rom + 4:self.cfg.ort_rom + 8] = bytes([255]) * 4
         def checked(data, offset=0):
             self.assertNotEqual(offset, self.cfg.headers_rom)
             return original(data, offset)
         with mock.patch.object(codec.Header, 'decode', side_effect=checked):
-            outside = codec.decode(poisoned, self.cfg, exclude_modules={1}, exclude_rows={1})
+            outside = codec.decode(poisoned, self.cfg, exclude_modules={1}, exclude_rows={1},
+                                   exclude_main=True)
+        self.assertEqual(outside.main, [])
+        with self.assertRaisesRegex(codec.FormatError, "main table count"):
+            codec.decode(poisoned, self.cfg)
         self.assertEqual([m.number for m in outside.modules], [2])
         self.assertIsNone(outside.ort[1])
         self.assertEqual(outside.ort[0], codec.decode(self.rom, self.cfg).ort[0])

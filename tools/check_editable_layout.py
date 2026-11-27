@@ -179,8 +179,8 @@ def edited_fixture_inputs(root, selected, exports0, variant):
     exports = rp.OrtNames(exports.rows + [spec['new_export']] + spec['peer']['exports'], exports.entries)
     selected[number]['exports'].append(spec['new_export'])
     selected[number]['kinds'][spec['new_export']] = 'function'
-    selected[peer] = {'source': spec['peer']['source'], 'exports': spec['peer']['exports'],
-                      'kinds': dict(spec['peer']['export_kinds']),
+    selected[peer] = {'source': spec['peer']['source'], 'build': selected[number]['build'],
+                      'exports': spec['peer']['exports'], 'kinds': dict(spec['peer']['export_kinds']),
                       'entries': {'init': spec['peer']['init'], 'resume': spec['peer']['resume']}}
     exports.entries.update({(peer, role): name for role, name in selected[peer]['entries'].items()})
     text = (root / spec['source']).read_text()

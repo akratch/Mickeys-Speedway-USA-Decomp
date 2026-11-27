@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 from pathlib import Path
 import shlex
 import subprocess
@@ -11,6 +12,9 @@ import sys
 import time
 
 from proof_artifacts import run_owned
+
+
+LINK_LAYOUT_PREFIX = "link layout sha256: "
 
 
 class LoggedRunError(ValueError):
@@ -44,6 +48,7 @@ def run_logged(
     command: list[str],
     *,
     tail_count: int = 30,
+    link_layout: tuple[Path, Path, Path] | None = None,
 ) -> int:
     if not command:
         raise LoggedRunError("a command is required after --")
@@ -52,12 +57,15 @@ def run_logged(
     repo = repo.resolve()
     log_path = resolve_log(repo, log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    layout = tuple(repo / path for path in link_layout) if link_layout else ()
     started = time.monotonic()
     with log_path.open("wb") as log:
         rendered = shlex.join(command)
         log.write(f"command: {rendered}\n".encode())
         log.flush()
         try:
+            if layout:
+                script_hash = hashlib.sha256(layout[0].read_bytes()).hexdigest()
             result = run_owned(
                 command, cwd=repo, stdout=log, stderr=subprocess.STDOUT,
             )
@@ -66,6 +74,16 @@ def run_logged(
             print(f"{label} FAIL 0.0s log={log_path}", file=sys.stderr)
             return 127
         return_code = result.returncode
+        if return_code == 0 and layout:
+            try:
+                script, elf, mapping = (hashlib.sha256(path.read_bytes()).hexdigest() for path in layout)
+                if script != script_hash:
+                    raise LoggedRunError("linker script changed during the link")
+            except (OSError, LoggedRunError) as exc:
+                log.write(f"\nlink layout evidence failed: {exc}\n".encode())
+                return_code = 1
+            else:
+                log.write(f"\n{LINK_LAYOUT_PREFIX}{script} {elf} {mapping}\n".encode())
     elapsed = time.monotonic() - started
     status = "PASS" if return_code == 0 else "FAIL"
     stream = sys.stdout if return_code == 0 else sys.stderr
@@ -82,6 +100,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--log", type=Path, required=True)
     result.add_argument("--label", required=True)
     result.add_argument("--tail-lines", type=int, default=30)
+    result.add_argument("--link-layout", nargs=3, type=Path, metavar=("SCRIPT", "ELF", "MAP"))
     result.add_argument("command", nargs=argparse.REMAINDER)
     return result
 
@@ -96,6 +115,7 @@ def main(argv: list[str] | None = None) -> int:
             args.label,
             command,
             tail_count=args.tail_lines,
+            link_layout=args.link_layout,
         )
     except LoggedRunError as exc:
         print(f"run-logged: {exc}", file=sys.stderr)

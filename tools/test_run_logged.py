@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 from pathlib import Path
 import sys
@@ -48,6 +49,29 @@ class LoggedRunTests(unittest.TestCase):
             self.assertIn("demo FAIL", error.getvalue())
             self.assertIn("recent", error.getvalue())
             self.assertNotIn("\nold\n", error.getvalue())
+
+    def test_link_layout_is_recorded_only_for_stable_script(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            layout = (Path("layout.ld"), Path("build/demo.elf"), Path("build/demo.map"))
+            log = Path("build/demo.log")
+            (repo / layout[0]).write_bytes(b"script")
+            outputs = ("from pathlib import Path\n"
+                       "Path('build/demo.elf').write_bytes(b'elf')\n"
+                       "Path('build/demo.map').write_bytes(b'map')\n")
+            expected = run_logged.LINK_LAYOUT_PREFIX + " ".join(
+                hashlib.sha256(data).hexdigest() for data in (b"script", b"elf", b"map"))
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = run_logged.run_logged(repo, log, "link", [sys.executable, "-c", outputs],
+                                               link_layout=layout)
+                self.assertEqual(status, 0)
+                self.assertEqual((repo / log).read_text().splitlines()[-1], expected)
+                changed = outputs + "Path('layout.ld').write_bytes(b'changed')\n"
+                status = run_logged.run_logged(repo, log, "link", [sys.executable, "-c", changed],
+                                               link_layout=layout)
+            self.assertEqual(status, 1)
+            self.assertNotIn(run_logged.LINK_LAYOUT_PREFIX, (repo / log).read_text())
+            self.assertIn("linker script changed", (repo / log).read_text())
 
     def test_log_must_remain_under_build(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

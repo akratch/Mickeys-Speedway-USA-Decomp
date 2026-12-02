@@ -2,17 +2,10 @@
 #define _GAME_MENU_H_
 
 #include "PR/ultratypes.h"
+#include "game/menu_rectangle.h"
 #include "n_audio/mbi.h"
 
 typedef Gfx MenuCommand;
-
-typedef struct MenuRectangle {
-    s16 left;
-    s16 top;
-    s16 right;
-    s16 bottom;
-    u32 colour;
-} MenuRectangle;
 
 struct MainVertex;
 struct MainTriangle;

@@ -1,4 +1,6 @@
 #include "overlays/overlay_052.h"
+#include "overlays/overlay_001.h"
+#include "game/menu_text.h"
 
 /* Tier B: the complete TU owns these DATA/BSS objects. The HUD's player
  * loop consumes two terminal opacity cells; whether the original declaration
@@ -179,11 +181,10 @@ void func_overlay_052_F0000000_189A670(void) {
     o52_bss_480[0].alternate = 0;
     o52_bss_480[1].resource = 0;
     if (*state == 3) {
-        s32 handle;
+        s32 level;
         fontUseFont(3);
-        handle = levelGetNumber();
-        handle = func_8003A5A0(handle);
-        o52_bss_4CC = overlay45CreateDescriptor((const char *)handle, 0xA0, 0x78, 0xC);
+        level = levelGetNumber();
+        o52_bss_4CC = overlay45CreateDescriptor(func_8003A5A0(level), 0xA0, 0x78, 0xC);
         overlay45SetMode(o52_bss_4CC, 0);
     } else {
         o52_bss_4CC = 0;
@@ -607,7 +608,7 @@ void func_overlay_052_F000063C_189ACAC(s32 updateRate) {
         if (mainGetMode() == 0) {
             switch (*func_80028F54()) {
                 case 3:
-                    if (B_overlay_001_F00083E0 == 0) {
+                    if (gOverlay1UnfinishedCount == 0) {
                         bits = joyGetPressed(0) & 65535;
                         if (((joyGetPressed(1) | bits) & 0x9000) && o52_data_318 == 0) {
                             mainChangeCameras(1);
@@ -621,7 +622,7 @@ void func_overlay_052_F000063C_189ACAC(s32 updateRate) {
                     }
                     break;
                 case 4:
-                    if (B_overlay_001_F00083E0 == 0) {
+                    if (gOverlay1UnfinishedCount == 0) {
                         bits = joyGetPressed(0) & 65535;
                         if (((joyGetPressed(1) | bits) & 0x9000) && o52_data_318 == 0) {
                             mainChangeCameras(1);

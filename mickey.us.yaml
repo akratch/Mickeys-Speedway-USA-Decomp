@@ -822,10 +822,18 @@ segments:
       # D_80079F4C and D_80079F50.
       - [0x7AB40, .data, main/camera]
       - [0x7AB60, data]
+      - [0x7AE0C, .data, main/motion_blur_enable]
+      - [0x7AE10, data]
+      - [0x7B010, .data, main/motion_blur_pending]
+      - [0x7B014, data]
       # Scheduler retrace counter: an initialized u64 at its ROM-proved slot.
       # The adjacent raw data resumes immediately after its eight owned bytes.
       - [0x7B260, .data, main/sched]
       - [0x7B268, data]
+      # The front-end language pointer is initially null. The menu TU owns
+      # one word here and the following resident allocation starts at 0x7CCBC.
+      - [0x7CCB8, .data, main/menu]
+      - [0x7CCBC, data]
       # fxSPDPRipple's three function-static wave phases (0, 0x5555, 0xAAAA),
       # one word each, and the zero word that rounds IDO's .data input
       # section to 16 bytes: fx.c.o's whole section, so no trim.
@@ -1035,6 +1043,9 @@ segments:
       - [0x85700, rodata]
       # BSS is zero-filled by the entrypoint; no ROM bytes back it.
       - { start: 0x86640, type: bss, vram: 0x80085A40 }
+      # Four word-sized object loader state slots.
+      - { type: .bss, vram: 0x800C9470, name: main/object_loader_state }
+      - { type: bss, vram: 0x800C9480, name: bss_gap_D800C9480 }
       # charControl owns 0x800CB2C0-0x800CB307: the 0x40-byte collision callback
       # state, the camera state pointer, and the shared gravity scalar (resident
       # and overlay memory uses prove the four-byte f32). IDO pads the input
@@ -1059,6 +1070,9 @@ segments:
       # Four front-end cursor pointer cells; no pointed-to storage is owned.
       - { type: .bss, vram: 0x800D3140, name: main/menu_cursors }
       - { type: bss, vram: 0x800D3150, name: bss_gap_D800D3150 }
+      # Four held and four edge-triggered button masks. The axis bytes follow.
+      - { type: .bss, vram: 0x800D3170, name: main/menu_buttons }
+      - { type: bss, vram: 0x800D3190, name: bss_gap_D800D3190 }
       # Menu controller state is emitted as individually named objects in target
       # address order; IDO's input section occupies 0x30 bytes through 0x31C8.
       - { type: .bss, vram: 0x800D3198, name: main/menu }
@@ -1072,6 +1086,11 @@ segments:
       # The two four-pointer texture allocation arrays; flags remain raw.
       - { type: .bss, vram: 0x800D60B0, name: main/fx_texture_buffers }
       - { type: bss, vram: 0x800D60D0, name: bss_gap_D800D60D0 }
+      # Font selection, dialogue windows and entries, and glyph storage.
+      - { type: .bss, vram: 0x800D60E0, name: main/font_state }
+      # Font scratch pointer cells and mode bytes. PI state starts at 0x800D6650.
+      - { type: .bss, vram: 0x800D6640, name: main/font_scratch }
+      - { type: bss, vram: 0x800D6650, name: bss_gap_D800D6650 }
       # Four 0x10-byte positional vehicle-sound slots.
       - { type: .bss, vram: 0x800D78B0, name: main/vehicle_sounds }
       - { type: bss, vram: 0x800D78F0, name: bss_gap_D800D78F0 }
@@ -1173,10 +1192,18 @@ segments:
       - [0x185414C, c, overlay_001_end]
       - [0x185449C, c, overlay_001_scaled]
       - [0x18544F4, asm, overlay_001_padding]
-      - [0x1854500, bin, overlay_001_data_rodata]
+      - [0x1854500, .data, overlay1BuildParameters]
+      - [0x185456C, bin, overlay_001_data_rodata]
+      - [0x185457C, .data, overlay1PathModes]
       - [0x18545BC, .data, overlay1ActionModes]
       - [0x1854604, bin, overlay_001_data_rodata_104]
-      - { type: bss, vram: 0xF00083E0, name: overlay_001_bss_reserve }
+      - {start: 0x18546BC, type: .rodata, name: overlay_001, linker_section_order: .data}
+      - [0x18546C4, bin, overlay_001_data_rodata_1c4]
+      - {start: 0x18546CC, type: .rodata, name: overlay_001_head, linker_section_order: .data}
+      - {start: 0x18546E8, type: .rodata, name: func_overlay_001_F0001D78_184E158, linker_section_order: .data}
+      - [0x18546EC, bin, overlay_001_data_rodata_1ec]
+      - {start: 0x18546F4, type: .rodata, name: func_overlay_001_F0003258_184F638, linker_section_order: .data}
+      - [0x18546F8, bin, overlay_001_data_rodata_1f8]
 
   - name: overlay_001_reloc1
     type: bin
@@ -1198,13 +1225,14 @@ segments:
     vram: 0xF0000000
     bss_size: 0x80
     align: 0x8
-    subalign: 0x1
+    subalign: 0x4
     dir: overlays/o002
     exclusive_ram_id: overlay_modules
     symbol_name_format: $SEG_$VRAM_$ROM
     subsegments:
       - [0x1856DF8, c, overlay_002]
-      - [0x1859348, bin, overlay_002_data_rodata]
+      - [0x1859348, .data, overlay_002]
+      - [0x1859358, .rodata, overlay_002]
 
   - name: overlay_002_reloc1
     type: bin
@@ -1402,7 +1430,7 @@ segments:
       - [0x1867E68, .data, overlay_009]
       - [0x1867E98, .data, overlay9CameraTables]
       - {start: 0x1867F28, type: .rodata, name: overlay_009, linker_section_order: .data}
-      - [0x1867F7C, bin, overlay_009_data_rodata_3e4]
+      - [0x1867F80, bin, overlay_009_data_rodata_3e8]
 
   - name: overlay_009_reloc1
     type: bin
@@ -2747,7 +2775,7 @@ segments:
       - [0x18AA9D4, .data, overlay57DetailSprites]
       - [0x18AAA14, .data, overlay57CharacterOrder]
       - [0x18AAA28, bin, overlay_057_data_rodata_380]
-      - [0x18AAA38, .data, overlay57UnlockLabels]
+      - [0x18AAA30, .data, overlay57UnlockLabels]
       - [0x18AAA4C, .data, overlay57ModeTables]
       - [0x18AAA70, .data, overlay57MenuTables]
       - [0x18AAB60, .data, overlay57DetailColours]

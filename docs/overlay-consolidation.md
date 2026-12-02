@@ -4,6 +4,9 @@ Status: pilot complete for overlays 39, 77, 85, 95; post-consolidation
 match-loss audit complete for the 13 affected mixed translation units;
 initialized-data ownership wired for overlay 77.
 Written for whoever (human or agent) applies ADR 0006 to other overlays.
+The donor digest notes record the mechanism used during this pilot. Current
+integration checks pin the ROM and text search windows.
+[Integration housekeeping](CONTRIBUTING.md#integration-housekeeping-fix_stale_externspy-refresh_atlas_digestpy)
 
 ## Scope of the pilot
 

@@ -5,7 +5,7 @@ remains unresolved and which existing proof routes were consulted. It does not
 change identity resolution, tuple comparison, or `--check` acceptance.
 
 ```sh
-python3 tools/reloc_surface.py compare SYMBOL \
+.venv/bin/python tools/reloc_surface.py compare SYMBOL \
   --candidate-object build_non_matching/src/overlays/oNNN/function.c.o \
   --target-elf build/mickey.us.elf --explain --json
 ```

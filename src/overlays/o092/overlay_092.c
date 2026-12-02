@@ -1,5 +1,7 @@
 #include "overlays/overlay_092.h"
 
+static Overlay92CameraRecord cameraRecords[4];
+
 void overlay92Init(Overlay92Object *object, Overlay92InitData *init) {
     Overlay92State *state = object->state;
     state->x = init->x << 8; state->y = init->y << 8; state->z = init->z << 8;
@@ -117,7 +119,7 @@ void func_overlay_092_F0000308_18D6228(Overlay92Owner *owner,
     s32 pathIndex;
     s32 level;
 
-    record = &D_0[config->recordIndex];
+    record = &cameraRecords[config->recordIndex];
     if (update >= state->timer) {
         state->timer = 0;
     } else {

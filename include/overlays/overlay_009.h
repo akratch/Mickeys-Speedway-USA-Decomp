@@ -32,7 +32,7 @@ typedef struct O9Angle {
 } O9Angle;
 
 typedef struct O9OutputRecord {
-    s16 pad0;
+    s16 angle;
     s16 pitch;
     s16 yaw;
     u8 pad6[6];
@@ -41,17 +41,12 @@ typedef struct O9OutputRecord {
     f32 z;
 } O9OutputRecord;
 
-typedef struct O9OutputControl {
+typedef struct O9InputControl {
     u8 pad000[4];
     f32 lean;
     u8 pad008[0xB4];
     void *handle;
-} O9OutputControl;
-
-typedef struct O9InputControl {
-    u8 pad000[4];
-    f32 lean;
-    u8 pad008[0xE8];
+    u8 pad0C0[0x30];
     s16 angle;
     u8 pad0F2[0x16];
     s16 angleStep;
@@ -153,18 +148,15 @@ typedef struct O9MotionOwner {
     O9MotionState *state;
 } O9MotionOwner;
 
-extern s16 *D_0;
-extern f32 D_54;
 extern f32 D_58;
 extern f32 D_70;
 extern f32 D_78;
 extern f32 D_7C;
 extern Overlay9ParameterState gOverlay9ParameterState;
-extern f32 D_300[];
-extern f32 D_340[];
-extern s16 D_380[];
-extern u8 D_388[];
-extern s16 *gOverlay9PacketCursor;
+extern f32 gOverlay9CameraTargetX[16];
+extern f32 gOverlay9CameraTargetY[16];
+extern s16 gOverlay9CameraAngles[4];
+extern u8 gOverlay9CameraCycles[4];
 extern f32 D_800CB304;
 
 extern void controlReadJoypad(void *, s8);

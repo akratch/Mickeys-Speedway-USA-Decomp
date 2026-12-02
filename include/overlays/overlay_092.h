@@ -89,7 +89,6 @@ typedef struct Overlay92UpdateConfig {
     u8 pad001[0x16F];
     u8 smoothAngles;
 } Overlay92UpdateConfig;
-extern Overlay92CameraRecord D_0[];
 
 extern s32 D_800C947C;
 extern s32 mathDiffAngle(s16 current, s16 target);

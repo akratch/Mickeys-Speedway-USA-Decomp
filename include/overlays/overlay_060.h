@@ -207,7 +207,6 @@ extern void overlay82Disable(ControlActor *object);
 extern void overlay82Enable(ControlActor *object);
 extern u16 D_8007BF14_o060Reloc;
 extern u16 D_8007BF1C_o060Reloc;
-extern char **D_8007C0B8_o060Reloc;
 extern s16 D_8007C0E8_o060Reloc[];
 extern s16 D_8007C11C_o060Reloc[];
 extern s32 D_800D2FC0_o060Reloc;

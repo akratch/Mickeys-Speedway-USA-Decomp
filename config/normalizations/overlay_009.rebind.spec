@@ -1,0 +1,12 @@
+# Bind the matching link to the stored DATA-relative operands.
+# The unmodified object references the four real camera tables.
+0x1110:gOverlay9CameraCycles:gOverlay9CameraCyclesReloc
+0x1114:gOverlay9CameraCycles:gOverlay9CameraCyclesReloc
+0x112c:gOverlay9CameraCycles:gOverlay9CameraCyclesReloc
+0x1130:gOverlay9CameraCycles:gOverlay9CameraCyclesReloc
+0x117c:gOverlay9CameraTargetX:gOverlay9CameraTargetXReloc
+0x1188:gOverlay9CameraTargetX:gOverlay9CameraTargetXReloc
+0x1194:gOverlay9CameraTargetY:gOverlay9CameraTargetYReloc
+0x11a0:gOverlay9CameraTargetY:gOverlay9CameraTargetYReloc
+0x11a4:gOverlay9CameraAngles:gOverlay9CameraAnglesReloc
+0x11b4:gOverlay9CameraAngles:gOverlay9CameraAnglesReloc

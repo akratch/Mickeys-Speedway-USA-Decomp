@@ -6,6 +6,9 @@ This packet-only helper is deliberately narrower than objcopy's
 each requested offset, type, and symbol occurs exactly once.  Removed records
 are compacted in place and the relocation section's size is reduced; no text,
 symbol, or string bytes are changed.
+
+With --section-relative-bss, select the input's own BSS section-symbol
+references from ELF. Their stored addends already give BSS-relative offsets.
 """
 
 import pathlib
@@ -73,14 +76,24 @@ def symbol_names(data, all_sections, symtab_index):
 if len(sys.argv) < 4:
     fail(
         "usage: filter_elf_relocations.py OBJECT SECTION "
-        "OFFSET:TYPE:SYMBOL|@SPEC_FILE [...]"
+        "OFFSET:TYPE:SYMBOL|@SPEC_FILE [...] or .text --section-relative-bss"
     )
 
 path = pathlib.Path(sys.argv[1])
 target_name = sys.argv[2]
 requests = {}
+data = bytearray(path.read_bytes())
+arguments = sys.argv[3:]
+if arguments == ["--section-relative-bss"] and target_name == ".text":
+    import runlink_pack as rp
+
+    try:
+        requests = dict.fromkeys(rp.section_relative_bss_relocations(rp.Elf(path, data)), 0)
+    except (ValueError, struct.error, rp.PackError) as error:
+        fail(str(error))
+    arguments = []
 specs = []
-for argument in sys.argv[3:]:
+for argument in arguments:
     if not argument.startswith("@"):
         specs.append(argument)
         continue
@@ -105,7 +118,6 @@ for spec in specs:
 if not requests:
     fail("no relocation removal specifications supplied")
 
-data = bytearray(path.read_bytes())
 all_sections = sections(data)
 targets = [row for row in all_sections if row[1] == target_name]
 if len(targets) != 1:

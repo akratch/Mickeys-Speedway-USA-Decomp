@@ -1,4 +1,5 @@
 #include "overlays/overlay_047.h"
+#include "game/menu_text.h"
 
 /* The module owns its initialized tables, compiler pool and 0x340-byte BSS.
  * The flag loop in the release routine is unrolled by IDO; it uses one

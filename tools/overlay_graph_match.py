@@ -12,6 +12,7 @@ calibration so readers can assess the method's limits.
 
     gmake overlay-graph          # regenerate from complete local builds
     gmake check-overlay-graph    # fail on drift or missing inputs
+    gmake check-overlay-graph-local # check the Mickey inputs independently
     tools/overlay_graph_match.py --self-test
     tools/overlay_graph_match.py --overlay 61
 """
@@ -19,6 +20,7 @@ calibration so readers can assess the method's limits.
 import argparse
 import bisect
 import collections
+import hashlib
 import json
 import math
 import os
@@ -927,13 +929,63 @@ def run_anchor_check(m_features, j_features):
 # ---------------------------------------------------------------------------
 
 
-def build_report():
-    atlas = load_json(ATLAS)
-
+def load_mickey_graph(atlas):
     mickey_rom = load_rom(MICKEY_ROM)
+    if mickey_rom is not None:
+        digest = hashlib.sha1(mickey_rom).hexdigest()
+        if digest != atlas["source"]["sha1"]:
+            raise ValueError("Mickey ROM SHA-1 differs from the overlay atlas")
     mickey_names = load_mickey_resident_names()
     mickey_calls = mickey_resident_calls(mickey_rom) if mickey_rom is not None else {}
     m_features, m_functions = build_mickey_features(atlas, mickey_calls, mickey_names)
+    return m_features, m_functions, mickey_calls, mickey_names
+
+
+def mickey_graph_digest(atlas, features, functions, calls, names):
+    """Bind the structural inputs and the call sites used for name proposals."""
+    callsites = {
+        overlay: [(offset, address, names.get(address))
+                  for offset, address in info["call_sites"]]
+        for overlay, info in calls.items()
+    }
+    payload = [atlas["source"]["sha1"], features, functions, callsites]
+    encoded = json.dumps(payload, sort_keys=True, default=sorted,
+                         separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def mickey_report_fields(overlay, features):
+    return {
+        "overlay": overlay,
+        "mickey_text_size": features["text_size"],
+        "mickey_data_size": features["data_size"],
+        "mickey_bss_size": features["bss_size"],
+        "mickey_function_count": features["function_count"],
+        "mickey_matched_function_count": features["matched_function_count"],
+        "out_degree": features["out_degree"],
+        "in_degree": features["in_degree"],
+        "mickey_resident_named_calls": dict(features["resident_named"]),
+        "mickey_resident_opaque_call_count": sum(features["resident_opaque"].values()),
+    }
+
+
+def check_mickey_graph(report, atlas, features, functions, calls, names):
+    if report.get("schema_version") != 3:
+        raise ValueError("overlay graph report schema differs; run gmake overlay-graph")
+    if not features:
+        raise ValueError("Mickey overlay graph has no module inputs")
+    expected = [mickey_report_fields(overlay, features[overlay]) for overlay in sorted(features)]
+    fields = expected[0].keys()
+    rows = [{key: row.get(key) for key in fields} for row in report.get("overlays", ())]
+    pin = mickey_graph_digest(atlas, features, functions, calls, names)
+    if (pin != report.get("source", {}).get("mickey_graph_sha256")
+            or rows != expected):
+        raise ValueError("Mickey overlay graph inputs changed; run gmake overlay-graph")
+
+
+def build_report():
+    atlas = load_json(ATLAS)
+    m_features, m_functions, mickey_calls, mickey_names = load_mickey_graph(atlas)
 
     jfg_rom = load_rom(JFG_ROM)
     jfg_calls = jfg_resident_calls(jfg_rom) if jfg_rom is not None else {}
@@ -981,20 +1033,7 @@ def build_report():
             candidates.append(entry)
         overlays_out.append(
             {
-                "overlay": ovl,
-                "mickey_text_size": m_features[ovl]["text_size"],
-                "mickey_data_size": m_features[ovl]["data_size"],
-                "mickey_bss_size": m_features[ovl]["bss_size"],
-                "mickey_function_count": m_features[ovl]["function_count"],
-                "mickey_matched_function_count": m_features[ovl][
-                    "matched_function_count"
-                ],
-                "out_degree": m_features[ovl]["out_degree"],
-                "in_degree": m_features[ovl]["in_degree"],
-                "mickey_resident_named_calls": dict(m_features[ovl]["resident_named"]),
-                "mickey_resident_opaque_call_count": sum(
-                    m_features[ovl]["resident_opaque"].values()
-                ),
+                **mickey_report_fields(ovl, m_features[ovl]),
                 "confident": confident,
                 "candidates": candidates,
             }
@@ -1004,11 +1043,13 @@ def build_report():
     self_test = run_self_test()
 
     report = {
-        "schema_version": 2,
+        "schema_version": 3,
         "generated_by": "tools/overlay_graph_match.py",
         "source": {
             "mickey_atlas": os.path.relpath(ATLAS, REPO),
-            "mickey_rom_available": mickey_rom is not None,
+            "mickey_rom_available": os.path.isfile(MICKEY_ROM),
+            "mickey_graph_sha256": mickey_graph_digest(
+                atlas, m_features, m_functions, mickey_calls, mickey_names),
             "jfg_root": "$JFG_ROOT",
             "jfg_root_available": jfg_available,
             "jfg_rom_available": jfg_rom is not None,
@@ -1071,9 +1112,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--check-mickey", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--overlay", type=int)
     args = ap.parse_args()
+
+    if args.check_mickey:
+        try:
+            for path in (MICKEY_ROM, MICKEY_SYMS):
+                if not os.path.isfile(path):
+                    raise ValueError(f"missing Mickey graph input: {path}")
+            atlas = load_json(ATLAS)
+            check_mickey_graph(load_json(REPORT), atlas, *load_mickey_graph(atlas))
+        except (OSError, ValueError) as error:
+            print(f"overlay graph: {error}", file=sys.stderr)
+            return 1
+        print("Mickey overlay graph inputs are up to date")
+        return 0
 
     if args.self_test:
         st = run_self_test()

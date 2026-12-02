@@ -17,9 +17,7 @@
 # authorizations) in ways neither side produced alone, and `gmake verify` on
 # campaign/unchain does not cover the merge commit's own tree.
 #
-# Never force-pushes. Never touches the `upstream` remote, which is Rare's
-# public Jet Force Gemini repository and not ours. `origin` is public, so a
-# push here publishes; the content rules in CLAUDE.md are the protection.
+# Never force-pushes. Publication goes to `origin`.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -37,13 +35,18 @@ if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
     echo "tools/land.sh: tracked changes present; commit them first" >&2
     exit 1
 fi
+python=.venv/bin/python
+if [ ! -x "$python" ]; then
+    echo "tools/land.sh: project Python environment missing. Run gmake setup." >&2
+    exit 1
+fi
 restore() { git checkout -q "$start" 2>/dev/null || true; }
 trap restore EXIT
 
 # Schema checks cannot detect renames that invalidate historical source pins.
 # Check before any publication, and again against the final merged tree below.
-python3 tools/lane_status.py --check-reopen-history --base HEAD
-python3 tools/raw_reference_gate.py --check --base HEAD
+"$python" tools/lane_status.py --check-reopen-history --base HEAD
+"$python" tools/raw_reference_gate.py --check --base HEAD
 
 merge_ref=campaign/unchain
 if [ -n "$release_ref" ]; then
@@ -73,8 +76,8 @@ git checkout -q master
 if [ -z "$release_ref" ]; then git fetch -q origin master; fi
 git merge -q --ff-only origin/master
 git merge --no-edit "$merge_ref"
-python3 tools/lane_status.py --check-reopen-history --base HEAD
-python3 tools/raw_reference_gate.py --check --base HEAD
+"$python" tools/lane_status.py --check-reopen-history --base HEAD
+"$python" tools/raw_reference_gate.py --check --base HEAD
 if [ -n "$release_ref" ]; then
     landed_oid=$(git rev-parse --verify HEAD)
     git diff --quiet "$merge_ref" "$landed_oid" || {

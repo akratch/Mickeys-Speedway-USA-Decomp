@@ -65,13 +65,6 @@ typedef struct Overlay45Metrics {
     u8 pad04[0x10];
 } Overlay45Metrics;
 
-typedef struct Overlay45Glyph {
-    u8 pad00[0xB];
-    u8 yOffset;
-    u8 pad0C[2];
-    u8 advance;
-} Overlay45Glyph;
-
 typedef struct Overlay45PairRecord {
     f32 x;
     f32 y;
@@ -83,24 +76,13 @@ typedef struct Overlay45PairOwner {
 } Overlay45PairOwner;
 
 extern u8 gOverlay45Defaults[];
-extern Overlay45ResourceDescriptor *gOverlay45ResourceHead;
-extern u8 *gOverlay45ControlStream;
 extern u8 gOverlay45MetricsIndex;
 extern Overlay45Metrics *gOverlay45Metrics;
 extern u8 *gOverlay45AdvanceTables[];
-extern u8 gOverlay45TightAdvance;
 
 s32 overlay45StringLengthReloc(const char *text);
-void *overlay45AllocReloc(s32 size, s32 tag);
-s32 overlay45FreeReloc(void *allocation);
-s32 overlay45RandomRangeReloc(s32 minimum, s32 maximum);
-s32 overlay45RandomRangeStoredReloc(s32 minimum, s32 maximum);
-s32 overlay45FormatReloc(char *dest, const char *format, ...);
 void overlay45ConfigureReloc(Overlay45ResourceDescriptor *descriptor,
                              s16 width, s16 height, s32 flags);
-void overlay45BuildControlStream(void *source, u8 *stream);
-s32 overlay45MeasureStream(u8 *stream, u8 metricsIndex, s32 arg2);
-Overlay45Glyph *overlay45GetGlyph(u8 code);
 
 void overlay45ResetState(void);
 Overlay45ResourceDescriptor *overlay45CreateDescriptor(

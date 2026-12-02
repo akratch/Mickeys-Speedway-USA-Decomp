@@ -109,6 +109,7 @@ VERSION = "us"
 # Constants
 
 R_MIPS_32, R_MIPS_26, R_MIPS_HI16, R_MIPS_LO16 = 2, 4, 5, 6
+R_MIPS_64 = 18
 TYPE_NAMES = {R_MIPS_32: "R_MIPS_32", R_MIPS_26: "R_MIPS_26",
               R_MIPS_HI16: "R_MIPS_HI16", R_MIPS_LO16: "R_MIPS_LO16"}
 OP_SYMBOL, OP_LOCAL, OP_JUMP, OP_DATA = 0, 1, 2, 3
@@ -132,7 +133,7 @@ RESIDENT_BSS_BASE = ("main_BSS_START",)
 RESIDENT_END = ("main_BSS_END",)
 RESIDENT_SECTIONS = (".main", ".main_bss", ".entry")
 
-SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL = 2, 4, 8, 9
+SHT_PROGBITS, SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL = 1, 2, 4, 8, 9
 STT_SECTION, STT_FILE = 3, 4
 STT_FUNC = 2
 STB_LOCAL, STB_GLOBAL, STB_WEAK = 0, 1, 2
@@ -313,6 +314,47 @@ def in_place_addends(elf, secname, rels):
             raise PackError(f"{elf.path}: unsupported relocation type {r.type} in {secname}")
         out.append(a)
     return out
+
+
+def section_relative_bss_relocations(elf):
+    """Select text relocations already encoded relative to this input's BSS.
+
+    The compatibility link keeps these addends as stored. The packer reads
+    the original compiler records and the actual BSS placement separately.
+    """
+    bss = elf.section(".bss")
+    if (struct.unpack_from(">HH", elf.data, 16) != (1, 8) or not bss
+            or sum(section["name"] == ".bss" for section in elf.sections) != 1
+            or bss["type"] != SHT_NOBITS or bss["flags"] != 3
+            or bss["addr"] or not bss["size"]
+            or any(symbol.shndx == SHN_COMMON for symbol in elf.symbols)):
+        raise PackError("section-relative BSS requires an allocated, zero-based MIPS NOBITS section")
+    for section in elf.sections:
+        if section["name"] != ".text" and section["flags"] & 2 and any(
+                rel.sym.section == ".bss" for rel in elf.rels(section["name"])):
+            raise PackError("section-relative BSS only handles text references")
+    relocations = elf.rels(".text")
+    selected = []
+    pending_hi = set()
+    for rel, addend in zip(relocations, in_place_addends(elf, ".text", relocations)):
+        symbol = rel.sym
+        if symbol.section != ".bss":
+            continue
+        if (symbol.name not in ("", ".bss") or symbol.type != STT_SECTION or symbol.bind != STB_LOCAL
+                or symbol.value or rel.type not in (R_MIPS_HI16, R_MIPS_LO16)
+                or rel.offset % 4 or rel.offset + 4 > elf.size(".text")
+                or not 0 <= addend <= bss["size"]):
+            raise PackError(f"invalid section-relative BSS relocation at {rel.offset:#x}")
+        if rel.type == R_MIPS_HI16:
+            pending_hi.add(symbol.index)
+        else:
+            pending_hi.discard(symbol.index)
+        selected.append((rel.offset, rel.type, symbol.name))
+    if pending_hi:
+        raise PackError("section-relative BSS HI16 lacks a following LO16")
+    if not selected or len({site for site, _, _ in selected}) != len(selected):
+        raise PackError("section-relative BSS requires distinct text relocation sites")
+    return selected
 
 
 # ---------------------------------------------------------------------------
@@ -1286,6 +1328,16 @@ def linked_bss_placement(world, obj):
     return item.addr - OVERLAY_VMA
 
 
+def header_input_starts(cursor, item, alignment, subalignments):
+    """Use the input alignment selected by the recorded linker script."""
+    if alignment < 1 or alignment & (alignment - 1):
+        return False
+    alignment = subalignments.get(item.outsec, alignment)
+    if alignment < 1 or alignment & (alignment - 1):
+        return False
+    return item.addr == ((cursor + alignment - 1) & -alignment)
+
+
 def header_bss(world, ov):
     """(size, source-owned): use faithful source layout or explicit atlas fallback.
 
@@ -1295,8 +1347,9 @@ def header_bss(world, ov):
     survive. The initialized body must also be completely source-produced:
     a faithful partial BSS allocation beside retained data cannot establish
     that the source accounts for the module's entire storage contract.
-    Only ordinary input alignment may separate contributors; neither
-    a configured trailing reserve nor an unexplained gap establishes ownership.
+    Only padding required by the input alignment may separate contributors.
+    A recorded SUBALIGN overrides raw alignment. Trailing reserves and unexplained
+    gaps cannot establish ownership.
     Atlas size is a comparison/fallback value, never the size of proved BSS.
     """
     info = world.module_info[ov]
@@ -1342,6 +1395,7 @@ def header_bss(world, ov):
                 if key in body:
                     return fallback
                 body[key] = raw
+    subalignments = getattr(world, "_overlay_subalignments", {})
     cursor = OVERLAY_VMA
     for item in sorted(info["inputs"], key=lambda mi: mi.addr):
         if not item.size or re.search(r"_reloc[12]\.bin\.o$", item.file):
@@ -1350,9 +1404,7 @@ def header_bss(world, ov):
         if (raw is None or not raw["flags"] & 2 or raw["type"] == SHT_NOBITS
                 or raw["size"] != item.size):
             return fallback
-        alignment = raw["align"]
-        if (alignment < 1 or alignment & (alignment - 1)
-                or item.addr != ((cursor + alignment - 1) & -alignment)):
+        if not header_input_starts(cursor, item, raw["align"], subalignments):
             return fallback
         cursor = item.addr + item.size
     if body or cursor != OVERLAY_VMA + info["prefix"]:
@@ -1366,9 +1418,7 @@ def header_bss(world, ov):
         if obj is None or item.insec != ".bss":
             return fallback
         alignment = obj.elf.section(".bss")["align"]
-        if alignment < 1 or alignment & (alignment - 1):
-            return fallback
-        if item.addr != ((cursor + alignment - 1) & -alignment):
+        if not header_input_starts(cursor, item, alignment, subalignments):
             return fallback
         cursor = item.addr + item.size
     if by_source or cursor != output["addr"] + output["size"]:
@@ -1492,21 +1542,44 @@ def place_by_data_sites(world, o, secname):
     return best[0][0]
 
 
+def plain_rodata_base(ov, objects):
+    """Return the linked RO origin held by the admitted origin or members."""
+    origins = [section_offset(obj, ".data") for obj in objects
+               if obj.runtime_role == "ro-origin"]
+    if len(origins) > 1:
+        raise PackError(f"overlay {ov}: duplicate ordinary data RO origins")
+    bases = set(origins)
+    bases.update(obj.runtime_origin for obj in objects if obj.runtime_role == "ro-member")
+    if not bases:
+        return None
+    if len(bases) != 1 or None in bases:
+        raise PackError(f"overlay {ov}: runtime RO origin lacks a unique placement")
+    origin = bases.pop()
+    if any(obj.runtime_role == "data"
+           and section_offset(obj, ".data") + obj.elf.size(".data") > origin
+           for obj in objects):
+        raise PackError(f"overlay {ov}: ordinary DATA conflicts with its RO origin")
+    return origin
+
+
+def proved_rodata_base(world, ov):
+    return plain_rodata_base(ov, world.objects(ov))
+
+
 def pack_module(world, resolver, ov, relocs):
     sh = world.shipped
     info = world.module_info[ov]
     ts, ds = info["text_size"], info["data_size"]
     exp = world.expected_cache(ov)
-    ship_rodata = sh.rodata_base(ov) if ov in sh.modules else None
     notes = []
     borrowed = collections.defaultdict(list)
-    c_rodata = [o.placement[".rodata"][0] for o in world.objects(ov) if ".rodata" in o.placement]
-    if ship_rodata is not None:
-        rodata0 = ship_rodata
-        if not c_rodata or min(c_rodata) != ship_rodata:
+    rodata0 = proved_rodata_base(world, ov)
+    if rodata0 is None:
+        ship_rodata = sh.rodata_base(ov) if ov in sh.modules else None
+        rodata0 = ts if ship_rodata is None else ship_rodata
+        c_rodata = [o.placement[".rodata"][0] for o in world.objects(ov) if ".rodata" in o.placement]
+        if ship_rodata is not None and min(c_rodata, default=None) != ship_rodata:
             borrowed["rodata-base"].append([ov])
-    else:
-        rodata0 = ts
     bss_base = ts + ds
 
     def local_base(kind):
@@ -1780,14 +1853,14 @@ def address_export_row(world, ort, name):
     return rows[0]
 
 
-def pack_main(world, resolver):
+def pack_main(world, resolver, *, source_only=False):
     layout = world.layout
     text_entries, data_entries, borrowed, problems = [], [], collections.defaultdict(list), []
     seen = set()
     resident_in = [mi for mi in world.map if mi.outsec in (".main", ".entry")
                    and mi.insec in (".text", ".data") and mi.size]
     ship_by_site = {}
-    for e in world.shipped.main:
+    for e in (() if source_only else world.shipped.main):
         if (e["flags"] & 0xF) == OP_DATA:
             ship_by_site[layout.data + e["call_site_offset"]] = e
         else:
@@ -1840,11 +1913,12 @@ def pack_main(world, resolver):
                 if callee is None:
                     ent.provenance = "placeholder"
                 else:
-                    ident = resolver.name_identity(callee)
                     row = resolver.ort.by_name.get(callee)
-                    if row is None and ident is not None:
-                        rows = resolver.rows_by_ident().get(ident, [])
-                        row = rows[0] if rows else None
+                    if row is None and not source_only:
+                        ident = resolver.name_identity(callee)
+                        if ident is not None:
+                            rows = resolver.rows_by_ident().get(ident, [])
+                            row = rows[0] if rows else None
                     if row is None:
                         problems.append(f"{mi.file}+{hexs(r.offset)}: trap callee {callee} has no ORT row")
                         ent.provenance = "placeholder"
@@ -1855,7 +1929,8 @@ def pack_main(world, resolver):
                   and mi.file not in RUNTIME_OBJECTS):
                 if r.offset in address_names:
                     source_name=address_names[r.offset]
-                    row=address_export_row(world,resolver.ort,source_name)
+                    row = (resolver.ort.by_name.get(source_name, -1) if source_only else
+                           address_export_row(world, resolver.ort, source_name))
                     text_entries.append(MainEntry(row,addr-layout.text,r.type,OP_SYMBOL,addr,
                                                   source_name,"object",mi.file))
                 else:
@@ -1865,7 +1940,10 @@ def pack_main(world, resolver):
                 callee = sidecar.get(r.offset)
                 ent = MainEntry(-1, addr - layout.data, r.type, OP_DATA, addr,
                                 callee or TRAP, "placeholder", mi.file)
-                if callee is not None:
+                if callee is not None and source_only:
+                    ent.row = resolver.ort.by_name.get(callee, -1)
+                    ent.provenance = "object"
+                elif callee is not None:
                     definition = resolver._function_proxy_definition(callee)
                     if definition is None:
                         raise PackError(f"resident callback lacks an actual source function: {callee}")
@@ -1971,6 +2049,7 @@ def invalidate_data_import_inventory(world):
     world.data_import_provider_receipts = {}
     world._end_proved_objects = {}
     world._compiler_end_receipts = {}
+    world._overlay_subalignments = {}
     world._encoded_word = None
     world._encoded_word_consumers = {}
 
@@ -2886,9 +2965,8 @@ def plain_data_role_context(world, roles, origins=None, origin_sections=None):
     origin_sections = origin_sections or {}
     if (set(origin_sections) - set(origins)
             or any(roles.get(target) != "ro-member" or section != ".rodata"
-                   or target not in getattr(world, "_literal_array_plans", {})
                    for target, section in origin_sections.items())):
-        raise PackError("readonly RO origin requires one literal-array ro-member")
+        raise PackError("readonly RO origin requires a declared ro-member")
     if set(origins) != {target for target, role in roles.items() if role == "ro-member"}:
         raise PackError("RO member requires exactly one declared origin input")
     observed = {}
@@ -2904,10 +2982,9 @@ def plain_data_role_context(world, roles, origins=None, origin_sections=None):
         if role == "ro-member":
             storage = origin_sections.get(target, ".data")
             choices = [i for i in inputs if i.file == origins[target] and i.insec == storage and i.size]
-            if len(choices) != 1 or choices[0].outsec != item.outsec or choices[0].addr > item.addr:
+            if (len(choices) != 1 or choices[0].outsec != item.outsec
+                    or choices[0].addr + choices[0].size > item.addr):
                 raise PackError("RO member lacks its bounded same-module origin")
-            if storage == ".rodata" and choices[0].addr + choices[0].size != item.addr:
-                raise PackError("readonly RO origin must immediately precede its literal member")
             origin = choices[0].addr - OVERLAY_VMA
         observed[target] = {"role": role, "input_start": start, "size": item.size,
             "origin": origin}
@@ -2927,15 +3004,7 @@ def refresh_plain_role_context(world):
 def validate_plain_roles(admitted):
     """A declared runtime RO origin is unique and follows all selected DATA."""
     for ov, objects in admitted.items():
-        origins = [obj for obj in objects if obj.runtime_role == "ro-origin"]
-        if len(origins) > 1:
-            raise PackError(f"overlay {ov}: duplicate ordinary data RO origins")
-        if origins:
-            origin = section_offset(origins[0], ".data")
-            if any(obj.runtime_role == "data"
-                   and section_offset(obj, ".data") + obj.elf.size(".data") > origin
-                   for obj in objects):
-                raise PackError(f"overlay {ov}: ordinary DATA conflicts with its RO origin")
+        plain_rodata_base(ov, objects)
 
 
 def validate_plain_data(world, ov, row, source, *, storage=".data"):
@@ -3065,11 +3134,21 @@ def _guard_data_module_imports(world, exports):
     if not (root / "Makefile").is_file():
         return {}  # synthetic trees without a configured backend have no selected inputs
     metadata_implementations()
+    world.data_import_inputs = {}
+    world.data_import_contexts = []
+    import runlink_metadata_link as linker
+    try:
+        world._overlay_subalignments, held = linker.linked_overlay_subalignments(
+            root, world.paths["elf"], world.paths["map"])
+    except (OSError, ValueError, linker.MetadataLinkError) as error:
+        raise PackError(f"ordinary overlay input alignment: {error}") from error
     if (world.elf.data != world.paths["elf"].read_bytes()
             or world.map != parse_map(world.paths["map"])):
         raise PackError("parsed data-only World ELF/map no longer match the supplied inputs")
-    world.data_import_inputs = {}
-    world.data_import_contexts = []
+    hold_data_import_inputs(world, held)
+    if held:
+        helper = root / "tools/runlink_metadata_link.py"
+        hold_data_import_inputs(world, {helper: linker._LOADED})
     world.data_import_providers = {}
     world.data_import_provider_receipts = {}
     world._end_proved_objects = {}
@@ -3098,7 +3177,8 @@ def _guard_data_module_imports(world, exports):
     world._address_targets = address_targets(dump)
     end_plans = {target: provenance.metadata_filter_plan(command, target, root)
                  for target, command in audit.postprocess_commands(dump).items()
-                 if "--compiler-end-padding" in command or "--literal-array-end" in command}
+                 if target.startswith("build/src/overlays/")
+                 and ("--compiler-end-padding" in command or "--literal-array-end" in command)}
     world._end_padding_plans = {target: {arguments[0]: arguments[1] for operation, arguments in plan
                                       if operation in ("nonexec-end", "literal-end")}
                                for target, plan in end_plans.items()}
@@ -3154,11 +3234,15 @@ def _guard_data_module_imports(world, exports):
                         if len(origin_rows) != 1:
                             raise PackError("RO member origin lacks one canonical C owner")
                         if target in origin_sections:
-                            _fresh, origin_start = validate_plain_data(world, ov, origin_rows[0], origin_source,
-                                                                       storage=".rodata")
+                            fresh, origin_start = validate_plain_data(world, ov, origin_rows[0], origin_source,
+                                                                      storage=".rodata")
+                            if all(obj.source != origin_source for obj in admitted[ov]):
+                                origin_path = world.paths["raw"] / "src" / (origin_source + ".c.o")
+                                admitted[ov].append(ObjRef(ov, origin_path, origin_source, 0, 0, "c", fresh,
+                                    {".rodata": (origin_start, "link")}, {}))
                             receipt["ordinary_data_runtime"].update(
                                 origin_section=".rodata", origin_source=origin_source,
-                                origin_size=_fresh.size(".rodata"))
+                                origin_size=fresh.size(".rodata"))
                         else:
                             origin_raw = Elf(world.paths["raw"] / "src" / (origin_source + ".c.o"))
                             _cfg, origin_start = data_import_input(world, ov, origin_rows[0], origin_source, origin_raw)
@@ -3529,6 +3613,31 @@ def manifest_from(residuals, borrowed):
     return out
 
 
+def read_residual_manifest(path):
+    def unique_members(pairs):
+        entries = dict(pairs)
+        if len(entries) != len(pairs):
+            raise ValueError("duplicate JSON member")
+        return entries
+
+    def invalid_constant(token):
+        raise ValueError(f"invalid JSON constant {token}")
+
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"),
+                              object_pairs_hook=unique_members, parse_constant=invalid_constant)
+    except (OSError, ValueError) as error:
+        raise PackError(f"invalid residual ledger {path}: {error}") from error
+    if not isinstance(manifest, dict):
+        raise PackError(f"invalid residual ledger {path}: expected a JSON object")
+    return manifest
+
+
+def residual_manifests_equal(expected, actual):
+    """Compare JSON values including entry multiplicity, payload and scalar types."""
+    return json.dumps(expected, sort_keys=True) == json.dumps(actual, sort_keys=True)
+
+
 def manifest_keys(man):
     keys = set()
     for cat, blk in man.get("differences", {}).items():
@@ -3845,8 +3954,8 @@ def emit_metadata(args):
             or proof["raw_differing_bytes"] != 0 or proof["order_breaks"]):
         raise PackError("metadata requires zero differences/problems and an exact unpatched region")
     borrowing = manifest_from(differences, packed.borrowed)
-    expected = json.loads(paths["residuals"].read_text())
-    if manifest_keys(borrowing) != manifest_keys(expected):
+    expected = read_residual_manifest(paths["residuals"])
+    if not residual_manifests_equal(expected, borrowing):
         raise PackError("metadata borrowing ledger is stale; run the normal table gates and ratchet it")
     files = metadata_artifacts(packed, world)
     ledger = render_manifest(borrowing).encode()
@@ -3940,23 +4049,29 @@ def _compare_loaded(args, paths, world, packed):
     if not paths["residuals"].exists():
         print(f"FAIL: {paths['residuals']} is missing; run `gmake runlink-residuals`")
         return 1
-    want = manifest_keys(json.loads(paths["residuals"].read_text()))
-    have = manifest_keys(json.loads(render_manifest(man)))
-    new, gone = sorted(have - want, key=str), sorted(want - have, key=str)
-    if packed.problems:
-        print(f"FAIL: {len(packed.problems)} input problem(s) above")
-    for k in new[:50]:
-        print("  NEW   ", " ".join(str(x) for x in k))
-    for k in gone[:50]:
-        print("  GONE  ", " ".join(str(x) for x in k))
-    if new or gone or packed.problems:
-        print(f"FAIL check-runlink-tables: {len(new)} residual(s) not in the manifest, "
-              f"{len(gone)} listed residual(s) no longer occur")
+    expected = read_residual_manifest(paths["residuals"])
+    current = residual_manifests_equal(expected, man)
+    if not current:
+        try:
+            want = manifest_keys(expected)
+            have = manifest_keys(man)
+        except (AttributeError, IndexError, TypeError, ValueError) as error:
+            raise PackError(f"invalid residual entries in {paths['residuals']}") from error
+        new, gone = sorted(have - want, key=str), sorted(want - have, key=str)
+        for key in new[:50]:
+            print("  NEW   ", " ".join(str(part) for part in key))
+        for key in gone[:50]:
+            print("  GONE  ", " ".join(str(part) for part in key))
+        print("FAIL check-runlink-tables: residual ledger payload differs from current output")
         if gone and not new:
             print("  progress: run `gmake runlink-residuals` to ratchet the manifest down")
+    if packed.problems:
+        print(f"FAIL: {len(packed.problems)} input problem(s) above")
+    if not current or packed.problems:
         return 1
-    print(f"OK  runlink tables: every difference and borrowing is a listed residual "
-          f"({len(residuals)} differences, {len(have) - len(residuals)} borrowed entries)")
+    borrowed_entries = sum(len(entries) for entries in packed.borrowed.values())
+    print(f"OK  runlink tables: residual ledger matches "
+          f"({len(residuals)} differences, {borrowed_entries} borrowed entries)")
     return 0
 
 
@@ -4340,6 +4455,15 @@ def edited_section_operand(obj, rel, addend, section, rels):
         edited_require(len(choices) == 1, 'section operand lacks actual function entry')
         edited_symbol_target(obj, choices[0])
         return '.text', offset, STT_FUNC, choices[0].size
+    if rel.sym.section in ('.data', '.bss') and 'static_extent' in obj:
+        from static_extent_probe import StaticExtentWitness
+
+        witness = obj['static_extent']
+        edited_require(isinstance(witness, StaticExtentWitness), 'untrusted static extent witness')
+        edited_require(section == '.text' and rel.type in (R_MIPS_HI16, R_MIPS_LO16),
+                       'static compiler extents require text HI/LO operands')
+        extent = witness.exact_anchor(raw, obj['linked'], rel.sym.section, offset, rel.offset)
+        return extent.section, extent.offset, STT_OBJECT, extent.size
     if rel.sym.section in ('.data', '.bss') and 'static_source' in obj:
         import proof_provenance as pp
         witness = obj['static_source']
@@ -4386,6 +4510,8 @@ def edited_section_operand(obj, rel, addend, section, rels):
     return '.rodata', offset, STT_OBJECT, 4
 
 def edited_provider_context(root, elf_path, map_path):
+    from resident_array_proof import edited_array_registry
+
     elf = Elf(elf_path)
     edited_require(struct.unpack_from('>HH', elf.data, 16) == (1, 8), 'provider must be ordinary ld-r')
     map_data = Path(map_path).read_bytes()
@@ -4394,7 +4520,9 @@ def edited_provider_context(root, elf_path, map_path):
             'provider map has module inputs')
     holds = {Path(elf_path): hashlib.sha256(elf.data).hexdigest(),
              Path(map_path): hashlib.sha256(map_data).hexdigest()}
-    return {'root': root, 'elf': elf, 'map': mapping, 'loaded': {}, 'holds': holds, 'witnesses': {}}
+    context = {'root': root, 'elf': elf, 'map': mapping, 'loaded': {}, 'holds': holds, 'witnesses': {}}
+    edited_array_registry(context)
+    return context
 
 def edited_resident_function(context, name):
     elf, mapping = context['elf'], context['map']
@@ -4440,6 +4568,7 @@ def edited_resident_function(context, name):
     return ('res', address), ('.text', 0, symbol.size, STT_FUNC)
 
 _EDITED_CELL_SEAL = object()
+_EDITED_CELL_STORAGE = {'.main_bss': ('.bss', SHT_NOBITS, (3,)), '.main': ('.data', SHT_PROGBITS, (3, 7))}
 
 
 @dataclass(frozen=True)
@@ -4455,7 +4584,12 @@ class EditedResidentCell:
     context: object = field(repr=False)
     expected_context: object = field(repr=False)
     seal: object = field(repr=False)
+    cell_type: tuple
     consumer_holds: tuple = field(default=(), repr=False)
+
+    @property
+    def size(self):
+        return 1 if self.cell_type == ('primitive', ('char', 'unsigned')) else 4
 
     def current(self):
         import proof_provenance as pp
@@ -4463,61 +4597,151 @@ class EditedResidentCell:
             held()
         edited_require(self.seal is _EDITED_CELL_SEAL, 'untrusted resident cell witness')
         self.provider['prefix_capture'].current()
-        edited_require(self.context() == self.expected_context, 'resident cell capture context changed')
+        edited_require(self.context() == (self.expected_context, self.cell_type), 'resident cell capture context changed')
         for elf, digest, surface in self.observations:
             edited_require(hashlib.sha256(elf.data).hexdigest() == digest
                 and pp._static_parsed_surface(elf) == surface, 'resident cell parsed observation changed')
         edited_require(all(pp.sha256_file(path) == digest for path,digest in self.inputs),
                        'resident cell held input changed')
         edited_require(edited_cell_geometry(self.provider, self.name, self.original,
-            self.configured, self.item) == self.address, 'resident cell witnessed address changed')
-        return ('res', self.address), ('.bss', 0, 4, STT_OBJECT)
+            self.configured, self.item, self.size) == self.address, 'resident cell address changed')
+        return ('res', self.address), (self.item.insec, 0, self.size, STT_OBJECT)
 
 
-def edited_cell_geometry(context, name, original, configured, item):
+def edited_cell_output(elf, symbol, item, size=4):
+    storage = _EDITED_CELL_STORAGE.get(symbol.section)
+    output = elf.section(symbol.section)
+    edited_require(storage and output and symbol.bind == STB_GLOBAL
+        and symbol.type == STT_OBJECT and symbol.size == size and symbol.shndx == output['index']
+        and (item.insec == '.bss' or size == 4)
+        and (item.outsec, item.insec) == (symbol.section, storage[0])
+        and output['type'] == storage[1] and output['flags'] in storage[2],
+        'resident cell lacks an allocated writable object')
+    return output
+
+
+def edited_cell_geometry(context, name, original, configured, item, size=4):
     """Actual C input -> ET_REL prefix allocation; no stored operand authority."""
     elf = context['elf']
     finals = [s for s in elf.symbols if s.name == name and s.bind == STB_GLOBAL and s.shndx != SHN_UNDEF]
     edited_require(len(finals) == 1, 'resident cell definition missing/ambiguous')
-    final = finals[0]; output = elf.section(final.section)
-    edited_require(final.type == STT_OBJECT and final.size == 4 and final.section == '.main_bss'
-        and final.shndx not in (SHN_UNDEF, SHN_ABS, SHN_COMMON) and output
-        and output['type'] == SHT_NOBITS and output['flags'] == 3,
-        'resident cell is not an allocated NOBITS OBJECT4')
+    final = finals[0]
+    output = edited_cell_output(elf, final, item, size)
     address = output['addr'] + final.value
-    edited_require(item in context['map'] and item.outsec == '.main_bss' and item.insec == '.bss'
-        and re.fullmatch(r'build/src/main/[A-Za-z0-9_/-]+\.c\.o', item.file),
+    edited_require(item in context['map'] and re.fullmatch(r'build/src/main/[A-Za-z0-9_/-]+\.c\.o', item.file),
         'resident cell lacks a resident C input')
+    initialized = item.insec == '.data'
     rows = []
     for image in (original, configured):
         matches = [s for s in image.symbols if s.name == name and s.bind == STB_GLOBAL and s.shndx != SHN_UNDEF]
         edited_require(len(matches) == 1, 'resident cell source definition missing/ambiguous')
-        row = matches[0]; section = image.section('.bss')
-        edited_require(row.section == '.bss' and row.shndx not in (SHN_UNDEF, SHN_ABS, SHN_COMMON)
-            and row.type == STT_OBJECT and row.size == 4 and section and section['type'] == SHT_NOBITS
+        row = matches[0]; section = image.section(item.insec)
+        edited_require(section and row.section == item.insec and row.shndx == section['index']
+            and row.type == STT_OBJECT and row.size == size and section['type'] == output['type']
             and section['flags'] == 3 and section['addr'] == 0 and section['align'] >= 4
             and section['align'] & (section['align']-1) == 0 and row.value >= 0
-            and row.value % 4 == 0 and row.value + 4 <= section['size'] == item.size
-            and not image.rels('.bss'), 'resident cell source extent/section differs')
-        edited_require(not any(other is not row and other.section == '.bss' and other.type == STT_OBJECT
-            and other.size and other.value < row.value+4 and row.value < other.value+other.size
+            and row.value % size == 0 and row.value + size <= item.size <= section['size']
+            and (initialized and image is original or item.size == section['size'])
+            and not image.rels(item.insec), 'resident cell source extent/section differs')
+        edited_require(not any(other is not row and other.section == item.insec and other.type == STT_OBJECT
+            and other.size and other.value < row.value+size and row.value < other.value+other.size
             for other in image.symbols), 'resident cell overlaps another source object')
         rows.append(row)
-    edited_require(rows[0] == rows[1], 'original resident cell compiler index/definition changed')
-    edited_require(address % 4 == item.addr % 4 == 0 and final.value >= 0
-        and final.value + 4 <= output['size'] and address == item.addr + rows[0].value,
+    source, prepared = rows
+    if initialized:
+        from resident_array_proof import check_null_cell_bytes
+
+        edited_require(replace(source, index=prepared.index, shndx=prepared.shndx) == prepared,
+                       'original resident initialized cell definition changed')
+        raw_data = original.bytes_of('.data')
+        edited_require(configured.bytes_of('.data') == raw_data[:item.size] and not any(raw_data[item.size:]),
+                       'resident initialized contribution changed outside zero padding')
+        check_null_cell_bytes(original, '.data', source.value)
+        check_null_cell_bytes(elf, final.section, final.value)
+    else:
+        edited_require(source == prepared, 'original resident cell compiler index/definition changed')
+    edited_require(address % size == item.addr % size == 0 and final.value >= 0
+        and final.value + size <= output['size'] and address == item.addr + rows[0].value,
         'resident cell prefix map/extent differs')
     edited_require(not any(other is not item and other.outsec == item.outsec and other.size
-        and other.addr < address+4 and address < other.addr+other.size for other in context['map']),
+        and other.addr < address+size and address < other.addr+other.size for other in context['map']),
         'resident cell overlaps another input')
     return address
+
+
+def edited_resident_source_capture(context, item):
+    """Reproduce the ordinary provider and hold its effective C and object."""
+    import time
+
+    import candidate_context as lexical
+    import permute_batch as batch
+    import proof_provenance as pp
+    from proof_artifacts import run_owned
+
+    prefix = context['prefix_capture']
+    root = context['root']
+    path = root / item.file
+    source = root / item.file[6:-2]
+    relative_source = source.relative_to(root).as_posix()
+    edited_require(source.is_file() and not any(p.is_symlink() for p in (source, path)),
+                   'resident provider source/object missing or symlinked')
+    source_text = lexical._strip_comments(source.read_text())
+    edited_require(not pp._all_pragmas(source_text)
+        and not re.search(r'\b(?:asm|__asm__)\b', source_text), 'resident provider has assembly fallback')
+
+    initialized = item.insec == '.data'
+    raw_path, plan, receipt, current = pp.capture_edited_provider_raw(
+        root, source, path, prefix, initialized=initialized)
+    original = Elf(raw_path)
+    configured = context['loaded'].setdefault(path, Elf(path))
+    edited_require(hashlib.sha256(original.data).hexdigest() == receipt['raw_sha256'],
+                   'loaded original provider compiler output differs')
+    edited_require(hashlib.sha256(configured.data).hexdigest() == receipt['configured_sha256'],
+                   'loaded resident provider differs')
+    inputs = receipt['inputs']
+    replay = raw_path.with_name('provider-replayed.o')
+    pp.replay_metadata(raw_path, inputs['postprocess'], item.file, replay, root,
+                       skip_filters=False, deadline=time.monotonic() + 120, plan=plan)
+    if initialized:
+        reproduced = Elf(replay)
+        edited_require(reproduced.bytes_of('.text') == original.bytes_of('.text'),
+                       'resident initialized provider changed compiler instructions')
+        validate_fresh_data_input(configured, reproduced)
+    else:
+        edited_require(replay.read_bytes() == original.data, 'resident trap rename is not byte-inert')
+        validate_fresh_data_input(configured, original)
+    args = batch.compiler_arguments(inputs['command'], relative_source, item.file)
+    flags = pp._literal_flags(inputs['command'], relative_source)
+    result = run_owned(['tools/ido/cc', '-E', *flags, relative_source],
+                       cwd=root, capture_output=True, timeout=120)
+    edited_require(result.returncode == 0 and current() == inputs, 'resident provider CPP/context differs')
+    provider_cpp = raw_path.with_suffix('.i')
+    provider_cpp.write_bytes(result.stdout)
+    persistent = {root / name: value for name, value in inputs['dependencies'].items() if value is not None}
+    persistent.update({path: receipt['configured_sha256'], source: inputs['source']})
+    context['holds'].update(persistent)
+    # The live witness checks these files before publication. The receipt's
+    # durable input check must also succeed after their capture is released.
+    holds = persistent | {raw_path: receipt['raw_sha256'], replay: edited_sha(replay),
+                          provider_cpp: hashlib.sha256(result.stdout).hexdigest()}
+    dependency_args = args + (('-I', str(source.parent)) if 'tools/asm-processor/build.py' in inputs['command'] else ())
+    context.setdefault('cell_source_cpp', {})[item.file] = {
+        'source': relative_source, 'arguments': dependency_args, 'closure': inputs['dependencies'],
+    }
+    return original, configured, result.stdout, args, current, receipt, holds
+
+
+def edited_check_cell_binding(provider, name, witness):
+    edited_require(isinstance(witness, EditedResidentCell), 'untrusted resident cell witness')
+    edited_require(witness.name == name and witness.provider is provider,
+                   'resident cell witness identity differs: ' + name)
 
 
 def edited_check_provider_holds(provider):
     for path, expected in provider['holds'].items():
         edited_require(edited_sha(path) == expected, 'loaded provider changed before publication')
-    for witness in provider.get('cells', {}).values():
-        edited_require(isinstance(witness, EditedResidentCell), 'untrusted resident cell witness')
+    for name, witness in provider.get('cells', {}).items():
+        edited_check_cell_binding(provider, name, witness)
         witness.current()
 
 
@@ -4525,132 +4749,99 @@ def edited_resident_cell(context, name, obj, section, rel, addend):
     import proof_provenance as pp
     import permute_batch as batch
     import time
+    size = rel.sym.size
     edited_require(section == '.text' and rel.type in (R_MIPS_HI16,R_MIPS_LO16) and addend == 0
         and rel.sym.shndx == SHN_UNDEF and rel.sym.bind == STB_GLOBAL
-        and rel.sym.type == STT_OBJECT and rel.sym.size == 4,
-        'resident cell supports only zero-addend text HI/LO OBJECT4 imports')
+        and rel.sym.type == STT_OBJECT and size in (1, 4),
+        'resident cell supports only zero-addend text HI/LO object imports')
     compiler = obj.get('compiler')
     edited_require(isinstance(compiler, Elf), 'resident cell lacks original selected compiler')
     originals = [r for r in compiler.rels(section) if (r.offset,r.type)==(rel.offset,rel.type)]
     edited_require(len(originals)==1 and originals[0].sym.name == name
         and originals[0].sym.shndx == SHN_UNDEF and originals[0].sym.type == STT_OBJECT
-        and originals[0].sym.size == 4 and originals[0].sym.bind == STB_GLOBAL
+        and originals[0].sym.size == size and originals[0].sym.bind == STB_GLOBAL
         and compiler.symbols[originals[0].sym.index] is originals[0].sym,
         'resident cell original import index/identity differs')
-    vector = 'input_origins' in obj
-    consumer_hold = None
-    if vector:
+    origin = obj.get('input_origins')
+    if origin is not None:
         rels = obj['raw'].rels(section)
         ordinals = [i for i, item in enumerate(rels) if item == rel]
         edited_require(len(ordinals) == 1, 'resident cell lacks actual prepared record')
         original = edited_original_record(obj, section, ordinals[0], rel)
         edited_require(original == originals[0], 'resident cell original correspondence differs')
-        effective_cpp = obj.get('effective_cpp')
-        held = obj.get('capture_current')
-        edited_require(type(effective_cpp) is tuple and len(effective_cpp) == 2
-            and type(effective_cpp[0]) is bytes and callable(held),
-            'vector resident cell lacks held effective CPP capture')
+    cells = context.setdefault('cells', {})
+    witness = cells.get(name)
+    if witness is not None:
+        edited_check_cell_binding(context, name, witness)
+        if any(member is obj for member, _held in witness.consumer_holds):
+            return witness.current()
+
+    effective_cpp = obj.get('effective_cpp')
+    held = obj.get('capture_current')
+    edited_require(type(effective_cpp) is tuple and len(effective_cpp) == 2
+        and type(effective_cpp[0]) is bytes and callable(held),
+        'resident cell lacks held effective CPP capture')
+    cpp, cpp_path = effective_cpp
+    offsets = tuple(origin.items()) if origin is not None else None
+    raw, linked, bases = obj['raw'], obj['linked'], dict(obj['bases'])
+    def consumer_hold():
+        edited_require(obj.get('effective_cpp') is effective_cpp
+            and obj.get('capture_current') is held and obj['compiler'] is compiler
+            and obj['raw'] is raw and obj['linked'] is linked
+            and obj.get('input_origins') is origin
+            and (origin is None or tuple(origin.items()) == offsets)
+            and obj['bases'] == bases, 'resident cell consumer or input origin changed')
         held()
-        cpp, cpp_path = effective_cpp
-        origin = obj['input_origins']; offsets = tuple(origin.items())
-        raw, linked, bases = obj['raw'], obj['linked'], dict(obj['bases'])
-        def consumer_hold():
-            edited_require(obj.get('effective_cpp') is effective_cpp
-                and obj.get('capture_current') is held and obj['compiler'] is compiler
-                and obj['raw'] is raw and obj['linked'] is linked
-                and obj['input_origins'] is origin and tuple(origin.items()) == offsets
-                and obj['bases'] == bases, 'vector resident cell consumer/member/origin changed')
-            held()
-        consumer_hold()
-    elif 'cell_cpp' not in obj:
-        source, flags = obj['source_path'], obj['compiler_flags']
-        edited_require(edited_sha(source) == obj['source_sha256']
-            and batch.source_dependencies(source, tuple(flags)) == obj['source_closure'],
-            'resident cell consumer source changed before CPP')
-        command = ['tools/ido/cc','-E',*pp._literal_flags(shlex_command(flags), str(source.relative_to(context['root']))),
-                   str(source.relative_to(context['root']))]
-        result = __import__('subprocess').run(command, cwd=context['root'], capture_output=True, timeout=120)
-        edited_require(result.returncode == 0, 'resident cell consumer CPP failed')
-        cpp = source.with_suffix('.cell.i'); cpp.write_bytes(result.stdout)
-        obj['cell_cpp'] = (result.stdout, cpp)
-    if not vector:
-        cpp, cpp_path = obj['cell_cpp']
-    pp.resident_cell_declarations(cpp, obj['compiler_flags'], context['root'], {name}, definition=False)
+    consumer_hold()
+    consumer_type = pp.resident_cell_declarations(
+        cpp, obj['compiler_flags'], context['root'], {name}, definition=False)[name]
     edited_require(edited_sha(obj['source_path']) == obj['source_sha256']
         and batch.source_dependencies(obj['source_path'], tuple(obj['compiler_flags'])) == obj['source_closure'],
         'resident cell consumer source/closure changed')
     context['holds'][cpp_path] = hashlib.sha256(cpp).hexdigest()
-    cells = context.setdefault('cells', {})
-    if name not in cells:
+    if witness is None:
         prefix = context.get('prefix_capture')
         edited_require(isinstance(prefix, pp.EditedPrefixCapture), 'resident cell needs authenticated prefix capture')
         prefix.current()
         finals = [s for s in context['elf'].symbols if s.name == name and s.bind == STB_GLOBAL and s.shndx != SHN_UNDEF]
         edited_require(len(finals)==1, 'resident cell missing/ambiguous')
         final = finals[0]; output = context['elf'].section(final.section)
-        edited_require(output is not None, 'resident cell has no allocated output')
+        storage = _EDITED_CELL_STORAGE.get(final.section)
+        edited_require(output is not None and storage is not None, 'resident cell has no supported allocated output')
         address = output['addr']+final.value
-        items = [m for m in context['map'] if m.outsec == '.main_bss' and m.insec == '.bss'
-            and m.addr <= address and address+4 <= m.addr+m.size
+        items = [m for m in context['map'] if m.outsec == final.section and m.insec == storage[0]
+            and m.addr <= address and address+size <= m.addr+m.size
             and re.fullmatch(r'build/src/main/[A-Za-z0-9_/-]+\.c\.o',m.file)]
         edited_require(len(items)==1, 'resident cell lacks unique actual C contributor')
-        item=items[0]; root=context['root']; path=root/item.file; source=root/item.file[6:-2]
-        edited_require(source.is_file() and not any(p.is_symlink() for p in (source,path)),
-                       'resident cell source/object missing or symlinked')
-        edited_require(not pp._all_pragmas(source.read_text())
-            and not re.search(r'\b(?:asm|__asm__)\b', source.read_text()), 'resident cell provider has assembly fallback')
-        captures=context.setdefault('cell_captures',{})
-        if item.file not in captures:
-            raw_path, plan, receipt, current = pp.capture_edited_provider_raw(root,source,path,prefix)
-            original=Elf(raw_path)
-            edited_require(hashlib.sha256(original.data).hexdigest()==receipt['raw_sha256'], 'loaded original cell compiler differs')
-            configured=context['loaded'].setdefault(path,Elf(path))
-            edited_require(hashlib.sha256(configured.data).hexdigest()==receipt['configured_sha256'], 'loaded cell provider differs')
-            replay=raw_path.with_name('trap-replayed.o')
-            pp.replay_metadata(raw_path, receipt['inputs']['postprocess'],item.file,replay,root,
-                               skip_filters=False,deadline=time.monotonic()+120,plan=plan)
-            edited_require(replay.read_bytes()==original.data, 'resident trap rename is not byte-inert')
-            validate_fresh_data_input(configured,original)
-            args=batch.compiler_arguments(receipt['inputs']['command'],source.relative_to(root).as_posix(),item.file)
-            command=['tools/ido/cc','-E',*pp._literal_flags(receipt['inputs']['command'],source.relative_to(root).as_posix()),source.relative_to(root).as_posix()]
-            result=__import__('subprocess').run(command,cwd=root,capture_output=True,timeout=120)
-            edited_require(result.returncode==0 and current()==receipt['inputs'], 'resident provider CPP/context differs')
-            provider_cpp=raw_path.with_suffix('.i');provider_cpp.write_bytes(result.stdout)
-            holds={raw_path:hashlib.sha256(original.data).hexdigest(),path:hashlib.sha256(configured.data).hexdigest(),
-                   replay:edited_sha(replay),provider_cpp:hashlib.sha256(result.stdout).hexdigest(),source:receipt['inputs']['source']}
-            holds.update({root/n:h for n,h in receipt['inputs']['dependencies'].items() if h is not None})
-            context['holds'].update(holds)
-            dependency_args=args+(('-I',str(source.parent)) if 'tools/asm-processor/build.py' in receipt['inputs']['command'] else ())
-            context.setdefault('cell_source_cpp',{})[item.file]={'source':source.relative_to(root).as_posix(),
-                'arguments':dependency_args,'closure':receipt['inputs']['dependencies']}
-            captures[item.file]=(original,configured,result.stdout,args,current,receipt,holds)
-        original,configured,provider_cpp,args,current,receipt,holds=captures[item.file]
-        pp.resident_cell_declarations(provider_cpp,args,root,{name},definition=True)
-        address=edited_cell_geometry(context,name,original,configured,item)
+        item, root = items[0], context['root']
+        original,configured,provider_cpp,args,current,receipt,holds=edited_resident_source_capture(context,item)
+        provider_type = pp.resident_cell_declarations(
+            provider_cpp, args, root, {name}, definition=True, initialized=item.insec == '.data')[name]
+        edited_require(provider_type == consumer_type, 'resident cell types differ: ' + name)
+
+        def provider_current():
+            return current(), provider_type
+
+        address=edited_cell_geometry(context,name,original,configured,item,size)
         observations=tuple((image,hashlib.sha256(image.data).hexdigest(),pp._static_parsed_surface(image))
                            for image in (original,configured,context['elf'],compiler,obj['raw'],obj['linked']))
         witness=EditedResidentCell(name,address,original,configured,context,item,observations,
-            tuple(holds.items())+((cpp_path,hashlib.sha256(cpp).hexdigest()),),current,receipt['inputs'],_EDITED_CELL_SEAL)
-        witness.current();cells[name]=witness
+            tuple(holds.items())+((cpp_path,hashlib.sha256(cpp).hexdigest()),),
+            provider_current, receipt['inputs'], _EDITED_CELL_SEAL, provider_type)
     # A shared provider can serve several selected consumers. Hold each loaded
-    # compiler/prepared/link observation, not only the first caller's copy.
-    witness = cells[name]
+    # compiler/prepared/link observation through publication.
+    edited_require(witness.cell_type == consumer_type and witness.size == size, 'resident cell types differ: ' + name)
     observations = list(witness.observations)
     for image in (compiler, obj['raw'], obj['linked']):
         if not any(held is image for held, _digest, _surface in observations):
             observations.append((image, hashlib.sha256(image.data).hexdigest(),
                                  pp._static_parsed_surface(image)))
-    consumer_holds = witness.consumer_holds
-    if consumer_hold is not None and not any(member is obj for member, _held in consumer_holds):
-        consumer_holds += ((obj, consumer_hold),)
-    cells[name] = replace(witness, observations=tuple(observations), consumer_holds=consumer_holds,
-                          inputs=tuple(dict(witness.inputs + ((cpp_path, hashlib.sha256(cpp).hexdigest()),)).items()))
-    return cells[name].current()
-
-
-def shlex_command(flags):
-    import shlex
-    return shlex.join(['tools/ido/cc',*flags])
+    consumed = replace(witness, observations=tuple(observations),
+                       consumer_holds=witness.consumer_holds + ((obj, consumer_hold),),
+                       inputs=tuple(dict(witness.inputs + ((cpp_path, hashlib.sha256(cpp).hexdigest()),)).items()))
+    result = consumed.current()
+    cells[name] = consumed
+    return result
 
 
 def edited_declarations(exports, selected):
@@ -4680,6 +4871,9 @@ def edited_caller(obj, section, offset):
     return matches[0].name
 
 def edited_module_records(number, objects, selected, exports, provider):
+    import proof_provenance as pp
+    from edited_overlay_providers import resolve_import
+
     owners = edited_declarations(exports, selected)
     obj, declaration = objects[number], selected[number]
     bases = obj['bases']
@@ -4742,15 +4936,9 @@ def edited_module_records(number, objects, selected, exports, provider):
                     base = ('ov', owner, objects[owner]['bases'][target[0]] + target[1])
                 else:
                     try:
-                        candidates = [s for s in provider['elf'].symbols if s.name == symbol.name
-                            and s.bind == STB_GLOBAL and s.shndx != SHN_UNDEF]
-                        if rel.type != R_MIPS_26 and len(candidates) == 1 and candidates[0].type == STT_OBJECT:
-                            base, target = edited_resident_cell(provider, symbol.name, member, section, rel, addend)
-                        else:
-                            base, target = edited_resident_function(provider, symbol.name)
-                    except PackError as error:
+                        base, target, kind, offset = resolve_import(provider, symbol, member, section, rel, addend)
+                    except (PackError, pp.MetadataProofError) as error:
                         raise PackError(label + ': ' + str(error)) from error
-                    kind, offset = edited_object_operand(target, addend)
             elif symbol.type == STT_SECTION:
                 kind, offset, typ, size = edited_section_operand(member, rel, addend, section, rels)
                 offset += origin.get(kind, 0)
@@ -4759,7 +4947,6 @@ def edited_module_records(number, objects, selected, exports, provider):
             else:
                 target = edited_symbol_target(member, symbol)
                 if addend == 0x80000000 and 'integer_word' in obj:
-                    import proof_provenance as pp
                     witness = obj['integer_word']
                     edited_require(isinstance(witness, pp.IntegerWordWitness), 'untrusted integer-word witness')
                     edited_require(section == '.text', 'integer-word encoding requires text HI/LO')
@@ -4834,7 +5021,7 @@ def main(argv=None):
     sub.add_parser("emit-metadata", help="emit exact table bins and a hashed hybrid borrowing manifest")
     p = sub.add_parser("compare", help="classify every difference from the shipped tables")
     g = p.add_mutually_exclusive_group()
-    g.add_argument("--check", action="store_true", help="fail on residuals the manifest does not list")
+    g.add_argument("--check", action="store_true", help="require the current residual ledger to match")
     g.add_argument("--write-residuals", action="store_true", help="rewrite the residual manifest")
     p.add_argument("--verbose", "-v", action="store_true")
     p.add_argument("--json", help="also write the would-be manifest to this path")

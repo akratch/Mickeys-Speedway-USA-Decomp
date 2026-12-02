@@ -77,14 +77,17 @@ with idiomatic C, `gmake verify`, then delete the row + the in-source comment.
 
 ## Additional bounded reconciliation
 
-The table above retains all **51 required entries**. A committed-source check at
-`3272f4ebb` also revisited the named findings in the historical
-[naturalness ledger](NATURALNESS_LEDGER.md). It identified **44 additional
-source-review candidates**, grouped below. This is a bounded reconciliation,
-not an exhaustive current census and not a claim that 95 functions are fake.
-No entry was removed and no source form was proved naturally resolved by this
-check. The additional findings remain work; absence from the original table
-never waives source-quality acceptance.
+The main table lists 52 functions. A review at `3272f4ebb` revisited the
+named findings in the [naturalness ledger](NATURALNESS_LEDGER.md). The tables
+below track its 44 additional source-review candidates. That review had a
+fixed list of names. Audit the surrounding source for other occurrences as
+each form is resolved.
+
+### Transient allocation failure
+
+| Function | Current TU | Evidence still needed |
+|---|---|---|
+| `overlay1UpdateAimedTransient` | `src/overlays/o001/overlay_001_tail.c` | The retail null-spawn branch reloads a stack slot written only on success. Mode 13 then uses that value as a pointer. Establish which callers can fail allocation in that mode before changing the failure behavior. Reconcile the two aliases for the active-state pointer while preserving its reloads across calls. |
 
 ### Further unresolved inert-aid findings
 
@@ -174,7 +177,8 @@ an ABI to preserve output.
 The historical A-name set has 75 functions: 23 overlap the original table,
 21 have their previously identified A construct resolved, and 31 still have
 that construct outside the table. The two residual forms and eleven B-family
-functions above are separate; this gives a 95-name bounded review union.
+functions above are separate. The main and additional tables together list
+96 distinct functions for source review.
 Historical site totals and the wider B/C findings have not been regenerated.
 
 The current Action owner now shares its actual test/update/mask type with

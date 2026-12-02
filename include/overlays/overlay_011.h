@@ -40,45 +40,17 @@ typedef struct Overlay11Object {
     Overlay11ObjectSub *sub64;
 } Overlay11Object;
 
-/* The resident menu resource table at D_8007C0B8. */
-typedef struct Overlay11Resources {
-    u8 pad000[0x50];
-    void *resource50;
-    u8 pad054[0x4];
-    void *resource58;
-    void *resource5C;
-    u8 pad060[0x34];
-    void *resource94;
-    void *resource98;
-    u8 pad09C[0xF4];
-    s32 value190;
-    char *format194;
-    void *resource198;
-    void *resource19C;
-    void *resource1A0;
-    void *resource1A4;
-    void *resource1A8;
-    void *resource1AC;
-    u8 pad1B0[0x14];
-    void *resource1C4;
-    u8 pad1C8[0xBC];
-    void *resource284;
-    u8 pad288[0x48];
-    void *resource2D0;
-} Overlay11Resources;
-
 /* Overlay-local storage, named by the relocation records' section and
  * addend. The pad index (bss +0x1C4) and the option action (data +0x1C4)
  * are different objects. Other unambiguous readers retain their existing names
  * for these words. */
-extern s32 gOverlay11Timer, gOverlay11Counter;
-extern s16 gOverlay11Selection;
-extern s32 gOverlay11Initialized;
-extern s16 gOverlay11GridPhases[13][17];
-extern u8 gOverlay11GridTriangles[];
-extern f32 gOverlay11Fade;
-extern s16 gOverlay11OptionHighlight;
-extern s16 gOverlay11HighlightStep;
+typedef struct Overlay11TriangleUV { s16 u, v; } Overlay11TriangleUV;
+typedef struct Overlay11BackgroundTriangle {
+    u8 flags, firstIndex, secondIndex, thirdIndex;
+    Overlay11TriangleUV coordinates[3];
+} Overlay11BackgroundTriangle;
+
+extern Overlay11BackgroundTriangle gOverlay11StorageTriangles_o011Reloc[2][12];
 /* Distinct real DATA/BSS owners keep separate consumer identities. Their
  * per-input aliases preserve the module-local displacement representation. */
 extern s32 gOverlay11StorageDataMode_o011Reloc;
@@ -86,52 +58,25 @@ extern s32 gOverlay11StorageAction_o011Reloc;
 extern s32 gOverlay11StorageOptionIndex_o011Reloc;
 extern s32 gOverlay11StorageHandleMode_o011Reloc;
 extern s32 gOverlay11StoragePadIndex_o011Reloc;
-extern s32 gOverlay11OptionAction;
-extern s32 gOverlay11InputDelay;
-extern s32 gOverlay11OptionDone;
-extern void *gOverlay11OptionHandles[6];
-extern void *gOverlay11Handles[4];
-extern void *gOverlay11Created[6];
-extern void *gOverlay11Created0;
-extern void *gOverlay11Created1;
-extern void *gOverlay11Created2;
-extern s32 gOverlay11ModeStart;
-extern s32 gOverlay11Flag;
-extern void *gOverlay11Handle2;
-extern void *gOverlay11Handle3;
-extern s32 gOverlay11GroupsActive;
-extern void *gOverlay11GroupHandles[];
-extern void *gOverlay11GroupEnd3[];
-extern void *gOverlay11GroupEnd4[];
-extern void *gOverlay11GroupEnd6[];
-extern u8 gOverlay11GameStateFlagReloc;
-extern s32 gOverlay11NextModeReloc;
+extern s32 gOverlay11StorageGroupsActive_o011Reloc;
+extern s32 gOverlay11StorageDone_o011Reloc;
+extern f32 gOverlay11StorageFade_o011Reloc;
+extern s16 gOverlay11StorageHighlight_o011Reloc;
+extern s16 gOverlay11StorageHighlightStep_o011Reloc;
+extern s32 gOverlay11StorageInputDelay_o011Reloc;
+extern void *gOverlay11StorageBaseHandles_o011Reloc[4];
+extern void *gOverlay11StorageOptionHandles_o011Reloc[6];
+extern s16 gOverlay11StoragePhases_o011Reloc[13][17];
 extern s8 D_0[];
-extern s8 D_0_reload_success[];
-extern s8 D_0_reload_failure[];
-extern s8 D_INPUT[];
-extern s8 D_menuBase[];
-extern s8 D_menuCounterBase[];
-extern s8 D_menuInputBase[];
-extern s16 D_1B8;
-extern void *D_1CC[];
-extern s32 D_204;
-extern s16 D_table[][4];
-extern s32 D_paramA;
-extern s32 D_paramB;
-extern s32 D_paramC;
-extern s32 D_paramD;
-extern s32 D_lastMode;
-
-#define OVERLAY11_SELECTION (*(s16 *)(D_menuBase + 0x1B8))
-#define OVERLAY11_ARGUMENT (*(s32 *)(D_INPUT + 0x1C4))
-#define OVERLAY11_COUNTER (*(s32 *)(D_menuCounterBase + 0x204))
-/* The menu input word in initialized data, distinct from the argument word
-   OVERLAY11_ARGUMENT reads at the same offset past the BSS base. */
-#define OVERLAY11_MENU_INPUT (*(s32 *)(D_menuInputBase + 0x1C4))
 
 /* Resident objects, reached through runtime relocation records. */
-extern Overlay11Resources *D_8007C0B8;
+extern s32 D_8007BF48;
+extern s32 D_8007BF4C;
+extern s32 D_8007BF50;
+extern s32 D_8007BF54;
+extern u8 D_8007BF74;
+extern s16 D_8007C0C0[4][4];
+extern s32 D_800D3048;
 extern Overlay11Gfx *D_800D3140;
 extern Mtx *D_800D3144;
 extern Overlay11Vertex *D_800D3148;

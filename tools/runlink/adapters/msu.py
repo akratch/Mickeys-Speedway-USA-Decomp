@@ -230,7 +230,9 @@ def _generate_world(cfg, rom, shipped, rp, world, ort):
     for ov in sorted(world.amods):
         sm = shipped.module(ov)
         expected = compare.shipped_identities(sm, shipped, cfg)
-        rodata = world.shipped.rodata_base(ov)
+        rodata = rp.proved_rodata_base(world, ov)
+        if rodata is None:
+            rodata = world.shipped.rodata_base(ov)
         refs, extra = refs_for_module(rp, world, resolver, ov, relocs[ov], expected, rodata)
         hdr = header_for(world, resolver, ov, sm)
         gm = rules.build_module(ov, refs, hdr, world.module_image_prefix(ov), rodata, extra)

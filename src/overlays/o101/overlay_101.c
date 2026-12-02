@@ -6,10 +6,12 @@
  * bound these storage families. The entry allocator/dispatcher scans 40.
  * Tier D: 16 root/order/node slots and 32 text slots are bounded storage
  * views, not recovered original declarations; constructors select 0..11.
+ * Order entries point into the root allocation. Roots link to child nodes.
+ * Construction and release share the same 20-byte node type.
  * Only ordinary compiler section alignment follows the final entry. */
 O101View_D_0 D_0;
 O101Elem_gOverlay101Order gOverlay101Order[16];
-O101Elem_gOverlay101Resources20 gOverlay101Resources20[16];
+Node20 gOverlay101Resources20[16];
 O101Elem_D_340 D_340[16];
 O101Elem_D_540 D_540[32];
 s32 gOverlay101GlobalX;
@@ -19,7 +21,7 @@ O101Elem_gOverlay101Entries gOverlay101Entries[40];
 typedef char O101RootSlotSize[(sizeof(O101Elem_D_0) == 28) ? 1 : -1];
 typedef char O101RootStorageSize[(sizeof(O101View_D_0) == 448) ? 1 : -1];
 typedef char O101OrderSlotSize[(sizeof(O101Elem_gOverlay101Order) == 4) ? 1 : -1];
-typedef char O101Node20Size[(sizeof(O101Elem_gOverlay101Resources20) == 20) ? 1 : -1];
+typedef char O101Node20Size[(sizeof(Node20) == 20) ? 1 : -1];
 typedef char O101Node32Size[(sizeof(O101Elem_D_340) == 32) ? 1 : -1];
 typedef char O101TextNodeSize[(sizeof(O101Elem_D_540) == 24) ? 1 : -1];
 typedef char O101AnimationEntrySize[(sizeof(O101Elem_gOverlay101Entries) == 48) ? 1 : -1];
@@ -31,15 +33,15 @@ void overlay101Initialize(void) {
         return;
     }
 
-    overlay101SetScaleReloc(0.5f, 0);
-    if (gOverlay101CurrentConfig == -1) {
+    amTuneSetFade(0.5f, 0);
+    if (D_8007BF48 == -1) {
         mainTitlePageInit(1);
     } else {
-        mainChangeLevel(gOverlay101CurrentConfig, 0, 0,
-                                 gOverlay101ConfigValue, 1, 0);
-        mainSetMode(gOverlay101CurrentResource);
+        mainChangeLevel(D_8007BF48, 0, 0,
+                                 D_8007BF50, 1, 0);
+        mainSetMode(D_8007BF54);
     }
-    gOverlay101Ready = 0;
+    D_8007BF58 = 0;
     func_80001608();
 }
 
@@ -50,13 +52,13 @@ void *overlay101AllocateEntry(void) {
     s32 count;
     register s32 remaining;
 
-    count = gOverlay101EntryCount;
+    count = o101ActiveEntryCount;
     entry = &gOverlay101Entries[0];
     remaining = 0x27;
-    if (gOverlay101EntryCount < 0x28) {
+    if (o101ActiveEntryCount < 0x28) {
         do {
             if (entry->m0.type == 0) {
-                gOverlay101EntryCount = count + 1;
+                o101ActiveEntryCount = count + 1;
                 return entry;
             }
             entry++;
@@ -101,7 +103,7 @@ void overlay101UpdateEntry(Overlay101TimedEntry *entry, s32 step) {
         entry->type = 0;
         x = entry->endX;
         y = entry->endY;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         x = entry->startX +
             ((entry->endX - entry->startX) * elapsed) / entry->duration;
@@ -156,7 +158,7 @@ void overlay101UpdateEntry12(Overlay101TimedEntry12 *entry, s32 step) {
         entry->type = 0;
         x = entry->endX;
         y = entry->endY;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         x = entry->startX +
             ((entry->endX - entry->startX) * elapsed) / entry->duration;
@@ -237,7 +239,7 @@ void overlay101PromoteSlot(s32 index) {
     i = 1;
     previous = gOverlay101Order[0].m0;
     gOverlay101Order[0].m0 = target;
-    count = o101OrderCounter_o101Reloc;
+    count = o101OrderCounter;
     while (i < count && previous != target) {
             current = gOverlay101Order[i].m0;
             gOverlay101Order[i].m0 = previous;
@@ -255,7 +257,7 @@ void overlay101UpdateByte17(Overlay101ByteEntry17_UpdateByte17 *entry, s32 step)
     if (elapsed >= entry->duration) {
         entry->type = 0;
         value = entry->end;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         value = entry->start +
             ((entry->end - entry->start) * elapsed) / entry->duration;
@@ -298,7 +300,7 @@ void overlay101UpdateByte16(Overlay101ByteEntry16_UpdateByte16 *entry, s32 step)
     if (elapsed >= entry->duration) {
         entry->type = 0;
         value = entry->end;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         value = entry->start +
             ((entry->end - entry->start) * elapsed) / entry->duration;
@@ -343,7 +345,7 @@ void overlay101UpdateEntry8(Overlay101TimedEntry8 *entry, s32 step) {
         entry->type = 0;
         x = entry->endX;
         y = entry->endY;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         x = entry->startX +
             ((entry->endX - entry->startX) * elapsed) / entry->duration;
@@ -379,7 +381,7 @@ void overlay101ScheduleLinkedPair(s32 index, s32 key, s32 x, s32 y,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateEntry8(entry, submitValue);
                 }
             }
         } else {
@@ -401,7 +403,7 @@ void overlay101UpdateEntry8B(Overlay101TimedEntry8 *entry, s32 step) {
         entry->type = 0;
         x = entry->endX;
         y = entry->endY;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         x = entry->startX +
             ((entry->endX - entry->startX) * elapsed) / entry->duration;
@@ -437,7 +439,7 @@ void overlay101ScheduleLinkedPair2(s32 index, s32 key, s32 x, s32 y,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateEntry8B(entry, submitValue);
                 }
             }
         } else {
@@ -456,7 +458,7 @@ void overlay101UpdateFloat12(Overlay101FloatEntry *entry, s32 step) {
     if (elapsed >= entry->duration) {
         entry->type = 0;
         value = entry->end;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         value = entry->start +
                 ((entry->end - entry->start) * (f32)elapsed) /
@@ -488,7 +490,7 @@ void overlay101ScheduleLinkedFloat(s32 index, s32 key, f32 value, f32 seconds,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateFloat12(entry, submitValue);
                 }
             }
         } else {
@@ -507,7 +509,7 @@ void overlay101UpdateDelta16(Overlay101DeltaEntry *entry, s32 step) {
     if (elapsed >= entry->duration) {
         entry->type = 0;
         value += entry->delta;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         value += (entry->delta * elapsed) / entry->duration;
     }
@@ -537,7 +539,7 @@ void overlay101ScheduleLinkedScaled(s32 index, s32 key, f32 value, f32 seconds,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateDelta16(entry, submitValue);
                 }
             }
         } else {
@@ -555,7 +557,7 @@ void overlay101UpdateByte18(Overlay101Byte18Entry *entry, s32 step) {
     if (elapsed >= entry->duration) {
         entry->type = 0;
         value = entry->end;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         value = entry->start +
                 ((entry->end - entry->start) * (f32)elapsed) /
@@ -587,7 +589,7 @@ void overlay101ScheduleLinkedByte(s32 index, s32 key, s32 value, f32 seconds,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateByte18(entry, submitValue);
                 }
             }
         } else {
@@ -608,7 +610,7 @@ void overlay101UpdateEntry8C(Overlay101TimedEntry8 *entry, s32 step) {
         entry->type = 0;
         x = entry->endX;
         y = entry->endY;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         x = entry->startX +
             ((entry->endX - entry->startX) * elapsed) / entry->duration;
@@ -644,7 +646,7 @@ void overlay101ScheduleLinkedPair3(s32 index, s32 key, s32 x, s32 y,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateEntry8C(entry, submitValue);
                 }
             }
         } else {
@@ -669,7 +671,7 @@ void overlay101UpdateColor(Overlay101ColorEntry *entry, s32 step) {
         green = entry->endGreen;
         blue = entry->endBlue;
         alpha = entry->endAlpha;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
     } else {
         red = entry->startRed +
             ((entry->endRed - entry->startRed) * elapsed) / entry->duration;
@@ -716,7 +718,7 @@ void overlay101ScheduleLinkedColor(s32 index, s32 key, s32 red, s32 green,
                 entry->elapsed = 0;
                 entry->duration = duration;
                 if (submitValue > 0) {
-                    overlay101SubmitLinkedPairReloc(entry, submitValue);
+                    overlay101UpdateColor(entry, submitValue);
                 }
             }
         } else {
@@ -747,11 +749,11 @@ void overlay101UpdateFrames(Overlay101FrameEntry *entry, s32 step) {
             if (output->frame >= output->frameCount) {
                 output->frame = output->frameCount;
                 entry->type = 0;
-                gOverlay101EntryCount--;
+                o101ActiveEntryCount--;
             }
         } else {
             entry->type = 0;
-            gOverlay101EntryCount--;
+            o101ActiveEntryCount--;
         }
     }
 }
@@ -793,7 +795,7 @@ void overlay101UpdateGlobalPair(Overlay101GlobalPairEntry_UpdateGlobalPair *entr
         gOverlay101GlobalX = entry->endX;
         gOverlay101GlobalY = entry->endY;
         entry->type = 0;
-        gOverlay101EntryCount--;
+        o101ActiveEntryCount--;
         return;
     }
     gOverlay101GlobalX = entry->startX +
@@ -834,7 +836,7 @@ void overlay101DispatchActive(s32 value) {
     O101Elem_gOverlay101Entries *entry;
     s32 remaining;
 
-    if (gOverlay101EntryCount > 0) {
+    if (o101ActiveEntryCount > 0) {
         entry = &gOverlay101Entries[0];
         remaining = 39;
         do {
@@ -888,16 +890,12 @@ void overlay101DispatchActive(s32 value) {
     }
 }
 
-void overlay101Reset(void *value) {
-    gOverlay101Value220 = value;
-    gOverlay101Value224 = 0;
-    gOverlay101Value228 = 0;
+void overlay101Reset(Overlay101Event *events) {
+    o101Events = events;
+    o101EventIndex = 0;
+    o101EventClock = 0;
 }
 
-#define gOverlay101Events D_220
-#define gOverlay101EventIndex D_224
-#define gOverlay101EventClock D_228
-#define gOverlay101PresentationDone D_218
 
 /* Pinned DKR v77/v80 and JFG scans classify overlay 101 as no donor. */
 void overlay101DispatchEvents(s32 step) {
@@ -908,19 +906,19 @@ void overlay101DispatchEvents(s32 step) {
     s32 finished;
     s32 packed;
 
-    events = gOverlay101Events;
+    events = o101Events;
     if (events == 0) {
         return;
     }
-    if ((s16)events[gOverlay101EventIndex].type == 0) {
+    if ((s16)events[o101EventIndex].type == 0) {
         return;
     }
-    gOverlay101EventClock += step;
+    o101EventClock += step;
     finished = 0;
     do {
-        event = &gOverlay101Events[gOverlay101EventIndex];
+        event = &o101Events[o101EventIndex];
         delay = (s32)(event->time * 60.0f);
-        remaining = gOverlay101EventClock - delay;
+        remaining = o101EventClock - delay;
         if (remaining >= 0) {
             switch ((u16)event->type) {
                 case 0:
@@ -991,22 +989,22 @@ void overlay101DispatchEvents(s32 step) {
                     break;
                 case 17:
                     overlay101Initialize();
-                    gOverlay101PresentationDone = 1;
+                    o101PresentationDone = 1;
                     break;
                 case 18:
                     D_8007BF60 = 1;
                     break;
             }
-            gOverlay101EventIndex++;
+            o101EventIndex++;
         } else {
             finished = 1;
         }
     } while (finished == 0);
 }
-#undef gOverlay101Events
-#undef gOverlay101EventIndex
-#undef gOverlay101EventClock
-#undef gOverlay101PresentationDone
+#undef o101Events
+#undef o101EventIndex
+#undef o101EventClock
+#undef o101PresentationDone
 
 /* DKR and JFG use the same G_SETSCISSOR macro semantics, but neither pinned
  * object set contains this clipping helper as an exact donor. */
@@ -1143,7 +1141,7 @@ void overlay101DrawElement(Gfx **displayList, Overlay101BoundsNode_DrawElement *
                 savedPixel = pixels + element->index;
                 saved0 = savedPixel[0];
                 saved1 = savedPixel[1];
-                if (gOverlay101RenderFlags & 8) {
+                if (o101PresentationTicks & 8) {
                     savedPixel[0] = 0x24;
                     savedPixel[1] = 0;
                 } else {
@@ -1276,7 +1274,7 @@ void func_overlay_101_F0002510_18DDD30(Gfx **dList, Overlay101ClipNode *node,
     drawWidth *= 4;
     sourceX <<= 5;
     sourceY = (sourceY & originY) << 5;
-    gSPDisplayList(gfx++, D_230);
+    gSPDisplayList(gfx++, o101ClockTextureState);
     gDPSetPrimColor(gfx++, 0, 0, node->intensity, node->intensity, node->intensity, node->alpha);
     while (drawHeight > 0) {
         gDPLoadTextureBlockS(gfx++, source, G_IM_FMT_RGBA, G_IM_SIZ_16b, texture->width, rows, 0,
@@ -1669,7 +1667,7 @@ void overlay101DrawPanel(Overlay101Gfx **displayList, Overlay101Panel *panel) {
             overlay101SetScissor(displayList, 0, 0, 1000, 1000);
         }
     } else if (panel->mode == 0) {
-        func_8002F618(displayList, D_1F4, panel->currentX,
+        func_8002F618(displayList, o101Panel, panel->currentX,
                                         panel->currentY, 255, 255, 255,
                                         panel->alpha);
     }
@@ -1742,7 +1740,7 @@ void overlay101DrawClock(Overlay101Gfx **displayList, Mtx **matrices, Overlay101
   func_80022A44(0.1f);
   camStandardOrtho(displayList, matrices);
   func_80022A44(1.0f);
-  timeValue = D_338;
+  timeValue = o101ClockTicks;
   major = ((f32) timeValue) / 216000.0f;
   majorWhole = (s32) major;
   remainder = timeValue - (majorWhole * 216000);
@@ -1751,13 +1749,13 @@ void overlay101DrawClock(Overlay101Gfx **displayList, Mtx **matrices, Overlay101
   spent = ((u32) (majorWhole * 216000)) + ((u32) (3600 * middleWhole));
   phaseSpill.minor.write = ((f32) (timeValue - ((s32) spent))) / 60.0f;
   vertex = *vertexCursor;
-  texDPTextureX(displayList, D_33C, 4, 0);
+  texDPTextureX(displayList, o101ClockTexture, 4, 0);
   O101_PRIM((*displayList)++, 0xFFFFFFA0);
   O101_VERTICES((*displayList)++, (void *) (((u32) vertex) + 0x80000000U));
   O101_DRAW((*displayList)++, D_800002D8);
   O101_SYNC((*displayList)++);
   O101_PRIM((*displayList)++, 0xFFFFFFFF);
-  source = D_278;
+  source = o101ClockPoints;
   item = 2; do /* same line: see above */
   {
     if (item == 2)
@@ -1858,9 +1856,9 @@ void overlay101UpdateChains(s32 step) {
     Overlay101UpdateChain *chain;
     Overlay101UpdateNode *node;
 
-    gOverlay101Time214 += step;
-    gOverlay101Time338 += step;
-    count = o101OrderCounter_o101Reloc;
+    o101PresentationTicks += step;
+    o101ClockTicks += step;
+    count = o101OrderCounter;
     if (count--) {
         order = &gOverlay101Order[count];
         do {
@@ -1900,7 +1898,7 @@ void overlay101DrawSlots(Gfx **context, Mtx **matrices, s32 y) {
     s32 first;
     O101Elem_gOverlay101Order *slot;
 
-    count = o101OrderCounter_o101Reloc;
+    count = o101OrderCounter;
     first = 1;
     if (count--) {
         slot = &gOverlay101Order[count];
@@ -1916,12 +1914,7 @@ void overlay101DrawSlots(Gfx **context, Mtx **matrices, s32 y) {
 }
 
 /* ---- func_overlay_101_F0003A58_18DF278 (+0x3A58) ---- */
-#define D_1C D_1C.m0
-#define D_38 D_38.m0
-#define D_54 D_54.m0
-#define D_8C D_8C.m0
-#define D_A8 D_A8.m0
-#define D_INPUT D_INPUT.m0
+
 
 /* Tier A: stock IDO with this TU's R4300 multiply-scheduler flag reproduces
  * the owned text. Array expressions preserve the builder family's shared
@@ -1931,7 +1924,7 @@ void func_overlay_101_F0003A58_18DF278(void) {
     s32 length;
     void *handle;
 
-#define INIT_GROUP(group, px, pwidth, py, pheight, value0, value1, input, owner) \
+#define INIT_GROUP(group, px, pwidth, py, pheight, value0, value1, labelIndex) \
     D_0.el[1 + group].m15.mode = 0; \
     D_0.el[1 + group].m15.x = (px); \
     D_0.el[1 + group].m15.width = (pwidth); \
@@ -1943,9 +1936,9 @@ void func_overlay_101_F0003A58_18DF278(void) {
     D_0.el[1 + group].m15.color17 = 0xFF; \
     D_0.el[1 + group].m15.childType = 0; \
     D_0.el[1 + group].m15.child = 0; \
-    D_0.el[1 + group].m15.data18 = D_INPUT.input; \
-    gOverlay101Order[o101OrderCounter_o101Reloc].m2 = &(owner); \
-    o101OrderCounter_o101Reloc = o101OrderCounter_o101Reloc + 1
+    D_0.el[1 + group].m15.data18 = o101LabelPointers[(labelIndex)]; \
+    gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1 + (group)]; \
+    o101OrderCounter = o101OrderCounter + 1
 
 #define ADD_NODE32(group, nodeX, nodeY, nodeScale, nodeValue, nodeColor, imageId) \
     D_340[o101Node32Counter_o101Reloc].m0.x = (nodeX); \
@@ -1965,41 +1958,41 @@ void func_overlay_101_F0003A58_18DF278(void) {
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
 #define ADD_NODE20(group, nodeX, nodeY, imageId) \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m0.x = (nodeX); \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m0.y = (nodeY); \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m0.scale = 1.0f; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = (nodeX); \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].y = (nodeY); \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; \
     handle = func_80036DD0(imageId); \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m0.previousType = D_0.el[1 + group].m15.childType; \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m0.previous = D_0.el[1 + group].m15.child; \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m0.handle = handle; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.el[1 + group].m15.childType; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.el[1 + group].m15.child; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = handle; \
     D_0.el[1 + group].m15.childType = 1; \
-    D_0.el[1 + group].m15.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc].m0; \
+    D_0.el[1 + group].m15.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; \
     o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1
 
-#define ADD_TEXT(group, input, textX, textY, c0, c1, c2, c3) \
-    D_540[D_1D0].m0.x = (textX); \
-    D_540[D_1D0].m0.y = (textY); \
-    length = overlay101ByteLength(D_INPUT.input); \
-    D_540[D_1D0].m0.length = (u8)length; \
-    D_540[D_1D0].m0.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m0.mode = 2; \
-    D_540[D_1D0].m0.color0 = (c0); \
-    D_540[D_1D0].m0.color1 = (c1); \
-    D_540[D_1D0].m0.color2 = (c2); \
-    D_540[D_1D0].m0.color3 = (c3); \
-    D_540[D_1D0].m0.kind = 4; \
-    D_540[D_1D0].m0.text = D_INPUT.input; \
-    D_540[D_1D0].m0.previousType = D_0.el[1 + group].m15.childType; \
-    D_540[D_1D0].m0.previous = D_0.el[1 + group].m15.child; \
+#define ADD_TEXT(group, labelIndex, textX, textY, c0, c1, c2, c3) \
+    D_540[o101TextNodeCount].m0.x = (textX); \
+    D_540[o101TextNodeCount].m0.y = (textY); \
+    length = overlay101ByteLength(o101LabelPointers[(labelIndex)]); \
+    D_540[o101TextNodeCount].m0.length = (u8)length; \
+    D_540[o101TextNodeCount].m0.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m0.mode = 2; \
+    D_540[o101TextNodeCount].m0.color0 = (c0); \
+    D_540[o101TextNodeCount].m0.color1 = (c1); \
+    D_540[o101TextNodeCount].m0.color2 = (c2); \
+    D_540[o101TextNodeCount].m0.color3 = (c3); \
+    D_540[o101TextNodeCount].m0.kind = 4; \
+    D_540[o101TextNodeCount].m0.text = o101LabelPointers[(labelIndex)]; \
+    D_540[o101TextNodeCount].m0.previousType = D_0.el[1 + group].m15.childType; \
+    D_540[o101TextNodeCount].m0.previous = D_0.el[1 + group].m15.child; \
     D_0.el[1 + group].m15.childType = 3; \
-    D_0.el[1 + group].m15.child = &D_540[D_1D0].m0; \
-    D_1D0 = D_1D0 + 1
+    D_0.el[1 + group].m15.child = &D_540[o101TextNodeCount].m0; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
 #define INIT_GROUP0() \
     D_0.el[1 + 0].m15.mode = 4; \
     D_0.el[1 + 0].m15.value12 = 0x140; \
     D_0.el[1 + 0].m15.value14 = 0xF0; \
-    D_0.el[1 + 0].m15.data18 = &D_C64; \
+    D_0.el[1 + 0].m15.data18 = o101WindowLabel00; \
     D_0.el[1 + 0].m15.color16 = 0xFF; \
     D_0.el[1 + 0].m15.color17 = 0xFF; \
     D_0.el[1 + 0].m15.x = 0; \
@@ -2008,58 +2001,58 @@ void func_overlay_101_F0003A58_18DF278(void) {
     D_0.el[1 + 0].m15.height = 0; \
     D_0.el[1 + 0].m15.childType = 0; \
     D_0.el[1 + 0].m15.child = 0; \
-    gOverlay101Order[o101OrderCounter_o101Reloc].m2 = &D_1C; \
-    o101OrderCounter_o101Reloc = o101OrderCounter_o101Reloc + 1
+    gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; \
+    o101OrderCounter = o101OrderCounter + 1
 
     INIT_GROUP0();
     ADD_NODE32(0, 242, 334, 1.0f, 0, 0xFF, 145);
 
-    INIT_GROUP(1, 32, 24, 48, 36, 224, 168, data0, D_38);
-    ADD_TEXT(1, text4, 112, 144, 255, 255, 255, 255);
-    ADD_TEXT(1, text8, 112, 154, 255, 255, 255, 255);
+    INIT_GROUP(1, 32, 24, 48, 36, 224, 168, 0);
+    ADD_TEXT(1, 1, 112, 144, 255, 255, 255, 255);
+    ADD_TEXT(1, 2, 112, 154, 255, 255, 255, 255);
     ADD_NODE20(1, -100, 14, 4);
 
-    INIT_GROUP(2, 32, 104, 80, 57, 160, 126, dataC, D_54);
-    ADD_TEXT(2, text10, 80, 112, 255, 255, 255, 255);
+    INIT_GROUP(2, 32, 104, 80, 57, 160, 126, 3);
+    ADD_TEXT(2, 4, 80, 112, 255, 255, 255, 255);
     ADD_NODE20(2, 32, 14, 11);
 
-    INIT_GROUP(3, 32, 64, 58, 24, 204, 192, data14, D_0.el[4].m15);
+    INIT_GROUP(3, 32, 64, 58, 24, 204, 192, 5);
     ADD_NODE20(3, 6, 14, 6);
 
-    INIT_GROUP(4, 40, -132, 40, -132, 240, 132, data18, D_8C);
-    ADD_TEXT(4, text1C, 120, 96, 255, 255, 255, 255);
-    ADD_TEXT(4, text20, 120, 106, 255, 255, 255, 255);
-    ADD_TEXT(4, text24, 120, 116, 255, 255, 255, 255);
+    INIT_GROUP(4, 40, -132, 40, -132, 240, 132, 6);
+    ADD_TEXT(4, 7, 120, 96, 255, 255, 255, 255);
+    ADD_TEXT(4, 8, 120, 106, 255, 255, 255, 255);
+    ADD_TEXT(4, 9, 120, 116, 255, 255, 255, 255);
     ADD_NODE20(4, 80, 14, 14);
 
-    INIT_GROUP(5, -64, -12, 64, 16, 96, 104, data28, D_A8);
-    ADD_TEXT(5, text2C, 48, 90, 255, 192, 192, 255);
+    INIT_GROUP(5, -64, -12, 64, 16, 96, 104, 10);
+    ADD_TEXT(5, 11, 48, 90, 255, 192, 192, 255);
     ADD_NODE20(5, 8, 13, 3);
 
-    INIT_GROUP(6, 320, -12, 160, 16, 96, 104, data30, D_C4);
-    ADD_TEXT(6, text34, 48, 90, 192, 192, 255, 255);
+    INIT_GROUP(6, 320, -12, 160, 16, 96, 104, 12);
+    ADD_TEXT(6, 13, 48, 90, 192, 192, 255, 255);
     ADD_NODE20(6, 8, 13, 5);
 
-    INIT_GROUP(7, 320, 240, 160, 120, 96, 104, data38, D_E0);
-    ADD_TEXT(7, text3C, 48, 90, 255, 192, 192, 255);
+    INIT_GROUP(7, 320, 240, 160, 120, 96, 104, 14);
+    ADD_TEXT(7, 15, 48, 90, 255, 192, 192, 255);
     ADD_NODE20(7, 8, 13, 18);
 
-    INIT_GROUP(8, -64, 240, 64, 120, 96, 104, data40, D_FC);
-    ADD_TEXT(8, text44, 48, 90, 255, 255, 192, 255);
+    INIT_GROUP(8, -64, 240, 64, 120, 96, 104, 16);
+    ADD_TEXT(8, 17, 48, 90, 255, 255, 192, 255);
     ADD_NODE20(8, 8, 13, 8);
 
-    INIT_GROUP(9, 76, -162, 76, -162, 172, 162, data48, D_118);
-    ADD_TEXT(9, text4C, 86, 138, 192, 255, 192, 255);
-    ADD_TEXT(9, text50, 86, 148, 192, 255, 192, 255);
+    INIT_GROUP(9, 76, -162, 76, -162, 172, 162, 18);
+    ADD_TEXT(9, 19, 86, 138, 192, 255, 192, 255);
+    ADD_TEXT(9, 20, 86, 148, 192, 255, 192, 255);
     ADD_NODE20(9, 6, 14, 10);
 
-    INIT_GROUP(10, 32, 144, 32, 91, 192, 62, data54, D_134);
-    ADD_TEXT(10, text58, 96, 14, 0, 0, 0, 0);
-    ADD_TEXT(10, text5C, 96, 24, 0, 0, 0, 0);
-    ADD_TEXT(10, text60, 96, 34, 0, 0, 0, 0);
-    ADD_TEXT(10, text64, 96, 48, 0, 0, 0, 0);
+    INIT_GROUP(10, 32, 144, 32, 91, 192, 62, 21);
+    ADD_TEXT(10, 22, 96, 14, 0, 0, 0, 0);
+    ADD_TEXT(10, 23, 96, 24, 0, 0, 0, 0);
+    ADD_TEXT(10, 24, 96, 34, 0, 0, 0, 0);
+    ADD_TEXT(10, 25, 96, 48, 0, 0, 0, 0);
 
-    overlay101Reset(D_o101ResetData340);
+    overlay101Reset(o101InitialEvents);
 
 #undef ADD_TEXT
 #undef ADD_NODE20
@@ -2067,19 +2060,10 @@ void func_overlay_101_F0003A58_18DF278(void) {
 #undef INIT_GROUP
 #undef INIT_GROUP0
 }
-#undef D_1C
-#undef D_38
-#undef D_54
-#undef D_8C
-#undef D_A8
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F000512C_18E094C (+0x512C) ---- */
-#define D_0 D_0.m0
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_54 D_54.m1
-#define D_INPUT D_INPUT.m1
+
 
 /* Four source-shape levers took this family from 296/298 masked words to
  * 130/136. None costs an instruction.
@@ -2089,8 +2073,8 @@ void func_overlay_101_F0003A58_18DF278(void) {
  *   in source order, while the ROM emits that group reversed. Folding the group
  *   retires the key, the raw list order supplies the reversal, and the prologue
  *   goes byte-exact. Worth 26 words and 3 of the 25 insertion sites on its own.
- * L100/L115 -- `index` carries the panel-order counter D_1C4 and the text-row
- *   counter D_1D0. That is what puts `index` in the ROM's callee-saved home with
+ * L100/L115 -- `index` carries the panel-order counter o101OrderCounter and the text-row
+ *   counter o101TextNodeCount. That is what puts `index` in the ROM's callee-saved home with
  *   the ROM's save placement; one shared counter gives that home to the node
  *   counter instead and rotates the ugen ring for the rest of the function.
  * L115/L101 -- the two node blocks read their counter global DIRECTLY in the
@@ -2167,57 +2151,49 @@ void func_overlay_101_F000512C_18E094C(void) {
     Node24 *node24;
     Node32 *node32;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_C78; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; D_1C0[D_1C4] = &D_1C; D_1C4 = D_1C4 + 1;
+    D_0.m0.kind = 4; D_0.m0.width2E = 0x140; D_0.m0.height30 = 0xF0; D_0.m0.asset34 = o101WindowLabel01; D_0.m0.color32 = 0xFF; D_0.m0.color33 = 0xFF; D_0.m0.value26 = 0; D_0.m0.value28 = 0; D_0.m0.value2A = 0; D_0.m0.value2C = 0; D_0.m0.chainType = 0; D_0.m0.chain = 0; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m0.chain; D_0.m0.chainType = 2; D_0.m0.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x5A; D_0.height48 = 0x20; D_0.value4A = 0x4C; D_0.value4C = 0x54; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = 0; D_0.data50 = D_INPUT.data68; D_1C0[D_1C4] = &D_38; D_1C4 = D_1C4 + 1;
+    D_0.m0.x42 = 0x20; D_0.m0.width44 = 0x18; D_0.m0.y46 = 0x5A; D_0.m0.height48 = 0x20; D_0.m0.value4A = 0x4C; D_0.m0.value4C = 0x54; D_0.m0.mode40 = 0; D_0.m0.color4E = 0xFF; D_0.m0.color4F = 0xFF; D_0.m0.childType = 0; D_0.m0.child = 0; D_0.m0.data50 = o101LabelPointers[26]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[2]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_200[o101Node20Counter_o101Reloc].x = 6; D_200[o101Node20Counter_o101Reloc].y = 0xE; D_200[o101Node20Counter_o101Reloc].scale = 1.0f; handle = func_80036DD0(7); D_200[o101Node20Counter_o101Reloc].handle = handle; D_200[o101Node20Counter_o101Reloc].previousType = D_0.childType; D_200[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &D_200[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 6; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0xE; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; handle = func_80036DD0(7); gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = handle; gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.m0.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.m0.child; D_0.m0.childType = 1; D_0.m0.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_0.x5E = 0x20; D_0.width60 = 0x40; D_0.y62 = 0x20; D_0.height64 = 0x78; D_0.value66 = 0xC0; D_0.value68 = 0x46; D_0.mode5C = 0; D_0.color6A = 0xFF; D_0.color6B = 0xFF; D_0.secondChildType = 0; D_0.secondChild = 0; D_0.data6C = D_INPUT.data6C; D_1C0[D_1C4] = &D_54; D_1C4 = D_1C4 + 1;
+    D_0.m0.x5E = 0x20; D_0.m0.width60 = 0x40; D_0.m0.y62 = 0x20; D_0.m0.height64 = 0x78; D_0.m0.value66 = 0xC0; D_0.m0.value68 = 0x46; D_0.m0.mode5C = 0; D_0.m0.color6A = 0xFF; D_0.m0.color6B = 0xFF; D_0.m0.secondChildType = 0; D_0.m0.secondChild = 0; D_0.m0.data6C = o101LabelPointers[27]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[3]; o101OrderCounter = o101OrderCounter + 1;
 
-#define ADD_TEXT_ROW(field, rowY)                                            \
-    D_540[D_1D0].m1.x = 0x60; \
-    D_540[D_1D0].m1.y = (rowY); \
-    length = overlay101ByteLength(D_INPUT.field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = D_INPUT.field; \
-    D_540[D_1D0].m1.previousType = D_0.secondChildType; \
-    D_540[D_1D0].m1.previous = D_0.secondChild; \
-    D_0.secondChildType = 3; \
-    D_0.secondChild = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+#define ADD_TEXT_ROW(labelIndex, rowY)                                            \
+    D_540[o101TextNodeCount].m1.x = 0x60; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
+    length = overlay101ByteLength(o101LabelPointers[(labelIndex)]); \
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = o101LabelPointers[(labelIndex)]; \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m0.secondChildType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m0.secondChild; \
+    D_0.m0.secondChildType = 3; \
+    D_0.m0.secondChild = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(text70, 0x10);
-    ADD_TEXT_ROW(text74, 0x1E);
-    ADD_TEXT_ROW(text78, 0x28);
-    ADD_TEXT_ROW(text7C, 0x36);
+    ADD_TEXT_ROW(28, 0x10);
+    ADD_TEXT_ROW(29, 0x1E);
+    ADD_TEXT_ROW(30, 0x28);
+    ADD_TEXT_ROW(31, 0x36);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_CE0);
+    overlay101Reset(o101SequenceCE0Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_54
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F000571C_18E0F3C (+0x571C) ---- */
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_54 D_54.m1
-#define D_INPUT D_INPUT.m2
 
-#define D_0 D_0.m17
+
 
 /* Mickey-local structural sibling: func_overlay_101_F00063F8_18E1C18. */
 /* Two source-shape levers took this from 263 masked words to 222; the frame,
@@ -2281,11 +2257,11 @@ void func_overlay_101_F000571C_18E0F3C(void) {
     s32 length;
     void *handle;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_C8C; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; D_1C0[D_1C4] = &D_1C; D_1C4 += 1;
+    D_0.m17.kind = 4; D_0.m17.width2E = 0x140; D_0.m17.height30 = 0xF0; D_0.m17.asset34 = o101WindowLabel02; D_0.m17.color32 = 0xFF; D_0.m17.color33 = 0xFF; D_0.m17.value26 = 0; D_0.m17.value28 = 0; D_0.m17.value2A = 0; D_0.m17.value2C = 0; D_0.m17.chainType = 0; D_0.m17.chain = 0; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; o101OrderCounter += 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m17.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m17.chain; D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_0.m17.chainType = 2; D_0.m17.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x5A; D_0.height48 = 0x20; D_0.value4A = 0xCC; D_0.value4C = 0x54; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = D_INPUT.data80; D_0.childType = 0; D_0.child = 0; D_1C0[D_1C4] = &D_38; D_1C4 += 1;
+    D_0.m17.x42 = 0x20; D_0.m17.width44 = 0x18; D_0.m17.y46 = 0x5A; D_0.m17.height48 = 0x20; D_0.m17.value4A = 0xCC; D_0.m17.value4C = 0x54; D_0.m17.mode40 = 0; D_0.m17.color4E = 0xFF; D_0.m17.color4F = 0xFF; D_0.m17.data50 = o101LabelPointers[32]; D_0.m17.childType = 0; D_0.m17.child = 0; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[2]; o101OrderCounter += 1;
 
 #define ADD_IMAGE_NODE(nodeX, imageScale, imageId)                            \
     D_340[o101Node32Counter_o101Reloc].m1.x = (nodeX); \
@@ -2298,10 +2274,10 @@ void func_overlay_101_F000571C_18E0F3C(void) {
     D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; \
     handle = texLoadSprite((imageId), 0); \
     D_340[o101Node32Counter_o101Reloc].m1.handle = handle; \
-    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.childType; \
-    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.child; \
-    D_0.childType = 2; \
-    D_0.child = &D_340[o101Node32Counter_o101Reloc].m1; \
+    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m17.childType; \
+    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m17.child; \
+    D_0.m17.childType = 2; \
+    D_0.m17.child = &D_340[o101Node32Counter_o101Reloc].m1; \
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
     ADD_IMAGE_NODE(6, 0.8f, 0xA1);
@@ -2310,48 +2286,40 @@ void func_overlay_101_F000571C_18E0F3C(void) {
 
 #undef ADD_IMAGE_NODE
 
-    D_0.x5E = 0x20; D_0.width60 = 0x40; D_0.y62 = 0x60; D_0.height64 = 0x78; D_0.value66 = 0xC0; D_0.value68 = 0x46; D_0.mode5C = 0; D_0.color6A = 0xFF; D_0.color6B = 0xFF; D_0.secondChildType = 0; D_0.secondChild = 0; D_0.data6C = D_INPUT.data84; D_1C0[D_1C4] = &D_54; D_1C4 += 1;
+    D_0.m17.x5E = 0x20; D_0.m17.width60 = 0x40; D_0.m17.y62 = 0x60; D_0.m17.height64 = 0x78; D_0.m17.value66 = 0xC0; D_0.m17.value68 = 0x46; D_0.m17.mode5C = 0; D_0.m17.color6A = 0xFF; D_0.m17.color6B = 0xFF; D_0.m17.secondChildType = 0; D_0.m17.secondChild = 0; D_0.m17.data6C = o101LabelPointers[33]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[3]; o101OrderCounter += 1;
 
 #define ADD_TEXT_ROW(field, rowY)                                            \
-    D_540[D_1D0].m1.x = 0x60; \
-    D_540[D_1D0].m1.y = (rowY); \
+    D_540[o101TextNodeCount].m1.x = 0x60; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
     length = overlay101ByteLength(field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = (field); \
-    D_540[D_1D0].m1.previousType = D_0.secondChildType; \
-    D_540[D_1D0].m1.previous = D_0.secondChild; \
-    D_0.secondChildType = 3; \
-    D_0.secondChild = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = (field); \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m17.secondChildType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m17.secondChild; \
+    D_0.m17.secondChildType = 3; \
+    D_0.m17.secondChild = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(D_INPUT.text88, 0x10);
-    ADD_TEXT_ROW(D_INPUT.text8C, 0x1E);
-    ADD_TEXT_ROW(D_INPUT.text90, 0x28);
-    ADD_TEXT_ROW(D_INPUT.text94, 0x36);
+    ADD_TEXT_ROW(o101LabelPointers[34], 0x10);
+    ADD_TEXT_ROW(o101LabelPointers[35], 0x1E);
+    ADD_TEXT_ROW(o101LabelPointers[36], 0x28);
+    ADD_TEXT_ROW(o101LabelPointers[37], 0x36);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_10EC);
+    overlay101Reset(o101Sequence10ECEvents);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_54
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F0005E08_18E1628 (+0x5E08) ---- */
-#define D_0 D_0.m1
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_54 D_54.m1
-#define D_INPUT D_INPUT.m3
+
 
 /* Four source-shape levers took this family from 296/298 masked words to
  * 130/136. None costs an instruction.
@@ -2361,8 +2329,8 @@ void func_overlay_101_F000571C_18E0F3C(void) {
  *   in source order, while the ROM emits that group reversed. Folding the group
  *   retires the key, the raw list order supplies the reversal, and the prologue
  *   goes byte-exact. Worth 26 words and 3 of the 25 insertion sites on its own.
- * L100/L115 -- `index` carries the panel-order counter D_1C4 and the text-row
- *   counter D_1D0. That is what puts `index` in the ROM's callee-saved home with
+ * L100/L115 -- `index` carries the panel-order counter o101OrderCounter and the text-row
+ *   counter o101TextNodeCount. That is what puts `index` in the ROM's callee-saved home with
  *   the ROM's save placement; one shared counter gives that home to the node
  *   counter instead and rotates the ugen ring for the rest of the function.
  * L115/L101 -- the two node blocks read their counter global DIRECTLY in the
@@ -2439,56 +2407,48 @@ void func_overlay_101_F0005E08_18E1628(void) {
     Node24 *node24;
     Node32 *node32;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_CA0; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; D_1C0[D_1C4] = &D_1C; D_1C4 = D_1C4 + 1;
+    D_0.m1.kind = 4; D_0.m1.width2E = 0x140; D_0.m1.height30 = 0xF0; D_0.m1.asset34 = o101WindowLabel03; D_0.m1.color32 = 0xFF; D_0.m1.color33 = 0xFF; D_0.m1.value26 = 0; D_0.m1.value28 = 0; D_0.m1.value2A = 0; D_0.m1.value2C = 0; D_0.m1.chainType = 0; D_0.m1.chain = 0; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m1.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m1.chain; D_0.m1.chainType = 2; D_0.m1.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x5A; D_0.height48 = 0x20; D_0.value4A = 0x4C; D_0.value4C = 0x54; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = 0; D_0.data50 = D_INPUT.data98; D_1C0[D_1C4] = &D_38; D_1C4 = D_1C4 + 1;
+    D_0.m1.x42 = 0x20; D_0.m1.width44 = 0x18; D_0.m1.y46 = 0x5A; D_0.m1.height48 = 0x20; D_0.m1.value4A = 0x4C; D_0.m1.value4C = 0x54; D_0.m1.mode40 = 0; D_0.m1.color4E = 0xFF; D_0.m1.color4F = 0xFF; D_0.m1.childType = 0; D_0.m1.child = 0; D_0.m1.data50 = o101LabelPointers[38]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[2]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_200[o101Node20Counter_o101Reloc].x = 6; D_200[o101Node20Counter_o101Reloc].y = 0xE; D_200[o101Node20Counter_o101Reloc].scale = 1.0f; handle = func_80036DD0(7); D_200[o101Node20Counter_o101Reloc].handle = handle; D_200[o101Node20Counter_o101Reloc].previousType = D_0.childType; D_200[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &D_200[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 6; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0xE; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; handle = func_80036DD0(7); gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = handle; gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.m1.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.m1.child; D_0.m1.childType = 1; D_0.m1.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_0.x5E = 0x20; D_0.width60 = 0x40; D_0.y62 = 0x20; D_0.height64 = 0x78; D_0.value66 = 0xC0; D_0.value68 = 0x46; D_0.mode5C = 0; D_0.color6A = 0xFF; D_0.color6B = 0xFF; D_0.secondChildType = 0; D_0.secondChild = 0; D_0.data6C = D_INPUT.data9C; D_1C0[D_1C4] = &D_54; D_1C4 = D_1C4 + 1;
+    D_0.m1.x5E = 0x20; D_0.m1.width60 = 0x40; D_0.m1.y62 = 0x20; D_0.m1.height64 = 0x78; D_0.m1.value66 = 0xC0; D_0.m1.value68 = 0x46; D_0.m1.mode5C = 0; D_0.m1.color6A = 0xFF; D_0.m1.color6B = 0xFF; D_0.m1.secondChildType = 0; D_0.m1.secondChild = 0; D_0.m1.data6C = o101LabelPointers[39]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[3]; o101OrderCounter = o101OrderCounter + 1;
 
-#define ADD_TEXT_ROW(field, rowY)                                            \
-    D_540[D_1D0].m1.x = 0x60; \
-    D_540[D_1D0].m1.y = (rowY); \
-    length = overlay101ByteLength(D_INPUT.field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = D_INPUT.field; \
-    D_540[D_1D0].m1.previousType = D_0.secondChildType; \
-    D_540[D_1D0].m1.previous = D_0.secondChild; \
-    D_0.secondChildType = 3; \
-    D_0.secondChild = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+#define ADD_TEXT_ROW(labelIndex, rowY)                                            \
+    D_540[o101TextNodeCount].m1.x = 0x60; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
+    length = overlay101ByteLength(o101LabelPointers[(labelIndex)]); \
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = o101LabelPointers[(labelIndex)]; \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m1.secondChildType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m1.secondChild; \
+    D_0.m1.secondChildType = 3; \
+    D_0.m1.secondChild = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(textA0, 0x10);
-    ADD_TEXT_ROW(textA4, 0x1E);
-    ADD_TEXT_ROW(textA8, 0x28);
-    ADD_TEXT_ROW(textAC, 0x36);
+    ADD_TEXT_ROW(40, 0x10);
+    ADD_TEXT_ROW(41, 0x1E);
+    ADD_TEXT_ROW(42, 0x28);
+    ADD_TEXT_ROW(43, 0x36);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_1514);
+    overlay101Reset(o101Sequence1514Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_54
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F00063F8_18E1C18 (+0x63F8) ---- */
-#define D_0 D_0.m2
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_54 D_54.m1
-#define D_INPUT D_INPUT.m4
+
 
 /* Three source-shape levers took this function from 296 masked words to 203.
  * L59 -- every per-element assignment group is ONE physical line. as1 minimises
@@ -2498,7 +2458,7 @@ void func_overlay_101_F0005E08_18E1628(void) {
  *   retires the key, the raw list order supplies the reversal, and the prologue
  *   goes byte-exact.
  * L100/L115 -- the counter locals are partitioned, not shared. `index` carries the
- *   panel-order counter D_1C4 and the text-row counter D_1D0. That is what puts
+ *   panel-order counter o101OrderCounter and the text-row counter o101TextNodeCount. That is what puts
  *   `index` in the ROM's callee-saved home with the ROM's save placement.
  * L115/L101 -- the two node blocks read their counter global directly in the
  *   pointer expression, on BOTH sides of the call, and the `slot` local is gone.
@@ -2594,57 +2554,48 @@ void func_overlay_101_F00063F8_18E1C18(void) {
     Node24 *node24;
     Node20 *node20;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_CB4; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; D_1C0[D_1C4] = &D_1C; D_1C4 = D_1C4 + 1;
+    D_0.m2.kind = 4; D_0.m2.width2E = 0x140; D_0.m2.height30 = 0xF0; D_0.m2.asset34 = o101WindowLabel04; D_0.m2.color32 = 0xFF; D_0.m2.color33 = 0xFF; D_0.m2.value26 = 0; D_0.m2.value28 = 0; D_0.m2.value2A = 0; D_0.m2.value2C = 0; D_0.m2.chainType = 0; D_0.m2.chain = 0; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m2.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m2.chain; D_0.m2.chainType = 2; D_0.m2.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x9A; D_0.height48 = 0x20; D_0.value4A = 0x4C; D_0.value4C = 0x54; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = 0; D_0.data50 = D_INPUT.dataB0; D_1C0[D_1C4] = &D_38; D_1C4 = D_1C4 + 1;
+    D_0.m2.x42 = 0x20; D_0.m2.width44 = 0x18; D_0.m2.y46 = 0x9A; D_0.m2.height48 = 0x20; D_0.m2.value4A = 0x4C; D_0.m2.value4C = 0x54; D_0.m2.mode40 = 0; D_0.m2.color4E = 0xFF; D_0.m2.color4F = 0xFF; D_0.m2.childType = 0; D_0.m2.child = 0; D_0.m2.data50 = o101LabelPointers[44]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[2]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_200[o101Node20Counter_o101Reloc].x = 6; D_200[o101Node20Counter_o101Reloc].y = 0xE; D_200[o101Node20Counter_o101Reloc].scale = 1.0f; handle = func_80036DD0(7); D_200[o101Node20Counter_o101Reloc].handle = handle; D_200[o101Node20Counter_o101Reloc].previousType = D_0.childType; D_200[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &D_200[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 6; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0xE; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; handle = func_80036DD0(7); gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = handle; gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.m2.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.m2.child; D_0.m2.childType = 1; D_0.m2.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_0.x5E = 0x20; D_0.width60 = 0x40; D_0.y62 = 0x60; D_0.height64 = 0x78; D_0.value66 = 0xC0; D_0.value68 = 0x46; D_0.mode5C = 0; D_0.color6A = 0xFF; D_0.color6B = 0xFF; D_0.secondChildType = 0; D_0.secondChild = 0; D_0.data6C = D_INPUT.dataB4; D_1C0[D_1C4] = &D_54; D_1C4 = D_1C4 + 1;
+    D_0.m2.x5E = 0x20; D_0.m2.width60 = 0x40; D_0.m2.y62 = 0x60; D_0.m2.height64 = 0x78; D_0.m2.value66 = 0xC0; D_0.m2.value68 = 0x46; D_0.m2.mode5C = 0; D_0.m2.color6A = 0xFF; D_0.m2.color6B = 0xFF; D_0.m2.secondChildType = 0; D_0.m2.secondChild = 0; D_0.m2.data6C = o101LabelPointers[45]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[3]; o101OrderCounter = o101OrderCounter + 1;
 
-#define ADD_TEXT_ROW(field, rowY)                                            \
-    D_540[D_1D0].m1.x = 0x60; \
-    D_540[D_1D0].m1.y = (rowY); \
-    length = overlay101ByteLength(D_INPUT.field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = D_INPUT.field; \
-    D_540[D_1D0].m1.previousType = D_0.secondChildType; \
-    D_540[D_1D0].m1.previous = D_0.secondChild; \
-    D_0.secondChildType = 3; \
-    D_0.secondChild = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+#define ADD_TEXT_ROW(labelIndex, rowY)                                            \
+    D_540[o101TextNodeCount].m1.x = 0x60; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
+    length = overlay101ByteLength(o101LabelPointers[(labelIndex)]); \
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = o101LabelPointers[(labelIndex)]; \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m2.secondChildType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m2.secondChild; \
+    D_0.m2.secondChildType = 3; \
+    D_0.m2.secondChild = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(textB8, 0x10);
-    ADD_TEXT_ROW(textBC, 0x1E);
-    ADD_TEXT_ROW(textC0, 0x28);
-    ADD_TEXT_ROW(textC4, 0x36);
+    ADD_TEXT_ROW(46, 0x10);
+    ADD_TEXT_ROW(47, 0x1E);
+    ADD_TEXT_ROW(48, 0x28);
+    ADD_TEXT_ROW(49, 0x36);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_1920);
+    overlay101Reset(o101Sequence1920Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_54
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F00069E8_18E2208 (+0x69E8) ---- */
-#define D_1C D_1C.m2
-#define D_38 D_38.m2
-#define D_54 D_54.m2
-#define D_8C D_8C.m1
-#define D_A8 D_A8.m1
-#define D_INPUT D_INPUT.m5
+
 
 /* Tier B: this function's runtime relocation records resolve ten sprite
  * loads to resident texLoadSprite, four screen loads to func_80036DD0,
@@ -2704,7 +2655,7 @@ void func_overlay_101_F00069E8_18E2208(void) {
     s32 length;
     void *handle;
 
-#define INIT_GROUP(group, px, pwidth, py, pheight, value0, value1, input, owner) \
+#define INIT_GROUP(group, px, pwidth, py, pheight, value0, value1, labelIndex) \
     D_0.el[1 + group].m16.mode = 0; \
     D_0.el[1 + group].m16.x = (px); \
     D_0.el[1 + group].m16.width = (pwidth); \
@@ -2716,9 +2667,9 @@ void func_overlay_101_F00069E8_18E2208(void) {
     D_0.el[1 + group].m16.color17 = 0xFF; \
     D_0.el[1 + group].m16.childType = 0; \
     D_0.el[1 + group].m16.child = 0; \
-    D_0.el[1 + group].m16.data18 = D_INPUT.input; \
-    gOverlay101Order[o101OrderCounter_o101Reloc].m2 = &(owner); \
-    o101OrderCounter_o101Reloc = o101OrderCounter_o101Reloc + 1
+    D_0.el[1 + group].m16.data18 = o101LabelPointers[(labelIndex)]; \
+    gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1 + (group)]; \
+    o101OrderCounter = o101OrderCounter + 1
 
 #define ADD_NODE32(group, nodeX, nodeY, nodeScale, nodeValue, nodeColor, imageId) \
     D_340[o101Node32Counter_o101Reloc].m2.x = (nodeX); \
@@ -2738,41 +2689,41 @@ void func_overlay_101_F00069E8_18E2208(void) {
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
 #define ADD_NODE20(group, nodeX, nodeY, imageId) \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m1.x = (nodeX); \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m1.y = (nodeY); \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m1.scale = 1.0f; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = (nodeX); \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].y = (nodeY); \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; \
     handle = func_80036DD0(imageId); \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m1.previousType = D_0.el[1 + group].m16.childType; \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m1.previous = D_0.el[1 + group].m16.child; \
-    gOverlay101Resources20[o101Node20Counter_o101Reloc].m1.handle = handle; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.el[1 + group].m16.childType; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.el[1 + group].m16.child; \
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = handle; \
     D_0.el[1 + group].m16.childType = 1; \
-    D_0.el[1 + group].m16.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc].m1; \
+    D_0.el[1 + group].m16.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; \
     o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1
 
-#define ADD_TEXT(group, input, textX, textY) \
-    D_540[D_1D0].m2.x = (textX); \
-    D_540[D_1D0].m2.y = (textY); \
-    length = overlay101ByteLength(D_INPUT.input); \
-    D_540[D_1D0].m2.length = (u8)length; \
-    D_540[D_1D0].m2.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m2.mode = 2; \
-    D_540[D_1D0].m2.color0 = 0xFF; \
-    D_540[D_1D0].m2.color1 = 0xFF; \
-    D_540[D_1D0].m2.color2 = 0xFF; \
-    D_540[D_1D0].m2.color3 = 0xFF; \
-    D_540[D_1D0].m2.kind = 4; \
-    D_540[D_1D0].m2.text = D_INPUT.input; \
-    D_540[D_1D0].m2.previousType = D_0.el[1 + group].m16.childType; \
-    D_540[D_1D0].m2.previous = D_0.el[1 + group].m16.child; \
+#define ADD_TEXT(group, labelIndex, textX, textY) \
+    D_540[o101TextNodeCount].m2.x = (textX); \
+    D_540[o101TextNodeCount].m2.y = (textY); \
+    length = overlay101ByteLength(o101LabelPointers[(labelIndex)]); \
+    D_540[o101TextNodeCount].m2.length = (u8)length; \
+    D_540[o101TextNodeCount].m2.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m2.mode = 2; \
+    D_540[o101TextNodeCount].m2.color0 = 0xFF; \
+    D_540[o101TextNodeCount].m2.color1 = 0xFF; \
+    D_540[o101TextNodeCount].m2.color2 = 0xFF; \
+    D_540[o101TextNodeCount].m2.color3 = 0xFF; \
+    D_540[o101TextNodeCount].m2.kind = 4; \
+    D_540[o101TextNodeCount].m2.text = o101LabelPointers[(labelIndex)]; \
+    D_540[o101TextNodeCount].m2.previousType = D_0.el[1 + group].m16.childType; \
+    D_540[o101TextNodeCount].m2.previous = D_0.el[1 + group].m16.child; \
     D_0.el[1 + group].m16.childType = 3; \
-    D_0.el[1 + group].m16.child = &D_540[D_1D0].m2; \
-    D_1D0 = D_1D0 + 1
+    D_0.el[1 + group].m16.child = &D_540[o101TextNodeCount].m2; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
 #define INIT_GROUP0() \
     D_0.el[1 + 0].m16.mode = 4; \
     D_0.el[1 + 0].m16.value12 = 0x140; \
     D_0.el[1 + 0].m16.value14 = 0xF0; \
-    D_0.el[1 + 0].m16.data18 = &D_CC8; \
+    D_0.el[1 + 0].m16.data18 = o101WindowLabel05; \
     D_0.el[1 + 0].m16.color16 = 0xFF; \
     D_0.el[1 + 0].m16.color17 = 0xFF; \
     D_0.el[1 + 0].m16.x = 0; \
@@ -2781,8 +2732,8 @@ void func_overlay_101_F00069E8_18E2208(void) {
     D_0.el[1 + 0].m16.height = 0; \
     D_0.el[1 + 0].m16.childType = 0; \
     D_0.el[1 + 0].m16.child = 0; \
-    gOverlay101Order[o101OrderCounter_o101Reloc].m2 = &D_1C; \
-    o101OrderCounter_o101Reloc = o101OrderCounter_o101Reloc + 1
+    gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; \
+    o101OrderCounter = o101OrderCounter + 1
 
     INIT_GROUP0();
     ADD_NODE32(0, 0xF2, 0x14E, 1.0f, 0, 0xFF, 0x91);
@@ -2797,28 +2748,28 @@ void func_overlay_101_F00069E8_18E2208(void) {
     ADD_NODE32(0, 0xA0, commonY, 5.0f, 0x71C, 0, 0x94);
     ADD_NODE32(0, 0xA0, commonY, 5.0f, 0, 0, 0x94);
 
-    INIT_GROUP(1, 0x20, 0x18, 0x30, 0x10, 0xE0, 0xC0, dataC8, D_38);
+    INIT_GROUP(1, 0x20, 0x18, 0x30, 0x10, 0xE0, 0xC0, 50);
     ADD_NODE20(1, 0xC, 0xE, 0xD);
-    ADD_TEXT(1, textCC, 0x70, 0xA8);
-    ADD_TEXT(1, textD0, 0x70, 0xB2);
+    ADD_TEXT(1, 51, 0x70, 0xA8);
+    ADD_TEXT(1, 52, 0x70, 0xB2);
 
-    INIT_GROUP(2, 0x20, 0x40, 0x62, 0x18, 0x7C, 0x84, dataD4, D_54);
+    INIT_GROUP(2, 0x20, 0x40, 0x62, 0x18, 0x7C, 0x84, 53);
     ADD_NODE20(2, 0x16, 0x1E, 0x10);
 
-    INIT_GROUP(3, 0x20, 0x68, 0x40, 0xA0, 0xC0, 0x26, dataD8, D_0.el[4].m16);
-    ADD_TEXT(3, textDC, 0x60, 0xE);
-    ADD_TEXT(3, textE0, 0x60, 0x18);
+    INIT_GROUP(3, 0x20, 0x68, 0x40, 0xA0, 0xC0, 0x26, 54);
+    ADD_TEXT(3, 55, 0x60, 0xE);
+    ADD_TEXT(3, 56, 0x60, 0x18);
 
-    INIT_GROUP(4, 0x20, 0x90, 0x2F, 0x10, 0xE2, 0xC0, dataE4, D_8C);
+    INIT_GROUP(4, 0x20, 0x90, 0x2F, 0x10, 0xE2, 0xC0, 57);
     ADD_NODE20(4, 0xD, 0xE, 0x14);
-    ADD_TEXT(4, textE8, 0x71, 0xA8);
-    ADD_TEXT(4, textEC, 0x71, 0xB2);
+    ADD_TEXT(4, 58, 0x71, 0xA8);
+    ADD_TEXT(4, 59, 0x71, 0xB2);
 
-    INIT_GROUP(5, 0x90, -0x50, 0x30, 0x30, 0xE0, 0x8C, dataF0, D_A8);
+    INIT_GROUP(5, 0x90, -0x50, 0x30, 0x30, 0xE0, 0x8C, 60);
     ADD_NODE20(5, 0xC, 0x12, 0xC);
-    ADD_TEXT(5, textF4, 0x70, 0x7B);
+    ADD_TEXT(5, 61, 0x70, 0x7B);
 
-    overlay101Reset(&D_1D2C);
+    overlay101Reset(o101Sequence1D2CEvents);
 
 #undef ADD_TEXT
 #undef ADD_NODE20
@@ -2826,18 +2777,10 @@ void func_overlay_101_F00069E8_18E2208(void) {
 #undef INIT_GROUP
 #undef INIT_GROUP0
 }
-#undef D_1C
-#undef D_38
-#undef D_54
-#undef D_8C
-#undef D_A8
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F00078F4_18E3114 (+0x78F4) ---- */
-#define D_0 D_0.m3
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_INPUT D_INPUT.m6
+
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
@@ -2880,11 +2823,11 @@ void func_overlay_101_F00078F4_18E3114(void) {
     s32 length;
     s32 ownerIndex;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_CDC; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_1C; D_1C4 = ownerIndex + 1;
+    D_0.m3.kind = 4; D_0.m3.width2E = 0x140; D_0.m3.height30 = 0xF0; D_0.m3.asset34 = o101WindowLabel06; D_0.m3.color32 = 0xFF; D_0.m3.color33 = 0xFF; D_0.m3.value26 = 0; D_0.m3.value28 = 0; D_0.m3.value2A = 0; D_0.m3.value2C = 0; D_0.m3.chainType = 0; D_0.m3.chain = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[1]; o101OrderCounter = ownerIndex + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m3.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m3.chain; D_0.m3.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.m3.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.width44 = 0x18; D_0.height48 = 0x14; D_0.mode40 = 0; D_0.x42 = 0x20; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.y46 = 0x20; D_0.value4A = 0x100; D_0.value4C = 0xB4; D_0.data50 = D_INPUT.dataF8; D_0.childType = 0; D_0.child = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_38; D_1C4 = ownerIndex + 1;
+    D_0.m3.width44 = 0x18; D_0.m3.height48 = 0x14; D_0.m3.mode40 = 0; D_0.m3.x42 = 0x20; D_0.m3.color4E = 0xFF; D_0.m3.color4F = 0xFF; D_0.m3.y46 = 0x20; D_0.m3.value4A = 0x100; D_0.m3.value4C = 0xB4; D_0.m3.data50 = o101LabelPointers[62]; D_0.m3.childType = 0; D_0.m3.child = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[2]; o101OrderCounter = ownerIndex + 1;
 
 #define ADD_IMAGE_NODE(nodeX, nodeY, imageId) \
     D_340[o101Node32Counter_o101Reloc].m1.x = (nodeX); \
@@ -2897,10 +2840,10 @@ void func_overlay_101_F00078F4_18E3114(void) {
     D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; \
     handle = texLoadSprite((imageId), 0); \
     D_340[o101Node32Counter_o101Reloc].m1.handle = handle; \
-    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.childType; \
-    D_0.childType = 2; \
-    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.child; \
-    D_0.child = &D_340[o101Node32Counter_o101Reloc].m1; \
+    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m3.childType; \
+    D_0.m3.childType = 2; \
+    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m3.child; \
+    D_0.m3.child = &D_340[o101Node32Counter_o101Reloc].m1; \
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
     if (((D_800D3128 << 5) >> 28) & 1) {
@@ -2927,42 +2870,36 @@ void func_overlay_101_F00078F4_18E3114(void) {
 #undef ADD_IMAGE_NODE
 
 #define ADD_TEXT_ROW(field, rowY) \
-    D_540[D_1D0].m1.x = 0x80; \
-    D_540[D_1D0].m1.y = (rowY); \
+    D_540[o101TextNodeCount].m1.x = 0x80; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
     length = overlay101ByteLength(field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = (field); \
-    D_540[D_1D0].m1.previousType = D_0.childType; \
-    D_540[D_1D0].m1.previous = D_0.child; \
-    D_0.childType = 3; \
-    D_0.child = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = (field); \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m3.childType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m3.child; \
+    D_0.m3.childType = 3; \
+    D_0.m3.child = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(D_INPUT.textFC, 0x92);
-    ADD_TEXT_ROW(D_INPUT.text100, 0x9C);
-    ADD_TEXT_ROW(D_INPUT.text104, 0xA6);
+    ADD_TEXT_ROW(o101LabelPointers[63], 0x92);
+    ADD_TEXT_ROW(o101LabelPointers[64], 0x9C);
+    ADD_TEXT_ROW(o101LabelPointers[65], 0xA6);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_2608);
+    overlay101Reset(o101Sequence2608Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F0008128_18E3948 (+0x8128) ---- */
-#define D_0 D_0.m4
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_INPUT D_INPUT.m7
+
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
@@ -3005,11 +2942,11 @@ void func_overlay_101_F0008128_18E3948(void) {
     s32 length;
     s32 ownerIndex;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_CF0; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_1C; D_1C4 = ownerIndex + 1;
+    D_0.m4.kind = 4; D_0.m4.width2E = 0x140; D_0.m4.height30 = 0xF0; D_0.m4.asset34 = o101WindowLabel07; D_0.m4.color32 = 0xFF; D_0.m4.color33 = 0xFF; D_0.m4.value26 = 0; D_0.m4.value28 = 0; D_0.m4.value2A = 0; D_0.m4.value2C = 0; D_0.m4.chainType = 0; D_0.m4.chain = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[1]; o101OrderCounter = ownerIndex + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m4.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m4.chain; D_0.m4.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.m4.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.width44 = 0x18; D_0.height48 = 0x14; D_0.mode40 = 0; D_0.x42 = 0x20; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.y46 = 0x20; D_0.value4A = 0x100; D_0.value4C = 0xB4; D_0.data50 = D_INPUT.dataF8; D_0.childType = 0; D_0.child = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_38; D_1C4 = ownerIndex + 1;
+    D_0.m4.width44 = 0x18; D_0.m4.height48 = 0x14; D_0.m4.mode40 = 0; D_0.m4.x42 = 0x20; D_0.m4.color4E = 0xFF; D_0.m4.color4F = 0xFF; D_0.m4.y46 = 0x20; D_0.m4.value4A = 0x100; D_0.m4.value4C = 0xB4; D_0.m4.data50 = o101LabelPointers[62]; D_0.m4.childType = 0; D_0.m4.child = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[2]; o101OrderCounter = ownerIndex + 1;
 
 #define ADD_IMAGE_NODE(nodeX, nodeY, imageId) \
     D_340[o101Node32Counter_o101Reloc].m1.x = (nodeX); \
@@ -3022,10 +2959,10 @@ void func_overlay_101_F0008128_18E3948(void) {
     D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; \
     handle = texLoadSprite((imageId), 0); \
     D_340[o101Node32Counter_o101Reloc].m1.handle = handle; \
-    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.childType; \
-    D_0.childType = 2; \
-    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.child; \
-    D_0.child = &D_340[o101Node32Counter_o101Reloc].m1; \
+    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m4.childType; \
+    D_0.m4.childType = 2; \
+    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m4.child; \
+    D_0.m4.child = &D_340[o101Node32Counter_o101Reloc].m1; \
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
     if (((D_800D3128 << 5) >> 28) & 1) {
@@ -3052,42 +2989,36 @@ void func_overlay_101_F0008128_18E3948(void) {
 #undef ADD_IMAGE_NODE
 
 #define ADD_TEXT_ROW(field, rowY) \
-    D_540[D_1D0].m1.x = 0x80; \
-    D_540[D_1D0].m1.y = (rowY); \
+    D_540[o101TextNodeCount].m1.x = 0x80; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
     length = overlay101ByteLength(field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = (field); \
-    D_540[D_1D0].m1.previousType = D_0.childType; \
-    D_540[D_1D0].m1.previous = D_0.child; \
-    D_0.childType = 3; \
-    D_0.child = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = (field); \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m4.childType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m4.child; \
+    D_0.m4.childType = 3; \
+    D_0.m4.child = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(D_INPUT.text108, 0x92);
-    ADD_TEXT_ROW(D_INPUT.text10C, 0x9C);
-    ADD_TEXT_ROW(D_INPUT.text110, 0xA6);
+    ADD_TEXT_ROW(o101LabelPointers[66], 0x92);
+    ADD_TEXT_ROW(o101LabelPointers[67], 0x9C);
+    ADD_TEXT_ROW(o101LabelPointers[68], 0xA6);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_2934);
+    overlay101Reset(o101Sequence2934Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F000895C_18E417C (+0x895C) ---- */
-#define D_0 D_0.m5
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_INPUT D_INPUT.m8
+
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
@@ -3130,11 +3061,11 @@ void func_overlay_101_F000895C_18E417C(void) {
     s32 length;
     s32 ownerIndex;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_D04; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_1C; D_1C4 = ownerIndex + 1;
+    D_0.m5.kind = 4; D_0.m5.width2E = 0x140; D_0.m5.height30 = 0xF0; D_0.m5.asset34 = o101WindowLabel08; D_0.m5.color32 = 0xFF; D_0.m5.color33 = 0xFF; D_0.m5.value26 = 0; D_0.m5.value28 = 0; D_0.m5.value2A = 0; D_0.m5.value2C = 0; D_0.m5.chainType = 0; D_0.m5.chain = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[1]; o101OrderCounter = ownerIndex + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x92, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m5.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m5.chain; D_0.m5.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.m5.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.width44 = 0x18; D_0.height48 = 0x14; D_0.mode40 = 0; D_0.x42 = 0x20; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.y46 = 0x20; D_0.value4A = 0x100; D_0.value4C = 0xB4; D_0.data50 = D_INPUT.dataF8; D_0.childType = 0; D_0.child = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_38; D_1C4 = ownerIndex + 1;
+    D_0.m5.width44 = 0x18; D_0.m5.height48 = 0x14; D_0.m5.mode40 = 0; D_0.m5.x42 = 0x20; D_0.m5.color4E = 0xFF; D_0.m5.color4F = 0xFF; D_0.m5.y46 = 0x20; D_0.m5.value4A = 0x100; D_0.m5.value4C = 0xB4; D_0.m5.data50 = o101LabelPointers[62]; D_0.m5.childType = 0; D_0.m5.child = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[2]; o101OrderCounter = ownerIndex + 1;
 
 #define ADD_IMAGE_NODE(nodeX, nodeY, imageId) \
     D_340[o101Node32Counter_o101Reloc].m1.x = (nodeX); \
@@ -3147,10 +3078,10 @@ void func_overlay_101_F000895C_18E417C(void) {
     D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; \
     handle = texLoadSprite((imageId), 0); \
     D_340[o101Node32Counter_o101Reloc].m1.handle = handle; \
-    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.childType; \
-    D_0.childType = 2; \
-    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.child; \
-    D_0.child = &D_340[o101Node32Counter_o101Reloc].m1; \
+    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m5.childType; \
+    D_0.m5.childType = 2; \
+    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m5.child; \
+    D_0.m5.child = &D_340[o101Node32Counter_o101Reloc].m1; \
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
     if (((D_800D3128 << 5) >> 28) & 1) {
@@ -3177,42 +3108,36 @@ void func_overlay_101_F000895C_18E417C(void) {
 #undef ADD_IMAGE_NODE
 
 #define ADD_TEXT_ROW(field, rowY) \
-    D_540[D_1D0].m1.x = 0x80; \
-    D_540[D_1D0].m1.y = (rowY); \
+    D_540[o101TextNodeCount].m1.x = 0x80; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
     length = overlay101ByteLength(field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = (field); \
-    D_540[D_1D0].m1.previousType = D_0.childType; \
-    D_540[D_1D0].m1.previous = D_0.child; \
-    D_0.childType = 3; \
-    D_0.child = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = (field); \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m5.childType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m5.child; \
+    D_0.m5.childType = 3; \
+    D_0.m5.child = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(D_INPUT.text114, 0x92);
-    ADD_TEXT_ROW(D_INPUT.text118, 0x9C);
-    ADD_TEXT_ROW(D_INPUT.text11C, 0xA6);
+    ADD_TEXT_ROW(o101LabelPointers[69], 0x92);
+    ADD_TEXT_ROW(o101LabelPointers[70], 0x9C);
+    ADD_TEXT_ROW(o101LabelPointers[71], 0xA6);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_2C60);
+    overlay101Reset(o101Sequence2C60Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_INPUT
+
 
 /* ---- func_overlay_101_F0009190_18E49B0 (+0x9190) ---- */
-#define D_0 D_0.m6
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_INPUT D_INPUT.m9
+
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
@@ -3255,11 +3180,11 @@ void func_overlay_101_F0009190_18E49B0(void) {
     s32 length;
     s32 ownerIndex;
 
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &D_D18; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_1C; D_1C4 = ownerIndex + 1;
+    D_0.m6.kind = 4; D_0.m6.width2E = 0x140; D_0.m6.height30 = 0xF0; D_0.m6.asset34 = o101WindowLabel09; D_0.m6.color32 = 0xFF; D_0.m6.color33 = 0xFF; D_0.m6.value26 = 0; D_0.m6.value28 = 0; D_0.m6.value2A = 0; D_0.m6.value2C = 0; D_0.m6.chainType = 0; D_0.m6.chain = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[1]; o101OrderCounter = ownerIndex + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m1.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m6.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m6.chain; D_0.m6.chain = &D_340[o101Node32Counter_o101Reloc].m1; D_0.m6.chainType = 2; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.width44 = 0x18; D_0.height48 = 0x14; D_0.mode40 = 0; D_0.x42 = 0x20; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.y46 = 0x20; D_0.value4A = 0x100; D_0.value4C = 0xB4; D_0.data50 = D_INPUT.dataF8; D_0.childType = 0; D_0.child = 0; ownerIndex = D_1C4; D_1C0[ownerIndex] = &D_38; D_1C4 = ownerIndex + 1;
+    D_0.m6.width44 = 0x18; D_0.m6.height48 = 0x14; D_0.m6.mode40 = 0; D_0.m6.x42 = 0x20; D_0.m6.color4E = 0xFF; D_0.m6.color4F = 0xFF; D_0.m6.y46 = 0x20; D_0.m6.value4A = 0x100; D_0.m6.value4C = 0xB4; D_0.m6.data50 = o101LabelPointers[62]; D_0.m6.childType = 0; D_0.m6.child = 0; ownerIndex = o101OrderCounter; gOverlay101Order[ownerIndex].m2 = &D_0.el[2]; o101OrderCounter = ownerIndex + 1;
 
 #define ADD_IMAGE_NODE(nodeX, nodeY, imageId) \
     D_340[o101Node32Counter_o101Reloc].m1.x = (nodeX); \
@@ -3272,10 +3197,10 @@ void func_overlay_101_F0009190_18E49B0(void) {
     D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; \
     handle = texLoadSprite((imageId), 0); \
     D_340[o101Node32Counter_o101Reloc].m1.handle = handle; \
-    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.childType; \
-    D_0.childType = 2; \
-    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.child; \
-    D_0.child = &D_340[o101Node32Counter_o101Reloc].m1; \
+    D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m6.childType; \
+    D_0.m6.childType = 2; \
+    D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m6.child; \
+    D_0.m6.child = &D_340[o101Node32Counter_o101Reloc].m1; \
     o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1
 
     if (((D_800D3128 << 5) >> 28) & 1) {
@@ -3302,36 +3227,33 @@ void func_overlay_101_F0009190_18E49B0(void) {
 #undef ADD_IMAGE_NODE
 
 #define ADD_TEXT_ROW(field, rowY) \
-    D_540[D_1D0].m1.x = 0x80; \
-    D_540[D_1D0].m1.y = (rowY); \
+    D_540[o101TextNodeCount].m1.x = 0x80; \
+    D_540[o101TextNodeCount].m1.y = (rowY); \
     length = overlay101ByteLength(field); \
-    D_540[D_1D0].m1.length = (u8)length; \
-    D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
-    D_540[D_1D0].m1.mode = 2; \
-    D_540[D_1D0].m1.color0 = 0; \
-    D_540[D_1D0].m1.color1 = 0; \
-    D_540[D_1D0].m1.color2 = 0; \
-    D_540[D_1D0].m1.color3 = 0; \
-    D_540[D_1D0].m1.kind = 4; \
-    D_540[D_1D0].m1.text = (field); \
-    D_540[D_1D0].m1.previousType = D_0.childType; \
-    D_540[D_1D0].m1.previous = D_0.child; \
-    D_0.childType = 3; \
-    D_0.child = &D_540[D_1D0].m1; \
-    D_1D0 = D_1D0 + 1
+    D_540[o101TextNodeCount].m1.length = (u8)length; \
+    D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); \
+    D_540[o101TextNodeCount].m1.mode = 2; \
+    D_540[o101TextNodeCount].m1.color0 = 0; \
+    D_540[o101TextNodeCount].m1.color1 = 0; \
+    D_540[o101TextNodeCount].m1.color2 = 0; \
+    D_540[o101TextNodeCount].m1.color3 = 0; \
+    D_540[o101TextNodeCount].m1.kind = 4; \
+    D_540[o101TextNodeCount].m1.text = (field); \
+    D_540[o101TextNodeCount].m1.previousType = D_0.m6.childType; \
+    D_540[o101TextNodeCount].m1.previous = D_0.m6.child; \
+    D_0.m6.childType = 3; \
+    D_0.m6.child = &D_540[o101TextNodeCount].m1; \
+    o101TextNodeCount = o101TextNodeCount + 1
 
-    ADD_TEXT_ROW(D_INPUT.text120, 0x92);
-    ADD_TEXT_ROW(D_INPUT.text124, 0x9C);
-    ADD_TEXT_ROW(D_INPUT.text128, 0xA6);
+    ADD_TEXT_ROW(o101LabelPointers[72], 0x92);
+    ADD_TEXT_ROW(o101LabelPointers[73], 0x9C);
+    ADD_TEXT_ROW(o101LabelPointers[74], 0xA6);
 
 #undef ADD_TEXT_ROW
 
-    overlay101Reset(&D_2F8C);
+    overlay101Reset(o101Sequence2F8CEvents);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_INPUT
+
 
 /* ---- overlay101BuildPresentationA (+0x99C4) ---- */
 #define D_0 D_0.m7
@@ -3355,17 +3277,17 @@ void func_overlay_101_F0009190_18E49B0(void) {
  * were the second root header's data, childType, child and the node-24
  * childType before child. */
 void overlay101BuildPresentationA(void) {
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &gO101PresAAssetD2C; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101PresAOrderSlots[gO101PresAOrderCount] = &D_0.chainType; gO101PresAOrderCount = gO101PresAOrderCount + 1;
+    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel10; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m3.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m3.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m3.value10 = 0; D_340[o101Node32Counter_o101Reloc].m3.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m3.color13 = 0; D_340[o101Node32Counter_o101Reloc].m3.value18 = 0; D_340[o101Node32Counter_o101Reloc].m3.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m3.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m3.handle = texLoadSprite(0x91, NULL); D_340[o101Node32Counter_o101Reloc].m3.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m3.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m3; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = gO101PresAInputs.data12C; D_0.childType = 0; D_0.child = NULL; gO101PresAOrderSlots[gO101PresAOrderCount] = &D_0.childType; gO101PresAOrderCount = gO101PresAOrderCount + 1;
+    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = o101LabelPointers[75]; D_0.childType = 0; D_0.child = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    gO101PresANodes20[o101Node20Counter_o101Reloc].x = 0x10; gO101PresANodes20[o101Node20Counter_o101Reloc].y = 0x16; gO101PresANodes20[o101Node20Counter_o101Reloc].scale = 1.0f; gO101PresANodes20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x15, &gO101PresANodes20[o101Node20Counter_o101Reloc]); gO101PresANodes20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gO101PresANodes20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gO101PresANodes20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 0x10; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0x16; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x15, &gOverlay101Resources20[o101Node20Counter_o101Reloc]); gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_540[gO101PresANode24Count].m3.x = 0x50; D_540[gO101PresANode24Count].m3.y = 0x9C; D_540[gO101PresANode24Count].m3.length = overlay101ByteLength(gO101PresAInputs.text130); D_540[gO101PresANode24Count].m3.opacity = (s8)(s32)((f32)(u32)D_540[gO101PresANode24Count].m3.length * (f32)(s32)1); D_540[gO101PresANode24Count].m3.mode = 2; D_540[gO101PresANode24Count].m3.color0 = 0xFF; D_540[gO101PresANode24Count].m3.color1 = 0xC0; D_540[gO101PresANode24Count].m3.color2 = 0xC0; D_540[gO101PresANode24Count].m3.color3 = 0xFF; D_540[gO101PresANode24Count].m3.kind = 4; D_540[gO101PresANode24Count].m3.text = gO101PresAInputs.text130; D_540[gO101PresANode24Count].m3.previousType = D_0.childType; D_540[gO101PresANode24Count].m3.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101PresANode24Count].m3; gO101PresANode24Count = gO101PresANode24Count + 1;
+    D_540[o101TextNodeCount].m3.x = 0x50; D_540[o101TextNodeCount].m3.y = 0x9C; D_540[o101TextNodeCount].m3.length = overlay101ByteLength(o101LabelPointers[76]); D_540[o101TextNodeCount].m3.opacity = (s8)(s32)((f32)(u32)D_540[o101TextNodeCount].m3.length * (f32)(s32)1); D_540[o101TextNodeCount].m3.mode = 2; D_540[o101TextNodeCount].m3.color0 = 0xFF; D_540[o101TextNodeCount].m3.color1 = 0xC0; D_540[o101TextNodeCount].m3.color2 = 0xC0; D_540[o101TextNodeCount].m3.color3 = 0xFF; D_540[o101TextNodeCount].m3.kind = 4; D_540[o101TextNodeCount].m3.text = o101LabelPointers[76]; D_540[o101TextNodeCount].m3.previousType = D_0.childType; D_540[o101TextNodeCount].m3.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m3; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101PresAFinalObject32B8);
+    overlay101Reset(o101PresentationAEvents);
 }
 #undef D_0
 
@@ -3391,17 +3313,17 @@ void overlay101BuildPresentationA(void) {
  * were the second root header's data, childType, child and the node-24
  * childType before child. */
 void overlay101BuildPresentationB(void) {
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &gO101PresBAssetD40; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101PresBOrderSlots[gO101PresBOrderCount] = &D_0.chainType; gO101PresBOrderCount = gO101PresBOrderCount + 1;
+    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel11; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m4.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m4.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m4.value10 = 0; D_340[o101Node32Counter_o101Reloc].m4.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m4.color13 = 0; D_340[o101Node32Counter_o101Reloc].m4.value18 = 0; D_340[o101Node32Counter_o101Reloc].m4.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m4.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m4.handle = texLoadSprite(0x91, NULL); D_340[o101Node32Counter_o101Reloc].m4.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m4.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m4; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = gO101PresBInputs.data134; D_0.childType = 0; D_0.child = NULL; gO101PresBOrderSlots[gO101PresBOrderCount] = &D_0.childType; gO101PresBOrderCount = gO101PresBOrderCount + 1;
+    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = o101LabelPointers[77]; D_0.childType = 0; D_0.child = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    gO101PresBNodes20[o101Node20Counter_o101Reloc].x = 0x10; gO101PresBNodes20[o101Node20Counter_o101Reloc].y = 0x16; gO101PresBNodes20[o101Node20Counter_o101Reloc].scale = 1.0f; gO101PresBNodes20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x16, &gO101PresBNodes20[o101Node20Counter_o101Reloc]); gO101PresBNodes20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gO101PresBNodes20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gO101PresBNodes20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 0x10; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0x16; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x16, &gOverlay101Resources20[o101Node20Counter_o101Reloc]); gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_540[gO101PresBNode24Count].m4.x = 0x50; D_540[gO101PresBNode24Count].m4.y = 0x9C; D_540[gO101PresBNode24Count].m4.length = overlay101ByteLength(gO101PresBInputs.text138); D_540[gO101PresBNode24Count].m4.opacity = (s8)(s32)((f32)(u32)D_540[gO101PresBNode24Count].m4.length * (f32)(s32)1); D_540[gO101PresBNode24Count].m4.mode = 2; D_540[gO101PresBNode24Count].m4.color0 = 0xC0; D_540[gO101PresBNode24Count].m4.color1 = 0xFF; D_540[gO101PresBNode24Count].m4.color2 = 0xC0; D_540[gO101PresBNode24Count].m4.color3 = 0xFF; D_540[gO101PresBNode24Count].m4.kind = 4; D_540[gO101PresBNode24Count].m4.text = gO101PresBInputs.text138; D_540[gO101PresBNode24Count].m4.previousType = D_0.childType; D_540[gO101PresBNode24Count].m4.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101PresBNode24Count].m4; gO101PresBNode24Count = gO101PresBNode24Count + 1;
+    D_540[o101TextNodeCount].m4.x = 0x50; D_540[o101TextNodeCount].m4.y = 0x9C; D_540[o101TextNodeCount].m4.length = overlay101ByteLength(o101LabelPointers[78]); D_540[o101TextNodeCount].m4.opacity = (s8)(s32)((f32)(u32)D_540[o101TextNodeCount].m4.length * (f32)(s32)1); D_540[o101TextNodeCount].m4.mode = 2; D_540[o101TextNodeCount].m4.color0 = 0xC0; D_540[o101TextNodeCount].m4.color1 = 0xFF; D_540[o101TextNodeCount].m4.color2 = 0xC0; D_540[o101TextNodeCount].m4.color3 = 0xFF; D_540[o101TextNodeCount].m4.kind = 4; D_540[o101TextNodeCount].m4.text = o101LabelPointers[78]; D_540[o101TextNodeCount].m4.previousType = D_0.childType; D_540[o101TextNodeCount].m4.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m4; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101PresBFinalObject34E8);
+    overlay101Reset(o101PresentationBEvents);
 }
 #undef D_0
 
@@ -3427,17 +3349,17 @@ void overlay101BuildPresentationB(void) {
  * were the second root header's data, childType, child and the node-24
  * childType before child. */
 void overlay101BuildPresentationC(void) {
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &gO101PresCAssetD54; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101PresCOrderSlots[gO101PresCOrderCount] = &D_0.chainType; gO101PresCOrderCount = gO101PresCOrderCount + 1;
+    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel12; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m5.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m5.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m5.value10 = 0; D_340[o101Node32Counter_o101Reloc].m5.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m5.color13 = 0; D_340[o101Node32Counter_o101Reloc].m5.value18 = 0; D_340[o101Node32Counter_o101Reloc].m5.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m5.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m5.handle = texLoadSprite(0x91, NULL); D_340[o101Node32Counter_o101Reloc].m5.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m5.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m5; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = gO101PresCInputs.data13C; D_0.childType = 0; D_0.child = NULL; gO101PresCOrderSlots[gO101PresCOrderCount] = &D_0.childType; gO101PresCOrderCount = gO101PresCOrderCount + 1;
+    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = o101LabelPointers[79]; D_0.childType = 0; D_0.child = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    gO101PresCNodes20[o101Node20Counter_o101Reloc].x = 0x10; gO101PresCNodes20[o101Node20Counter_o101Reloc].y = 0x16; gO101PresCNodes20[o101Node20Counter_o101Reloc].scale = 1.0f; gO101PresCNodes20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x17, &gO101PresCNodes20[o101Node20Counter_o101Reloc]); gO101PresCNodes20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gO101PresCNodes20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gO101PresCNodes20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 0x10; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0x16; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x17, &gOverlay101Resources20[o101Node20Counter_o101Reloc]); gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_540[gO101PresCNode24Count].m5.x = 0x50; D_540[gO101PresCNode24Count].m5.y = 0x9C; D_540[gO101PresCNode24Count].m5.length = overlay101ByteLength(gO101PresCInputs.text140); D_540[gO101PresCNode24Count].m5.opacity = (s8)(s32)((f32)(u32)D_540[gO101PresCNode24Count].m5.length * (f32)(s32)1); D_540[gO101PresCNode24Count].m5.mode = 2; D_540[gO101PresCNode24Count].m5.color0 = 0xC0; D_540[gO101PresCNode24Count].m5.color1 = 0xC0; D_540[gO101PresCNode24Count].m5.color2 = 0xFF; D_540[gO101PresCNode24Count].m5.color3 = 0xFF; D_540[gO101PresCNode24Count].m5.kind = 4; D_540[gO101PresCNode24Count].m5.text = gO101PresCInputs.text140; D_540[gO101PresCNode24Count].m5.previousType = D_0.childType; D_540[gO101PresCNode24Count].m5.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101PresCNode24Count].m5; gO101PresCNode24Count = gO101PresCNode24Count + 1;
+    D_540[o101TextNodeCount].m5.x = 0x50; D_540[o101TextNodeCount].m5.y = 0x9C; D_540[o101TextNodeCount].m5.length = overlay101ByteLength(o101LabelPointers[80]); D_540[o101TextNodeCount].m5.opacity = (s8)(s32)((f32)(u32)D_540[o101TextNodeCount].m5.length * (f32)(s32)1); D_540[o101TextNodeCount].m5.mode = 2; D_540[o101TextNodeCount].m5.color0 = 0xC0; D_540[o101TextNodeCount].m5.color1 = 0xC0; D_540[o101TextNodeCount].m5.color2 = 0xFF; D_540[o101TextNodeCount].m5.color3 = 0xFF; D_540[o101TextNodeCount].m5.kind = 4; D_540[o101TextNodeCount].m5.text = o101LabelPointers[80]; D_540[o101TextNodeCount].m5.previousType = D_0.childType; D_540[o101TextNodeCount].m5.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m5; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101PresCFinalObject3718);
+    overlay101Reset(o101PresentationCEvents);
 }
 #undef D_0
 
@@ -3463,17 +3385,17 @@ void overlay101BuildPresentationC(void) {
  * were the second root header's data, childType, child and the node-24
  * childType before child. */
 void overlay101BuildPresentationD(void) {
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &gO101PresDAssetD68; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101PresDOrderSlots[gO101PresDOrderCount] = &D_0.chainType; gO101PresDOrderCount = gO101PresDOrderCount + 1;
+    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel13; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m6.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m6.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m6.value10 = 0; D_340[o101Node32Counter_o101Reloc].m6.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m6.color13 = 0; D_340[o101Node32Counter_o101Reloc].m6.value18 = 0; D_340[o101Node32Counter_o101Reloc].m6.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m6.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m6.handle = texLoadSprite(0x91, NULL); D_340[o101Node32Counter_o101Reloc].m6.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m6.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m6; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = gO101PresDInputs.data144; D_0.childType = 0; D_0.child = NULL; gO101PresDOrderSlots[gO101PresDOrderCount] = &D_0.childType; gO101PresDOrderCount = gO101PresDOrderCount + 1;
+    D_0.x42 = 0x20; D_0.y46 = 0x50; D_0.value4A = 0xA0; D_0.value4C = 0xAE; D_0.width44 = 0x18; D_0.height48 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.data50 = o101LabelPointers[81]; D_0.childType = 0; D_0.child = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    gO101PresDNodes20[o101Node20Counter_o101Reloc].x = 0x10; gO101PresDNodes20[o101Node20Counter_o101Reloc].y = 0x16; gO101PresDNodes20[o101Node20Counter_o101Reloc].scale = 1.0f; gO101PresDNodes20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x18, &gO101PresDNodes20[o101Node20Counter_o101Reloc]); gO101PresDNodes20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gO101PresDNodes20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gO101PresDNodes20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+    gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 0x10; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0x16; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = func_80036DD0(0x18, &gOverlay101Resources20[o101Node20Counter_o101Reloc]); gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.childType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.child; D_0.childType = 1; D_0.child = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-    D_540[gO101PresDNode24Count].m6.x = 0x50; D_540[gO101PresDNode24Count].m6.y = 0x9C; D_540[gO101PresDNode24Count].m6.length = overlay101ByteLength(gO101PresDInputs.text148); D_540[gO101PresDNode24Count].m6.opacity = (s8)(s32)((f32)(u32)D_540[gO101PresDNode24Count].m6.length * (f32)(s32)1); D_540[gO101PresDNode24Count].m6.mode = 2; D_540[gO101PresDNode24Count].m6.color0 = 0xFF; D_540[gO101PresDNode24Count].m6.color1 = 0xFF; D_540[gO101PresDNode24Count].m6.color2 = 0; D_540[gO101PresDNode24Count].m6.color3 = 0xFF; D_540[gO101PresDNode24Count].m6.kind = 4; D_540[gO101PresDNode24Count].m6.text = gO101PresDInputs.text148; D_540[gO101PresDNode24Count].m6.previousType = D_0.childType; D_540[gO101PresDNode24Count].m6.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101PresDNode24Count].m6; gO101PresDNode24Count = gO101PresDNode24Count + 1;
+    D_540[o101TextNodeCount].m6.x = 0x50; D_540[o101TextNodeCount].m6.y = 0x9C; D_540[o101TextNodeCount].m6.length = overlay101ByteLength(o101LabelPointers[82]); D_540[o101TextNodeCount].m6.opacity = (s8)(s32)((f32)(u32)D_540[o101TextNodeCount].m6.length * (f32)(s32)1); D_540[o101TextNodeCount].m6.mode = 2; D_540[o101TextNodeCount].m6.color0 = 0xFF; D_540[o101TextNodeCount].m6.color1 = 0xFF; D_540[o101TextNodeCount].m6.color2 = 0; D_540[o101TextNodeCount].m6.color3 = 0xFF; D_540[o101TextNodeCount].m6.kind = 4; D_540[o101TextNodeCount].m6.text = o101LabelPointers[82]; D_540[o101TextNodeCount].m6.previousType = D_0.childType; D_540[o101TextNodeCount].m6.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m6; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101PresDFinalObject3948);
+    overlay101Reset(o101PresentationDEvents);
 }
 #undef D_0
 
@@ -3494,7 +3416,7 @@ void overlay101BuildPresentationD(void) {
  * opacity reads the stored length back (2 -> 0, the frame 0x40 -> 0x38, since
  * each declared local had held a frame cell above the base + 0xA2 spill). */
 void overlay101TailA6BC(s32 base) {
-    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &gO101TailAssetD7C; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101TailOrderSlots[gO101TailOrderCount] = &D_0.chainType; gO101TailOrderCount = gO101TailOrderCount + 1;
+    D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel14; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m7.x = 0xA0; D_340[o101Node32Counter_o101Reloc].m7.y = 0x78; D_340[o101Node32Counter_o101Reloc].m7.value10 = 0xE38; D_340[o101Node32Counter_o101Reloc].m7.color12 = 0; D_340[o101Node32Counter_o101Reloc].m7.color13 = 0; D_340[o101Node32Counter_o101Reloc].m7.value18 = 0; D_340[o101Node32Counter_o101Reloc].m7.scale = 5.0f; D_340[o101Node32Counter_o101Reloc].m7.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m7.handle = texLoadSprite(base + 0xA2, NULL); D_340[o101Node32Counter_o101Reloc].m7.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m7.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m7; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
@@ -3502,13 +3424,13 @@ void overlay101TailA6BC(s32 base) {
 
     D_340[o101Node32Counter_o101Reloc].m7.x = 0xA0; D_340[o101Node32Counter_o101Reloc].m7.y = 0x78; D_340[o101Node32Counter_o101Reloc].m7.value10 = 0; D_340[o101Node32Counter_o101Reloc].m7.color12 = 0; D_340[o101Node32Counter_o101Reloc].m7.color13 = 0; D_340[o101Node32Counter_o101Reloc].m7.value18 = 0; D_340[o101Node32Counter_o101Reloc].m7.scale = 5.0f; D_340[o101Node32Counter_o101Reloc].m7.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m7.handle = texLoadSprite(base + 0xA2, NULL); D_340[o101Node32Counter_o101Reloc].m7.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m7.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m7; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.y46 = 0x3C; D_0.height48 = 0x50; D_0.value4A = 0xC8; D_0.value4C = 0x2A; D_0.width44 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = NULL; D_0.data50 = gO101TailInputs.data14C; gO101TailOrderSlots[gO101TailOrderCount] = &D_0.childType; gO101TailOrderCount = gO101TailOrderCount + 1;
+    D_0.x42 = 0x20; D_0.y46 = 0x3C; D_0.height48 = 0x50; D_0.value4A = 0xC8; D_0.value4C = 0x2A; D_0.width44 = 0x18; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = NULL; D_0.data50 = o101LabelPointers[83]; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    D_540[gO101TailNode24Count].m7.x = 0x64; D_540[gO101TailNode24Count].m7.y = 0x10; D_540[gO101TailNode24Count].m7.length = overlay101ByteLength(gO101TailInputs.text150); D_540[gO101TailNode24Count].m7.opacity = (s8)(s32)((f32)(u32)D_540[gO101TailNode24Count].m7.length * (f32)(s32)1); D_540[gO101TailNode24Count].m7.mode = 2; D_540[gO101TailNode24Count].m7.color0 = 0xFF; D_540[gO101TailNode24Count].m7.color1 = 0xFF; D_540[gO101TailNode24Count].m7.color2 = 0xFF; D_540[gO101TailNode24Count].m7.color3 = 0xFF; D_540[gO101TailNode24Count].m7.kind = 4; D_540[gO101TailNode24Count].m7.text = gO101TailInputs.text150; D_540[gO101TailNode24Count].m7.previousType = D_0.childType; D_540[gO101TailNode24Count].m7.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailNode24Count].m7; gO101TailNode24Count = gO101TailNode24Count + 1;
+    D_540[o101TextNodeCount].m7.x = 0x64; D_540[o101TextNodeCount].m7.y = 0x10; D_540[o101TextNodeCount].m7.length = overlay101ByteLength(o101LabelPointers[84]); D_540[o101TextNodeCount].m7.opacity = (s8)(s32)((f32)(u32)D_540[o101TextNodeCount].m7.length * (f32)(s32)1); D_540[o101TextNodeCount].m7.mode = 2; D_540[o101TextNodeCount].m7.color0 = 0xFF; D_540[o101TextNodeCount].m7.color1 = 0xFF; D_540[o101TextNodeCount].m7.color2 = 0xFF; D_540[o101TextNodeCount].m7.color3 = 0xFF; D_540[o101TextNodeCount].m7.kind = 4; D_540[o101TextNodeCount].m7.text = o101LabelPointers[84]; D_540[o101TextNodeCount].m7.previousType = D_0.childType; D_540[o101TextNodeCount].m7.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m7; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailNode24Count].m7.x = 0x64; D_540[gO101TailNode24Count].m7.y = 0x1A; D_540[gO101TailNode24Count].m7.length = overlay101ByteLength(gO101TailInputs.text154); D_540[gO101TailNode24Count].m7.opacity = (s8)(s32)((f32)(u32)D_540[gO101TailNode24Count].m7.length * (f32)(s32)1); D_540[gO101TailNode24Count].m7.mode = 2; D_540[gO101TailNode24Count].m7.color0 = 0xFF; D_540[gO101TailNode24Count].m7.color1 = 0xFF; D_540[gO101TailNode24Count].m7.color2 = 0xFF; D_540[gO101TailNode24Count].m7.color3 = 0xFF; D_540[gO101TailNode24Count].m7.kind = 4; D_540[gO101TailNode24Count].m7.text = gO101TailInputs.text154; D_540[gO101TailNode24Count].m7.previousType = D_0.childType; D_540[gO101TailNode24Count].m7.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailNode24Count].m7; gO101TailNode24Count = gO101TailNode24Count + 1;
+    D_540[o101TextNodeCount].m7.x = 0x64; D_540[o101TextNodeCount].m7.y = 0x1A; D_540[o101TextNodeCount].m7.length = overlay101ByteLength(o101LabelPointers[85]); D_540[o101TextNodeCount].m7.opacity = (s8)(s32)((f32)(u32)D_540[o101TextNodeCount].m7.length * (f32)(s32)1); D_540[o101TextNodeCount].m7.mode = 2; D_540[o101TextNodeCount].m7.color0 = 0xFF; D_540[o101TextNodeCount].m7.color1 = 0xFF; D_540[o101TextNodeCount].m7.color2 = 0xFF; D_540[o101TextNodeCount].m7.color3 = 0xFF; D_540[o101TextNodeCount].m7.kind = 4; D_540[o101TextNodeCount].m7.text = o101LabelPointers[85]; D_540[o101TextNodeCount].m7.previousType = D_0.childType; D_540[o101TextNodeCount].m7.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m7; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101TailFinalObject3B78);
+    overlay101Reset(o101TailA6BCEvents);
 }
 #undef D_0
 
@@ -3530,7 +3452,7 @@ void func_overlay_101_F000AB4C_18E636C(void) {
     void *handle;
     u8 length;
 
-    D_0.height30 = 0xF0; D_0.kind = 4; D_0.width2E = 0x140; D_0.asset34 = &gO101TailAB4CAssetD90; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101TailAB4COrderSlots[gO101TailAB4COrderCount] = &D_0.chainType; gO101TailAB4COrderCount = gO101TailAB4COrderCount + 1;
+    D_0.height30 = 0xF0; D_0.kind = 4; D_0.width2E = 0x140; D_0.asset34 = o101WindowLabel15; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m8.x = 0xF0; D_340[o101Node32Counter_o101Reloc].m8.y = 0x154; D_340[o101Node32Counter_o101Reloc].m8.value10 = 0; D_340[o101Node32Counter_o101Reloc].m8.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m8.color13 = 0; D_340[o101Node32Counter_o101Reloc].m8.value18 = 0; D_340[o101Node32Counter_o101Reloc].m8.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m8.value14 = 0.0f; handle = texLoadSprite(0x91, NULL); D_340[o101Node32Counter_o101Reloc].m8.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m8.previous = D_0.chain; D_340[o101Node32Counter_o101Reloc].m8.handle = handle; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m8; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
@@ -3538,37 +3460,34 @@ void func_overlay_101_F000AB4C_18E636C(void) {
 
     D_340[o101Node32Counter_o101Reloc].m8.x = 0xB4; D_340[o101Node32Counter_o101Reloc].m8.y = 0x88; D_340[o101Node32Counter_o101Reloc].m8.value10 = 0; D_340[o101Node32Counter_o101Reloc].m8.color12 = 0; D_340[o101Node32Counter_o101Reloc].m8.color13 = 0; D_340[o101Node32Counter_o101Reloc].m8.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m8.value18 = 0; D_340[o101Node32Counter_o101Reloc].m8.scale = 0.000f; handle = texLoadSprite(0xA8, NULL); D_340[o101Node32Counter_o101Reloc].m8.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m8.previous = D_0.chain; D_340[o101Node32Counter_o101Reloc].m8.handle = handle; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m8; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x28; D_0.height48 = 0x18; D_0.value4A = 0xF0; D_0.value4C = 0xAA; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = NULL; D_0.data50 = gO101TailAB4CInputs.data158; gO101TailAB4COrderSlots[gO101TailAB4COrderCount] = &D_0.childType; gO101TailAB4COrderCount = gO101TailAB4COrderCount + 1;
+    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x28; D_0.height48 = 0x18; D_0.value4A = 0xF0; D_0.value4C = 0xAA; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = NULL; D_0.data50 = o101LabelPointers[86]; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x10; length = overlay101ByteLength(gO101TailAB4CInputs.text15C); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0x80; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text15C; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x10; length = overlay101ByteLength(o101LabelPointers[87]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0x80; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[87]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x1E; length = overlay101ByteLength(gO101TailAB4CInputs.text160); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text160; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x1E; length = overlay101ByteLength(o101LabelPointers[88]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[88]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x28; length = overlay101ByteLength(gO101TailAB4CInputs.text164); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text164; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x28; length = overlay101ByteLength(o101LabelPointers[89]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[89]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x36; length = overlay101ByteLength(gO101TailAB4CInputs.text168); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text168; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x36; length = overlay101ByteLength(o101LabelPointers[90]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[90]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x40; length = overlay101ByteLength(gO101TailAB4CInputs.text16C); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text16C; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x40; length = overlay101ByteLength(o101LabelPointers[91]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[91]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x4A; length = overlay101ByteLength(gO101TailAB4CInputs.text170); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text170; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x4A; length = overlay101ByteLength(o101LabelPointers[92]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[92]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x54; length = overlay101ByteLength(gO101TailAB4CInputs.text174); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text174; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x54; length = overlay101ByteLength(o101LabelPointers[93]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[93]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x84; length = overlay101ByteLength(gO101TailAB4CInputs.text178); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text178; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x84; length = overlay101ByteLength(o101LabelPointers[94]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[94]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x8E; length = overlay101ByteLength(gO101TailAB4CInputs.text17C); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text17C; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x8E; length = overlay101ByteLength(o101LabelPointers[95]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[95]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailAB4CNode24Count].m8.x = 0x78; D_540[gO101TailAB4CNode24Count].m8.y = 0x98; length = overlay101ByteLength(gO101TailAB4CInputs.text180); D_540[gO101TailAB4CNode24Count].m8.length = (u8)length; D_540[gO101TailAB4CNode24Count].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[gO101TailAB4CNode24Count].m8.mode = 2; D_540[gO101TailAB4CNode24Count].m8.color0 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color1 = 0xFF; D_540[gO101TailAB4CNode24Count].m8.color2 = 0; D_540[gO101TailAB4CNode24Count].m8.color3 = 0; D_540[gO101TailAB4CNode24Count].m8.kind = 4; D_540[gO101TailAB4CNode24Count].m8.text = gO101TailAB4CInputs.text180; D_540[gO101TailAB4CNode24Count].m8.previousType = D_0.childType; D_540[gO101TailAB4CNode24Count].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[gO101TailAB4CNode24Count].m8; gO101TailAB4CNode24Count = gO101TailAB4CNode24Count + 1;
+    D_540[o101TextNodeCount].m8.x = 0x78; D_540[o101TextNodeCount].m8.y = 0x98; length = overlay101ByteLength(o101LabelPointers[96]); D_540[o101TextNodeCount].m8.length = (u8)length; D_540[o101TextNodeCount].m8.opacity = (s8)(s32)((f32)(u32)length * (f32)(s32)1); D_540[o101TextNodeCount].m8.mode = 2; D_540[o101TextNodeCount].m8.color0 = 0xFF; D_540[o101TextNodeCount].m8.color1 = 0xFF; D_540[o101TextNodeCount].m8.color2 = 0; D_540[o101TextNodeCount].m8.color3 = 0; D_540[o101TextNodeCount].m8.kind = 4; D_540[o101TextNodeCount].m8.text = o101LabelPointers[96]; D_540[o101TextNodeCount].m8.previousType = D_0.childType; D_540[o101TextNodeCount].m8.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[o101TextNodeCount].m8; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101TailAB4CFinalObject3F14);
+    overlay101Reset(o101TailAB4CEvents);
 }
 #undef D_0
 
 /* ---- overlay101TailB544 (+0xB544) ---- */
-#define D_0 D_0.m13
-#define D_1C D_1C.m1
-#define D_38 D_38.m1
-#define D_INPUT D_INPUT.m10
+
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C TU;
  * this consumer uses that owner for the root and node pools. */
@@ -3598,26 +3517,23 @@ void func_overlay_101_F000B544_18E6D64(void) {
     s32 length;
     void *handle;
 
-    D_0.kind = 4; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.width2E = 0x140; D_0.value2C = 0; D_0.chainType = 0; D_0.height30 = 0xF0; D_0.asset34 = &D_DA4; D_0.chain = 0; D_1C0[D_1C4] = &D_1C; D_1C4 = D_1C4 + 1;
+    D_0.m13.kind = 4; D_0.m13.value26 = 0; D_0.m13.value28 = 0; D_0.m13.value2A = 0; D_0.m13.color32 = 0xFF; D_0.m13.color33 = 0xFF; D_0.m13.width2E = 0x140; D_0.m13.value2C = 0; D_0.m13.chainType = 0; D_0.m13.height30 = 0xF0; D_0.m13.asset34 = o101WindowLabel16; D_0.m13.chain = 0; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[1]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_340[o101Node32Counter_o101Reloc].m1.x = 0x108; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.y = 0x154; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x91, 0); D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.chain; D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+    D_340[o101Node32Counter_o101Reloc].m1.x = 0x108; D_340[o101Node32Counter_o101Reloc].m1.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m1.value10 = 0; D_340[o101Node32Counter_o101Reloc].m1.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m1.color13 = 0; D_340[o101Node32Counter_o101Reloc].m1.value18 = 0; D_340[o101Node32Counter_o101Reloc].m1.y = 0x154; D_340[o101Node32Counter_o101Reloc].m1.value14 = 0.0f; handle = texLoadSprite(0x91, 0); D_340[o101Node32Counter_o101Reloc].m1.previousType = D_0.m13.chainType; D_340[o101Node32Counter_o101Reloc].m1.previous = D_0.m13.chain; D_340[o101Node32Counter_o101Reloc].m1.handle = handle; D_0.m13.chainType = 2; D_0.m13.chain = &D_340[o101Node32Counter_o101Reloc].m1; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x1C; D_0.height48 = 0x50; D_0.value4A = 0xD8; D_0.value4C = 0x42; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = 0; D_0.data50 = D_INPUT.data184; D_1C0[D_1C4] = &D_38; D_1C4 = D_1C4 + 1;
+    D_0.m13.x42 = 0x20; D_0.m13.width44 = 0x18; D_0.m13.y46 = 0x1C; D_0.m13.height48 = 0x50; D_0.m13.value4A = 0xD8; D_0.m13.value4C = 0x42; D_0.m13.mode40 = 0; D_0.m13.color4E = 0xFF; D_0.m13.color4F = 0xFF; D_0.m13.childType = 0; D_0.m13.child = 0; D_0.m13.data50 = o101LabelPointers[97]; gOverlay101Order[o101OrderCounter].m2 = &D_0.el[2]; o101OrderCounter = o101OrderCounter + 1;
 
-    D_540[D_1D0].m1.x = 0x6C; D_540[D_1D0].m1.y = 0x10; length = overlay101ByteLength(D_INPUT.text188); D_540[D_1D0].m1.length = (u8)length; D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[D_1D0].m1.mode = 2; D_540[D_1D0].m1.color0 = 0xFF; D_540[D_1D0].m1.color1 = 0x80; D_540[D_1D0].m1.color2 = 0; D_540[D_1D0].m1.color3 = 0xFF; D_540[D_1D0].m1.kind = 4; D_540[D_1D0].m1.text = D_INPUT.text188; D_540[D_1D0].m1.previousType = D_0.childType; D_540[D_1D0].m1.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[D_1D0].m1; D_1D0 = D_1D0 + 1;
+    D_540[o101TextNodeCount].m1.x = 0x6C; D_540[o101TextNodeCount].m1.y = 0x10; length = overlay101ByteLength(o101LabelPointers[98]); D_540[o101TextNodeCount].m1.length = (u8)length; D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[o101TextNodeCount].m1.mode = 2; D_540[o101TextNodeCount].m1.color0 = 0xFF; D_540[o101TextNodeCount].m1.color1 = 0x80; D_540[o101TextNodeCount].m1.color2 = 0; D_540[o101TextNodeCount].m1.color3 = 0xFF; D_540[o101TextNodeCount].m1.kind = 4; D_540[o101TextNodeCount].m1.text = o101LabelPointers[98]; D_540[o101TextNodeCount].m1.previousType = D_0.m13.childType; D_540[o101TextNodeCount].m1.previous = D_0.m13.child; D_0.m13.childType = 3; D_0.m13.child = &D_540[o101TextNodeCount].m1; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[D_1D0].m1.x = 0x6C; D_540[D_1D0].m1.y = 0x1E; length = overlay101ByteLength(D_INPUT.text18C); D_540[D_1D0].m1.length = (u8)length; D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[D_1D0].m1.mode = 2; D_540[D_1D0].m1.color0 = 0xFF; D_540[D_1D0].m1.color1 = 0xFF; D_540[D_1D0].m1.color2 = 0; D_540[D_1D0].m1.color3 = 0xFF; D_540[D_1D0].m1.kind = 4; D_540[D_1D0].m1.text = D_INPUT.text18C; D_540[D_1D0].m1.previousType = D_0.childType; D_540[D_1D0].m1.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[D_1D0].m1; D_1D0 = D_1D0 + 1;
+    D_540[o101TextNodeCount].m1.x = 0x6C; D_540[o101TextNodeCount].m1.y = 0x1E; length = overlay101ByteLength(o101LabelPointers[99]); D_540[o101TextNodeCount].m1.length = (u8)length; D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[o101TextNodeCount].m1.mode = 2; D_540[o101TextNodeCount].m1.color0 = 0xFF; D_540[o101TextNodeCount].m1.color1 = 0xFF; D_540[o101TextNodeCount].m1.color2 = 0; D_540[o101TextNodeCount].m1.color3 = 0xFF; D_540[o101TextNodeCount].m1.kind = 4; D_540[o101TextNodeCount].m1.text = o101LabelPointers[99]; D_540[o101TextNodeCount].m1.previousType = D_0.m13.childType; D_540[o101TextNodeCount].m1.previous = D_0.m13.child; D_0.m13.childType = 3; D_0.m13.child = &D_540[o101TextNodeCount].m1; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[D_1D0].m1.x = 0x6C; D_540[D_1D0].m1.y = 0x28; length = overlay101ByteLength(D_INPUT.text190); D_540[D_1D0].m1.length = (u8)length; D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[D_1D0].m1.mode = 2; D_540[D_1D0].m1.color0 = 0xFF; D_540[D_1D0].m1.color1 = 0xFF; D_540[D_1D0].m1.color2 = 0; D_540[D_1D0].m1.color3 = 0xFF; D_540[D_1D0].m1.kind = 4; D_540[D_1D0].m1.text = D_INPUT.text190; D_540[D_1D0].m1.previousType = D_0.childType; D_540[D_1D0].m1.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[D_1D0].m1; D_1D0 = D_1D0 + 1;
+    D_540[o101TextNodeCount].m1.x = 0x6C; D_540[o101TextNodeCount].m1.y = 0x28; length = overlay101ByteLength(o101LabelPointers[100]); D_540[o101TextNodeCount].m1.length = (u8)length; D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[o101TextNodeCount].m1.mode = 2; D_540[o101TextNodeCount].m1.color0 = 0xFF; D_540[o101TextNodeCount].m1.color1 = 0xFF; D_540[o101TextNodeCount].m1.color2 = 0; D_540[o101TextNodeCount].m1.color3 = 0xFF; D_540[o101TextNodeCount].m1.kind = 4; D_540[o101TextNodeCount].m1.text = o101LabelPointers[100]; D_540[o101TextNodeCount].m1.previousType = D_0.m13.childType; D_540[o101TextNodeCount].m1.previous = D_0.m13.child; D_0.m13.childType = 3; D_0.m13.child = &D_540[o101TextNodeCount].m1; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[D_1D0].m1.x = 0x6C; D_540[D_1D0].m1.y = 0x32; length = overlay101ByteLength(D_INPUT.text194); D_540[D_1D0].m1.length = (u8)length; D_540[D_1D0].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[D_1D0].m1.mode = 2; D_540[D_1D0].m1.color0 = 0xFF; D_540[D_1D0].m1.color1 = 0xFF; D_540[D_1D0].m1.color2 = 0; D_540[D_1D0].m1.color3 = 0xFF; D_540[D_1D0].m1.kind = 4; D_540[D_1D0].m1.text = D_INPUT.text194; D_540[D_1D0].m1.previousType = D_0.childType; D_540[D_1D0].m1.previous = D_0.child; D_0.childType = 3; D_0.child = &D_540[D_1D0].m1; D_1D0 = D_1D0 + 1;
+    D_540[o101TextNodeCount].m1.x = 0x6C; D_540[o101TextNodeCount].m1.y = 0x32; length = overlay101ByteLength(o101LabelPointers[101]); D_540[o101TextNodeCount].m1.length = (u8)length; D_540[o101TextNodeCount].m1.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(u32)0); D_540[o101TextNodeCount].m1.mode = 2; D_540[o101TextNodeCount].m1.color0 = 0xFF; D_540[o101TextNodeCount].m1.color1 = 0xFF; D_540[o101TextNodeCount].m1.color2 = 0; D_540[o101TextNodeCount].m1.color3 = 0xFF; D_540[o101TextNodeCount].m1.kind = 4; D_540[o101TextNodeCount].m1.text = o101LabelPointers[101]; D_540[o101TextNodeCount].m1.previousType = D_0.m13.childType; D_540[o101TextNodeCount].m1.previous = D_0.m13.child; D_0.m13.childType = 3; D_0.m13.child = &D_540[o101TextNodeCount].m1; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&D_4358);
+    overlay101Reset(o101TailB544Events);
 }
-#undef D_0
-#undef D_1C
-#undef D_38
-#undef D_INPUT
+
 
 /* ---- overlay101TailBA34 (+0xBA34) ---- */
 #define D_0 D_0.m14
@@ -3655,31 +3571,31 @@ void func_overlay_101_F000BA34_18E7254(s32 variant) {
     s32 length;
     s32 orderIndex;
 
-    orderIndex = gO101TailBA34OrderCountCall0; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.kind = 4; D_0.asset34 = &gO101TailBA34AssetDB8; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101TailBA34OrderSlots[orderIndex] = &D_0.chainType; gO101TailBA34OrderCountCall0 = orderIndex + 1;
+    orderIndex = gO101TailBA34OrderCountCall0; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.kind = 4; D_0.asset34 = o101WindowLabel17; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[orderIndex].m2 = &D_0.chainType; gO101TailBA34OrderCountCall0 = orderIndex + 1;
 
     D_340[o101Node32Counter_o101Reloc].m9.x = 0x4E; D_340[o101Node32Counter_o101Reloc].m9.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m9.value10 = 0; D_340[o101Node32Counter_o101Reloc].m9.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m9.color13 = 0; D_340[o101Node32Counter_o101Reloc].m9.value18 = 0; D_340[o101Node32Counter_o101Reloc].m9.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m9.value14 = 0.0f; handle = texLoadSprite(0x92, NULL, &gO101TailBA34OrderCountCall0); D_340[o101Node32Counter_o101Reloc].m9.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m9.previous = D_0.chain; D_340[o101Node32Counter_o101Reloc].m9.handle = handle; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m9; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    orderIndex = gO101TailBA34OrderCountCall1; D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x8C; D_0.height48 = 0x18; D_0.value4A = 0x5B; D_0.value4C = 0x63; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = NULL; D_0.data50 = gO101TailBA34Inputs.data198; gO101TailBA34OrderSlots[orderIndex] = &D_0.childType; gO101TailBA34OrderCountCall1 = orderIndex + 1;
+    orderIndex = o101OrderCounter; D_0.x42 = 0x20; D_0.width44 = 0x18; D_0.y46 = 0x8C; D_0.height48 = 0x18; D_0.value4A = 0x5B; D_0.value4C = 0x63; D_0.mode40 = 0; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.childType = 0; D_0.child = NULL; D_0.data50 = o101LabelPointers[102]; gOverlay101Order[orderIndex].m2 = &D_0.childType; o101OrderCounter = orderIndex + 1;
 
     if (variant == 0) {
-        D_340[o101Node32Counter_o101Reloc].m9.x = 6; D_340[o101Node32Counter_o101Reloc].m9.y = 12; D_340[o101Node32Counter_o101Reloc].m9.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m9.value10 = 0; D_340[o101Node32Counter_o101Reloc].m9.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m9.color13 = 0; D_340[o101Node32Counter_o101Reloc].m9.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m9.value18 = 0; handle = texLoadSprite(0xA0, NULL, &gO101TailBA34OrderCountCall1); D_340[o101Node32Counter_o101Reloc].m9.previousType = D_0.childType; D_340[o101Node32Counter_o101Reloc].m9.previous = D_0.child; D_340[o101Node32Counter_o101Reloc].m9.handle = handle; D_0.childType = 2; D_0.child = &D_340[o101Node32Counter_o101Reloc].m9; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+        D_340[o101Node32Counter_o101Reloc].m9.x = 6; D_340[o101Node32Counter_o101Reloc].m9.y = 12; D_340[o101Node32Counter_o101Reloc].m9.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m9.value10 = 0; D_340[o101Node32Counter_o101Reloc].m9.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m9.color13 = 0; D_340[o101Node32Counter_o101Reloc].m9.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m9.value18 = 0; handle = texLoadSprite(0xA0, NULL, &o101OrderCounter); D_340[o101Node32Counter_o101Reloc].m9.previousType = D_0.childType; D_340[o101Node32Counter_o101Reloc].m9.previous = D_0.child; D_340[o101Node32Counter_o101Reloc].m9.handle = handle; D_0.childType = 2; D_0.child = &D_340[o101Node32Counter_o101Reloc].m9; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
     } else {
-        D_340[o101Node32Counter_o101Reloc].m9.x = 6; D_340[o101Node32Counter_o101Reloc].m9.y = 12; D_340[o101Node32Counter_o101Reloc].m9.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m9.value10 = 0; D_340[o101Node32Counter_o101Reloc].m9.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m9.color13 = 0; D_340[o101Node32Counter_o101Reloc].m9.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m9.value18 = 0; handle = texLoadSprite(0x9F, NULL, &gO101TailBA34OrderCountCall1); D_340[o101Node32Counter_o101Reloc].m9.previousType = D_0.childType; D_340[o101Node32Counter_o101Reloc].m9.previous = D_0.child; D_340[o101Node32Counter_o101Reloc].m9.handle = handle; D_0.childType = 2; D_0.child = &D_340[o101Node32Counter_o101Reloc].m9; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
+        D_340[o101Node32Counter_o101Reloc].m9.x = 6; D_340[o101Node32Counter_o101Reloc].m9.y = 12; D_340[o101Node32Counter_o101Reloc].m9.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m9.value10 = 0; D_340[o101Node32Counter_o101Reloc].m9.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m9.color13 = 0; D_340[o101Node32Counter_o101Reloc].m9.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m9.value18 = 0; handle = texLoadSprite(0x9F, NULL, &o101OrderCounter); D_340[o101Node32Counter_o101Reloc].m9.previousType = D_0.childType; D_340[o101Node32Counter_o101Reloc].m9.previous = D_0.child; D_340[o101Node32Counter_o101Reloc].m9.handle = handle; D_0.childType = 2; D_0.child = &D_340[o101Node32Counter_o101Reloc].m9; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
     }
 
-    orderIndex = gO101TailBA34OrderCountCall1; D_0.x5E = 0x20; D_0.width60 = 0x40; D_0.y62 = 0x5A; D_0.height64 = 0x7E; D_0.value66 = 0xCC; D_0.value68 = 0x4A; D_0.mode5C = 0; D_0.color6A = 0xFF; D_0.color6B = 0xFF; D_0.tertiaryType = 0; D_0.tertiary = NULL; D_0.data6C = gO101TailBA34Inputs.data084; gO101TailBA34OrderSlots[orderIndex] = &D_0.tertiaryType; gO101TailBA34OrderCountCall1 = orderIndex + 1;
+    orderIndex = o101OrderCounter; D_0.x5E = 0x20; D_0.width60 = 0x40; D_0.y62 = 0x5A; D_0.height64 = 0x7E; D_0.value66 = 0xCC; D_0.value68 = 0x4A; D_0.mode5C = 0; D_0.color6A = 0xFF; D_0.color6B = 0xFF; D_0.tertiaryType = 0; D_0.tertiary = NULL; D_0.data6C = o101LabelPointers[33]; gOverlay101Order[orderIndex].m2 = &D_0.tertiaryType; o101OrderCounter = orderIndex + 1;
 
-    D_540[gO101TailBA34Node24Count].m9.x = 0x66; D_540[gO101TailBA34Node24Count].m9.y = 0x10; length = overlay101ByteLength(gO101TailBA34Inputs.text19C); D_540[gO101TailBA34Node24Count].m9.length = (u8)length; D_540[gO101TailBA34Node24Count].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailBA34Node24Count].m9.mode = 2; D_540[gO101TailBA34Node24Count].m9.color0 = 0; D_540[gO101TailBA34Node24Count].m9.color1 = 0; D_540[gO101TailBA34Node24Count].m9.color2 = 0; D_540[gO101TailBA34Node24Count].m9.color3 = 0; D_540[gO101TailBA34Node24Count].m9.kind = 4; D_540[gO101TailBA34Node24Count].m9.text = gO101TailBA34Inputs.text19C; D_540[gO101TailBA34Node24Count].m9.previousType = D_0.tertiaryType; D_540[gO101TailBA34Node24Count].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[gO101TailBA34Node24Count].m9; gO101TailBA34Node24Count = gO101TailBA34Node24Count + 1;
+    D_540[o101TextNodeCount].m9.x = 0x66; D_540[o101TextNodeCount].m9.y = 0x10; length = overlay101ByteLength(o101LabelPointers[103]); D_540[o101TextNodeCount].m9.length = (u8)length; D_540[o101TextNodeCount].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m9.mode = 2; D_540[o101TextNodeCount].m9.color0 = 0; D_540[o101TextNodeCount].m9.color1 = 0; D_540[o101TextNodeCount].m9.color2 = 0; D_540[o101TextNodeCount].m9.color3 = 0; D_540[o101TextNodeCount].m9.kind = 4; D_540[o101TextNodeCount].m9.text = o101LabelPointers[103]; D_540[o101TextNodeCount].m9.previousType = D_0.tertiaryType; D_540[o101TextNodeCount].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[o101TextNodeCount].m9; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailBA34Node24Count].m9.x = 0x66; D_540[gO101TailBA34Node24Count].m9.y = 0x1E; length = overlay101ByteLength(gO101TailBA34Inputs.text1A0); D_540[gO101TailBA34Node24Count].m9.length = (u8)length; D_540[gO101TailBA34Node24Count].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailBA34Node24Count].m9.mode = 2; D_540[gO101TailBA34Node24Count].m9.color0 = 0; D_540[gO101TailBA34Node24Count].m9.color1 = 0; D_540[gO101TailBA34Node24Count].m9.color2 = 0; D_540[gO101TailBA34Node24Count].m9.color3 = 0; D_540[gO101TailBA34Node24Count].m9.kind = 4; D_540[gO101TailBA34Node24Count].m9.text = gO101TailBA34Inputs.text1A0; D_540[gO101TailBA34Node24Count].m9.previousType = D_0.tertiaryType; D_540[gO101TailBA34Node24Count].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[gO101TailBA34Node24Count].m9; gO101TailBA34Node24Count = gO101TailBA34Node24Count + 1;
+    D_540[o101TextNodeCount].m9.x = 0x66; D_540[o101TextNodeCount].m9.y = 0x1E; length = overlay101ByteLength(o101LabelPointers[104]); D_540[o101TextNodeCount].m9.length = (u8)length; D_540[o101TextNodeCount].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m9.mode = 2; D_540[o101TextNodeCount].m9.color0 = 0; D_540[o101TextNodeCount].m9.color1 = 0; D_540[o101TextNodeCount].m9.color2 = 0; D_540[o101TextNodeCount].m9.color3 = 0; D_540[o101TextNodeCount].m9.kind = 4; D_540[o101TextNodeCount].m9.text = o101LabelPointers[104]; D_540[o101TextNodeCount].m9.previousType = D_0.tertiaryType; D_540[o101TextNodeCount].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[o101TextNodeCount].m9; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailBA34Node24Count].m9.x = 0x66; D_540[gO101TailBA34Node24Count].m9.y = 0x28; length = overlay101ByteLength(gO101TailBA34Inputs.text1A4); D_540[gO101TailBA34Node24Count].m9.length = (u8)length; D_540[gO101TailBA34Node24Count].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailBA34Node24Count].m9.mode = 2; D_540[gO101TailBA34Node24Count].m9.color0 = 0; D_540[gO101TailBA34Node24Count].m9.color1 = 0; D_540[gO101TailBA34Node24Count].m9.color2 = 0; D_540[gO101TailBA34Node24Count].m9.color3 = 0; D_540[gO101TailBA34Node24Count].m9.kind = 4; D_540[gO101TailBA34Node24Count].m9.text = gO101TailBA34Inputs.text1A4; D_540[gO101TailBA34Node24Count].m9.previousType = D_0.tertiaryType; D_540[gO101TailBA34Node24Count].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[gO101TailBA34Node24Count].m9; gO101TailBA34Node24Count = gO101TailBA34Node24Count + 1;
+    D_540[o101TextNodeCount].m9.x = 0x66; D_540[o101TextNodeCount].m9.y = 0x28; length = overlay101ByteLength(o101LabelPointers[105]); D_540[o101TextNodeCount].m9.length = (u8)length; D_540[o101TextNodeCount].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m9.mode = 2; D_540[o101TextNodeCount].m9.color0 = 0; D_540[o101TextNodeCount].m9.color1 = 0; D_540[o101TextNodeCount].m9.color2 = 0; D_540[o101TextNodeCount].m9.color3 = 0; D_540[o101TextNodeCount].m9.kind = 4; D_540[o101TextNodeCount].m9.text = o101LabelPointers[105]; D_540[o101TextNodeCount].m9.previousType = D_0.tertiaryType; D_540[o101TextNodeCount].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[o101TextNodeCount].m9; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailBA34Node24Count].m9.x = 0x66; D_540[gO101TailBA34Node24Count].m9.y = 0x32; length = overlay101ByteLength(gO101TailBA34Inputs.text1A8); D_540[gO101TailBA34Node24Count].m9.length = (u8)length; D_540[gO101TailBA34Node24Count].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailBA34Node24Count].m9.mode = 2; D_540[gO101TailBA34Node24Count].m9.color0 = 0; D_540[gO101TailBA34Node24Count].m9.color1 = 0; D_540[gO101TailBA34Node24Count].m9.color2 = 0; D_540[gO101TailBA34Node24Count].m9.color3 = 0; D_540[gO101TailBA34Node24Count].m9.kind = 4; D_540[gO101TailBA34Node24Count].m9.text = gO101TailBA34Inputs.text1A8; D_540[gO101TailBA34Node24Count].m9.previousType = D_0.tertiaryType; D_540[gO101TailBA34Node24Count].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[gO101TailBA34Node24Count].m9; gO101TailBA34Node24Count = gO101TailBA34Node24Count + 1;
+    D_540[o101TextNodeCount].m9.x = 0x66; D_540[o101TextNodeCount].m9.y = 0x32; length = overlay101ByteLength(o101LabelPointers[106]); D_540[o101TextNodeCount].m9.length = (u8)length; D_540[o101TextNodeCount].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m9.mode = 2; D_540[o101TextNodeCount].m9.color0 = 0; D_540[o101TextNodeCount].m9.color1 = 0; D_540[o101TextNodeCount].m9.color2 = 0; D_540[o101TextNodeCount].m9.color3 = 0; D_540[o101TextNodeCount].m9.kind = 4; D_540[o101TextNodeCount].m9.text = o101LabelPointers[106]; D_540[o101TextNodeCount].m9.previousType = D_0.tertiaryType; D_540[o101TextNodeCount].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[o101TextNodeCount].m9; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailBA34Node24Count].m9.x = 0x66; D_540[gO101TailBA34Node24Count].m9.y = 0x3C; length = overlay101ByteLength(gO101TailBA34Inputs.text1AC); D_540[gO101TailBA34Node24Count].m9.length = (u8)length; D_540[gO101TailBA34Node24Count].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailBA34Node24Count].m9.mode = 2; D_540[gO101TailBA34Node24Count].m9.color0 = 0; D_540[gO101TailBA34Node24Count].m9.color1 = 0; D_540[gO101TailBA34Node24Count].m9.color2 = 0; D_540[gO101TailBA34Node24Count].m9.color3 = 0; D_540[gO101TailBA34Node24Count].m9.kind = 4; D_540[gO101TailBA34Node24Count].m9.text = gO101TailBA34Inputs.text1AC; D_540[gO101TailBA34Node24Count].m9.previousType = D_0.tertiaryType; D_540[gO101TailBA34Node24Count].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[gO101TailBA34Node24Count].m9; gO101TailBA34Node24Count = gO101TailBA34Node24Count + 1;
+    D_540[o101TextNodeCount].m9.x = 0x66; D_540[o101TextNodeCount].m9.y = 0x3C; length = overlay101ByteLength(o101LabelPointers[107]); D_540[o101TextNodeCount].m9.length = (u8)length; D_540[o101TextNodeCount].m9.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m9.mode = 2; D_540[o101TextNodeCount].m9.color0 = 0; D_540[o101TextNodeCount].m9.color1 = 0; D_540[o101TextNodeCount].m9.color2 = 0; D_540[o101TextNodeCount].m9.color3 = 0; D_540[o101TextNodeCount].m9.kind = 4; D_540[o101TextNodeCount].m9.text = o101LabelPointers[107]; D_540[o101TextNodeCount].m9.previousType = D_0.tertiaryType; D_540[o101TextNodeCount].m9.previous = D_0.tertiary; D_0.tertiaryType = 3; D_0.tertiary = &D_540[o101TextNodeCount].m9; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101TailBA34FinalObject4630);
+    overlay101Reset(o101TailBA34Events);
 }
 #undef D_0
 
@@ -3711,30 +3627,30 @@ void func_overlay_101_F000BA34_18E7254(s32 variant) {
  * A four-group dependence-respecting climb -- the text row, both root headers
  * and the sprite node, with the call held as a barrier -- reaches 0 and a
  * second round is flat.
- * The promotion blocker this comment used to name, the gO101TailC144OrderCount
+ * The promotion blocker this comment used to name, the o101OrderCounter
  * relocation identity, is resolved by the ROM: 361 of 361 words byte-exact and
  * gmake verify unchanged. */
 void func_overlay_101_F000C144_18E7964(void) {
     void *handle;
     s32 length;
 
-    D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = &gO101TailC144AssetDCC; D_0.kind = 4; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101TailC144OrderSlots[gO101TailC144OrderCount] = &D_0.chainType; gO101TailC144OrderCount = gO101TailC144OrderCount + 1;
+    D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel18; D_0.kind = 4; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
     D_340[o101Node32Counter_o101Reloc].m10.x = 0xF2; D_340[o101Node32Counter_o101Reloc].m10.y = 0x14E; D_340[o101Node32Counter_o101Reloc].m10.value10 = 0; D_340[o101Node32Counter_o101Reloc].m10.color12 = 0xFF; D_340[o101Node32Counter_o101Reloc].m10.color13 = 0; D_340[o101Node32Counter_o101Reloc].m10.value18 = 0; D_340[o101Node32Counter_o101Reloc].m10.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m10.value14 = 0.0f; handle = texLoadSprite(0x93, 0); D_340[o101Node32Counter_o101Reloc].m10.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m10.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m10; D_340[o101Node32Counter_o101Reloc].m10.handle = handle; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-    D_0.height48 = 0x51; D_0.value4A = 0xCC; D_0.value4C = 0x4E; D_0.width44 = 0x18; D_0.x42 = 0x20; D_0.y46 = 0x20; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.mode40 = 0; D_0.childType = 0; D_0.child = NULL; D_0.data50 = gO101TailC144Inputs.data084; gO101TailC144OrderSlots[gO101TailC144OrderCount] = &D_0.childType; gO101TailC144OrderCount = gO101TailC144OrderCount + 1;
+    D_0.height48 = 0x51; D_0.value4A = 0xCC; D_0.value4C = 0x4E; D_0.width44 = 0x18; D_0.x42 = 0x20; D_0.y46 = 0x20; D_0.color4E = 0xFF; D_0.color4F = 0xFF; D_0.mode40 = 0; D_0.childType = 0; D_0.child = NULL; D_0.data50 = o101LabelPointers[33]; gOverlay101Order[o101OrderCounter].m2 = &D_0.childType; o101OrderCounter = o101OrderCounter + 1;
 
-    D_540[gO101TailC144Node24Count].m10.x = 0x66; D_540[gO101TailC144Node24Count].m10.y = 0x10; length = overlay101ByteLength(gO101TailC144Inputs.text1B0); D_540[gO101TailC144Node24Count].m10.length = (u8)length; D_540[gO101TailC144Node24Count].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailC144Node24Count].m10.mode = 2; D_540[gO101TailC144Node24Count].m10.text = gO101TailC144Inputs.text1B0; D_540[gO101TailC144Node24Count].m10.color0 = 0; D_540[gO101TailC144Node24Count].m10.color1 = 0; D_540[gO101TailC144Node24Count].m10.color2 = 0; D_540[gO101TailC144Node24Count].m10.color3 = 0; D_540[gO101TailC144Node24Count].m10.kind = 4; D_540[gO101TailC144Node24Count].m10.previousType = D_0.childType; D_540[gO101TailC144Node24Count].m10.previous = D_0.child; D_0.child = &D_540[gO101TailC144Node24Count].m10; D_0.childType = 3; gO101TailC144Node24Count = gO101TailC144Node24Count + 1;
+    D_540[o101TextNodeCount].m10.x = 0x66; D_540[o101TextNodeCount].m10.y = 0x10; length = overlay101ByteLength(o101LabelPointers[108]); D_540[o101TextNodeCount].m10.length = (u8)length; D_540[o101TextNodeCount].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m10.mode = 2; D_540[o101TextNodeCount].m10.text = o101LabelPointers[108]; D_540[o101TextNodeCount].m10.color0 = 0; D_540[o101TextNodeCount].m10.color1 = 0; D_540[o101TextNodeCount].m10.color2 = 0; D_540[o101TextNodeCount].m10.color3 = 0; D_540[o101TextNodeCount].m10.kind = 4; D_540[o101TextNodeCount].m10.previousType = D_0.childType; D_540[o101TextNodeCount].m10.previous = D_0.child; D_0.child = &D_540[o101TextNodeCount].m10; D_0.childType = 3; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailC144Node24Count].m10.x = 0x66; D_540[gO101TailC144Node24Count].m10.y = 0x1E; length = overlay101ByteLength(gO101TailC144Inputs.text1B4); D_540[gO101TailC144Node24Count].m10.length = (u8)length; D_540[gO101TailC144Node24Count].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailC144Node24Count].m10.mode = 2; D_540[gO101TailC144Node24Count].m10.text = gO101TailC144Inputs.text1B4; D_540[gO101TailC144Node24Count].m10.color0 = 0; D_540[gO101TailC144Node24Count].m10.color1 = 0; D_540[gO101TailC144Node24Count].m10.color2 = 0; D_540[gO101TailC144Node24Count].m10.color3 = 0; D_540[gO101TailC144Node24Count].m10.kind = 4; D_540[gO101TailC144Node24Count].m10.previousType = D_0.childType; D_540[gO101TailC144Node24Count].m10.previous = D_0.child; D_0.child = &D_540[gO101TailC144Node24Count].m10; D_0.childType = 3; gO101TailC144Node24Count = gO101TailC144Node24Count + 1;
+    D_540[o101TextNodeCount].m10.x = 0x66; D_540[o101TextNodeCount].m10.y = 0x1E; length = overlay101ByteLength(o101LabelPointers[109]); D_540[o101TextNodeCount].m10.length = (u8)length; D_540[o101TextNodeCount].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m10.mode = 2; D_540[o101TextNodeCount].m10.text = o101LabelPointers[109]; D_540[o101TextNodeCount].m10.color0 = 0; D_540[o101TextNodeCount].m10.color1 = 0; D_540[o101TextNodeCount].m10.color2 = 0; D_540[o101TextNodeCount].m10.color3 = 0; D_540[o101TextNodeCount].m10.kind = 4; D_540[o101TextNodeCount].m10.previousType = D_0.childType; D_540[o101TextNodeCount].m10.previous = D_0.child; D_0.child = &D_540[o101TextNodeCount].m10; D_0.childType = 3; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailC144Node24Count].m10.x = 0x66; D_540[gO101TailC144Node24Count].m10.y = 0x28; length = overlay101ByteLength(gO101TailC144Inputs.text1B8); D_540[gO101TailC144Node24Count].m10.length = (u8)length; D_540[gO101TailC144Node24Count].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailC144Node24Count].m10.mode = 2; D_540[gO101TailC144Node24Count].m10.text = gO101TailC144Inputs.text1B8; D_540[gO101TailC144Node24Count].m10.color0 = 0; D_540[gO101TailC144Node24Count].m10.color1 = 0; D_540[gO101TailC144Node24Count].m10.color2 = 0; D_540[gO101TailC144Node24Count].m10.color3 = 0; D_540[gO101TailC144Node24Count].m10.kind = 4; D_540[gO101TailC144Node24Count].m10.previousType = D_0.childType; D_540[gO101TailC144Node24Count].m10.previous = D_0.child; D_0.child = &D_540[gO101TailC144Node24Count].m10; D_0.childType = 3; gO101TailC144Node24Count = gO101TailC144Node24Count + 1;
+    D_540[o101TextNodeCount].m10.x = 0x66; D_540[o101TextNodeCount].m10.y = 0x28; length = overlay101ByteLength(o101LabelPointers[110]); D_540[o101TextNodeCount].m10.length = (u8)length; D_540[o101TextNodeCount].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m10.mode = 2; D_540[o101TextNodeCount].m10.text = o101LabelPointers[110]; D_540[o101TextNodeCount].m10.color0 = 0; D_540[o101TextNodeCount].m10.color1 = 0; D_540[o101TextNodeCount].m10.color2 = 0; D_540[o101TextNodeCount].m10.color3 = 0; D_540[o101TextNodeCount].m10.kind = 4; D_540[o101TextNodeCount].m10.previousType = D_0.childType; D_540[o101TextNodeCount].m10.previous = D_0.child; D_0.child = &D_540[o101TextNodeCount].m10; D_0.childType = 3; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailC144Node24Count].m10.x = 0x66; D_540[gO101TailC144Node24Count].m10.y = 0x36; length = overlay101ByteLength(gO101TailC144Inputs.text1BC); D_540[gO101TailC144Node24Count].m10.length = (u8)length; D_540[gO101TailC144Node24Count].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailC144Node24Count].m10.mode = 2; D_540[gO101TailC144Node24Count].m10.text = gO101TailC144Inputs.text1BC; D_540[gO101TailC144Node24Count].m10.color0 = 0; D_540[gO101TailC144Node24Count].m10.color1 = 0; D_540[gO101TailC144Node24Count].m10.color2 = 0; D_540[gO101TailC144Node24Count].m10.color3 = 0; D_540[gO101TailC144Node24Count].m10.kind = 4; D_540[gO101TailC144Node24Count].m10.previousType = D_0.childType; D_540[gO101TailC144Node24Count].m10.previous = D_0.child; D_0.child = &D_540[gO101TailC144Node24Count].m10; D_0.childType = 3; gO101TailC144Node24Count = gO101TailC144Node24Count + 1;
+    D_540[o101TextNodeCount].m10.x = 0x66; D_540[o101TextNodeCount].m10.y = 0x36; length = overlay101ByteLength(o101LabelPointers[111]); D_540[o101TextNodeCount].m10.length = (u8)length; D_540[o101TextNodeCount].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m10.mode = 2; D_540[o101TextNodeCount].m10.text = o101LabelPointers[111]; D_540[o101TextNodeCount].m10.color0 = 0; D_540[o101TextNodeCount].m10.color1 = 0; D_540[o101TextNodeCount].m10.color2 = 0; D_540[o101TextNodeCount].m10.color3 = 0; D_540[o101TextNodeCount].m10.kind = 4; D_540[o101TextNodeCount].m10.previousType = D_0.childType; D_540[o101TextNodeCount].m10.previous = D_0.child; D_0.child = &D_540[o101TextNodeCount].m10; D_0.childType = 3; o101TextNodeCount = o101TextNodeCount + 1;
 
-    D_540[gO101TailC144Node24Count].m10.x = 0x66; D_540[gO101TailC144Node24Count].m10.y = 0x40; length = overlay101ByteLength(gO101TailC144Inputs.text1C0); D_540[gO101TailC144Node24Count].m10.length = (u8)length; D_540[gO101TailC144Node24Count].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[gO101TailC144Node24Count].m10.mode = 2; D_540[gO101TailC144Node24Count].m10.text = gO101TailC144Inputs.text1C0; D_540[gO101TailC144Node24Count].m10.color0 = 0; D_540[gO101TailC144Node24Count].m10.color1 = 0; D_540[gO101TailC144Node24Count].m10.color2 = 0; D_540[gO101TailC144Node24Count].m10.color3 = 0; D_540[gO101TailC144Node24Count].m10.kind = 4; D_540[gO101TailC144Node24Count].m10.previousType = D_0.childType; D_540[gO101TailC144Node24Count].m10.previous = D_0.child; D_0.child = &D_540[gO101TailC144Node24Count].m10; D_0.childType = 3; gO101TailC144Node24Count = gO101TailC144Node24Count + 1;
+    D_540[o101TextNodeCount].m10.x = 0x66; D_540[o101TextNodeCount].m10.y = 0x40; length = overlay101ByteLength(o101LabelPointers[112]); D_540[o101TextNodeCount].m10.length = (u8)length; D_540[o101TextNodeCount].m10.opacity = (s8)(s32)((f32)(u32)(length & 0xFF) * (f32)(s32)1); D_540[o101TextNodeCount].m10.mode = 2; D_540[o101TextNodeCount].m10.text = o101LabelPointers[112]; D_540[o101TextNodeCount].m10.color0 = 0; D_540[o101TextNodeCount].m10.color1 = 0; D_540[o101TextNodeCount].m10.color2 = 0; D_540[o101TextNodeCount].m10.color3 = 0; D_540[o101TextNodeCount].m10.kind = 4; D_540[o101TextNodeCount].m10.previousType = D_0.childType; D_540[o101TextNodeCount].m10.previous = D_0.child; D_0.child = &D_540[o101TextNodeCount].m10; D_0.childType = 3; o101TextNodeCount = o101TextNodeCount + 1;
 
-    overlay101Reset(&gO101TailC144FinalObject4A90);
+    overlay101Reset(o101TailC144Events);
 }
 #undef D_0
 
@@ -3795,24 +3711,24 @@ void func_overlay_101_F000C6E8_18E7F08(void) {
             default: overlay101Reset(NULL); break;
         }
 
-        if (gO101TailC6E8PresentationActive != 0) {
-            D_0.kind = 2; D_0.x = -0x20; D_0.y = -0x18; D_0.width = 0x180; D_0.height = 0x120; D_0.asset = gO101TailC6E8AssetDF0_o101Reloc; D_0.color0 = 0xFF; D_0.color1 = 0xFF; D_0.value0A = 0; D_0.value0C = 0; D_0.chainType = 0; D_0.chain = NULL; gO101TailC6E8OrderSlots[gO101TailC6E8OrderCount] = &D_0; gO101TailC6E8OrderCount = gO101TailC6E8OrderCount + 1;
+        if (o101Events != 0) {
+            D_0.kind = 2; D_0.x = -0x20; D_0.y = -0x18; D_0.width = 0x180; D_0.height = 0x120; D_0.asset = gO101TailC6E8AssetDF0_o101Reloc; D_0.color0 = 0xFF; D_0.color1 = 0xFF; D_0.value0A = 0; D_0.value0C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0; o101OrderCounter = o101OrderCounter + 1;
 
             D_340[o101Node32Counter_o101Reloc].m11.x = 0x35; D_340[o101Node32Counter_o101Reloc].m11.y = 0xE0; D_340[o101Node32Counter_o101Reloc].m11.value10 = 0; D_340[o101Node32Counter_o101Reloc].m11.color0 = 0xFF; D_340[o101Node32Counter_o101Reloc].m11.color1 = 0; D_340[o101Node32Counter_o101Reloc].m11.value18 = 0; D_340[o101Node32Counter_o101Reloc].m11.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m11.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m11.handle = texLoadSprite(0x8F, NULL); D_340[o101Node32Counter_o101Reloc].m11.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m11.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m11; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
             D_340[o101Node32Counter_o101Reloc].m11.x = 0xC0; D_340[o101Node32Counter_o101Reloc].m11.y = 0xE0; D_340[o101Node32Counter_o101Reloc].m11.value10 = 0; D_340[o101Node32Counter_o101Reloc].m11.color0 = 0xFF; D_340[o101Node32Counter_o101Reloc].m11.color1 = 0; D_340[o101Node32Counter_o101Reloc].m11.value18 = 0; D_340[o101Node32Counter_o101Reloc].m11.scale = 1.0f; D_340[o101Node32Counter_o101Reloc].m11.value14 = 0.0f; D_340[o101Node32Counter_o101Reloc].m11.handle = texLoadSprite(0x90, NULL); D_340[o101Node32Counter_o101Reloc].m11.previousType = D_0.chainType; D_340[o101Node32Counter_o101Reloc].m11.previous = D_0.chain; D_0.chainType = 2; D_0.chain = &D_340[o101Node32Counter_o101Reloc].m11; o101Node32Counter_o101Reloc = o101Node32Counter_o101Reloc + 1;
 
-            gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc].x = 0x20; gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc].y = 0x18; gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc].scale = 1.0f; gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc].handle = func_80036DD0(1, &gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc]); gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc].previousType = D_0.chainType; gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc].previous = D_0.chain; D_0.chainType = 1; D_0.chain = &gO101TailC6E8Nodes20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
+            gOverlay101Resources20[o101Node20Counter_o101Reloc].x = 0x20; gOverlay101Resources20[o101Node20Counter_o101Reloc].y = 0x18; gOverlay101Resources20[o101Node20Counter_o101Reloc].scale = 1.0f; gOverlay101Resources20[o101Node20Counter_o101Reloc].handle = func_80036DD0(1, &gOverlay101Resources20[o101Node20Counter_o101Reloc]); gOverlay101Resources20[o101Node20Counter_o101Reloc].previousType = D_0.chainType; gOverlay101Resources20[o101Node20Counter_o101Reloc].previous = D_0.chain; D_0.chainType = 1; D_0.chain = &gOverlay101Resources20[o101Node20Counter_o101Reloc]; o101Node20Counter_o101Reloc = o101Node20Counter_o101Reloc + 1;
 
-            gO101TailC6E8Handle1D4[0].texture = texLoadTexture(0x5F1);
-            gO101TailC6E8Handle1F4[0].texture = texLoadTexture(0x5F2);
+            o101Backdrop[0].texture = texLoadTexture(0x5F1);
+            o101Panel[0].texture = texLoadTexture(0x5F2);
         }
 
-        gO101TailC6E8Handle33C = texLoadTexture(0x58);
-        gO101TailC6E8Handle338 = mathRnd(0, 0x278D00);
+        o101ClockTexture = texLoadTexture(0x58);
+        o101ClockTicks = mathRnd(0, 0x278D00);
     }
 
-    gO101TailC6E8PresentationDone = 0;
+    o101PresentationDone = 0;
     amTunePlay(0x27);
     func_800015F8();
 }
@@ -3822,62 +3738,62 @@ void overlay101UpdatePresentation(void *context, void *data, void *vertices,
                                   s32 step) {
     s32 state;
 
-    if (gOverlay101PresentationActive != 0) {
+    if (o101Events != 0) {
         overlay101DispatchActive(step);
         overlay101DispatchEvents(step);
         overlay101UpdateChains(step);
         overlay101DrawSlots(context, data, vertices);
         func_8002FB34(
-            context, gOverlay101Handle1D4, (f32)gOverlay101GlobalX,
+            context, o101Backdrop, (f32)gOverlay101GlobalX,
             (f32)gOverlay101GlobalY, 1.0f, 1.0f, -2, 3);
-        state = gOverlay101PresentationDone;
+        state = o101PresentationDone;
     } else {
-        state = gOverlay101PresentationDone;
+        state = o101PresentationDone;
         if (state == 0) {
-            gOverlay101PresentationTimer += step;
-            if (gOverlay101PresentationTimer >= 0xD3) {
+            o101EventClock += step;
+            if (o101EventClock >= 0xD3) {
                 overlay101Initialize();
-                gOverlay101PresentationTimer = 0;
-                state = gOverlay101PresentationDone;
+                o101EventClock = 0;
+                state = o101PresentationDone;
             }
         }
     }
 
     if (state == 0) {
-        if (gOverlay101InputMode != 0) {
-            if (overlay101ReadInputReloc(0) & 0x9000) {
+        if (D_8007BF58 != 0) {
+            if (joyGetPressed(0) & 0x9000) {
                 overlay101Initialize();
-                gOverlay101PresentationDone = 1;
+                o101PresentationDone = 1;
             }
-        } else if ((overlay101ReadInputReloc(0) & 0x820) == 0x820) {
+        } else if ((joyGetButtons(0) & 0x820) == 0x820) {
             overlay101Initialize();
-            gOverlay101PresentationDone = 1;
+            o101PresentationDone = 1;
         }
     }
 }
 
 void overlay101Cleanup(void) {
     s32 count;
-    O101Elem_gOverlay101Resources20 *resource20;
+    Node20 *resource20;
     O101Elem_D_340 *resource32;
     O101Elem_D_0 *order;
 
-    if (gOverlay101Handle1D4[0].texture != NULL) {
-        overlay101ReleaseReloc(gOverlay101Handle1D4[0].texture);
-        gOverlay101Handle1D4[0].texture = NULL;
+    if (o101Backdrop[0].texture != NULL) {
+        texFreeTexture(o101Backdrop[0].texture);
+        o101Backdrop[0].texture = NULL;
     }
-    if (gOverlay101Handle1F4[0].texture != NULL) {
-        overlay101ReleaseReloc(gOverlay101Handle1F4[0].texture);
-        gOverlay101Handle1F4[0].texture = NULL;
+    if (o101Panel[0].texture != NULL) {
+        texFreeTexture(o101Panel[0].texture);
+        o101Panel[0].texture = NULL;
     }
 
     count = o101Node20Counter_o101Reloc;
     resource20 = &gOverlay101Resources20[0];
     if (count--) {
         do {
-            if (resource20->m2.resource != NULL) {
-                overlay101ReleaseReloc(resource20->m2.resource);
-                resource20->m2.resource = NULL;
+            if (resource20->handle != NULL) {
+                mmFree(resource20->handle);
+                resource20->handle = NULL;
             }
             resource20++;
         } while (count--);
@@ -3889,7 +3805,7 @@ void overlay101Cleanup(void) {
     if (count--) {
         do {
             if (resource32->m12.resource != NULL) {
-                overlay101ReleaseReloc(resource32->m12.resource);
+                texFreeSprite(resource32->m12.resource);
                 resource32->m12.resource = NULL;
             }
             resource32++;
@@ -3897,7 +3813,7 @@ void overlay101Cleanup(void) {
     }
     o101Node32Counter_o101Reloc = 0;
 
-    count = o101OrderCounter_o101Reloc;
+    count = o101OrderCounter;
     order = &D_0.el[0];
     if (count--) {
         do {
@@ -3906,12 +3822,11 @@ void overlay101Cleanup(void) {
             order++;
         } while (count--);
     }
-    o101OrderCounter_o101Reloc = 0;
+    o101OrderCounter = 0;
 
-    if (gOverlay101Handle33C != NULL) {
-        overlay101ReleaseReloc(gOverlay101Handle33C,
-                               &o101OrderCounter_o101Reloc);
-        gOverlay101Handle33C = NULL;
+    if (o101ClockTexture != NULL) {
+        texFreeTexture(o101ClockTexture);
+        o101ClockTexture = NULL;
     }
 }
 

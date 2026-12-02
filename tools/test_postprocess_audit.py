@@ -228,6 +228,35 @@ class CompilerEndPaddingTests(unittest.TestCase):
         self.assertEqual(44,trim.compiler_end(self.object(data=True),".data"))
         self.assertEqual(8,trim.compiler_end(self.object(),".rodata"))
 
+    def test_data_end_requires_real_sized_objects_and_paired_references(self):
+        from runlink.synth import ElfBuilder, GLOBAL, OBJECT, words
+        import runlink_pack as rp
+        import trim_elf_section as trim
+
+        for low_kind, word, offset, symbol, expected in (
+            (rp.R_MIPS_LO16, 0x8D080000, 4, "cell", None),
+            (None, 0, 4, "cell", "unmatched HI16"),
+            (rp.R_MIPS_32, 0, 4, "cell", "paired HI16/LO16"),
+            (rp.R_MIPS_LO16, 0x8D080004, 4, "cell", "zero-addend references"),
+            (rp.R_MIPS_LO16, 0x8D080000, 4, ("section", ".data"), "sized objects"),
+            (rp.R_MIPS_LO16, 0xDD080000, 4, "cell", "word access"),
+            (rp.R_MIPS_LO16, 0x8D280000, 4, "cell", "using its LUI"),
+            (rp.R_MIPS_LO16, 0x8D080000, 0, "cell", "distinct zero-addend references"),
+        ):
+            with self.subTest(low_kind=low_kind, word=word, offset=offset, symbol=symbol):
+                builder = (ElfBuilder().section(".text", words(0x3C080000, word))
+                           .section(".data", bytes(16)).sym("cell", 0, 4, GLOBAL, OBJECT, ".data")
+                           .rel(".text", 0, rp.R_MIPS_HI16, symbol))
+                if low_kind is not None:
+                    builder.rel(".text", offset, low_kind, symbol)
+                elf = rp.Elf("test-cell", builder.build())
+                elf.section(".data")["flags"] = 3
+                if expected:
+                    with self.assertRaisesRegex(ValueError, expected):
+                        trim.compiler_end(elf, ".data")
+                else:
+                    self.assertEqual(4, trim.compiler_end(elf, ".data"))
+
     def test_effective_view_retains_original_and_requires_explicit_profile(self):
         import runlink_pack as rp
         raw=self.object(data=True);data=bytearray(raw.data)

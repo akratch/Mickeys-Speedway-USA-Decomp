@@ -178,6 +178,8 @@ MODULE_LINK = @:
 #   build.py <compiler...> -- <assembler...> -- <compile args...> <input.c>
 # i.e. the compiler and assembler command lines are passed through verbatim.
 ASM_PROCESSOR := $(PYTHON) $(TOOLS_DIR)/asm-processor/build.py
+ASM_PROCESSOR_INPUTS := $(addprefix $(TOOLS_DIR)/asm-processor/,build.py asm_processor.py prelude.inc) \
+	include/asm_processor_prelude.inc
 
 CRC := $(TOOLS_DIR)/n64crc
 
@@ -256,10 +258,11 @@ EXPECTED_SHA1 := $(firstword $(shell cat $(BASENAME).$(VERSION).sha1))
 # building against stale disassembly. See the .o pattern rules and
 # $(TARGET).elf below for how the ordering is wired up.
 EDITED_INPUTS_MODE := $(filter edited-runlink-inputs,$(MAKECMDGOALS))
+SPLAT_CONTENT_STAMP := build/.splat-stamp
 SPLAT_STAMP := $(BUILD_DIR)/.splat-stamp
 # The raw packer tree compiles against the normal tree's split, never its own.
 ifneq ($(RUNLINK_RAW),0)
-SPLAT_STAMP := build/.splat-stamp
+SPLAT_STAMP := $(SPLAT_CONTENT_STAMP)
 endif
 ifneq ($(EDITED_INPUTS_MODE),)
 # This subgoal produces only declared outside inputs. It emits linker selectors
@@ -304,17 +307,19 @@ all:
 	@$(MAKE) --no-print-directory $(SPLAT_STAMP)
 	@$(MAKE) --no-print-directory $(TARGET).z64
 
-setup: $(PYTHON) hooks
+setup-tools: $(PYTHON)
 	$(PYTHON) -m pip install -q -r requirements.txt
-	git submodule update --init $(TOOLS_DIR)/asm-processor \
-		$(TOOLS_DIR)/asm-differ $(TOOLS_DIR)/m2c
+	git submodule update --init $(TOOLS_DIR)/asm-differ $(TOOLS_DIR)/m2c
+
+.PHONY: setup-tools
+setup: setup-tools hooks
 	$(TOOLS_DIR)/setup_toolchain.sh
 	$(TOOLS_DIR)/verify_baseroms.sh
 	$(HOST_PYTHON) $(TOOLS_DIR)/overlay_atlas.py --check
 	$(PYTHON) -m splat split $(BASENAME).$(VERSION).yaml
 	@$(MAKE) --no-print-directory prune-asm
-	@mkdir -p $(BUILD_DIR)
-	@touch $(SPLAT_STAMP)
+	@mkdir -p $(dir $(SPLAT_CONTENT_STAMP))
+	@touch $(SPLAT_CONTENT_STAMP)
 
 # Unconditional re-split, e.g. after hand-editing yaml and wanting the result
 # immediately without going through the dependency graph. Keeps the stamp in
@@ -323,8 +328,8 @@ extract:
 	$(HOST_PYTHON) $(TOOLS_DIR)/overlay_atlas.py --check
 	$(PYTHON) -m splat split $(BASENAME).$(VERSION).yaml
 	@$(MAKE) --no-print-directory prune-asm
-	@mkdir -p $(BUILD_DIR)
-	@touch $(SPLAT_STAMP)
+	@mkdir -p $(dir $(SPLAT_CONTENT_STAMP))
+	@touch $(SPLAT_CONTENT_STAMP)
 
 # splat writes asm/ and never prunes it, so converting a subsegment from `asm`
 # to `c`, or naming a function, leaves a file behind that nothing produces any
@@ -416,7 +421,7 @@ system-health:
 # Discovery owns the test list and its interpreter/class overrides. Keeping
 # explicit test invocations here runs the same suites twice.
 check-tooling:
-	$(HOST_PYTHON) $(TOOLS_DIR)/run_tool_tests.py $(CHECK_TOOLING_ARGS)
+	$(PYTHON) $(TOOLS_DIR)/run_tool_tests.py $(CHECK_TOOLING_ARGS)
 
 # Insertion-pair reading of every 0 < |size_delta| <= 12 ranking row, written
 # to docs/small-delta-census.md. Needs the extracted tree and, for ownership,
@@ -433,14 +438,14 @@ check-raw-asm:
 
 promotion-proof:
 	@test -n "$(SYMBOL)" || { echo "usage: gmake promotion-proof SYMBOL=name [PROMOTION_PROOF_ARGS='--canonical']"; exit 2; }
-	$(HOST_PYTHON) $(TOOLS_DIR)/promotion_proof.py "$(SYMBOL)" $(PROMOTION_PROOF_ARGS)
+	$(PYTHON) $(TOOLS_DIR)/promotion_proof.py "$(SYMBOL)" $(PROMOTION_PROOF_ARGS)
 
 # Every promoted function (resident with a matched-C symbol row, and every
 # overlay function inside exact atlas ownership) through promotion-proof,
 # one proof per function, passes cached by object/ELF/tool hash. Exits nonzero
 # on any failure. Parallel runs are safe: each proof is --no-build.
 check-promotion-proofs:
-	$(HOST_PYTHON) $(TOOLS_DIR)/promotion_proof_census.py $(PROMOTION_CENSUS_ARGS)
+	$(PYTHON) $(TOOLS_DIR)/promotion_proof_census.py $(PROMOTION_CENSUS_ARGS)
 
 release-gate:
 	$(HOST_PYTHON) $(TOOLS_DIR)/release_gate.py $(RELEASE_GATE_ARGS)
@@ -455,7 +460,7 @@ release-gate:
 #   gmake public-release \
 #     PUBLIC_RELEASE_ARGS="--remote public --branch master"
 public-release:
-	$(HOST_PYTHON) $(TOOLS_DIR)/public_release.py $(PUBLIC_RELEASE_ARGS)
+	$(PYTHON) $(TOOLS_DIR)/public_release.py $(PUBLIC_RELEASE_ARGS)
 
 # Asserts that no clean-room decoder is inventing words -- that every stage
 # which exists to DECODE something contributes nothing to a tree whose content
@@ -530,15 +535,19 @@ overlay-atlas-write:
 # rebuilds nothing and rewrites the same bytes.
 overlay-syms:
 	@$(MAKE) --no-print-directory $(SPLAT_STAMP)
-	@$(MAKE) --no-print-directory $(O_FILES)
-	$(HOST_PYTHON) $(TOOLS_DIR)/reloc_surface.py generate --write --quiet
-	@$(MAKE) --no-print-directory $(O_FILES)
-	$(HOST_PYTHON) $(TOOLS_DIR)/reloc_surface.py generate --write
+	@$(MAKE) --no-print-directory overlay-symbol-objects
+	$(PYTHON) $(TOOLS_DIR)/reloc_surface.py generate --write --quiet
+	@$(MAKE) --no-print-directory overlay-symbol-objects
+	$(PYTHON) $(TOOLS_DIR)/reloc_surface.py generate --write
 
 check-overlay-syms:
 	@$(MAKE) --no-print-directory $(SPLAT_STAMP)
-	@$(MAKE) --no-print-directory $(O_FILES)
-	$(HOST_PYTHON) $(TOOLS_DIR)/reloc_surface.py generate --check
+	@$(MAKE) --no-print-directory overlay-symbol-objects
+	$(PYTHON) $(TOOLS_DIR)/reloc_surface.py generate --check
+
+# Evaluate the object list after Splat creates the split inputs.
+.PHONY: overlay-symbol-objects
+overlay-symbol-objects: $(O_FILES)
 
 # The runlink packer (tools/runlink_pack.py, docs/overlays.md "The runlink
 # packer") rebuilds every module's header and relocation tables, the ORT and
@@ -556,7 +565,7 @@ check-overlay-syms:
 #
 # Table comparisons need the baserom and a linked build/mickey.us.elf.
 # The symbolic ABI projection alone derives from its authored registry.
-RUNLINK_PACK = $(HOST_PYTHON) $(TOOLS_DIR)/runlink_pack.py
+RUNLINK_PACK = $(PYTHON) $(TOOLS_DIR)/runlink_pack.py
 RUNLINK_ORT_NAMES ?= config/runlink-ort.$(VERSION).txt
 
 config/runlink-ort.$(VERSION).txt: config/runlink-edited.$(VERSION).json $(TOOLS_DIR)/runlink_metadata_link.py $(TOOLS_DIR)/runlink_pack.py
@@ -586,23 +595,27 @@ check-runlink-tables check-runlink-kit: check-runlink-build
 check-runlink-build: runlink-raw
 	@$(QUIET_ELF_BUILD)
 	$(RUNLINK_PACK) ort --check
-	$(HOST_PYTHON) $(TOOLS_DIR)/runlink check-build
+	$(PYTHON) $(TOOLS_DIR)/runlink check-build
 
+# Final metadata checks the ledger, so regenerate it from the analysis link.
 runlink-residuals: runlink-raw
-	@$(QUIET_ELF_BUILD)
-	$(RUNLINK_PACK) compare --write-residuals
+	@$(MAKE) --no-print-directory $(RUNLINK_BOOTSTRAP_ELF)
+	$(RUNLINK_PACK) --elf $(RUNLINK_BOOTSTRAP_ELF) --map $(RUNLINK_BOOTSTRAP_MAP) compare --write-residuals
 
-# The structural JFG comparison uses compiled function boundaries, the ROM
-# relocation metadata and the local JFG reference build. Like runlink checks,
-# this is a local promotion check rather than a source-only CI check.
-.PHONY: check-overlay-graph overlay-graph
+# Promotion verifies Mickey's graph inputs independently. Keep the full
+# comparison available for checking the JFG calibration and scores.
+.PHONY: check-overlay-graph-local check-overlay-graph overlay-graph
+check-overlay-graph-local:
+	@$(QUIET_ELF_BUILD)
+	$(PYTHON) $(TOOLS_DIR)/overlay_graph_match.py --check-mickey
+
 check-overlay-graph:
 	@$(QUIET_ELF_BUILD)
-	$(HOST_PYTHON) $(TOOLS_DIR)/overlay_graph_match.py --check
+	$(PYTHON) $(TOOLS_DIR)/overlay_graph_match.py --check
 
 overlay-graph:
 	@$(QUIET_ELF_BUILD)
-	$(HOST_PYTHON) $(TOOLS_DIR)/overlay_graph_match.py --write
+	$(PYTHON) $(TOOLS_DIR)/overlay_graph_match.py --write
 
 # objdiff.json is derived from mickey.us.yaml, the overlay atlas and the split
 # tree (tools/objdiff_config.py), never hand-edited and never from build/.
@@ -669,19 +682,19 @@ check-reference-builds:
 # the next review. The jump-table count needs asm/, so it is skipped (not
 # failed) before `gmake extract`.
 check-docs:
-	$(HOST_PYTHON) $(TOOLS_DIR)/raw_reference_gate.py --check --base HEAD
-	$(HOST_PYTHON) $(TOOLS_DIR)/lane_status.py --check-reopen-schema
-	$(HOST_PYTHON) $(TOOLS_DIR)/check_donor_claims.py
-	$(HOST_PYTHON) $(TOOLS_DIR)/check_isa_overrides.py
-	$(HOST_PYTHON) $(TOOLS_DIR)/check_paths.py
+	$(PYTHON) $(TOOLS_DIR)/raw_reference_gate.py --check --base HEAD
+	$(PYTHON) $(TOOLS_DIR)/lane_status.py --check-reopen-schema
+	$(PYTHON) $(TOOLS_DIR)/check_donor_claims.py
+	$(PYTHON) $(TOOLS_DIR)/check_isa_overrides.py
+	$(PYTHON) $(TOOLS_DIR)/check_paths.py
 	$(PYTHON) $(TOOLS_DIR)/check_derived_numbers.py
-	$(HOST_PYTHON) $(TOOLS_DIR)/overlay_donor_scan.py --check
-	$(HOST_PYTHON) $(TOOLS_DIR)/postprocess_audit.py --check-redefines
-	$(HOST_PYTHON) $(TOOLS_DIR)/postprocess_audit.py --check-credit
-	$(HOST_PYTHON) $(TOOLS_DIR)/nm_ranking.py --check-doc
-	$(HOST_PYTHON) $(TOOLS_DIR)/nm_ranking.py --check-retired
-	$(HOST_PYTHON) $(TOOLS_DIR)/plateau_handoff_audit.py --check
-	$(HOST_PYTHON) $(TOOLS_DIR)/check_shard_metrics.py
+	$(PYTHON) $(TOOLS_DIR)/overlay_donor_scan.py --check
+	$(PYTHON) $(TOOLS_DIR)/postprocess_audit.py --check-redefines
+	$(PYTHON) $(TOOLS_DIR)/postprocess_audit.py --check-credit
+	$(PYTHON) $(TOOLS_DIR)/nm_ranking.py --check-doc
+	$(PYTHON) $(TOOLS_DIR)/nm_ranking.py --check-retired
+	$(PYTHON) $(TOOLS_DIR)/plateau_handoff_audit.py --check
+	$(PYTHON) $(TOOLS_DIR)/check_shard_metrics.py
 
 # Proved colour floors recorded in plateau handoffs, summarised. Reads the
 # handoff shards, source PLATEAU-HANDOFF blocks and the ranking; no build.
@@ -789,7 +802,7 @@ $(BUILD_DIR)/%.bin.o: %.bin | $(ALL_DIRS) $(SPLAT_STAMP)
 # .c.o rebuilds after any re-split, not just the ones that reference a moved
 # name -- coarser than necessary, but a full rebuild is ~17s and correctness
 # beats precision here.
-$(BUILD_DIR)/%.c.o: %.c $(H_FILES) $(TOOLS_DIR)/normalize_elf_instructions.py $(TOOLS_DIR)/static_symbols.py $(C_SPLAT_STAMP) | $(ALL_DIRS) $(SPLAT_STAMP)
+$(BUILD_DIR)/%.c.o: %.c $(H_FILES) $(ASM_PROCESSOR_INPUTS) $(TOOLS_DIR)/normalize_elf_instructions.py $(TOOLS_DIR)/static_symbols.py $(C_SPLAT_STAMP) | $(ALL_DIRS) $(SPLAT_STAMP)
 	$(ASM_PROCESSOR) $(CC) -- $(AS) $(ASM_PROC_ASFLAGS) -- \
 		-c $(CFLAGS) $(OPT_FLAGS) $(MIPSISET) -o $@ $<
 	$(STATIC_SYMBOLS)
@@ -1572,7 +1585,12 @@ $(BUILD_DIR)/$(SRC_DIR)/main/menu.c.o: POSTPROCESS = \
 	--redefine-sym menuRepeatY=D_800D319C \
 	--redefine-sym menuPreviousButtons=D_800D31A0 \
 	--weaken-symbol=D_800D3044 $@ && \
-	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0xFC
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0xFC && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x4 --compiler-end-padding
+
+# Each motion-blur flag owns one word at its separate resident data address.
+$(addprefix $(BUILD_DIR)/$(SRC_DIR)/main/,motion_blur_enable.c.o motion_blur_pending.c.o): POSTPROCESS = \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x4 --compiler-end-padding
 
 # The saves slot-reset loop is scalar in the target; the 119-combination flag
 # lattice otherwise expands four 0x20-byte records into each loop iteration.
@@ -1695,22 +1713,22 @@ endif
 
 $(RUNLINK_BOOTSTRAP_ELF) $(RUNLINK_BOOTSTRAP_MAP) $(RUNLINK_BOOTSTRAP_LOG) &: $(O_FILES) $(LD_SCRIPT) $(RUNLINK_SYMBOL_INPUTS) Makefile $(LD) $(TOOLS_DIR)/run_logged.py $(TOOLS_DIR)/proof_artifacts.py $(TOOLS_DIR)/link_diagnose.sh | $(ALL_DIRS) $(SPLAT_STAMP)
 	@mkdir -p build/runlink
-	@$(HOST_PYTHON) $(TOOLS_DIR)/run_logged.py --repo . --log $(RUNLINK_BOOTSTRAP_LOG) --label "retained metadata bootstrap link" -- $(TOOLS_DIR)/link_diagnose.sh $(LD) $(subst -Map $(BUILD_DIR)/$(BASENAME).$(VERSION).map,-Map $(RUNLINK_BOOTSTRAP_MAP),$(LDFLAGS)) -o $(RUNLINK_BOOTSTRAP_ELF)
+	@$(HOST_PYTHON) $(TOOLS_DIR)/run_logged.py --repo . --log $(RUNLINK_BOOTSTRAP_LOG) --label "retained metadata bootstrap link" --link-layout $(LD_SCRIPT) $(RUNLINK_BOOTSTRAP_ELF) $(RUNLINK_BOOTSTRAP_MAP) -- $(TOOLS_DIR)/link_diagnose.sh $(LD) $(subst -Map $(BUILD_DIR)/$(BASENAME).$(VERSION).map,-Map $(RUNLINK_BOOTSTRAP_MAP),$(LDFLAGS)) -o $(RUNLINK_BOOTSTRAP_ELF)
 
 # Validation runs on every invocation. Unchanged payloads/receipts retain their
 # timestamps, so an unchanged build does not relink. Grouped targets repair a
 # missing wrapper/script once, even under parallel make.
 $(RUNLINK_METADATA_RECEIPT) $(RUNLINK_FINAL_SCRIPT) $(RUNLINK_GENERATED_OBJECTS) &: $(RUNLINK_PREPARE_INPUTS)
-	$(HOST_PYTHON) $(TOOLS_DIR)/runlink_metadata_link.py prepare
+	$(PYTHON) $(TOOLS_DIR)/runlink_metadata_link.py prepare
 
 .PHONY: runlink-final-force
 runlink-final-force:
 
-$(TARGET).elf $(TARGET).map &: $(filter-out $(RUNLINK_RETAINED_OBJECTS),$(O_FILES)) $(RUNLINK_BOOTSTRAP_ELF) $(RUNLINK_BOOTSTRAP_MAP) $(RUNLINK_BOOTSTRAP_LOG) $(RUNLINK_METADATA_RECEIPT) $(RUNLINK_FINAL_SCRIPT) $(RUNLINK_GENERATED_OBJECTS) $(RUNLINK_SYMBOL_INPUTS) $(LD) $(RUNLINK_FINAL_PREREQUISITE) | $(ALL_DIRS) $(SPLAT_STAMP)
+$(TARGET).elf $(TARGET).map &: $(filter-out $(RUNLINK_RETAINED_OBJECTS),$(O_FILES)) $(RUNLINK_BOOTSTRAP_ELF) $(RUNLINK_BOOTSTRAP_MAP) $(RUNLINK_BOOTSTRAP_LOG) $(RUNLINK_METADATA_RECEIPT) $(RUNLINK_FINAL_SCRIPT) $(RUNLINK_GENERATED_OBJECTS) $(RUNLINK_SYMBOL_INPUTS) $(LD) $(TOOLS_DIR)/run_logged.py $(RUNLINK_FINAL_PREREQUISITE) | $(ALL_DIRS) $(SPLAT_STAMP)
 	@if [ ! -f $(TARGET).elf ] || [ ! -f $(TARGET).map ] || [ ! -f $(RUNLINK_FINAL_LOG) ] || [ -n "$(filter-out runlink-final-force,$?)" ]; then \
-		$(HOST_PYTHON) $(TOOLS_DIR)/run_logged.py --repo . --log $(RUNLINK_FINAL_LOG) --label "generated metadata final link" -- $(TOOLS_DIR)/link_diagnose.sh $(LD) $(subst -T $(LD_SCRIPT),-T $(RUNLINK_FINAL_SCRIPT),$(LDFLAGS)) -o $(TARGET).elf; \
+		$(HOST_PYTHON) $(TOOLS_DIR)/run_logged.py --repo . --log $(RUNLINK_FINAL_LOG) --label "generated metadata final link" --link-layout $(RUNLINK_FINAL_SCRIPT) $(TARGET).elf $(TARGET).map -- $(TOOLS_DIR)/link_diagnose.sh $(LD) $(subst -T $(LD_SCRIPT),-T $(RUNLINK_FINAL_SCRIPT),$(LDFLAGS)) -o $(TARGET).elf; \
 	fi
-	$(HOST_PYTHON) $(TOOLS_DIR)/runlink_metadata_link.py prove
+	$(PYTHON) $(TOOLS_DIR)/runlink_metadata_link.py prove
 else
 $(TARGET).elf: $(O_FILES) $(LD_SCRIPT) overlay_undefined_syms.$(VERSION).txt | $(ALL_DIRS) $(SPLAT_STAMP)
 	$(TOOLS_DIR)/link_diagnose.sh $(LD) $(LDFLAGS) -o $@
@@ -1725,14 +1743,20 @@ endif
 # Order-only prereq on $(PYTHON) so the split never runs against a nonexistent
 # venv; `setup` is what actually installs splat into it.
 ifeq ($(EDITED_INPUTS_MODE),)
-$(SPLAT_STAMP): $(BASENAME).$(VERSION).yaml symbol_addrs.$(VERSION).txt reloc_addrs.$(VERSION).txt \
+$(SPLAT_CONTENT_STAMP): $(BASENAME).$(VERSION).yaml symbol_addrs.$(VERSION).txt reloc_addrs.$(VERSION).txt \
                 config/overlays.$(VERSION).json $(TOOLS_DIR)/overlay_atlas.py \
                 $(TOOLS_DIR)/overlay_tables.py $(TOOLS_DIR)/executable_accounting.py \
                 config/nonexecutable-ranges.$(VERSION).json requirements.txt | $(ALL_DIRS) $(PYTHON)
 	$(HOST_PYTHON) $(TOOLS_DIR)/overlay_atlas.py --check
 	$(PYTHON) -m splat split $(BASENAME).$(VERSION).yaml
 	@$(MAKE) --no-print-directory prune-asm
+	@mkdir -p $(@D)
 	@touch $@
+ifneq ($(SPLAT_STAMP),$(SPLAT_CONTENT_STAMP))
+# Both compiler modes use the same asm/, assets/ and linker scripts.
+$(SPLAT_STAMP): $(SPLAT_CONTENT_STAMP) | $(ALL_DIRS)
+	@touch $@
+endif
 else
 build/edited-runlink/setup/inputs.mk $(SPLAT_STAMP) &: mickey.us.yaml tools/runlink_metadata_link.py $(PYTHON)
 	$(PYTHON) tools/runlink_metadata_link.py edited-project --out build/edited-runlink/setup

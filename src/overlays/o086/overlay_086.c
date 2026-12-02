@@ -88,7 +88,7 @@ s16 overlay86SelectPosition(Overlay86Object *object, Overlay86State *output) {
     Overlay86Object **nodes;
     Overlay86Object *node;
     Overlay86RacerState *state;
-    Overlay86RingRecord *record;
+    Overlay1PathRecord *record;
 
     state = object->state;
     record = overlay1FindPreviousUsable(state->selectedIndex, &selected);
@@ -102,7 +102,7 @@ s16 overlay86SelectPosition(Overlay86Object *object, Overlay86State *output) {
         output->spawn.y = record->y + 96.0f;
         output->spawn.z = record->z;
         state->record = record;
-        record->flags |= 8;
+        record->pathFlags |= 8;
         return record->angle + 0x4000;
     }
 

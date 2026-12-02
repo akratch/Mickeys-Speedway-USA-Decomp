@@ -15,11 +15,15 @@
 #include "game/font.h"
 #include "game/gameVi.h"
 #include "game/menu.h"
+#include "game/menu_buttons.h"
 #include "game/menu_cursors.h"
 #include "game/menu_resources.h"
+#include "game/menu_text.h"
 #include "game/pi.h"
 #include "n_audio/mbi.h"
 #include "game/overlay_exports.h"
+
+char **D_8007C0B8 = NULL;
 
 extern s8 D_800D312B;
 extern s8 D_800D3050;
@@ -86,8 +90,6 @@ extern void mainTitlePageInit(s32 mode);
 extern void modFreeModel(struct ModelInstance *model);
 extern void *mmAlloc(s32 size, s32 tag);
 
-extern u32 D_800D3170[4];
-extern u32 D_800D3180[4];
 extern s8 D_800D3190[4];
 extern s8 D_800D3194[4];
 /* The repeat-state carve is owned here in target address order. */
@@ -238,11 +240,6 @@ extern s16 D_8007C1BC;
 extern s16 D_8007C1C0;
 extern MenuCurrentObject D_8007C1C4[];
 extern MenuCurrentObject D_800D3550[];
-typedef struct MenuLanguageText {
-    u8 pad0[0x30];
-    char *demoMessage;
-} MenuLanguageText;
-extern s32 *D_8007C0B8;
 extern void fontUseFont(s32 font);
 extern void fontBackground(s32 red, s32 green, s32 blue, s32 alpha);
 extern void fontPrintXY(MenuCommand **displayList, s32 x, s32 y,
@@ -706,10 +703,10 @@ void frontDemoMessage(MenuCommand **displayList, s32 updateRate) {
         fontBackground(0, 0, 0, 0);
         fontColour(0, 0, 0, 0xFF, 0xFF);
         fontPrintXY(displayList, x + 1, y + 1,
-                      ((MenuLanguageText *) D_8007C0B8)->demoMessage, 0xC);
+                      D_8007C0B8[12], 0xC);
         fontColour(0xFF, 0xFF, 0xFF, 0, 0xFF);
         fontPrintXY(displayList, x, y,
-                      ((MenuLanguageText *) D_8007C0B8)->demoMessage, 0xC);
+                      D_8007C0B8[12], 0xC);
     }
 }
 /* PROVENANCE: adapted from JFG's public frontDrawRectangles assembly in

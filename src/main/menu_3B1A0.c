@@ -1,4 +1,5 @@
 #include "PR/ultratypes.h"
+#include "game/menu_text.h"
 
 extern u8 D_8007BF3C[];
 extern s32 D_8007BF44;
@@ -43,10 +44,9 @@ typedef struct Menu3B1A0KeyGroup {
     s16 key[4];
 } Menu3B1A0KeyGroup;
 
-extern s32 *D_8007C0B8;
 extern Menu3B1A0KeyGroup D_8007C0E8[];
 extern Menu3B1A0KeyGroup D_8007C11C[];
-extern u8 D_80082714[];
+extern char D_80082714[];
 
 /* Matched 2026-09-12 (lane p12-tight).  The target walks the tables by INDEX,
  * not with an explicit cursor/end pointer pair, and that one difference is the
@@ -77,14 +77,23 @@ extern u8 D_80082714[];
  * the four interior `return`s make the body multi-exit.
  *
  * No donor counterpart: JFG's src/menu.c has no function of this shape. */
-void *func_8003A5A0(s32 key) {
+char *func_8003A5A0(s32 key) {
     s32 i;
 
+    /* The o32 word conversion keeps IDO from unrolling the four-exit loop. */
     for (i = 0; i < 6; i++) {
-        if (key == D_8007C0E8[i].key[0]) { return (void *) D_8007C0B8[D_8007C11C[i].key[0]]; }
-        if (key == D_8007C0E8[i].key[1]) { return (void *) D_8007C0B8[D_8007C11C[i].key[1]]; }
-        if (key == D_8007C0E8[i].key[2]) { return (void *) D_8007C0B8[D_8007C11C[i].key[2]]; }
-        if (key == D_8007C0E8[i].key[3]) { return (void *) D_8007C0B8[D_8007C11C[i].key[3]]; }
+        if (key == D_8007C0E8[i].key[0]) {
+            return (char *) (u32) D_8007C0B8[D_8007C11C[i].key[0]];
+        }
+        if (key == D_8007C0E8[i].key[1]) {
+            return (char *) (u32) D_8007C0B8[D_8007C11C[i].key[1]];
+        }
+        if (key == D_8007C0E8[i].key[2]) {
+            return (char *) (u32) D_8007C0B8[D_8007C11C[i].key[2]];
+        }
+        if (key == D_8007C0E8[i].key[3]) {
+            return (char *) (u32) D_8007C0B8[D_8007C11C[i].key[3]];
+        }
     }
     return D_80082714;
 }

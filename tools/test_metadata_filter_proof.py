@@ -159,7 +159,7 @@ class RecipeTests(unittest.TestCase):
             (root / "specs/f.spec").write_text("0x78:5:.rodata 0x80:6:.rodata\n")
             command = (
                 "$(OBJCOPY) --redefine-sym a=b --add-symbol gTable=0x38,global $@ && "
-                "$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text @specs/r.spec 0x4C:.rodata:gTable && "
+                "$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text @specs/r.spec 0x4C:.rodata:gTable:.rodata:0 && "
                 "$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py $@ .text @specs/f.spec && "
                 "$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .data sha256:00 0x10 && "
                 "$(OBJCOPY) --remove-section=.rel.data --remove-section .rodata $@ && "
@@ -189,6 +189,8 @@ class RecipeTests(unittest.TestCase):
                         "externalize_elf_section.py $@ .data sha256:00 0x8000",
                         "rebind_elf_relocations.py $@ .text 0x2:a:b",
                         "rebind_elf_relocations.py $@ .text 0x4:a:a",
+                        "rebind_elf_relocations.py $@ .text 0x4:a:b:.bss",
+                        "rebind_elf_relocations.py $@ .text 0x4:a:b:.bss:-4",
                         "unknown_helper.py $@ .text 0"):
                 with self.subTest(bad=bad), self.assertRaises(pp.MetadataProofError):
                     pp.metadata_filter_plan("$(HOST_PYTHON) $(TOOLS_DIR)/" + bad, "x.o", root)

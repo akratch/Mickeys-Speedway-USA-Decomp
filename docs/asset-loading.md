@@ -144,6 +144,54 @@ arbitrary file contents are safe, or that every offset table has the same count
 convention. A future format description must preserve each family's distinction
 between file ID, subasset ID, sentinel, terminal offset and relocated pointer.
 
+### Front-end language buffer
+
+`initFront` allocates 4,096 bytes and stores the result in `D_8007C0B8`
+before the first `setLanguage` call. The menu C owner defines the cell as
+null, matching the US input at offset `0x7CCB8`. The build derives its
+four-byte extent from the compiler symbol and checks the 12-byte alignment
+suffix before dropping it. The following resident allocation starts at
+`0x7CCBC`. The pointed-to storage comes from the runtime allocator.
+[Shared declaration](../include/game/menu_text.h) · [Initialization](../src/main/menu.c) · [US split](../mickey.us.yaml#L828)
+
+`setLanguage` caches the header from file 7. Adjacent offsets select a span
+of file 6, which it copies into the existing buffer. Header word zero gives
+the number of words to rebase at the start of the buffer. A stored `-1`
+becomes null. The other words become addresses by adding the buffer base.
+`frontSetLanguage` can replace the contents of the same allocation, and
+`frontDemoMessage` reloads the selected language before reading its text.
+[Loader](../src/main/menu.c#L266) · [Language selection](../src/main/menu.c#L1121) · [Demo text](../src/main/menu.c#L695)
+
+| Consumers | Access visible in the current source |
+| --- | --- |
+| Resident menu and key lookup | The loader uses signed words for rebasing. Key lookup returns a string pointer from an indexed slot or the fallback string. [Resident reader](../src/main/menu_3B1A0.c#L80) |
+| O011, O058 and O062 | They index the shared string-pointer table. O062 passes slot 151 to the O045 descriptor constructor and reads slots 152 through 157 during rendering. [O062 reader](../src/overlays/o062/overlay_062.c#L20) · [O045 constructor](../src/overlays/o045/overlay_045.c#L168) |
+| O041, O047, O057 and O060 | These overlays use fixed or computed indices into the same table. [O041](../src/overlays/o041/overlay_041.c) · [O047](../src/overlays/o047/overlay_047.c) · [O057](../src/overlays/o057/overlay_057.c) · [O060](../src/overlays/o060/overlay_060.c) |
+
+For native use, validate the chosen header indices, the source interval and
+the destination size before copying. Bound the rebase count by the copied
+interval, then validate offsets and termination for entries consumed as
+strings. Audit which callers retain pointers across a language reload. O045
+uses the input text during construction and writes formatted text into its own
+allocation. The other consumers need their own lifetime checks.
+[Copy interface](#provider-apis-and-observed-checks) · [O045 text write](../src/overlays/o045/overlay_045.c#L234)
+
+### Font scratch buffers
+
+O010 allocates three 512-byte buffers. It uses `D_800D6640` to stage
+32-byte glyph records during initialization. The resident font code
+subsequently uses that buffer for text expansion. `D_800D6644` holds
+converted text during width measurement. The resident renderer and O045
+use `D_800D6648` for the control stream produced by `func_8004D39C`.
+Those streams borrow their buffers. A later conversion can overwrite them.
+[Initialization](../src/overlays/o010/overlay_010.c#L145) · [Resident renderer](../src/main/font.c) · [O045 consumer](../src/overlays/o045/overlay_045.c)
+
+The five cells in `font_scratch.c` are the three pointers and two mode
+bytes. They occupy 16 bytes including alignment, immediately before the
+PI state. The pointed-to buffers are allocated separately. The resident
+renderer and O045 use `D_800D664C` to reduce a nonzero advance by one.
+[C owner](../src/main/font_scratch.c) · [Shared declarations](../include/game/font.h#L65)
+
 ## Compression framing and allocation
 
 Compression selection belongs to the chosen API and consumer. `piRomLoad`

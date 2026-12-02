@@ -3,6 +3,7 @@
 
 #include "PR/ultratypes.h"
 #include "game/menu_resources.h"
+#include "game/menu_rectangle.h"
 #include "n_audio/mbi.h"
 #include "overlays/overlay_045.h"
 
@@ -61,20 +62,11 @@ typedef struct O57Thing {
     O57SpawnState **state;
 } O57Thing;
 
-typedef struct O57ModeObject {
-    s32 value;
-} O57ModeObject;
-
 typedef struct O57Choice {
     u8 pad00[0x2A];
     s8 enabled;
     u8 pad2B[9];
 } O57Choice;
-
-typedef struct O57Pair {
-    s16 first;
-    s16 second;
-} O57Pair;
 
 /* Tier B: actual texture renderer node fields; Tier D: this recovered
  * ten-node writable view does not establish an eleventh sentinel. */
@@ -93,12 +85,6 @@ typedef struct O57Config0954 {
     u16 field0A;
     u16 field0C;
 } O57Config0954;
-
-typedef struct O57RenderChannel0954 {
-    void *object00;
-    s32 pad04;
-    s32 fixed08;
-} O57RenderChannel0954;
 
 typedef struct O57Metadata0954 {
     u8 pad00[0x2C];
@@ -162,12 +148,6 @@ typedef struct O57GridObject {
     O57GridOwner *owner;
 } O57GridObject;
 
-typedef struct O57Ease28B4Point {
-    u8 pad00[0x0C];
-    s16 x;
-    s16 y;
-} O57Ease28B4Point;
-
 typedef struct O57Ease28B4Transform {
     s16 angleX;
     s16 angleY;
@@ -190,19 +170,6 @@ typedef struct O57Ease28B4Secondary {
     O57Ease28B4Transform *target;
 } O57Ease28B4Secondary;
 
-typedef struct O57Tail2C28Smooth {
-    u8 pad00[0xC];
-    s16 x;
-    s16 y;
-} O57Tail2C28Smooth;
-
-typedef struct O57Tail2C28Position {
-    u8 pad00[0xC];
-    f32 x;
-    f32 y;
-    f32 z;
-} O57Tail2C28Position;
-
 typedef struct Overlay57ModeValue {
     s32 value;
 } Overlay57ModeValue;
@@ -213,12 +180,6 @@ typedef struct Overlay57Position {
     f32 y;
     f32 z;
 } Overlay57Position;
-
-typedef struct Overlay57Transition {
-    u8 pad00[0xC];
-    s16 horizontal;
-    s16 vertical;
-} Overlay57Transition;
 
 typedef struct Overlay57Child {
     u8 pad0[0x3A];
@@ -231,12 +192,6 @@ typedef struct Overlay57Entry {
     u8 pad0[8];
     Overlay57Child *child;
 } Overlay57Entry;
-
-typedef struct Overlay57Draw32A0Record {
-    s32 word0;
-    s32 word4;
-    u32 packed8;
-} Overlay57Draw32A0Record;
 
 typedef struct Overlay57SelectionChild {
     u8 reserved00[0x28];
@@ -275,10 +230,6 @@ typedef struct Overlay57LookupResult {
     Overlay57SelectionChild *child08;
 } Overlay57LookupResult;
 
-typedef struct Overlay57Object {
-    s32 value;
-} Overlay57Object;
-
 /* An animation path record (func_800508B4's result). */
 typedef struct Overlay57Result {
     u8 pad00[8];
@@ -296,19 +247,6 @@ typedef struct Overlay57ModeChoice {
     s8 enabled;
     u8 pad2B[9];
 } Overlay57ModeChoice;
-
-typedef struct Overlay57ModeOutput {
-    u8 mode;
-    u8 pad01[3];
-    s8 value;
-    u8 pad05[0x23];
-} Overlay57ModeOutput;
-
-typedef struct O57MenuTransition {
-    u8 pad00[0xC];
-    s16 horizontal;
-    s16 vertical;
-} O57MenuTransition;
 
 typedef struct Overlay57MenuSource {
     u8 pad00[0x28];
@@ -356,34 +294,12 @@ typedef struct O57MiddleRenderItem {
     u8 value07;
 } O57MiddleRenderItem;
 
-typedef struct O57MiddleInfo {
-    u8 pad00[8];
-    u8 value08;
-    u8 value09;
-    u8 value0A;
-} O57MiddleInfo;
-
 typedef struct O57MiddleChoice {
     u8 pad00[0x28];
     s16 tableIndex;
     s8 active;
     u8 pad2B[9];
 } O57MiddleChoice;
-
-typedef struct O57MiddleOutput {
-    u8 value0;
-    u8 pad01[3];
-    u8 controller;
-    u8 pad05[0x23];
-} O57MiddleOutput;
-
-typedef struct O57MiddleTextureNode {
-    void *texture;
-    void *alternate;
-    u32 packedOffset;
-    s16 x;
-    s16 y;
-} O57MiddleTextureNode;
 
 typedef struct O57MiddleRenderParameters {
     u8 pad00[0x10C];
@@ -411,52 +327,51 @@ typedef struct Overlay57Node {
     s32 value88;
 } Overlay57Node;
 
-extern void *gO57Current100Reloc;
 
-extern void *gO57Previous108Reloc;
-extern void *gO57Runtime1B8Reloc;
-extern void *gO57ResidentCurrentReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor00Reloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor00PrepareReloc;
-extern Overlay45ResourceDescriptor *gO57DescriptorF8Reloc;
-extern Overlay45ResourceDescriptor *gO57DescriptorF8PrepareReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor6CReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor6CPrepareReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor70Reloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor70PrepareReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor74Reloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor74PrepareReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor78Reloc;
-extern Overlay45ResourceDescriptor *gO57Descriptor78PrepareReloc;
-extern Overlay45ResourceDescriptor *gO57DescriptorFCReloc;
-extern Overlay45ResourceDescriptor *gO57Descriptors08Reloc[9];
-extern Overlay45ResourceDescriptor *gO57Descriptors30Reloc[9];
-extern Overlay45ResourceDescriptor *gO57Descriptors80Reloc[24];
-extern Overlay45ResourceDescriptor *gO57DescriptorsE0Reloc[6];
-extern Overlay45ResourceDescriptor *gO57Descriptors58Reloc[5];
-extern s16 gO57DescriptorList80Reloc[];
-extern s16 gO57DescriptorIndicesD8Reloc[9];
-extern s16 gO57DescriptorIndicesECReloc[9];
+extern s16 o57FrontEndObjectGroup[];
+extern s16 o57FrontEndResourceGroup[];
+extern s16 o57LeftDescriptorResources[9];
+extern s16 o57RightDescriptorResources[9];
+extern s32 o57DetailAvailable;
+extern s32 o57GridAnimationFlags;
+extern s32 o57ModeChoice;
+extern s32 o57PanelAnimationFlags;
+extern s32 o57PanelPosition;
+extern s32 o57PrimaryNodeArguments[];
+extern s32 o57PrimaryPathIds[];
+extern s32 o57PrimarySelection;
+extern s32 o57PulseAlpha;
+extern s32 o57PulseAlphaStep;
+extern s32 o57SecondaryPathIds[];
+extern s32 o57SecondarySelection;
+extern s32 o57SelectionChanging;
+extern s32 o57SelectionNodeArguments[];
+extern s32 o57TitleAnimationFlags;
+extern s32 o57TransitionComplete;
+extern s32 o57TransitionDelay;
+extern f32 o57GridTextureFrame;
+extern f32 o57PanelTextureFrame;
+extern f32 o57TitleTextureFrame;
+extern u32 o57DetailColours[5];
+extern u32 o57OptionFieldMasks[4];
+extern u32 o57OptionFieldShifts[4];
+extern s16 o57InitialSpawnPositions[];
+extern RcpTextureNode o57TextureRows[10];
+extern RcpTextureNode o57BadgeSprites[2];
+extern RcpTextureNode o57CaptionSprites[2];
+extern RcpTextureNode o57LeftPanelSprites[2];
+extern RcpTextureNode o57MirroredMenuSprites[2];
+extern RcpTextureNode o57RightPanelSprites[2];
+extern RcpTextureNode o57StatusValueSprites[2];
+extern s8 o57ModeTextureSlots[5];
+
+extern s32 gO57ResidentCurrentReloc;
 extern s16 gO57DescriptorIndices130Reloc[6];
-extern s16 gO57DescriptorList130Reloc[];
-extern s32 gO57Value1FCReloc;
-extern s32 gO57Value21CReloc;
-extern s32 gO57Value23CReloc;
-extern s32 gO57Value25CReloc;
-extern s32 gO57Value32CReloc;
-extern s32 gO57Value34CReloc;
-extern RcpTextureNode gO57Rows27CReloc[10];
-
-extern s32 gO57Ids134Reloc[];
-
-extern s32 gO57Value148Reloc;
-extern s32 gO57Value14CReloc;
 
 
-extern s32 gO57NodeValues17CReloc[];
-extern s16 gO57ColourCycle1A8Reloc;
 
-extern O57ModeObject gO57ModeObject180Reloc;
+
+
 extern s32 gO57SpecialModeReloc;
 extern u8 D_800D31B0;
 extern O57Choice gO57ChoicesReloc[4];
@@ -468,8 +383,6 @@ extern u8 gO57ChoicePublishedReloc;
 
 extern u16 gO57ResidentFlags10Reloc;
 
-extern O57Pair gO57SpawnPairs3E8Reloc[4];
-extern O57Thing *gO57Spawned150Reloc[4];
 extern void *func_80028F54(void);
 extern void loadFrontEndList(s16 *assetGroup);
 extern void setupFrontEndList(s16 *objectGroup);
@@ -483,29 +396,14 @@ extern Overlay45ResourceDescriptor *overlay45CreateDescriptor_o057Reloc(
     const char *text, s16 width, s16 height, s32 flags);
 extern void overlay45SetMode_o057Reloc(Overlay45ResourceDescriptor *descriptor,
                                        s32 mode);
-extern u8 O57_D_1A8;
 
-extern s32 O57_D_224;
-extern s32 O57_D_244;
-extern s32 O57_D_264;
-extern s32 O57_D_4CC;
 extern O57Config0954 O57_config0954;
 extern u32 O57_nibbleFlags0954;
 extern u32 O57_node30Flags0954;
-extern s8 O57_labels390[12];
-extern s8 O57_labels39CEnd;
-extern s8 O57_labels39CStart[4];
-extern s8 O57_labels3A0End;
-extern s8 O57_labels3A0Start[4];
-extern s8 O57_labels3A4;
+extern s8 o57AlwaysEnabledLabels[12];
+extern s8 o57FirstUnlockLabels[4];
+extern s8 o57SecondUnlockLabels[4];
 extern void *O57_queryObject0954;
-extern u8 O57_renderData21C[];
-extern u8 O57_renderData23C[];
-extern O57RenderChannel0954 O57_renderChannel1FC;
-extern u8 O57_channelData4D0[];
-extern f32 O57_channelValue4DC;
-extern u8 O57_channelData4D8[];
-extern f32 O57_channelValue4E0;
 extern void updateColourCycle(void *state, s32 updateRate);
 extern void overlay84SelectCurrent(void *object);
 extern void overlay84InitializeCurrent(void);
@@ -515,77 +413,48 @@ extern O57Lookup0954 *O57_call_0DA4(s32 id);
 extern O57GridVertex *D_800D3148;
 extern u8 gOverlay57TableIndex;
 
-extern u8 D_4D4[];
-extern f32 D_4E4;
-extern u8 gO57GridTriangles[];
+typedef struct Overlay57GridUV { s16 u, v; } Overlay57GridUV;
+typedef struct Overlay57GridTriangle {
+    u8 flags, firstIndex, secondIndex, thirdIndex;
+    Overlay57GridUV coordinates[3];
+} Overlay57GridTriangle;
+
+extern Overlay57GridTriangle o57GridTriangleRecords[8];
 extern void camSetView(Gfx **displayList, Mtx **context);
 extern void func_8002109C(O57GridOwner *owner);
 extern void texDPTextureX(Gfx **displayList, void *resource, s32 mode, s32 flags);
-extern void *gOverlay57Range150Start[];
-extern void *gOverlay57Range150End[];
-extern s16 gOverlay57Object100[];
 extern void func_80006EA0(void *resource);
 extern void freeFrontEndList(s16 *assetGroup);
-extern s32 gOverlay57Selection100;
 
-extern void *D_148;
-extern s32 gOverlay57UpdateSelection;
-extern s32 D_500;
-extern s32 D_504;
 extern void trackSetFog(s32 fogIndex, s16 near, s16 far, s16 targetNear,
                                  u8 red, u8 green, u8 blue, s8 state);
 extern void amSndStop(void *handle);
-extern O57Ease28B4Point gO57Ease28B4Record21C;
-extern O57Ease28B4Point gO57Ease28B4Record23C;
 
-extern s32 gO57Ease28B4State180;
-extern u8 gO57Ease28B4Id183;
 
 extern u32 D_800D31B8;
 extern O57Ease28B4Secondary *o57Ease28B4LookupSecondaryReloc(s32 id);
 extern void mainTitlePageInit(s32 argument);
-extern O57Tail2C28Smooth gO57Tail2C28Record21C;
-extern O57Tail2C28Smooth gO57Tail2C28Record23C;
-extern O57Tail2C28Position *gO57Tail2C28Reference14C;
-extern f32 gO57Tail2C28DistanceLimit104;
-extern s32 gO57Tail2C28QueryWord180;
+extern f32 o57TailSquaredDistanceLimit;
 
 
 extern void camSetNo(s32 value);
 extern void *overlay41IsUnitScale(s32 value);
 extern void overlay84Mark(void);
-extern f32 gOverlay57DistanceLimit;
-extern Overlay57Position *gOverlay57Reference;
+extern f32 o57TransitionSquaredDistanceLimit;
 
-extern s32 gOverlay57Delay;
-extern Overlay57Transition gOverlay57Transition;
 extern void modSetTextureFrame(void *item, s32 value, s32 scaled);
-extern s32 gO57Draw32A0Available4CC;
 
-extern u32 gO57Draw32A0WordTable4B8[];
-extern Overlay57Draw32A0Record gO57Draw32A0Records3F8[];
-extern Overlay57Draw32A0Record gO57Draw32A0Records458[];
-extern Overlay57Draw32A0Record gO57Draw32A0Work34C[];
-extern u32 gO57Draw32A0Masks3C8[];
-extern u32 gO57Draw32A0Shifts3D8[];
-extern u8 gO57Draw32A0Local08[];
-extern u8 gO57Draw32A0Local18[];
-extern u8 gO57Draw32A0Local28[];
-extern u8 gO57Draw32A0StripeReloc[];
+extern MenuRectangle o57FourRowPanelRectangles[8];
+extern MenuRectangle o57ThreeRowPanelRectangles[8];
+extern const char o57IntermediateLabel[];
+extern const char o57ProfessionalLabel[];
+extern const char o57MirroredLabel[];
+extern const char o57AmateurLabel[];
 extern s32 overlay84IsUnitScale(void);
-extern void frontDrawRectangles(void *anchor, s32 count,
-                                  Overlay57Draw32A0Record *records, s32 mode);
-extern s32 gO57SelectionList8Reloc[];
-extern s32 gO57SelectionList30Reloc[];
-extern s32 gO57SelectionCurrent100Reloc[];
+extern void frontDrawRectangles(Gfx **displayList, s32 count,
+                                 MenuRectangle *rectangles, s32 translucent);
 
-extern s32 gO57SelectionIds134Reloc[];
 
-extern s32 gO57SelectionValues158Reloc[];
-extern s32 gO57SelectionValues17CReloc[];
-extern s32 gO57SelectionPrimary4E8Reloc;
-extern s32 gO57SelectionSecondary4ECReloc;
-extern s32 gO57SelectionChanging4F0Reloc;
 
 extern s16 gOverlay57Threshold38D8Reloc;
 extern s16 gOverlay57Threshold3970Reloc;
@@ -597,33 +466,18 @@ extern void overlay84LoadCurrent(s32 argument);
 extern u8 gOverlay57Byte3D1CReloc;
 extern u8 gOverlay57Byte3EF4Reloc;
 
-extern s32 gO57ModeState144BaseReloc[];
-extern s32 gO57ModeState11CBaseReloc[];
-extern s32 gO57ModeState118BaseReloc[];
-extern s32 gO57ModeState160BaseReloc[];
-extern s32 gO57ModeState164BaseReloc[];
-extern s32 gO57ModeState184BaseReloc[];
-extern s32 gO57ModeChoice4F8;
 
-extern s32 gO57ModePrimaryIds134[];
-extern s32 gO57ModeSecondaryIds1A0[];
 extern void overlay84ResetCurrent(void);
-extern u8 gOverlay57ObjectId;
 extern void overlay94SetValue(s32 value);
 extern s16 o57CharacterOrder_o057Reloc[10];
 extern Overlay57ModeChoice gO57ModeChoices[4];
 extern Overlay57ModeChoice gO57ModeChoicesEnd[];
-extern Overlay57ModeOutput *gO57ModeOutputs;
 extern u8 D_8007BEF8;
 extern u8 D_8007BEFC;
 extern u8 D_8007BF04;
 extern s16 gO57ModeShortValue;
-extern s32 gO57ModePrimaryValues[];
-extern u8 gO57ModeExternalByte;
-extern u8 gO57ModeFinalArg1[];
 extern void overlay84ClearMode(void);
 
-extern Overlay57MenuEntry *gOverlay57MenuEntries;
 extern u16 gOverlay57MenuHalf;
 extern u16 gO57MiddleData31B4;
 extern u8 gOverlay57MirrorFlag;
@@ -645,22 +499,13 @@ extern void overlay57AdvanceReloc(s32 updateRate);
 extern O57MiddleChoice gO57MiddleChoices[];
 extern u16 gO57MiddleData31B4, gO57MiddleData31B8;
 extern u8 gO57MiddleData3208, gO57MiddleData3214;
-extern void *gO57MiddleItems[];
 
-extern O57MiddleInfo gO57MiddleInfo;
-extern s32 gO57MiddleStopList[], gO57MiddlePathIndices[], gO57MiddlePathList[];
-extern O57MiddleOutput *gO57MiddleOutput;
-/* Tier B: all seven former transition views name this existing DATA owner. */
-extern s32 o57TransitionComplete_o057Reloc;
-extern s32 gO57MiddlePanelPosition, gO57MiddleCanLeave;
 extern const char *o57ResultLabelPointers_o057Reloc[6];
 extern s16 o57ResultColumns_o057Reloc[11];
 extern char o57EmptyTimeFormat_o057Reloc[], o57SplitTimeFormat_o057Reloc[];
-extern O57MiddleTextureNode gO57MiddleCaption[], gO57MiddleBadge[];
-extern u8 gO57MiddlePathId;
 extern O57MiddleRenderParameters D_800D3550;
 extern void func_80000F94(u16 soundId, void **handle);
-extern void func_80022A50(void **displayList, Mtx **matrices);
+extern void func_80022A50(Gfx **displayList, Mtx **matrices);
 extern void func_80025444(s8 *players);
 extern s32 func_80025D60(s32 course);
 extern void func_80028374(s32 level, s32 character, s32 animation, s32 mode, s32 arg4, s32 arg5);
@@ -668,7 +513,8 @@ extern void func_80028528(s32 group);
 extern void func_80028540(s32 cameras);
 extern void func_80028D24(s32 mode);
 extern O57MiddleRecord *func_800291C4(void);
-extern void func_8002F618(void **displayList, O57MiddleTextureNode *nodes, s32 x, s32 y, u8 r, u8 g, u8 b, u8 a);
+extern void func_8002F618(Gfx **displayList, RcpTextureNode *nodes, s32 x, s32 y,
+                          u8 red, u8 green, u8 blue, u8 alpha);
 extern void frontDrawObj(s32 spacing);
 extern s32 func_8003A700(u8 character);
 extern s32 func_800429A4(char *buffer, const char *format, ...);
@@ -678,27 +524,18 @@ extern void func_80050704(u8 path);
 extern void overlay56SplitTime(s32 time, s32 *first, s32 *second, s32 *third);
 extern s32 overlay68CheckKind(s32 course);
 
-extern s32 gOverlay57ObjectReady;
-extern Overlay45ResourceDescriptor *gOverlay57Layouts[];
-extern s32 gOverlay57StartLinks[];
-extern s32 gOverlay57StopLinks[];
-extern s32 gOverlay57NodeArguments[];
 extern s16 gOverlay57LevelBySelection[];
 extern s16 D_800D31BC;
 
-extern s8 gOverlay57TableLabels[5];
-extern s8 gOverlay57TableA[][5];
-extern s8 gOverlay57TableB[][5];
+extern s8 o57CompactModeValues[][5];
+extern s8 o57ExpandedModeValues[][5];
 extern u8 gOverlay57UpdateIndex;
 extern u8 D_8007BF2C;
 extern u16 gOverlay57UpdateFlags[];
-extern u32 gOverlay57UpdateMasks[];
-extern u32 gOverlay57UpdateShifts[];
 extern s8 gOverlay57UpdateValues[];
-extern f32 gOverlay57UpdateScale;
+extern f32 o57NodeUpdateScale;
 extern void *func_8005077C(s32 id);
 
-extern char **D_8007C0B8;
 extern s16 D_8007C0E8[];
 extern s16 D_8007C11C[24];
 extern s32 D_8007C1A0;
@@ -712,8 +549,9 @@ extern void func_8005AD64(void *target, s32 argument, s32 mode, f32 parameter);
 extern void func_8005AD64_o057Reloc(void *target, s32 argument, s32 mode, s32 value);
 extern Gfx *D_800D3140;
 extern void overlay84ActivateCurrent(s32 value);
-extern void func_8002FB34(void *object, void *data, f32 x, f32 y, f32 scaleX, f32 scaleY, s32 color, s32 flags);
-extern void texAnimateTexSprite(void *object, void *data, s32 count, f32 *value, s32 updateRate);
+extern void func_8002FB34(Gfx **displayList, RcpTextureNode *nodes, f32 x, f32 y,
+                          f32 scaleX, f32 scaleY, u32 colour, s32 flags);
+extern void texAnimateTexSprite(u8 *textureData, s32 *state, s32 mode, f32 *timer, s32 updateRate);
 extern Mtx *D_800D3144;
 extern void amSndPlay(u16 sound, void **handle);
 extern void animseqStopPath(u8 pathId);
@@ -725,11 +563,8 @@ extern s32 overlay84GetActive();
 extern O57MenuFlags D_800D3128;
 extern s32 overlay84GetCurrent();
 extern void fontPrintXY(void *displayList, s32 x, s32 y, void *text, s32 align);
-extern O57MenuTransition gO57ModeSetup21C;
 extern u8 D_8007BF0C;
 extern u8 D_8007BF08;
-extern s32 gO57ModePrimaryIds[];
-extern s32 gO57ModeSecondaryIds[];
 extern void joyCreateMap(const s8 *enabled);
 extern void mainSetMode(s32 mode);
 extern s16 D_800D31BE;
@@ -737,23 +572,6 @@ extern s32 gO57MiddleData31EC;
 extern s32 gO57MiddleData31F4;
 extern void func_80005548(s32 value);
 extern void func_8003A680(s32 value);
-extern Overlay45ResourceDescriptor *gOverlay57Resource06C;
-extern Overlay45ResourceDescriptor *gOverlay57Resource074;
-extern Overlay45ResourceDescriptor *gOverlay57Resource070;
-extern Overlay45ResourceDescriptor *gOverlay57Resource078;
-extern Overlay45ResourceDescriptor *gOverlay57Resource000;
-extern Overlay45ResourceDescriptor *gOverlay57Resource0F8;
-extern Overlay45ResourceDescriptor *gOverlay57Resource0FC;
-extern Overlay45ResourceDescriptor *gOverlay57Range058Start[];
-extern Overlay45ResourceDescriptor *gOverlay57Range058End[];
-extern Overlay45ResourceDescriptor *gOverlay57Range008Start[];
-extern Overlay45ResourceDescriptor *gOverlay57Range008End[];
-extern Overlay45ResourceDescriptor *gOverlay57Range030Start[];
-extern Overlay45ResourceDescriptor *gOverlay57Range030End[];
-extern Overlay45ResourceDescriptor *gOverlay57Range080Start[];
-extern Overlay45ResourceDescriptor *gOverlay57Range080End[];
-extern Overlay45ResourceDescriptor *gOverlay57Range0E0Start[];
-extern Overlay45ResourceDescriptor *gOverlay57Range0E0End[];
 
 /* Qualified references to the actual private storage owners. */
 extern s32 gOverlay57Countdown_o057Reloc;
@@ -775,12 +593,11 @@ extern s32 o57LayoutMoving_o057Reloc;
 extern s32 o57LayoutValue_o057Reloc;
 extern s32 o57PreviousEntry_o057Reloc;
 extern s32 o57PreviousLayoutValue_o057Reloc;
-extern s32 o57PreviousSelection_o057Reloc;
 extern s32 o57SecondUnlocked_o057Reloc;
 extern s32 o57SelectedEntry_o057Reloc;
 extern s32 o57SelectionCount_o057Reloc;
 extern s32 o57SelectionCountdown_o057Reloc;
-extern f32 o57SelectionThreshold_o057Reloc;
+extern f32 o57SelectionThreshold;
 extern s32 o57State_o057Reloc;
 extern s32 o57VerticalOffset_o057Reloc;
 extern s32 o57ZeroedState_o057Reloc;

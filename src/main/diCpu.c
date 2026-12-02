@@ -66,7 +66,7 @@ extern s32 D_8007CFD8;
 extern s32 D_8007CFDC;
 extern u32 D_8007CFD0;
 extern OSThread diCpuOSThread;
-extern u64 diCpuThreadStack[];
+extern u8 diCpuThreadStackTop[];
 extern f32 D_80083DBC;
 extern OSMesgQueue D_800D5CD0;
 extern OSMesg D_800D5CE8[8];
@@ -184,7 +184,7 @@ void func_80045D34();
 
 /* PROVENANCE: body adapted from JFG src/diCpu.c::diCpuTraceInit. */
 void diCpuTraceInit(void) {
-    osCreateThread(&diCpuOSThread, 0, diCpuThread, 0, diCpuThreadStack, 0xFF);
+    osCreateThread(&diCpuOSThread, 0, diCpuThread, 0, diCpuThreadStackTop, 0xFF);
     osStartThread(&diCpuOSThread);
 }
 /* PROVENANCE: body adapted from JFG src/diCpu.c::diCpuThread; Mickey's own

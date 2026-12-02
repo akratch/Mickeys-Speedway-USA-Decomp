@@ -201,7 +201,6 @@ extern Overlay41Transition D_800D6D18[5];
 extern s32 D_8007D6A4;
 extern Overlay41Entity **D_800D6B00;
 extern Overlay41Object *D_800D6B08;
-extern void **D_8007C0B8;
 
 #define gOverlay41StepRecords D_800D6B58
 #define overlay41EmitStep trackAddTextureScroll

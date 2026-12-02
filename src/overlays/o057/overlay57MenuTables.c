@@ -9,26 +9,18 @@ u32 o57OptionFieldMasks[4] = {
 
 u32 o57OptionFieldShifts[4] = { 0, 3, 6, 9 };
 
-/* The initializer creates four objects from these signed x/y positions. */
-O57Pair o57InitialSpawnPositions[4] = {
-    { -125, 2 },
-    { -125, -53 },
-    { 125, 2 },
-    { 125, -53 },
+/* Tier B: the initializer visits four consecutive x/y pairs of signed halfwords. */
+s16 o57InitialSpawnPositions[8] = {
+    -125, 2,
+    -125, -53,
+    125, 2,
+    125, -53,
 };
 
 /* Tier B: frontDrawRectangles reads four signed bounds and a packed colour.
  * The panel selects one of these eight-rectangle layouts and replaces the
  * colours of entries 1..7 each frame, so the records are mutable. */
-typedef struct O57MenuRectangle {
-    s16 left;
-    s16 top;
-    s16 right;
-    s16 bottom;
-    u32 colour;
-} O57MenuRectangle;
-
-O57MenuRectangle o57FourRowPanelRectangles[8] = {
+MenuRectangle o57FourRowPanelRectangles[8] = {
     { 206, 56, 290, 184, 0 },
     { 212, 58, 284, 59, 0 },
     { 210, 59, 286, 60, 0 },
@@ -39,7 +31,7 @@ O57MenuRectangle o57FourRowPanelRectangles[8] = {
     { 212, 181, 284, 182, 0 },
 };
 
-O57MenuRectangle o57ThreeRowPanelRectangles[8] = {
+MenuRectangle o57ThreeRowPanelRectangles[8] = {
     { 206, 71, 290, 169, 0 },
     { 212, 73, 284, 74, 0 },
     { 210, 74, 286, 75, 0 },

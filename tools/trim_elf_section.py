@@ -95,13 +95,36 @@ def compiler_end(elf, section):
         rels = elf.rels(source["name"])
         for rel, addend in zip(rels, rp.in_place_addends(elf, source["name"], rels)):
             if rel.sym.section == section:
-                if source["name"] != ".text" or section != ".rodata":
-                    raise ValueError("unsupported incoming compiler-pool reference")
+                if source["name"] != ".text":
+                    raise ValueError("unsupported incoming compiler storage reference")
                 incoming.append((rel, addend))
     outgoing = elf.rels(section)
     if section == ".data":
-        if outgoing or incoming or not ends:
+        if outgoing or not ends:
             raise ValueError("compiler DATA end lacks actual sized objects")
+        text = elf.bytes_of(".text")
+        pending, used = {}, set()
+        for rel, addend in incoming:
+            if (rel.sym not in objects or rel.sym.size < 4 or rel.sym.value % 4 or addend != 0
+                    or rel.offset % 4 or not 0 <= rel.offset <= len(text) - 4
+                    or rel.offset in used):
+                raise ValueError("compiler DATA end requires distinct zero-addend references to sized objects")
+            used.add(rel.offset)
+            word = rp.u32(text, rel.offset)
+            index = rel.sym.index
+            if rel.type == rp.R_MIPS_HI16:
+                register = (word >> 16) & 31
+                if word >> 26 != 15 or not register or index in pending:
+                    raise ValueError("compiler DATA end requires a unique LUI for each address")
+                pending[index] = (rel.offset, register)
+                continue
+            high = pending.pop(index, None)
+            if rel.type != rp.R_MIPS_LO16 or high is None or high[0] >= rel.offset:
+                raise ValueError("compiler DATA end requires paired HI16/LO16 references")
+            if word >> 26 not in (9, 35, 43) or (word >> 21) & 31 != high[1]:
+                raise ValueError("compiler DATA end requires address formation or a word access using its LUI")
+        if pending:
+            raise ValueError("compiler DATA end has an unmatched HI16 reference")
     else:
         text = elf.bytes_of(".text")
         cells = {}

@@ -104,7 +104,6 @@ extern s16 D_8007C180[];
 
 extern s32 D_800C947C;
 
-extern s32 ext_o1_83e0;
 
 extern void camStandardOrtho(MenuCommand **, Mtx **);
 

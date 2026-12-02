@@ -56,9 +56,8 @@ class EncodedWordAdapterTests(unittest.TestCase):
         self.world = self.fixture.world
         self.witness = self.fixture.capture()
         self.source_bytes = self.fixture.source.read_bytes()
-        self.obj = SimpleNamespace(module=73, source=provenance.ENCODED_WORD_SOURCE[4:-2],
-            elf=self.witness.raw, path=self.witness.raw.path, label="consumer", text_offset=0,
-            placement={".text": (0, "link")})
+        self.obj = self.rp.ObjRef(73, self.witness.raw.path, provenance.ENCODED_WORD_SOURCE[4:-2],
+            0, self.witness.raw.size(".text"), "c", self.witness.raw, {".text": (0, "link")})
         self.full = ("ov", 73, (self.witness.owner_offset + 0x80000000) & 0xffffffff)
         self.relocs = [self.rp.CReloc(self.obj, ".text", r.offset, r.type, r.sym, 0,
             self.rp.Target("encoded-word", provenance.ENCODED_WORD_MARKER,
@@ -89,7 +88,8 @@ class EncodedWordAdapterTests(unittest.TestCase):
             for patch in (
                 mock.patch.object(msu, "world_for", return_value=(self.rp, self.world, SimpleNamespace(rows=[]))),
                 mock.patch.object(self.rp, "Resolver", return_value=self.resolver),
-                mock.patch.object(self.rp, "collect_relocs", return_value=self.relocs),
+                mock.patch.object(self.rp, "collect_relocs",
+                    side_effect=lambda world, resolver, obj: self.relocs if obj is self.obj else []),
                 mock.patch.object(self.rp, "place_sections", return_value={}),
                 mock.patch.object(msu, "header_for", return_value=self.header),
                 mock.patch.object(msu, "main_refs", return_value=[]),
@@ -112,6 +112,16 @@ class EncodedWordAdapterTests(unittest.TestCase):
                          [(0, R_MIPS_HI16, OP_LOCAL, 16), (4, R_MIPS_LO16, OP_LOCAL, 16)])
         self.assertEqual([g.full for g in module.gens()], [self.full] * 2)
         self.resolver.target_base.assert_not_called()
+
+    def test_kit_uses_declared_ro_origin_without_reading_shipped_base(self):
+        from test_runlink_pack import ObjBuilder
+        data = self.rp.Elf("origin", ObjBuilder().section(".data", bytes(16)).build())
+        origin = self.rp.ObjRef(73, data.path, "overlays/o073/origin", 0, 0, "c", data,
+            {".data": (16, "link")}, runtime_role="ro-origin")
+        self.world.objects = lambda ov: [self.obj, origin]
+        with mock.patch.object(self.world.shipped, "rodata_base", side_effect=AssertionError("shipped RO base read")):
+            result = self.generate()
+        self.assertEqual([g.rec.symidx for g in result[3][0].gens()], [16, 16])
 
     def test_unsealed_stale_and_wrong_operand_roles_refuse_and_invalidate(self):
         import dataclasses

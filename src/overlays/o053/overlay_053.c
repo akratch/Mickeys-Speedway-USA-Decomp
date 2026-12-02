@@ -1,4 +1,5 @@
 #include "overlays/overlay_053.h"
+#include "overlays/overlay_001.h"
 
 /* Module-private helpers (no ORT row): static, so their calls are JUMP
  * records. The initializer hands them its raw tables unprototyped. */
@@ -241,7 +242,7 @@ void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
             icon[0].resource = D_800D31C8[gOverlay53Items[player]];
             func_8002F618(&D_800D3140, icon, 0, 0, 255, 255, 255, gOverlay53IconAlpha[player]);
         }
-        if (mainGetMode() == 0 && *func_80028F54() == 5 && ext_o1_83e0 == 0 && gOverlay53TransitionDone == 0) {
+        if (mainGetMode() == 0 && *func_80028F54() == 5 && gOverlay1UnfinishedCount == 0 && gOverlay53TransitionDone == 0) {
             mainChangeCameras(1);
             func_800016EC(1);
             func_8003A590();

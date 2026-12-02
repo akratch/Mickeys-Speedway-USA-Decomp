@@ -1,4 +1,5 @@
 #include "overlays/overlay_070.h"
+#include "overlays/overlay_001.h"
 
 void func_overlay_070_F0000000_18C91C8(O70Object *object, O70Input *input) {
     O70State *state;
@@ -138,7 +139,7 @@ void func_overlay_070_F0000384_18C954C(O70Object *object) {
         object->control->flags &= ~1;
         records[manager->index].metric = manager->metric400;
         if (!(manager->flags1A8 & 1)) {
-            gOverlay70SharedCounterReloc--;
+            gOverlay1UnfinishedCount--;
         }
 
         allObjects = func_80005750(&count);
@@ -159,9 +160,9 @@ void func_overlay_070_F0000384_18C954C(O70Object *object) {
             } while (i--);
         }
 
-        if (((gOverlay70SharedCounterReloc == 0) &&
+        if (((gOverlay1UnfinishedCount == 0) &&
              (manager->flags1A8 & 1)) || inactiveCount == 1) {
-            if (gOverlay70SharedCounterReloc == 0) {
+            if (gOverlay1UnfinishedCount == 0) {
                 func_8003A55C(6);
             } else {
                 func_8003A55C(5);
@@ -177,7 +178,7 @@ void func_overlay_070_F0000384_18C954C(O70Object *object) {
                     }
                 } while (i--);
             }
-            gOverlay70SharedCounterReloc = 0;
+            gOverlay1UnfinishedCount = 0;
         }
     } else {
         manager->timer168 = 0x78;

@@ -45,6 +45,52 @@ class MetadataLinkTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(link.MetadataLinkError):
                 link.mapped_script(text, self.names)
 
+    def test_subalignment_requires_the_recorded_elf_map_and_script(self):
+        for final in (False, True):
+            with self.subTest(final=final):
+                elf = 'build/mickey.us.elf' if final else link.BOOT_ELF
+                mapping = 'build/mickey.us.map' if final else link.BOOT_MAP
+                log = self.root / (link.FINAL_LOG if final else link.BOOT_LOG)
+                script = self.root / (link.FINAL_SCRIPT if final else 'mickey.us.ld')
+                log.parent.mkdir(parents=True, exist_ok=True)
+                command = (f'command: tools/link_diagnose.sh tools/binutils/mips64-elf-ld '
+                           f'-T {script.relative_to(self.root)} -T undefined_funcs_auto.us.txt '
+                           '-T undefined_syms_auto.us.txt -T libultra_undefined_syms.us.txt '
+                           f'-T overlay_undefined_syms.us.txt -Map {mapping} --no-check-sections -o {elf}\n')
+                body = ' .overlay_003 0xF0000000 : AT(overlay_003_ROM_START) SUBALIGN(4)\n'
+                bss = ' .overlay_003_bss (NOLOAD) : SUBALIGN(8)\n'
+                script.write_text(body + bss)
+                files = (script, self.root/elf, self.root/mapping)
+                for path in files[1:]:
+                    path.write_bytes(path.name.encode())
+
+                def layout_record():
+                    return link.LINK_LAYOUT_PREFIX + ' '.join(map(link.digest, files)) + '\n'
+
+                log.write_text(command + layout_record())
+                result, held = link.linked_overlay_subalignments(self.root, *files[1:])
+                self.assertEqual(result, {'.overlay_003': 4, '.overlay_003_bss': 8})
+                self.assertEqual(held, {path.resolve(): link.digest(path) for path in (*files, log)})
+                self.assertEqual(link.linked_overlay_subalignments(self.root, self.root/elf, log), ({}, {}))
+
+                for path in files:
+                    original = path.read_bytes()
+                    path.write_bytes(original + b' changed')
+                    with self.assertRaisesRegex(link.MetadataLinkError, 'missing or stale'):
+                        link.linked_overlay_subalignments(self.root, *files[1:])
+                    path.write_bytes(original)
+                log.write_text(command)
+                with self.assertRaisesRegex(link.MetadataLinkError, 'missing or stale'):
+                    link.linked_overlay_subalignments(self.root, *files[1:])
+                log.write_text(command.replace(' --no-check-sections', '') + layout_record())
+                with self.assertRaisesRegex(link.MetadataLinkError, 'unbound ordinary'):
+                    link.linked_overlay_subalignments(self.root, *files[1:])
+                for malformed in (body + body, body.replace('SUBALIGN(4)', 'SUBALIGN(3)')):
+                    script.write_text(malformed)
+                    log.write_text(command + layout_record())
+                    with self.assertRaises(link.MetadataLinkError):
+                        link.linked_overlay_subalignments(self.root, *files[1:])
+
     def test_binary_wrapper_preserves_payload_and_all_symbol_names(self):
         tool = link.REPO / 'tools/binutils/mips64-elf-objcopy'
         if not tool.is_file():
@@ -138,7 +184,7 @@ class MetadataLinkTests(unittest.TestCase):
                         if target is not None:target.write_bytes(b'replaced')
                     return SimpleNamespace(data=data,sections=[],symbols=[])
                 with mock.patch.object(link,'provenance_paths',return_value=paths), \
-                        mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1})), \
+                        mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1},mock.Mock())), \
                         mock.patch.object(link,'link_command',return_value=['ld']), \
                         mock.patch.object(link.rp,'parse_map',side_effect=read_map), \
                         mock.patch.object(link.rp,'Elf',side_effect=read_elf):
@@ -155,7 +201,7 @@ class MetadataLinkTests(unittest.TestCase):
         rows=[SimpleNamespace(file='build/runlink/generated/'+n+'.o',insec='.data',size=4)
               for n in self.names]
         with mock.patch.object(link,'provenance_paths',return_value=paths), \
-                mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1})), \
+                mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1},mock.Mock())), \
                 mock.patch.object(link,'link_command',return_value=['ld']), \
                 mock.patch.object(link.rp,'parse_map',return_value=rows), \
                 mock.patch.object(link.rp,'Elf',return_value=SimpleNamespace(data=b'same',sections=[],symbols=[])), \
@@ -168,13 +214,97 @@ class MetadataLinkTests(unittest.TestCase):
     def test_provenance_returns_the_validated_snapshot_without_rehashing(self):
         path=self.root/'input';path.write_bytes(b'changed after validation')
         with mock.patch.object(link,'enabled',return_value=True), \
-                mock.patch.object(link,'_prove',return_value=({}, {path:'validated digest'})):
+                mock.patch.object(link,'_prove',return_value=({}, {path:'validated digest'}, mock.Mock())):
             self.assertEqual(link.provenance_context(self.root),{'input':'validated digest'})
+
+    def test_provenance_observation_reuses_readback_and_rejects_changed_inputs(self):
+        paths = {self.root / name for name in (
+            link.BOOT_ELF, 'build/mickey.us.elf', 'build/mickey.us.map',
+            link.RECEIPT, link.BOOT_LOG, link.FINAL_LOG,
+        )}
+        for path in paths:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'fixture')
+        manifest = {
+            'files': {name: {'size': 4} for name in self.names},
+            'inputs': {link.BOOT_ELF: {'sha256': link.digest(self.root / link.BOOT_ELF)}},
+        }
+        rows = [SimpleNamespace(file='build/runlink/generated/' + name + '.o', insec='.data', size=4)
+                for name in self.names]
+        source = self.root / 'src/overlays/o075/unit.c'
+        source.parent.mkdir(parents=True)
+        source.write_text('void entry(void) {}\n')
+        registry = self.root / 'config/runlink-edited.us.json'
+        registry.parent.mkdir()
+        registry.write_text(json.dumps({
+            'schema': 'mickey-source-module-abi-v1', 'default_selected': [75],
+            'compatibility': {'exports': [], 'entries': []},
+            'modules': [{'module': 75, 'source': 'src/overlays/o075/unit.c', 'build': 'registered',
+                         'exports': [{'row': 0, 'name': 'entry', 'kind': 'function'}],
+                         'entries': {'init': 'entry', 'resume': None}}],
+        }))
+        projection, _ = link.registry_projection(self.root)
+        (self.root / 'config/runlink-ort.us.txt').write_text(projection)
+        abi_current = link.canonical_registry_current(self.root)
+        paths.add(source)
+        check_encoded = mock.Mock()
+        with mock.patch.object(link, 'enabled', return_value=True), \
+                mock.patch.object(link, 'provenance_paths', return_value=paths), \
+                mock.patch.object(link, 'check_prepared', return_value=(manifest, {'borrowed_records': 1}, abi_current)), \
+                mock.patch.object(link, 'link_command', return_value=['ld']), \
+                mock.patch.object(link.rp, 'parse_map', return_value=rows), \
+                mock.patch.object(link.rp, 'Elf', return_value=SimpleNamespace(data=b'fixture', sections=[], symbols=[])), \
+                mock.patch.object(pp, 'canonical_encoded_word_readback', return_value=check_encoded) as readback:
+            link.prove(self.root)
+            context, require_current = pp.generated_metadata_observation(self.root)
+            require_current()
+            self.assertEqual(context[link.BOOT_ELF], link.digest(self.root / link.BOOT_ELF))
+            self.assertEqual(readback.call_count, 2)  # Publication and one read-only observation.
+            self.assertEqual(check_encoded.call_count, 3)
+
+            check_encoded.side_effect = pp.MetadataProofError('held encoded inputs changed')
+            with self.assertRaisesRegex(pp.MetadataProofError, 'held encoded inputs changed'):
+                require_current()
+            check_encoded.side_effect = None
+
+            paths.add(self.root / 'new-input')
+            with self.assertRaisesRegex(pp.MetadataProofError, 'metadata link inputs changed'):
+                require_current()
+            paths.remove(self.root / 'new-input')
+
+            original = source.stat()
+            moved_directory = source.parent.with_name('moved')
+            source.parent.rename(moved_directory)
+            source.parent.symlink_to(moved_directory, target_is_directory=True)
+            self.assertEqual(source.stat().st_ino, original.st_ino)
+            self.assertEqual(source.stat().st_ctime_ns, original.st_ctime_ns)
+            with self.assertRaisesRegex(pp.MetadataProofError, 'symlink'):
+                require_current()
+            source.parent.unlink()
+            moved_directory.rename(source.parent)
+
+            target = self.root / 'build/mickey.us.elf'
+            target.unlink()
+            target.write_bytes(b'fixture')
+            with self.assertRaisesRegex(pp.MetadataProofError, 'metadata link inputs changed'):
+                require_current()
+            self.assertEqual(readback.call_count, 2)
+
+    def test_released_metadata_observation_uses_the_proof_error_contract(self):
+        from proof_artifacts import CaptureArtifacts
+
+        artifacts = CaptureArtifacts()
+        with mock.patch.object(link, 'provenance_observation', return_value=({}, artifacts.require_open)):
+            _, require_current = pp.generated_metadata_observation(self.root)
+        require_current()
+        artifacts.close()
+        with self.assertRaisesRegex(pp.MetadataProofError, 'proof capture has been released'):
+            require_current()
 
     def test_freshness_hash_failure_cannot_be_hidden_by_make_question_success(self):
         target=self.root/'target.elf';target.write_bytes(b'fixture')
         with mock.patch.object(fp,'TARGET_ELF',target), mock.patch.object(fp,'REPO',self.root), \
-                mock.patch.object(pp,'generated_metadata_context',side_effect=pp.MetadataProofError('tampered')), \
+                mock.patch.object(pp,'generated_metadata_observation',side_effect=pp.MetadataProofError('tampered')), \
                 mock.patch.object(fp,'_run') as query:
             with self.assertRaisesRegex(fp.StaleEvidenceError,'tampered'):
                 fp._require_fresh_target(target,label='canonical',non_matching=False,build_logic_inputs=())
@@ -341,7 +471,9 @@ class AuthoredRegistryTests(unittest.TestCase):
     def test_complete_canonical_registry_projects_current_logical_abi(self):
         profiles, exports, default, observed, current = link.source_registry(
             link.REPO, link.REPO/'config/runlink-edited.us.json')
-        self.assertEqual(len(profiles), 12); self.assertEqual(default, [75])
+        self.assertEqual(default, [75])
+        self.assertEqual(profiles[2]['source'], 'src/overlays/o002/overlay_002.c')
+        self.assertEqual(profiles[2]['rows']['overlay2ContainsPoint'], 1516)
         old = link.rp.OrtNames.load(link.REPO/'config/runlink-ort.us.txt')
         self.assertEqual((exports.rows, exports.entries), (old.rows, old.entries))
         self.assertEqual((len(exports.rows), len(exports.entries)), (2004, 7)); current()
@@ -745,14 +877,58 @@ class EditedReceiptTests(unittest.TestCase):
                     self.assertIsNone(link.edited_current(root, parent, 'control', request))
 
 
+class EditedCompilationGuardTests(unittest.TestCase):
+    def test_pruned_tail_uses_only_fresh_surviving_capture(self):
+        seen = []
+        def record(label):
+            return {'capture_current': lambda: seen.append(label)}
+
+        objects = {1: record("before"), 2: record("peer")}
+        products = {1: object(), 2: object()}
+        arguments = {1: ["-32"], 2: ["-32"]}
+        closures = {1: {}, 2: {}}
+        before = link.edited_compilation_guard(objects, products, arguments, closures, {})
+        self.assertEqual(seen, ["before", "peer"])
+
+        for mapping in (objects, products, arguments, closures):
+            del mapping[2]
+        objects[1], products[1], closures[1] = record("after"), object(), {}
+        with self.assertRaisesRegex(link.rp.PackError, 'selection changed'):
+            before()
+
+        seen.clear()
+        current = link.edited_compilation_guard(objects, products, arguments, closures, {})
+        current()
+        self.assertEqual(seen, ["after", "after"])
+        products[1] = object()
+        with self.assertRaisesRegex(link.rp.PackError, 'recipe or closure replaced'):
+            current()
+
+    def test_vector_and_scalar_lexical_checks_stay_bound(self):
+        checked = []
+        closures = {1: ({},), 2: {}}
+        objects = {1: {'source_closures': closures[1]},
+                   2: {'capture_current': lambda: checked.append("object"),
+                       'ascii_literal_current': lambda: checked.append("literal")}}
+        products = {1: object(), 2: object()}
+        arguments = {1: [["-32"]], 2: ["-32"]}
+        vector = {1: lambda: checked.append("vector")}
+        current = link.edited_compilation_guard(objects, products, arguments, closures, vector)
+        self.assertEqual(checked, ["vector", "object", "literal"])
+        objects[2]['ascii_literal_current'] = lambda: None
+        with self.assertRaisesRegex(link.rp.PackError, 'scalar capture replaced'):
+            current()
+
+
 class EditedCellLifecycleTests(unittest.TestCase):
     def test_final_readback_requires_real_nobits_object_and_exact_map(self):
         import dataclasses, hashlib
         from test_runlink_pack import EditedResidentCellTests
         rp=link.rp
         context,original,configured,item=EditedResidentCellTests().fixture()
+        pointee = ('pointer', ('primitive', ('short', 'unsigned')))
         witness=rp.EditedResidentCell('cell',0x80001008,original,configured,context,item,
-            (),(),lambda:{},{},rp._EDITED_CELL_SEAL)
+            (), (), lambda: ({}, pointee), {}, rp._EDITED_CELL_SEAL, pointee)
         context['cells']={'cell':witness}
         final=rp.Elf('final',context['elf'].data)
         row=next(s for s in final.symbols if s.name=='cell');at=final.symbols.index(row)
@@ -767,12 +943,35 @@ class EditedCellLifecycleTests(unittest.TestCase):
         with self.assertRaisesRegex(rp.PackError,'final allocated'):
             link.edited_cell_readback(final,[dataclasses.replace(item,addr=item.addr+4)],context)
         final.section('.main_bss')['type']=1
-        with self.assertRaisesRegex(rp.PackError,'final allocated'):
+        with self.assertRaisesRegex(rp.PackError,'allocated writable'):
             link.edited_cell_readback(final,[item],context)
         final.section('.main_bss')['type']=rp.SHT_NOBITS
         context['cells']['cell']={'address':witness.address}
         with self.assertRaisesRegex(rp.PackError,'untrusted'):
             link.edited_cell_readback(final,[item],context)
+
+    def test_initialized_cell_readback_checks_final_bytes_and_writes(self):
+        from dataclasses import replace
+        from test_runlink_pack import EditedResidentCellTests
+        rp = link.rp
+        fixture = EditedResidentCellTests().initialized_fixture
+        context, original, configured, item = fixture()
+        pointee = ('pointer', ('primitive', ('void',)))
+        witness = rp.EditedResidentCell('cell', 0x80001008, original, configured, context, item, (), (),
+                                       lambda: ({}, pointee), {}, rp._EDITED_CELL_SEAL, pointee)
+        context['cells'] = {'cell': witness}
+        for changes, expected in (({}, None), (dict(prefix_value=1), 'cell is not null'),
+                                  (dict(prefix_relocation=0x80001008), 'relocation touches'),
+                                  (dict(prefix_relocation=0x80001004, relocation_type=rp.R_MIPS_64),
+                                   'relocation touches')):
+            final = fixture(**changes)[0]['elf']
+            symbol = next(row for row in final.symbols if row.name == 'cell')
+            final.symbols[symbol.index] = replace(symbol, value=witness.address)
+            if not expected:
+                link.edited_cell_readback(final, [item], context)
+            else:
+                with self.subTest(changes=changes), self.assertRaisesRegex(rp.PackError, expected):
+                    link.edited_cell_readback(final, [item], context)
 
     def test_warm_provider_cpp_lookup_is_checked_twice_and_recovers(self):
         import hashlib, permute_batch as batch, check_editable_layout as pilot
@@ -799,6 +998,65 @@ class EditedCellLifecycleTests(unittest.TestCase):
                     self.assertEqual(result is not None,len(observed)==2 and observed[0]==observed[1])
                 with mock.patch.object(batch,'source_dependencies',return_value={'header.h':'held'}):
                     self.assertEqual(link.edited_current(root,parent,'control',{}),receipt)
+
+
+class EditedOutsideProviderTests(unittest.TestCase):
+    def test_text_projection_keeps_only_the_ordered_c_prefix(self):
+        from edited_overlay_providers import text_input_groups
+
+        first = 'build/src/overlays/o001/first.c.o'
+        second = 'build/src/overlays/o001/second.c.o'
+        script = (
+            '        overlay_001_TEXT_START = .;\n'
+            f'        {first}(.text);\n'
+            f'        {second}(.text);\n'
+            '        build/asm/overlays/o001/pad.s.o(.text);\n'
+            '        . = ALIGN(., 8);\n'
+            '        overlay_001_TEXT_END = .;\n'
+        )
+        self.assertEqual(list(text_input_groups(script)), [(1, (first, second))])
+        self.assertEqual(list(text_input_groups(script.replace(second, first))), [])
+        self.assertEqual(list(text_input_groups(script.replace(f'{second}(.text);', '. += 32;'))), [])
+
+    def test_storage_projection_omits_tables_and_rejects_other_module_inputs(self):
+        import runlink_pack as rp
+        from edited_overlay_providers import storage_layouts
+
+        source = 'build/src/overlays/o001/first.c.o'
+        script = (
+            '    .overlay_001 0xF0000000 : AT(overlay_001_ROM_START) SUBALIGN(4)\n'
+            '    {\n'
+            f'        {source}(.data);\n'
+            '    }\n'
+            '    .overlay_001_bss (NOLOAD) : SUBALIGN(4)\n'
+            '    {\n'
+            f'        {source}(.bss);\n'
+            '    }\n'
+            '    .overlay_001_reloc2 : AT(overlay_001_reloc2_ROM_START) SUBALIGN(1)\n'
+            '    {\n'
+            '        build/assets/overlays/o001/overlay_001_reloc2.bin.o(.data);\n'
+            '    }\n'
+        )
+        (module, _blocks, inputs), = storage_layouts(script)
+        self.assertEqual(module, 1)
+        self.assertEqual(inputs, {(source, '.data'), (source, '.bss')})
+        with self.assertRaisesRegex(rp.PackError, 'unsupported overlay input'):
+            list(storage_layouts(script.replace('/o001/first', '/o002/first')))
+
+    def test_final_provider_join_refuses_shifted_input(self):
+        import runlink_pack as rp
+        from edited_overlay_providers import OverlayExport
+
+        name = 'outsideFunction'
+        input_path = 'build/src/overlays/o001/first.c.o'
+        function = OverlayExport(name, 1, 0x40, 0x10, input_path, 0x20)
+        symbol = rp.Symbol(1, name, rp.OVERLAY_VMA + 0x40, 0x10, rp.STB_GLOBAL, rp.STT_FUNC, 1, '.overlay_001')
+        image = SimpleNamespace(symbols=[symbol])
+        row = SimpleNamespace(file=input_path, outsec='.overlay_001', insec='.text', addr=rp.OVERLAY_VMA + 0x20, size=0x80)
+        function.verify_final(image, [row])
+        row.addr += 4
+        with self.assertRaisesRegex(rp.PackError, 'final compiled overlay provider differs'):
+            function.verify_final(image, [row])
 
 
 class EditedStaticCppTests(unittest.TestCase):
@@ -878,6 +1136,88 @@ class EditedStaticCppTests(unittest.TestCase):
             with self.assertRaisesRegex(rp.PackError,'surface'):
                 rp.edited_section_operand(fresh,rel,0,'.text',rels)
             fresh['raw'].section('.data')['flags']=original_flags
+
+
+class EditedCompilerStaticExtentTests(unittest.TestCase):
+    def test_compiler_measures_statics_in_their_own_function(self):
+        import runlink_pack as rp
+
+        root = link.REPO
+        if not (root / 'tools/ido/cc').is_file():
+            self.skipTest('configured IDO unavailable')
+        (root / 'build').mkdir(exist_ok=True)
+        text = (
+            'int step(void) {\n'
+            '    static volatile unsigned char select = 0;\n'
+            '    static volatile unsigned int frames = 0;\n'
+            '    return select + frames;\n'
+            '}\n'
+            'int next(void) { return 7; }\n'
+        )
+        flags = ['-c', '-non_shared', '-G', '0', '-Xcpluscomm', '-nostdinc', '-O2', '-mips2', '-32',
+                 '-o', 'unused.o', 'unused.c']
+        with tempfile.TemporaryDirectory(prefix='scoped-static-', dir=root / 'build') as temporary:
+            obj, _products, _closure = link.edited_compile(
+                root, Path(temporary), 'read', text, rp.OrtNames(['step'], {}), flags, [])
+            witness = obj['static_extent']
+            observed = {extent.name: (extent.section, extent.size, extent.scope) for extent in witness.extents}
+            self.assertEqual(observed, {'select': ('.data', 1, 'step'), 'frames': ('.data', 4, 'step')})
+            raw, linked = obj['raw'], obj['linked']
+            next_function, = [symbol for symbol in raw.symbols if symbol.name == 'next']
+            rels = raw.rels('.text')
+            for rel, addend in zip(rels, rp.in_place_addends(raw, '.text', rels)):
+                rp.edited_section_operand(obj, rel, addend, '.text', rels)
+            with self.assertRaisesRegex(rp.PackError, 'outside its compiler procedure'):
+                witness.exact_anchor(raw, linked, '.data', witness.extents[0].offset, next_function.value)
+
+    def test_typed_static_growth_preserves_original_anchors_and_rejects_stale_probes(self):
+        import runlink_pack as rp
+
+        root = link.REPO
+        if not (root / 'tools/ido/cc').is_file():
+            self.skipTest('configured IDO unavailable')
+        (root / 'build').mkdir(exist_ok=True)
+        text = (
+            'typedef struct { int count; short cells[6]; } State;\n'
+            'static volatile State state;\n'
+            'static volatile unsigned char marks[COUNT];\n'
+            'static volatile unsigned int mode = 7;\n'
+            'int step(unsigned index) { return state.count + marks[index & 3] + mode; }\n'
+            '#define marks state\n'
+        )
+        exports = rp.OrtNames(['step'], {})
+        declarations = {2: {'exports': ['step'], 'kinds': {'step': 'function'},
+                            'entries': {'init': None, 'resume': None}}}
+        with tempfile.TemporaryDirectory(prefix='static-extent-', dir=root / 'build') as temporary:
+            directory = Path(temporary)
+
+            def compile_size(count):
+                args = ['-c', '-non_shared', '-G', '0', '-Xcpluscomm', '-nostdinc', '-O2', '-mips2', '-32',
+                        '-DCOUNT=' + str(count), '-o', 'unused.o', 'unused.c']
+                return link.edited_compile(root, directory, 'test' + str(count), text, exports, args, [])[0]
+
+            baseline = compile_size(4)
+            grown = compile_size(25)
+            for obj, count in ((baseline, 4), (grown, 25)):
+                observed = {row.name: (row.section, row.size) for row in obj['static_extent'].extents}
+                self.assertEqual(observed, {'state': ('.bss', 16), 'marks': ('.bss', count), 'mode': ('.data', 4)})
+                product = rp.edited_module_records(2, {2: obj}, declarations, exports, None)
+                self.assertEqual(len(product['joins']), len(obj['compiler'].rels('.text')))
+                self.assertEqual({join['target_witness']['size'] for join in product['joins']}, {4, 16, count})
+                self.assertEqual(product['module'].header.bss, obj['compiler'].size('.bss'))
+                self.assertTrue(all(symbol.size == 0 for symbol in obj['linked'].symbols if symbol.name in observed))
+                rels = obj['raw'].rels('.text')
+                rel = next(rel for rel in rels if rel.sym.section == '.bss')
+                with self.assertRaisesRegex(rp.PackError, 'exact source anchor'):
+                    rp.edited_section_operand(obj, rel, 1, '.text', rels)
+            self.assertGreater(grown['linked'].size('.bss'), baseline['linked'].size('.bss'))
+            raw = grown['raw']
+            with self.assertRaisesRegex(rp.PackError, 'untrusted static extent observation'):
+                baseline['static_extent'].exact_anchor(raw, grown['linked'], '.bss', 0)
+            probe = directory / grown['static_source_audit']['probe']['source']
+            probe.write_bytes(probe.read_bytes() + b'\n/* changed after capture */\n')
+            with self.assertRaisesRegex(rp.PackError, 'scalar compiler/CPP/module capture changed'):
+                grown['capture_current']()
 
 
 class EditedIntegerWordTests(unittest.TestCase):

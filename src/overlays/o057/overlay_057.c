@@ -1,4 +1,6 @@
+#include "PRinternal/macros.h"
 #include "overlays/overlay_057.h"
+#include "game/menu_text.h"
 
 /* Tier B: actual descriptor/state/colour-cycle footprints and constructor/
  * destructor counts. Every aggregate uses its ordinary compiler alignment;
@@ -7,7 +9,7 @@
 typedef struct ColourCycle {
     s32 unk0;
     s32 unk4;
-    u8 unk8, unk9, unkA, unkB;
+    u8 red, green, blue, alpha;
     struct ColourCycle *unkC;
 } ColourCycle;
 
@@ -43,7 +45,7 @@ static s32 gOverlay57SetupStatus;
 static s32 gOverlay57SetupDelay;
 static s32 gOverlay57ModeFlag;
 static void *o57SoundHandle;
-static void *o57PositionReference;
+static Overlay57Position *o57PositionReference;
 static O57Thing *o57SpawnedObjects[4];
 static s32 o57SelectedEntry;
 static s32 o57PreviousEntry;
@@ -58,7 +60,7 @@ static s32 o57FirstUnlocked;
 static s32 o57SecondUnlocked;
 static s32 o57DetailSelection;
 static ColourCycle o57ColourCycle;
-static void *o57RuntimeOutput;
+static Overlay57MenuEntry *o57RuntimeOutput;
 
 /* Module-private functions: no ORT row, so their callers use JUMP
  * records. */
@@ -106,77 +108,77 @@ void func_overlay_057_F0000000_18A3BF8(void) {
     O57FinalSpawnPacket final;
     s32 pad1;
 
-    gO57Current100Reloc = gO57ResidentCurrentReloc;
+    o57CurrentSelection = gO57ResidentCurrentReloc;
     o57LayoutValue_o057Reloc = 0;
     choiceMask = 0;
-    gO57Previous108Reloc = gO57ResidentCurrentReloc;
-    gO57Runtime1B8Reloc = func_80028F54();
+    o57PreviousSelection = gO57ResidentCurrentReloc;
+    o57RuntimeOutput = func_80028F54();
     fontUseFont(3);
     fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
 
-    gO57Descriptor00Reloc = overlay45CreateDescriptor_o057Reloc(
+    o57TitleDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x40], 0xA0, -0x28, 4);
-    gO57DescriptorF8Reloc = overlay45CreateDescriptor_o057Reloc(
+    o57ModeTitleDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x3C], 0xA0, -0x28, 4);
-    gO57Descriptor6CReloc = overlay45CreateDescriptor_o057Reloc(
+    o57FirstCaptionDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x41], 0xA0, 0x104, 4);
-    gO57Descriptor70Reloc = overlay45CreateDescriptor_o057Reloc(
+    o57SecondCaptionDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x42], 0xA0, 0x104, 4);
-    gO57Descriptor74Reloc = overlay45CreateDescriptor_o057Reloc(
+    o57ThirdCaptionDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x43], 0xA0, 0x104, 4);
-    gO57Descriptor78Reloc = overlay45CreateDescriptor_o057Reloc(
+    o57FourthCaptionDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x44], 0xA0, 0x104, 4);
-    gO57DescriptorFCReloc = overlay45CreateDescriptor_o057Reloc(
+    o57CourseTitleDescriptor = overlay45CreateDescriptor_o057Reloc(
         D_8007C0B8[0x6D], 0xA0, -0x20, 4);
 
     for (i = 0; i < 9; i++) {
-        gO57Descriptors08Reloc[i] = overlay45CreateDescriptor_o057Reloc(
-            D_8007C0B8[gO57DescriptorIndicesD8Reloc[i]], 0xA0, 0xBE,
+        o57PrimaryDescriptors[i] = overlay45CreateDescriptor_o057Reloc(
+            D_8007C0B8[o57LeftDescriptorResources[i]], 0xA0, 0xBE,
             0x204);
-        overlay45SetMode_o057Reloc(gO57Descriptors08Reloc[i], 0);
+        overlay45SetMode_o057Reloc(o57PrimaryDescriptors[i], 0);
     }
 
     for (i = 0; i < 9; i++) {
-        gO57Descriptors30Reloc[i] = overlay45CreateDescriptor_o057Reloc(
-            D_8007C0B8[gO57DescriptorIndicesECReloc[i]], 0xA0, 0xBE,
+        o57SecondaryDescriptors[i] = overlay45CreateDescriptor_o057Reloc(
+            D_8007C0B8[o57RightDescriptorResources[i]], 0xA0, 0xBE,
             0x204);
-        overlay45SetMode_o057Reloc(gO57Descriptors30Reloc[i], 0);
+        overlay45SetMode_o057Reloc(o57SecondaryDescriptors[i], 0);
     }
 
     for (i = 0; i < 24; i++) {
-        gO57Descriptors80Reloc[i] = overlay45CreateDescriptor_o057Reloc(
+        o57CourseDescriptors[i] = overlay45CreateDescriptor_o057Reloc(
             D_8007C0B8[D_8007C11C[i]], 0xA0, 0x104, 4);
-        overlay45SetMode_o057Reloc(gO57Descriptors80Reloc[i], 0);
+        overlay45SetMode_o057Reloc(o57CourseDescriptors[i], 0);
     }
 
     for (i = 0; i < 6; i++) {
-        gO57DescriptorsE0Reloc[i] = overlay45CreateDescriptor_o057Reloc(
+        o57PlayerDescriptors[i] = overlay45CreateDescriptor_o057Reloc(
             D_8007C0B8[gO57DescriptorIndices130Reloc[i]], 0xA0, 0x104, 4);
-        overlay45SetMode_o057Reloc(gO57DescriptorsE0Reloc[i], 0);
+        overlay45SetMode_o057Reloc(o57PlayerDescriptors[i], 0);
     }
 
     for (i = 0; i < 5; i++) {
-        gO57Descriptors58Reloc[i] = overlay45CreateDescriptor_o057Reloc(
+        o57ModeDescriptors[i] = overlay45CreateDescriptor_o057Reloc(
             D_8007C0B8[0x36 + i], 0xA0, -0x28, 4);
     }
 
-    overlay45SetMode(gO57Descriptor00PrepareReloc, 0xFF);
-    overlay45SetMode(gO57DescriptorF8PrepareReloc, 0xFF);
-    overlay45SetMode(gO57Descriptor6CPrepareReloc, 0xFF);
-    overlay45SetMode(gO57Descriptor70PrepareReloc, 0xFF);
-    overlay45SetMode(gO57Descriptor74PrepareReloc, 0xFF);
-    overlay45SetMode(gO57Descriptor78PrepareReloc, 0xFF);
-    loadFrontEndList(gO57DescriptorList80Reloc);
-    setupFrontEndList(gO57DescriptorList130Reloc);
+    overlay45SetMode(o57TitleDescriptor, 0xFF);
+    overlay45SetMode(o57ModeTitleDescriptor, 0xFF);
+    overlay45SetMode(o57FirstCaptionDescriptor, 0xFF);
+    overlay45SetMode(o57SecondCaptionDescriptor, 0xFF);
+    overlay45SetMode(o57ThirdCaptionDescriptor, 0xFF);
+    overlay45SetMode(o57FourthCaptionDescriptor, 0xFF);
+    loadFrontEndList(o57FrontEndResourceGroup);
+    setupFrontEndList(o57FrontEndObjectGroup);
 
-    gO57Value1FCReloc = (s32) D_800D31C8[3];
-    gO57Value21CReloc = (s32) D_800D31C8[4];
-    gO57Value23CReloc = (s32) D_800D31C8[5];
-    gO57Value25CReloc = (s32) D_800D31C8[4];
-    gO57Value32CReloc = (s32) D_800D31C8[123];
-    gO57Value34CReloc = (s32) D_800D31C8[125];
+    o57MirroredMenuSprites[0].texture = D_800D31C8[3];
+    o57RightPanelSprites[0].texture = D_800D31C8[4];
+    o57LeftPanelSprites[0].texture = D_800D31C8[5];
+    o57CaptionSprites[0].texture = D_800D31C8[4];
+    o57BadgeSprites[0].texture = D_800D31C8[123];
+    o57StatusValueSprites[0].texture = D_800D31C8[125];
     for (i = 0; i < 10; i++) {
-        gO57Rows27CReloc[i].texture = D_800D31C8[7];
+        o57TextureRows[i].texture = D_800D31C8[7];
     }
 
     o57State_o057Reloc = 0;
@@ -184,11 +186,11 @@ void func_overlay_057_F0000000_18A3BF8(void) {
     o57ZeroedState_o057Reloc = 0;
     o57FogNear_o057Reloc = 0x40000;
     o57FogFar_o057Reloc = 0x41800;
-    gO57Value14CReloc = 0;
+    o57PositionReference = NULL;
     o57SelectedEntry_o057Reloc = 0;
     o57PreviousEntry_o057Reloc = 0;
-    o57TransitionComplete_o057Reloc = 0;
-    gO57Value148Reloc = 0;
+    o57TransitionComplete = 0;
+    o57SoundHandle = NULL;
     gOverlay57SetupStatus_o057Reloc = 0;
 
     animseqStartPath(0x3C);
@@ -216,16 +218,16 @@ void func_overlay_057_F0000000_18A3BF8(void) {
         }
     }
 
-    initColourCycle(&gO57ColourCycle1A8Reloc, 0xA);
+    initColourCycle(&o57ColourCycle, 0xA);
     gOverlay57ModeFlag_o057Reloc = 0;
     joyResetMap();
 
     switch (frontGetMode()) {
     case 4:
         gOverlay57Timer_o057Reloc = 0xB;
-        gO57ModeObject180Reloc.value = 0x2E;
-        animseqStartPath(((u8 *)&gO57ModeObject180Reloc)[3]);
-        object = func_800508B4(((u8 *)&gO57ModeObject180Reloc)[3]);
+        gOverlay57Object.value = 0x2E;
+        animseqStartPath(((u8 *)&gOverlay57Object)[3]);
+        object = func_800508B4(((u8 *)&gOverlay57Object)[3]);
         if (object != 0) {
             object->flags |= 2;
         }
@@ -234,28 +236,28 @@ void func_overlay_057_F0000000_18A3BF8(void) {
         break;
     case 10:
         gOverlay57Timer_o057Reloc = 7;
-        entry = gO57Ids134Reloc;
+        entry = o57PrimaryPathIds;
         while (*entry != -1) {
             animseqStartPath(*entry);
-            overlay57SetNodeValue(*entry, gO57NodeValues17CReloc[*entry], 0.007f);
+            overlay57SetNodeValue(*entry, o57PrimaryNodeArguments[*entry], 0.007f);
             entry++;
         }
         break;
     case 12:
         gOverlay57Timer_o057Reloc = 1;
-        entry = gO57Ids134Reloc;
+        entry = o57PrimaryPathIds;
         while (*entry != -1) {
             animseqStartPath(*entry);
-            overlay57SetNodeValue(*entry, gO57NodeValues17CReloc[*entry], 0.007f);
+            overlay57SetNodeValue(*entry, o57PrimaryNodeArguments[*entry], 0.007f);
             entry++;
         }
         o57State_o057Reloc = 1;
         break;
     case 17:
         gOverlay57Timer_o057Reloc = 0xA;
-        gO57ModeObject180Reloc.value = 0x50;
-        animseqStartPath(((u8 *)&gO57ModeObject180Reloc)[3]);
-        object = func_800508B4(((u8 *)&gO57ModeObject180Reloc)[3]);
+        gOverlay57Object.value = 0x50;
+        animseqStartPath(((u8 *)&gOverlay57Object)[3]);
+        object = func_800508B4(((u8 *)&gOverlay57Object)[3]);
         if (object != 0) {
             object->flags |= 2;
         }
@@ -263,9 +265,9 @@ void func_overlay_057_F0000000_18A3BF8(void) {
         break;
     case 18:
         gOverlay57Timer_o057Reloc = 0x14;
-        gO57ModeObject180Reloc.value = 0x54;
-        animseqStartPath(((u8 *)&gO57ModeObject180Reloc)[3]);
-        object = func_800508B4(((u8 *)&gO57ModeObject180Reloc)[3]);
+        gOverlay57Object.value = 0x54;
+        animseqStartPath(((u8 *)&gOverlay57Object)[3]);
+        object = func_800508B4(((u8 *)&gOverlay57Object)[3]);
         if (object != 0) {
             object->flags |= 2;
         }
@@ -307,20 +309,20 @@ void func_overlay_057_F0000000_18A3BF8(void) {
     for (i = 0; i < 4; i++) {
         final.kind = 0x138;
         final.mode = 0xE;
-        final.x = ((s16 *)gO57SpawnPairs3E8Reloc)[i << 1];
-        final.y = ((s16 *)gO57SpawnPairs3E8Reloc)[(i << 1) + 1];
+        final.x = o57InitialSpawnPositions[i << 1];
+        final.y = o57InitialSpawnPositions[(i << 1) + 1];
         final.z = 0;
         final.state = 0;
         final.byte0B = 0x80;
         final.byte0A = 0;
-        gO57Spawned150Reloc[i] = func_8000590C(&final, 0);
-        spawnState = *gO57Spawned150Reloc[i]->state;
+        o57SpawnedObjects[i] = func_8000590C(&final, 0);
+        spawnState = *o57SpawnedObjects[i]->state;
         spawnState->mode = 2;
-        func_8005AD64(gO57Spawned150Reloc[i], 0, 0, 0.0f);
+        func_8005AD64(o57SpawnedObjects[i], 0, 0, 0.0f);
     }
 }
 
-/* Typed semantic baseline from preserved Epoch11 scaffold for overlay 57 +0x0954..+0x1020. */  /* (was on extern O57_D_1A8) */
+/* Typed semantic baseline from preserved Epoch11 scaffold for overlay 57 +0x0954..+0x1020. */
 #define O57_APPLY_FIXED_LIST_0954() \
     do { \
         overlay57ApplyValue(0, 10, 1); \
@@ -342,10 +344,10 @@ void func_overlay_057_F0000954_18A454C(s32 updateRate) {
     s8 *cursor;
     s32 fixed;
 
-    updateColourCycle(&O57_D_1A8, updateRate);
+    updateColourCycle(&o57ColourCycle, updateRate);
     func_overlay_057_F0001AE8_18A56E0(updateRate);
 
-    if (O57_D_4CC == 0) {
+    if (o57DetailAvailable == 0) {
         s32 query;
         O57Lookup0954 *lookup;
 
@@ -427,21 +429,21 @@ void func_overlay_057_F0000954_18A454C(s32 updateRate) {
             overlay84SetBit(7);
         }
 
-        cursor = O57_labels390;
+        cursor = o57AlwaysEnabledLabels;
         do {
             overlay57ApplyValue(47, *cursor, 1);
             cursor++;
-        } while (cursor < &O57_labels39CEnd);
-        cursor = O57_labels39CStart;
+        } while (cursor < o57AlwaysEnabledLabels + sizeof(o57AlwaysEnabledLabels));
+        cursor = o57FirstUnlockLabels;
         do {
             overlay57ApplyValue(47, *cursor, o57FirstUnlocked_o057Reloc);
             cursor++;
-        } while (cursor < &O57_labels3A0End);
-        cursor = O57_labels3A0Start;
+        } while (cursor < o57FirstUnlockLabels + sizeof(o57FirstUnlockLabels));
+        cursor = o57SecondUnlockLabels;
         do {
             overlay57ApplyValue(47, *cursor, o57SecondUnlocked_o057Reloc);
             cursor++;
-        } while (cursor < &O57_labels3A4);
+        } while (cursor < o57SecondUnlockLabels + sizeof(o57SecondUnlockLabels));
         overlay57ApplyValue(47, 30, (O57_node30Flags0954 << 13) >> 31);
 
         lookup = O57_call_0DA4(75);
@@ -472,7 +474,7 @@ entry_loop:
                 }
             }
         }
-        O57_D_4CC = 1;
+        o57DetailAvailable = 1;
     }
 
     {
@@ -482,26 +484,26 @@ entry_loop:
         }
     }
 
-    func_8002FB34(&D_800D3140, O57_renderData21C,
+    func_8002FB34(&D_800D3140, o57RightPanelSprites,
                   0.0f, 0.0f, 1.0f, 1.0f, -2, 3);
-    func_8002FB34(&D_800D3140, O57_renderData23C,
+    func_8002FB34(&D_800D3140, o57LeftPanelSprites,
                   0.0f, 0.0f, 1.0f, 1.0f, -2, 3);
-    func_8002FB34(&D_800D3140, &O57_renderChannel1FC,
+    func_8002FB34(&D_800D3140, o57MirroredMenuSprites,
                   (f32)o57VerticalOffset_o057Reloc, 0.0f, 1.0f, 1.0f, -2, 3);
-    func_8002FB34(&D_800D3140, &O57_renderChannel1FC,
+    func_8002FB34(&D_800D3140, o57MirroredMenuSprites,
                   (f32)(320 - o57VerticalOffset_o057Reloc), 0.0f,
                   1.0f, 1.0f, -2, 0x1003);
 
-    texAnimateTexSprite(O57_renderChannel1FC.object00, O57_channelData4D0, 12,
-                  &O57_channelValue4DC, updateRate);
-    O57_renderChannel1FC.fixed08 = (s32)(O57_channelValue4DC * 65536.0f);
-    texAnimateTexSprite(O57_renderChannel1FC.object00, O57_channelData4D8, 2,
-                  &O57_channelValue4E0, updateRate);
+    texAnimateTexSprite((u8 *)o57MirroredMenuSprites[0].texture, &o57TitleAnimationFlags, 12,
+                  &o57TitleTextureFrame, updateRate);
+    o57MirroredMenuSprites[0].packedOffset = (s32)(o57TitleTextureFrame * 65536.0f);
+    texAnimateTexSprite((u8 *)o57MirroredMenuSprites[0].texture, &o57PanelAnimationFlags, 2,
+                  &o57PanelTextureFrame, updateRate);
 
-    fixed = (s32)(O57_channelValue4E0 * 65536.0f);
-    O57_D_224 = fixed;
-    O57_D_244 = fixed;
-    O57_D_264 = fixed;
+    fixed = (s32)(o57PanelTextureFrame * 65536.0f);
+    o57RightPanelSprites[0].packedOffset = fixed;
+    o57LeftPanelSprites[0].packedOffset = fixed;
+    o57CaptionSprites[0].packedOffset = fixed;
 }
 
 /* Resident display-list cursor, camera context, vertex cursor and resource
@@ -568,7 +570,7 @@ static void func_overlay_057_F0001020_18A4C18(s32 updateRate) {
 
     model = NULL;
     camSetView(&D_800D3140, &D_800D3144);
-    texAnimateTexSprite(D_800D31C8[62], D_4D4, 2, &D_4E4, updateRate);
+    texAnimateTexSprite(D_800D31C8[62], &o57GridAnimationFlags, 2, &o57GridTextureFrame, updateRate);
 
     if (o57GridObjectId_o057Reloc == 0x2F || o57GridObjectId_o057Reloc == 0x4B) {
         object = func_800508B4(o57GridObjectId_o057Reloc);
@@ -600,14 +602,14 @@ static void func_overlay_057_F0001020_18A4C18(s32 updateRate) {
     if (model != NULL) {
         gDPSetPrimColor(D_800D3140++, 0, 0, 0xFF, 0xFF, 0xFF, gOverlay57SetupStatus_o057Reloc);
         O57_SP_VERTEX(D_800D3140++, (u32)D_800D3148 + 0x80000000, 9, 0);
-        texDPTextureX(&D_800D3140, D_800D31C8[62], renderMode, D_4E4 * 65536.0f);
-        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&gO57GridTriangles[0x00]), 2, 1);
-        texDPTextureX(&D_800D3140, D_800D31C8[63], renderMode, D_4E4 * 65536.0f);
-        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&gO57GridTriangles[0x20]), 2, 1);
-        texDPTextureX(&D_800D3140, D_800D31C8[64], renderMode, D_4E4 * 65536.0f);
-        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&gO57GridTriangles[0x40]), 2, 1);
-        texDPTextureX(&D_800D3140, D_800D31C8[65], renderMode, D_4E4 * 65536.0f);
-        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&gO57GridTriangles[0x60]), 2, 1);
+        texDPTextureX(&D_800D3140, D_800D31C8[62], renderMode, o57GridTextureFrame * 65536.0f);
+        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&o57GridTriangleRecords[0]), 2, 1);
+        texDPTextureX(&D_800D3140, D_800D31C8[63], renderMode, o57GridTextureFrame * 65536.0f);
+        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&o57GridTriangleRecords[2]), 2, 1);
+        texDPTextureX(&D_800D3140, D_800D31C8[64], renderMode, o57GridTextureFrame * 65536.0f);
+        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&o57GridTriangleRecords[4]), 2, 1);
+        texDPTextureX(&D_800D3140, D_800D31C8[65], renderMode, o57GridTextureFrame * 65536.0f);
+        O57_SP_POLYGON(D_800D3140++, O57_PHYSICAL(&o57GridTriangleRecords[6]), 2, 1);
 
         dx = model->points[index].x - model->points[index + 3].x;
         dy = model->points[index].y - model->points[index + 3].y;
@@ -667,61 +669,59 @@ static void func_overlay_057_F0001020_18A4C18(s32 updateRate) {
 }
 
 void overlay57ReleaseAll(void) {
-    void **cursor;
-    void **end;
+    O57Thing **objectCursor;
+    O57Thing **objectEnd;
+    Overlay45ResourceDescriptor **cursor;
+    Overlay45ResourceDescriptor **end;
 
-    cursor = gOverlay57Range150Start, end = gOverlay57Range150End;
+    /* The joint cursor assignments retain IDO's address load order. */
+    objectCursor = o57SpawnedObjects, objectEnd = o57SpawnedObjects + ARRLEN(o57SpawnedObjects);
     do {
-        func_80006EA0(*cursor);
-        cursor++;
-    } while ((u32) cursor < (u32) end);
+        func_80006EA0(*objectCursor);
+        objectCursor++;
+    } while (objectCursor < objectEnd);
 
-    overlay45ReleaseDescriptor(gOverlay57Resource06C);
-    overlay45ReleaseDescriptor(gOverlay57Resource074);
-    overlay45ReleaseDescriptor(gOverlay57Resource070);
-    overlay45ReleaseDescriptor(gOverlay57Resource078);
-    overlay57ReleaseDescriptorReloc(gOverlay57Resource000);
-    overlay45ReleaseDescriptor(gOverlay57Resource0F8);
-    overlay45ReleaseDescriptor(gOverlay57Resource0FC);
+    overlay45ReleaseDescriptor(o57FirstCaptionDescriptor);
+    overlay45ReleaseDescriptor(o57ThirdCaptionDescriptor);
+    overlay45ReleaseDescriptor(o57SecondCaptionDescriptor);
+    overlay45ReleaseDescriptor(o57FourthCaptionDescriptor);
+    overlay57ReleaseDescriptorReloc(o57TitleDescriptor);
+    overlay45ReleaseDescriptor(o57ModeTitleDescriptor);
+    overlay45ReleaseDescriptor(o57CourseTitleDescriptor);
 
-    cursor = gOverlay57Range058Start, end = gOverlay57Range058End;
-    do {
-        overlay45ReleaseDescriptor(*cursor);
-        cursor++;
-    } while ((u32) cursor < (u32) end);
-
-    cursor = gOverlay57Range008Start, end = gOverlay57Range008End;
+    cursor = o57ModeDescriptors, end = o57ModeDescriptors + ARRLEN(o57ModeDescriptors);
     do {
         overlay45ReleaseDescriptor(*cursor);
         cursor++;
-    } while ((u32) cursor < (u32) end);
+    } while (cursor < end);
 
-    cursor = gOverlay57Range030Start, end = gOverlay57Range030End;
+    cursor = o57PrimaryDescriptors, end = o57PrimaryDescriptors + ARRLEN(o57PrimaryDescriptors);
     do {
         overlay45ReleaseDescriptor(*cursor);
         cursor++;
-    } while ((u32) cursor < (u32) end);
+    } while (cursor < end);
 
-    cursor = gOverlay57Range080Start, end = gOverlay57Range080End;
+    cursor = o57SecondaryDescriptors, end = o57SecondaryDescriptors + ARRLEN(o57SecondaryDescriptors);
     do {
         overlay45ReleaseDescriptor(*cursor);
         cursor++;
-    } while ((u32) cursor < (u32) end);
+    } while (cursor < end);
 
-    cursor = gOverlay57Range0E0Start, end = gOverlay57Range0E0End;
+    cursor = o57CourseDescriptors, end = o57CourseDescriptors + ARRLEN(o57CourseDescriptors);
+    do {
+        overlay45ReleaseDescriptor(*cursor);
+        cursor++;
+    } while (cursor < end);
+
+    cursor = o57PlayerDescriptors, end = o57PlayerDescriptors + ARRLEN(o57PlayerDescriptors);
     do {
         overlay45ReleaseDescriptor(*cursor);
         cursor++;
     } while (cursor != end);
 
-    freeFrontEndList(gOverlay57Object100);
+    freeFrontEndList(o57FrontEndResourceGroup);
 }
 
-/* Overlay 57 bss. Every name below is the one already adopted by a matched
- * overlay 57 translation unit for the same runtime relocation identity; the
- * three that are new here (+0x100, +0x108, +0x10C) are the selection indices
- * this function shares with the +0x104 mode value. */  /* (was on extern gOverlay57Resource000) */
-/* Overlay 57 initialized data. */  /* (was on extern gOverlay57UpdateSelection) */
 /* Runtime-linked globals shared with the resident module. */  /* (was on extern D_8007C1A0) */
 /* Runtime-linked calls: overlay 45 +0x314 and +0x1BE0, and the resident
  * trackSetFog, amSndStop and amSndPlay. Each is spelled as an overlay
@@ -796,48 +796,48 @@ static void func_overlay_057_F0001AE8_18A56E0(s32 updateRate) {
     overlay57Draw32A0(updateRate);
 
     if (o57State_o057Reloc == 1) {
-        overlay45ConfigureLayout(gOverlay57Resource000, 0xA0, 0x20, 0x104);
+        overlay45ConfigureLayout(o57TitleDescriptor, 0xA0, 0x20, 0x104);
         if (D_8007C1A0 == 1) {
             overlay45ConfigureLayout(
-                gOverlay57Range008Start[gOverlay57Selection100], 0xA0, 0xBE, 0x104);
+                o57PrimaryDescriptors[o57CurrentSelection], 0xA0, 0xBE, 0x104);
         } else {
             overlay45ConfigureLayout(
-                gOverlay57Range030Start[gOverlay57Selection100], 0xA0, 0xBE, 0x104);
+                o57SecondaryDescriptors[o57CurrentSelection], 0xA0, 0xBE, 0x104);
         }
 
         for (count = 0; count < 9; count++) {
-            overlay45SetMode(gOverlay57Range008Start[count], 0);
+            overlay45SetMode(o57PrimaryDescriptors[count], 0);
         }
         for (count = 0; count < 9; count++) {
-            overlay45SetMode(gOverlay57Range030Start[count], 0);
+            overlay45SetMode(o57SecondaryDescriptors[count], 0);
         }
 
         if (D_8007C1A0 == 1) {
             overlay45SetMode(
-                gOverlay57Range008Start[o57PreviousSelection_o057Reloc], o57PreviousLayoutValue_o057Reloc);
+                o57PrimaryDescriptors[o57PreviousSelection], o57PreviousLayoutValue_o057Reloc);
             overlay45SetMode(
-                gOverlay57Range008Start[gOverlay57Selection100], o57LayoutValue_o057Reloc);
+                o57PrimaryDescriptors[o57CurrentSelection], o57LayoutValue_o057Reloc);
         } else {
             overlay45SetMode(
-                gOverlay57Range030Start[o57PreviousSelection_o057Reloc], o57PreviousLayoutValue_o057Reloc);
+                o57SecondaryDescriptors[o57PreviousSelection], o57PreviousLayoutValue_o057Reloc);
             overlay45SetMode(
-                gOverlay57Range030Start[gOverlay57Selection100], o57LayoutValue_o057Reloc);
+                o57SecondaryDescriptors[o57CurrentSelection], o57LayoutValue_o057Reloc);
         }
 
         for (count = 0; count < 24; count++) {
-            overlay45SetMode(gOverlay57Range080Start[count], 0);
+            overlay45SetMode(o57CourseDescriptors[count], 0);
         }
         for (count = 0; count != 6; count++) {
-            overlay45SetMode(gOverlay57Range0E0Start[count], 0);
+            overlay45SetMode(o57PlayerDescriptors[count], 0);
         }
     } else {
-        overlay45ConfigureLayout(gOverlay57Resource000, 0xA0, -0x1E, 0x104);
+        overlay45ConfigureLayout(o57TitleDescriptor, 0xA0, -0x1E, 0x104);
         if (D_8007C1A0 == 1) {
             overlay45ConfigureLayout(
-                gOverlay57Range008Start[gOverlay57Selection100], 0xA0, 0x104, 0x104);
+                o57PrimaryDescriptors[o57CurrentSelection], 0xA0, 0x104, 0x104);
         } else {
             overlay45ConfigureLayout(
-                gOverlay57Range030Start[gOverlay57Selection100], 0xA0, 0x104, 0x104);
+                o57SecondaryDescriptors[o57CurrentSelection], 0xA0, 0x104, 0x104);
         }
     }
 
@@ -845,107 +845,107 @@ static void func_overlay_057_F0001AE8_18A56E0(s32 updateRate) {
         if (gOverlay57Timer == 10) {
             if (gOverlay57ObjectStatus_o057Reloc == 1) {
                 overlay45ConfigureLayout(
-                    gOverlay57Range080Start[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource0FC, 0xA0, -0x20, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57CourseTitleDescriptor, 0xA0, -0x20, 0x104);
             } else {
                 overlay45ConfigureLayout(
-                    gOverlay57Range080Start[o57SelectedEntry_o057Reloc], 0xA0, 0xBE, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource0FC, 0xA0, 0x20, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0xBE, 0x104);
+                overlay45ConfigureLayout(o57CourseTitleDescriptor, 0xA0, 0x20, 0x104);
             }
 
             for (count = 0; count < 0x18; count++) {
-                if ((count != o57PreviousSelection_o057Reloc) &&
-                    (count != gOverlay57Selection100)) {
-                    overlay45SetMode(gOverlay57Range080Start[count], 0);
+                if ((count != o57PreviousSelection) &&
+                    (count != o57CurrentSelection)) {
+                    overlay45SetMode(o57CourseDescriptors[count], 0);
                 }
             }
             overlay45SetMode(
-                gOverlay57Range080Start[o57PreviousEntry_o057Reloc], o57PreviousLayoutValue_o057Reloc);
+                o57CourseDescriptors[o57PreviousEntry_o057Reloc], o57PreviousLayoutValue_o057Reloc);
             overlay45SetMode(
-                gOverlay57Range080Start[o57SelectedEntry_o057Reloc], o57LayoutValue_o057Reloc);
+                o57CourseDescriptors[o57SelectedEntry_o057Reloc], o57LayoutValue_o057Reloc);
         }
 
         for (count = 0; count != 9; count++) {
-            overlay45SetMode(gOverlay57Range008Start[count], 0);
+            overlay45SetMode(o57PrimaryDescriptors[count], 0);
         }
     } else {
         if (o57SelectedEntry_o057Reloc < 0x18) {
             overlay45ConfigureLayout(
-                gOverlay57Range080Start[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
         }
-        overlay45ConfigureLayout(gOverlay57Resource0FC, 0xA0, -0x20, 0x104);
+        overlay45ConfigureLayout(o57CourseTitleDescriptor, 0xA0, -0x20, 0x104);
     }
 
     if (o57State_o057Reloc == 6) {
-        overlay45ConfigureLayout(gOverlay57Range0E0Start[o57SelectedEntry_o057Reloc], 0xA0, 0xBE, 0x104);
-        overlay45ConfigureLayout(gOverlay57Resource0FC, 0xA0, 0x20, 0x104);
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0xBE, 0x104);
+        overlay45ConfigureLayout(o57CourseTitleDescriptor, 0xA0, 0x20, 0x104);
         for (count = 0; count < 6; count++) {
-            if ((count != o57PreviousSelection_o057Reloc) &&
-                (count != gOverlay57Selection100)) {
-                overlay45SetMode(gOverlay57Range0E0Start[count], 0);
+            if ((count != o57PreviousSelection) &&
+                (count != o57CurrentSelection)) {
+                overlay45SetMode(o57PlayerDescriptors[count], 0);
             }
         }
-        overlay45SetMode(gOverlay57Range0E0Start[o57PreviousEntry_o057Reloc], o57PreviousLayoutValue_o057Reloc);
-        overlay45SetMode(gOverlay57Range0E0Start[o57SelectedEntry_o057Reloc], o57LayoutValue_o057Reloc);
+        overlay45SetMode(o57PlayerDescriptors[o57PreviousEntry_o057Reloc], o57PreviousLayoutValue_o057Reloc);
+        overlay45SetMode(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], o57LayoutValue_o057Reloc);
 
         for (count = 0; count != 9; count++) {
-            overlay45SetMode(gOverlay57Range008Start[count], 0);
+            overlay45SetMode(o57PrimaryDescriptors[count], 0);
         }
     } else if (o57SelectedEntry_o057Reloc < 6) {
-        overlay45ConfigureLayout(gOverlay57Range0E0Start[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
     }
 
     if (o57State_o057Reloc == 3) {
-        overlay45ConfigureLayout(gOverlay57Resource0F8, 0xA0, 0x1E, 0x104);
+        overlay45ConfigureLayout(o57ModeTitleDescriptor, 0xA0, 0x1E, 0x104);
     } else {
-        overlay45ConfigureLayout(gOverlay57Resource0F8, 0xA0, -0x1E, 0x104);
+        overlay45ConfigureLayout(o57ModeTitleDescriptor, 0xA0, -0x1E, 0x104);
     }
 
     if (o57State_o057Reloc == 5) {
         switch (gOverlay57TableIndex) {
             case 0:
-                overlay45ConfigureLayout(gOverlay57Resource06C, 0xA0, 0xBE, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource070, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource074, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource078, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57FirstCaptionDescriptor, 0xA0, 0xBE, 0x104);
+                overlay45ConfigureLayout(o57SecondCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57ThirdCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57FourthCaptionDescriptor, 0xA0, 0x104, 0x104);
                 break;
             case 1:
-                overlay45ConfigureLayout(gOverlay57Resource06C, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource070, 0xA0, 0xBE, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource074, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource078, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57FirstCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57SecondCaptionDescriptor, 0xA0, 0xBE, 0x104);
+                overlay45ConfigureLayout(o57ThirdCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57FourthCaptionDescriptor, 0xA0, 0x104, 0x104);
                 break;
             case 2:
-                overlay45ConfigureLayout(gOverlay57Resource06C, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource070, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource074, 0xA0, 0xBE, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource078, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57FirstCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57SecondCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57ThirdCaptionDescriptor, 0xA0, 0xBE, 0x104);
+                overlay45ConfigureLayout(o57FourthCaptionDescriptor, 0xA0, 0x104, 0x104);
                 break;
             case 3:
-                overlay45ConfigureLayout(gOverlay57Resource06C, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource070, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource074, 0xA0, 0x104, 0x104);
-                overlay45ConfigureLayout(gOverlay57Resource078, 0xA0, 0xBE, 0x104);
+                overlay45ConfigureLayout(o57FirstCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57SecondCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57ThirdCaptionDescriptor, 0xA0, 0x104, 0x104);
+                overlay45ConfigureLayout(o57FourthCaptionDescriptor, 0xA0, 0xBE, 0x104);
                 break;
         }
         overlay45ConfigureLayout(
-            gOverlay57Range058Start[gOverlay57UpdateSelection], 0xA0, 0x20, 0x104);
+            o57ModeDescriptors[o57ModeChoice], 0xA0, 0x20, 0x104);
     } else {
         overlay45ConfigureLayout(
-            gOverlay57Range058Start[gOverlay57UpdateSelection], 0xA0, -0x28, 0x104);
-        overlay45ConfigureLayout(gOverlay57Resource074, 0xA0, 0x104, 0x104);
-        overlay45ConfigureLayout(gOverlay57Resource06C, 0xA0, 0x104, 0x104);
-        overlay45ConfigureLayout(gOverlay57Resource070, 0xA0, 0x104, 0x104);
-        overlay45ConfigureLayout(gOverlay57Resource078, 0xA0, 0x104, 0x104);
+            o57ModeDescriptors[o57ModeChoice], 0xA0, -0x28, 0x104);
+        overlay45ConfigureLayout(o57ThirdCaptionDescriptor, 0xA0, 0x104, 0x104);
+        overlay45ConfigureLayout(o57FirstCaptionDescriptor, 0xA0, 0x104, 0x104);
+        overlay45ConfigureLayout(o57SecondCaptionDescriptor, 0xA0, 0x104, 0x104);
+        overlay45ConfigureLayout(o57FourthCaptionDescriptor, 0xA0, 0x104, 0x104);
     }
 
-    D_500 += D_504 * updateRate;
-    if (D_500 < 0) {
-        D_500 = -D_500;
-        D_504 = -D_504;
-    } else if (D_500 >= 0x100) {
-        D_500 = 0x1FE - D_500;
-        D_504 = -D_504;
+    o57PulseAlpha += o57PulseAlphaStep * updateRate;
+    if (o57PulseAlpha < 0) {
+        o57PulseAlpha = -o57PulseAlpha;
+        o57PulseAlphaStep = -o57PulseAlphaStep;
+    } else if (o57PulseAlpha >= 0x100) {
+        o57PulseAlpha = 0x1FE - o57PulseAlpha;
+        o57PulseAlphaStep = -o57PulseAlphaStep;
     }
 
     if ((o57State_o057Reloc != 0) && (o57State_o057Reloc != 3) &&
@@ -978,10 +978,10 @@ static void func_overlay_057_F0001AE8_18A56E0(s32 updateRate) {
 
     trackSetFog(0, o57FogNear_o057Reloc >> 8, o57FogFar_o057Reloc >> 8, o57FogNear_o057Reloc >> 8, 0, 0, 0, 0);
     if (o57LayoutMoving_o057Reloc != 0) {
-        if (D_148 != NULL) {
-            amSndStop(D_148);
+        if (o57SoundHandle != NULL) {
+            amSndStop(o57SoundHandle);
         }
-        amSndPlay(0xF, &D_148);
+        amSndPlay(0xF, &o57SoundHandle);
     }
 }
 
@@ -1007,8 +1007,8 @@ static void overlay57EaseAndLatch(s32 updateRate) {
     if (updateRate > 0) {
         do {
             i++;
-            gO57Ease28B4Record21C.x = (s16)(gO57Ease28B4Record21C.x + ((0x104 - gO57Ease28B4Record21C.x) >> 3));
-            gO57Ease28B4Record21C.y = (s16)(gO57Ease28B4Record21C.y + ((0xBE - gO57Ease28B4Record21C.y) >> 3));
+            o57RightPanelSprites->x += (0x104 - o57RightPanelSprites->x) >> 3;
+            o57RightPanelSprites->y += (0xBE - o57RightPanelSprites->y) >> 3;
         } while (i != updateRate);
     }
 
@@ -1016,19 +1016,19 @@ static void overlay57EaseAndLatch(s32 updateRate) {
     if (updateRate > 0) {
         do {
             i++;
-            gO57Ease28B4Record23C.x = (s16)(gO57Ease28B4Record23C.x + ((0x32 - gO57Ease28B4Record23C.x) >> 3));
-            gO57Ease28B4Record23C.y = (s16)(gO57Ease28B4Record23C.y + ((0xBE - gO57Ease28B4Record23C.y) >> 3));
+            o57LeftPanelSprites->x += (0x32 - o57LeftPanelSprites->x) >> 3;
+            o57LeftPanelSprites->y += (0xBE - o57LeftPanelSprites->y) >> 3;
         } while (i != updateRate);
     }
 
     flags = D_800D31B8;
-    if (((flags & 0x9000) != 0) && (o57TransitionComplete_o057Reloc == 0)) {
-        primary = func_800508B4(gO57Ease28B4Id183);
+    if (((flags & 0x9000) != 0) && (o57TransitionComplete == 0)) {
+        primary = func_800508B4(((u8 *)&gOverlay57Object.value)[3]);
         if (primary == NULL) {
             return;
         }
         amSndPlay(0xC, 0);
-        (void)animseqStopPath(gO57Ease28B4Id183);
+        (void)animseqStopPath(((u8 *)&gOverlay57Object.value)[3]);
         secondary = o57Ease28B4LookupSecondaryReloc(0x29);
         if (secondary != NULL) {
             target = secondary->target;
@@ -1040,18 +1040,18 @@ static void overlay57EaseAndLatch(s32 updateRate) {
             target->angleZ = primary->source->angleZ;
             func_8005055C(0x29);
             animseqStartPath(0x29);
-            gO57Ease28B4State180 = 0x29;
+            gOverlay57Object.value = 0x29;
             secondary->flags |= 2;
         }
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
         gOverlay57Timer_o057Reloc = 14;
         return;
     }
 
-    if (((flags & 0x4000) != 0) && (o57TransitionComplete_o057Reloc == 0)) {
+    if (((flags & 0x4000) != 0) && (o57TransitionComplete == 0)) {
         amSndPlay(0xD, 0);
         mainTitlePageInit(1);
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
     }
 }
 
@@ -1065,15 +1065,15 @@ static void overlay57SmoothAndCheckDistance(s32 smoothingSteps) {
     f32 dx;
     f32 dy;
     f32 dz;
-    O57Tail2C28Position *position;
-    O57Tail2C28Position *reference;
+    Overlay57Position *position;
+    Overlay57Position *reference;
 
     i = 0;
     if (smoothingSteps > 0) {
         do {
             i++;
-            gO57Tail2C28Record21C.x = (s16)(gO57Tail2C28Record21C.x + ((0x17C - gO57Tail2C28Record21C.x) >> 3));
-            gO57Tail2C28Record21C.y = (s16)(gO57Tail2C28Record21C.y + ((0xBE - gO57Tail2C28Record21C.y) >> 3));
+            o57RightPanelSprites->x += (0x17C - o57RightPanelSprites->x) >> 3;
+            o57RightPanelSprites->y += (0xBE - o57RightPanelSprites->y) >> 3;
         } while (i != smoothingSteps);
     }
 
@@ -1081,29 +1081,29 @@ static void overlay57SmoothAndCheckDistance(s32 smoothingSteps) {
     if (smoothingSteps > 0) {
         do {
             i++;
-            gO57Tail2C28Record23C.x = (s16)(gO57Tail2C28Record23C.x + ((-0x46 - gO57Tail2C28Record23C.x) >> 3));
-            gO57Tail2C28Record23C.y = (s16)(gO57Tail2C28Record23C.y + ((0xBE - gO57Tail2C28Record23C.y) >> 3));
+            o57LeftPanelSprites->x += (-0x46 - o57LeftPanelSprites->x) >> 3;
+            o57LeftPanelSprites->y += (0xBE - o57LeftPanelSprites->y) >> 3;
         } while (i != smoothingSteps);
     }
 
     camSetNo(0);
     position = camGetPtr();
-    reference = gO57Tail2C28Reference14C;
+    reference = o57PositionReference;
     if (reference != NULL) {
         dx = reference->x - position->x;
         dy = reference->y - position->y;
         dz = reference->z - position->z;
         if (((dx * dx) + (dy * dy)) + (dz * dz) <
-            gO57Tail2C28DistanceLimit104) {
+            o57TailSquaredDistanceLimit) {
             func_800498FC(4, 0x3EAE147B, 0xBF800000,
                                  0, 0, 0, 0);
         }
     }
 
-    if (overlay41IsUnitScale(gO57Tail2C28QueryWord180) != NULL) {
+    if (overlay41IsUnitScale(gOverlay57Object.value) != NULL) {
         gOverlay57Timer_o057Reloc = 0x11;
         mainChangeLevel(0x1D, 0, 0, 9, 1, 0);
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
         overlay84Mark();
     }
 }
@@ -1119,19 +1119,19 @@ static void overlay57CheckDistance(Overlay57ModeValue value) {
     gOverlay57ModeFlag = 0;
     camSetNo(0);
     position = camGetPtr();
-    reference = gOverlay57Reference;
+    reference = o57PositionReference;
     if (reference != NULL) {
         dx = reference->x - position->x;
         dy = reference->y - position->y;
         dz = reference->z - position->z;
-        if (dx * dx + dy * dy + dz * dz < gOverlay57DistanceLimit) {
+        if (dx * dx + dy * dy + dz * dz < o57TransitionSquaredDistanceLimit) {
             func_800498FC(4, 0x3EAE147B, 0xBF800000, 0, 0, 0, 0);
         }
     }
     if (overlay84GetActive() == 0) {
         gOverlay57Timer = 0x11;
         mainChangeLevel(0x1D, 0, 0, 0xB, 1, 0);
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
         overlay84Mark();
     }
 }
@@ -1145,11 +1145,11 @@ static void overlay57UpdateTransition(s32 updateRate) {
 
     gOverlay57ModeFlag = 1;
     for (i = 0; i < updateRate; i++) {
-        gOverlay57Transition.horizontal +=
-            (0x17C - gOverlay57Transition.horizontal) >> 2;
-        gOverlay57Transition.vertical +=
-            (0xBE - gOverlay57Transition.vertical) >> 2;
-        gOverlay57Delay += (0xA00 - gOverlay57Delay) >> 3;
+        o57RightPanelSprites[0].x +=
+            (0x17C - o57RightPanelSprites[0].x) >> 2;
+        o57RightPanelSprites[0].y +=
+            (0xBE - o57RightPanelSprites[0].y) >> 2;
+        o57TransitionDelay += (0xA00 - o57TransitionDelay) >> 3;
     }
     if (overlay84GetActive() == 2) {
         gOverlay57Timer = 1;
@@ -1184,15 +1184,15 @@ static void overlay57ApplyValue(s32 id, s32 value, s32 scaled) {
  * pointer cursors they reserve two frame cells the target does not have,
  * which is the 8 bytes by which the frame used to exceed 0x70. */
 static void overlay57Draw32A0(s32 updateRate) {
-    Overlay57Draw32A0Record *records;
-    Overlay57Draw32A0Record *cursor;
+    MenuRectangle *records;
+    MenuRectangle *cursor;
     s32 envelope;
     s32 rowCount[1];
     s32 position;
     s32 i;
     s32 rising;
 
-    if (gO57Draw32A0Available4CC == 0) {
+    if (o57DetailAvailable == 0) {
         return;
     }
 
@@ -1223,21 +1223,21 @@ static void overlay57Draw32A0(s32 updateRate) {
 
     if (o57DetailLayoutMode_o057Reloc != 0) {
         rowCount[0] = 4;
-        records = gO57Draw32A0Records3F8;
+        records = o57FourRowPanelRectangles;
         position = 0x3E;
     } else {
         rowCount[0] = 3;
-        records = gO57Draw32A0Records458;
+        records = o57ThreeRowPanelRectangles;
         position = 0x4D;
     }
 
-    rising = gO57Draw32A0WordTable4B8[o57DetailSelection_o057Reloc] |
+    rising = o57DetailColours[o57DetailSelection_o057Reloc] |
              ((envelope * 5) >> 3);
     i = 1;
     cursor = &records[1];
     do {
         i++;
-        cursor->packed8 = rising;
+        cursor->colour = rising;
         cursor++;
     } while (i < 8);
 
@@ -1246,28 +1246,28 @@ static void overlay57Draw32A0(s32 updateRate) {
     fontColour(0xFF, 0xFF, 0xFF, 0xFF,
                           o57DetailEnvelope_o057Reloc);
     fontPrintXY(&D_800D3140, 0xF8, position,
-                            gO57Draw32A0StripeReloc, 4);
+                            (void *)o57AmateurLabel, 4);
     position += 0x1E;
     fontPrintXY(&D_800D3140, 0xF8, position,
-                            gO57Draw32A0Local08, 4);
+                            (void *)o57IntermediateLabel, 4);
     position += 0x1E;
     fontPrintXY(&D_800D3140, 0xF8, position,
-                            gO57Draw32A0Local18, 4);
+                            (void *)o57ProfessionalLabel, 4);
     position += 0x1E;
     if (o57DetailLayoutMode_o057Reloc != 0) {
         fontPrintXY(&D_800D3140, 0xF8, position,
-                                gO57Draw32A0Local28, 4);
+                                (void *)o57MirroredLabel, 4);
     }
 
     i = 0;
     position -= 0x48;
     if (rowCount[0] > 0) {
         do {
-            gO57Draw32A0Work34C[0].packed8 =
+            o57StatusValueSprites[0].packedOffset =
                 ((((u16 *)&D_800D3128)[4 + o57DetailSelection_o057Reloc] &
-                  gO57Draw32A0Masks3C8[i]) >> gO57Draw32A0Shifts3D8[i]) << 16;
+                  o57OptionFieldMasks[i]) >> o57OptionFieldShifts[i]) << 16;
             func_8002FB34(&D_800D3140,
-                                   gO57Draw32A0Work34C, 248.0f,
+                                   o57StatusValueSprites, 248.0f,
                                    (f32)position, 1.0f, 1.0f,
                                    o57DetailEnvelope_o057Reloc | -256, 0x2003);
             i++;
@@ -1298,17 +1298,17 @@ static void overlay57UpdateSelection(s32 updateRate) {
     }
     gOverlay57ModeFlag_o057Reloc = 1;
     overlay84GetValues(&newPrimary, &newSecondary);
-    if ((newPrimary != gO57SelectionPrimary4E8Reloc) ||
-        (newSecondary != gO57SelectionSecondary4ECReloc)) {
-        if ((gO57SelectionPrimary4E8Reloc != 0xFF) &&
-            (newPrimary != gO57SelectionPrimary4E8Reloc)) {
-            list = gO57SelectionIds134Reloc;
+    if ((newPrimary != o57PrimarySelection) ||
+        (newSecondary != o57SecondarySelection)) {
+        if ((o57PrimarySelection != 0xFF) &&
+            (newPrimary != o57PrimarySelection)) {
+            list = o57PrimaryPathIds;
             while (*list != -1) {
-                if (*list == gO57SelectionPrimary4E8Reloc) {
+                if (*list == o57PrimarySelection) {
                     result = func_800508B4(*list);
                     if ((result != NULL) && (result->child != NULL) &&
                         (newSecondary != result->child->selector3B)) {
-                        overlay57SetNodeValue(*list, gO57SelectionValues17CReloc[*list], 0.007f);
+                        overlay57SetNodeValue(*list, o57PrimaryNodeArguments[*list], 0.007f);
                     }
                 }
                 list++;
@@ -1317,21 +1317,21 @@ static void overlay57UpdateSelection(s32 updateRate) {
         if (newPrimary != 0xFF) {
             if (overlay57Call36F4Reloc(newPrimary) != NULL) {
                 overlay57SetNodeValue(newPrimary, newSecondary, 0.01f);
-                gO57SelectionChanging4F0Reloc = 1;
+                o57SelectionChanging = 1;
             }
         }
-        gO57SelectionPrimary4E8Reloc = newPrimary;
-        gO57SelectionSecondary4ECReloc = newSecondary;
+        o57PrimarySelection = newPrimary;
+        o57SecondarySelection = newSecondary;
     }
 
-    if ((gO57SelectionChanging4F0Reloc != 0) && (gO57SelectionPrimary4E8Reloc != 0xFF)) {
-        result = func_800508B4(gO57SelectionPrimary4E8Reloc);
-        if ((result != NULL) && (o57SelectionThreshold_o057Reloc < result->child->value28)) {
-            gO57SelectionChanging4F0Reloc = 0;
-            list = gO57SelectionIds134Reloc;
+    if ((o57SelectionChanging != 0) && (o57PrimarySelection != 0xFF)) {
+        result = func_800508B4(o57PrimarySelection);
+        if ((result != NULL) && (o57SelectionThreshold < result->child->value28)) {
+            o57SelectionChanging = 0;
+            list = o57PrimaryPathIds;
             while (*list != -1) {
-                if (*list == gO57SelectionPrimary4E8Reloc) {
-                    overlay57SetNodeValue(*list, gO57SelectionValues17CReloc[*list], 0.007f);
+                if (*list == o57PrimarySelection) {
+                    overlay57SetNodeValue(*list, o57PrimaryNodeArguments[*list], 0.007f);
                 }
                 list++;
             }
@@ -1339,16 +1339,16 @@ static void overlay57UpdateSelection(s32 updateRate) {
     }
 
     if (overlay84GetEnabledCurrent() != -1) {
-        list = gO57SelectionIds134Reloc;
+        list = o57PrimaryPathIds;
         while (*list != -1) {
-            overlay57SetNodeValue(*list, gO57SelectionValues158Reloc[*list], 0.01f);
+            overlay57SetNodeValue(*list, o57SelectionNodeArguments[*list], 0.01f);
             list++;
         }
         gOverlay57Timer_o057Reloc = 4;
         o57SelectionCountdown_o057Reloc = 10;
         return;
     }
-    if ((D_800D31B8 & 0x4000) && (o57TransitionComplete_o057Reloc == 0)) {
+    if ((D_800D31B8 & 0x4000) && (o57TransitionComplete == 0)) {
         amSndPlay(0xD, 0);
         overlay84LoadCurrent(0);
         gOverlay57Timer_o057Reloc = 5;
@@ -1356,50 +1356,38 @@ static void overlay57UpdateSelection(s32 updateRate) {
         return;
     }
     entry = overlay84GetCurrent();
-    if (entry == gO57SelectionCurrent100Reloc[0]) {
+    if (entry == o57CurrentSelection) {
         return;
     }
     if (D_8007C1A0 == 1) {
-        if ((gOverlay57Threshold38D8Reloc < -16) && (o57TransitionComplete_o057Reloc == 0)) {
-            overlay45ConfigureLayout(((void **)gO57SelectionList8Reloc)[entry], -0xA0, 0xBE, 4);
+        if ((gOverlay57Threshold38D8Reloc < -16) && (o57TransitionComplete == 0)) {
+            overlay45ConfigureLayout(o57PrimaryDescriptors[entry], -0xA0, 0xBE, 4);
         } else {
-            overlay45ConfigureLayout(((void **)gO57SelectionList8Reloc)[entry], 0x1E0, 0xBE, 4);
+            overlay45ConfigureLayout(o57PrimaryDescriptors[entry], 0x1E0, 0xBE, 4);
         }
-        overlay45ConfigureLayout(((void **)gO57SelectionList8Reloc)[gO57SelectionCurrent100Reloc[0]], 0xA0, 0x104, 0x104);
+        overlay45ConfigureLayout(o57PrimaryDescriptors[o57CurrentSelection], 0xA0, 0x104, 0x104);
     } else {
-        if ((gOverlay57Threshold3970Reloc < -16) && (o57TransitionComplete_o057Reloc == 0)) {
-            overlay45ConfigureLayout(((void **)gO57SelectionList30Reloc)[entry], -0xA0, 0xBE, 4);
+        if ((gOverlay57Threshold3970Reloc < -16) && (o57TransitionComplete == 0)) {
+            overlay45ConfigureLayout(o57SecondaryDescriptors[entry], -0xA0, 0xBE, 4);
         } else {
-            overlay45ConfigureLayout(((void **)gO57SelectionList30Reloc)[entry], 0x1E0, 0xBE, 4);
+            overlay45ConfigureLayout(o57SecondaryDescriptors[entry], 0x1E0, 0xBE, 4);
         }
-        overlay45ConfigureLayout(((void **)gO57SelectionList30Reloc)[gO57SelectionCurrent100Reloc[0]], 0xA0, 0x104, 0x104);
+        overlay45ConfigureLayout(o57SecondaryDescriptors[o57CurrentSelection], 0xA0, 0x104, 0x104);
     }
-    o57PreviousSelection_o057Reloc = gO57SelectionCurrent100Reloc[0];
-    gO57SelectionCurrent100Reloc[0] = entry;
+    o57PreviousSelection = o57CurrentSelection;
+    o57CurrentSelection = entry;
     o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
     o57LayoutValue_o057Reloc = 0xFF;
-    gOverlay57PublishedIndex3A28Reloc = gO57SelectionCurrent100Reloc[0];
+    gOverlay57PublishedIndex3A28Reloc = o57CurrentSelection;
 }
 
 #undef O57_S32
 
-#define D_0x118 gO57ModeState118BaseReloc[0x118 / 4]
-
-#define D_0x11C gO57ModeState11CBaseReloc[0x11C / 4]
-
 #define D_0x120 o57SelectionCountdown_o057Reloc
 
-#define D_0x144 gO57ModeState144BaseReloc[0x144 / 4]
+#define D_0x4F8 o57ModeChoice
 
-#define D_0x160 gO57ModeState160BaseReloc[0x160 / 4]
-
-#define D_0x164 gO57ModeState164BaseReloc[0x164 / 4]
-
-#define D_0x184 gO57ModeState184BaseReloc[0x184 / 4]
-
-#define D_0x4F8 gO57ModeChoice4F8
-
-#define D_0x50C o57TransitionComplete_o057Reloc
+#define D_0x50C o57TransitionComplete
 
 #define O57_JOIN_RAW(left, right) left##right
 
@@ -1450,13 +1438,13 @@ static void overlay57UpdateSelection(s32 updateRate) {
  *
  * Also natural and byte-inert here: the in-place countdown decrement, the
  * if/else dispatch in place of two gotos, and storing the call result straight
- * into gO57ModeChoice4F8. */
+ * into o57ModeChoice. */
 static void overlay57UpdateModeState(s32 updateRate) {
     s32 eligible;
     s32 savedEligible;
     Overlay57MarkedEntry *entries;
 
-    O57_S32(0x144) = 1;
+    gOverlay57ModeFlag = 1;
     {
         s32 *list;
         u8 id;
@@ -1467,14 +1455,14 @@ static void overlay57UpdateModeState(s32 updateRate) {
                 return;
             }
 
-            list = gO57ModePrimaryIds134;
+            list = o57PrimaryPathIds;
             while (*list != -1) {
                 id = (u8)*list;
                 animseqStopPath(id);
                 list++;
             }
 
-            list = gO57ModeSecondaryIds1A0;
+            list = o57SecondaryPathIds;
             while (*list != -1) {
                 id = (u8)*list;
                 animseqStartPath(id);
@@ -1483,7 +1471,7 @@ static void overlay57UpdateModeState(s32 updateRate) {
             }
 
             gOverlay57Countdown_o057Reloc = 60;
-            O57_S32(0x11C) = 0;
+            o57State = 0;
             return;
         }
     }
@@ -1495,7 +1483,7 @@ static void overlay57UpdateModeState(s32 updateRate) {
 
     eligible = (D_800D31B8 & 0xD000) != 0;
     if (eligible != 0) {
-        eligible = o57TransitionComplete_o057Reloc == 0;
+        eligible = o57TransitionComplete == 0;
     }
     savedEligible = eligible;
     if (gOverlay57Countdown_o057Reloc > 0) {
@@ -1507,24 +1495,24 @@ static void overlay57UpdateModeState(s32 updateRate) {
     if (D_8007C1A0 == 1) {
         if (overlay57Call3BC4Reloc() == 8) {
             mainChangeLevel(0x2A, 0, 0, 0xE, 1, 0);
-            o57TransitionComplete_o057Reloc = 1;
+            o57TransitionComplete = 1;
             overlay84Mark();
         } else if (overlay57Call3C08Reloc() == 5) {
-            O57_S32(0x118) = 9;
-            O57_S32(0x164) = 0;
-            O57_S32(0x160) = 0;
-            O57_S32(0x184) = 0x2F;
+            gOverlay57Timer = 9;
+            o57PreviousEntry = 0;
+            o57SelectedEntry = 0;
+            o57GridObjectId = 0x2F;
             gOverlay57Countdown_o057Reloc = 0xB4;
             overlay84LoadCurrent(1);
         } else if (overlay57Call3C5CReloc() == 6) {
-            O57_S32(0x118) = 12;
+            gOverlay57Timer = 12;
             gOverlay57Countdown_o057Reloc = 0xB4;
             overlay84LoadCurrent(2);
         } else if (overlay57Call3C94Reloc() == 7) {
-            O57_S32(0x118) = 21;
-            O57_S32(0x160) = 0;
-            O57_S32(0x164) = 0;
-            O57_S32(0x184) = 0x4B;
+            gOverlay57Timer = 21;
+            o57SelectedEntry = 0;
+            o57PreviousEntry = 0;
+            o57GridObjectId = 0x4B;
             gOverlay57Countdown_o057Reloc = 0xB4;
             overlay84LoadCurrent(1);
         } else {
@@ -1533,18 +1521,18 @@ static void overlay57UpdateModeState(s32 updateRate) {
             Overlay57Selection *selection;
             s32 count;
 
-            O57_S32(0x118) = 15;
-            gO57ModeSetup21C.horizontal = 0x17C;
-            gO57ModeSetup21C.vertical = 0xBE;
-            gO57ModeChoice4F8 = overlay57Call3D08Reloc();
-            gOverlay57Byte3D1CReloc = gO57ModeChoice4F8;
+            gOverlay57Timer = 15;
+            o57RightPanelSprites[0].x = 0x17C;
+            o57RightPanelSprites[0].y = 0xBE;
+            o57ModeChoice = overlay57Call3D08Reloc();
+            gOverlay57Byte3D1CReloc = o57ModeChoice;
             animseqStopPath(0x4D);
             overlay57UpdateNode();
             result = overlay57Call3D34Reloc(0x4C);
             if (result != 0) {
                 child = result->child08;
                 if (child != 0) {
-                    child->selector3A = gO57ModeChoice4F8;
+                    child->selector3A = o57ModeChoice;
                     child = result->child08;
                     selection = child->selections68[child->selector3A];
                     if (selection != 0) {
@@ -1570,20 +1558,20 @@ static void overlay57UpdateModeState(s32 updateRate) {
     } else {
         if (overlay57Call3DD4Reloc() == 8) {
             mainChangeLevel(0x2A, 0, 0, 0xE, 1, 0);
-            o57TransitionComplete_o057Reloc = 1;
+            o57TransitionComplete = 1;
             overlay84Mark();
         } else if (overlay57Call3E18Reloc() == 5) {
-            O57_S32(0x118) = 9;
-            O57_S32(0x164) = 0;
-            O57_S32(0x160) = 0;
-            O57_S32(0x184) = 0x2F;
+            gOverlay57Timer = 9;
+            o57PreviousEntry = 0;
+            o57SelectedEntry = 0;
+            o57GridObjectId = 0x2F;
             gOverlay57Countdown_o057Reloc = 0xB4;
             overlay84LoadCurrent(1);
         } else if (overlay57Call3E6CReloc() == 6) {
-            O57_S32(0x118) = 21;
-            O57_S32(0x160) = 0;
-            O57_S32(0x164) = 0;
-            O57_S32(0x184) = 0x4B;
+            gOverlay57Timer = 21;
+            o57SelectedEntry = 0;
+            o57PreviousEntry = 0;
+            o57GridObjectId = 0x4B;
             gOverlay57Countdown_o057Reloc = 0xB4;
             overlay84LoadCurrent(1);
         } else {
@@ -1592,18 +1580,18 @@ static void overlay57UpdateModeState(s32 updateRate) {
             Overlay57Selection *selection;
             s32 count;
 
-            O57_S32(0x118) = 15;
-            gO57ModeSetup21C.horizontal = 0x17C;
-            gO57ModeSetup21C.vertical = 0xBE;
-            gO57ModeChoice4F8 = overlay57Call3EE0Reloc();
-            gOverlay57Byte3EF4Reloc = gO57ModeChoice4F8;
+            gOverlay57Timer = 15;
+            o57RightPanelSprites[0].x = 0x17C;
+            o57RightPanelSprites[0].y = 0xBE;
+            o57ModeChoice = overlay57Call3EE0Reloc();
+            gOverlay57Byte3EF4Reloc = o57ModeChoice;
             animseqStopPath(0x4D);
             overlay57UpdateNode();
             result = overlay57Call3F0CReloc(0x4C);
             if (result != 0) {
                 child = result->child08;
                 if (child != 0) {
-                    child->selector3A = gO57ModeChoice4F8;
+                    child->selector3A = o57ModeChoice;
                     child = result->child08;
                     selection = child->selections68[child->selector3A];
                     if (selection != 0) {
@@ -1637,17 +1625,17 @@ static void overlay57UpdateModeState(s32 updateRate) {
 /* DKR v77/v80 and JFG have no matching donor; 0xA00 is generic-only. */
 static void overlay57BeginMode(Overlay57ModeValue value) {
     Overlay57Result *result;
-    Overlay57Object *object;
+    Overlay57ModeObject *object;
 
     gOverlay57ModeFlag = 0;
     if (overlay84GetActive(value.value) == 0) {
-        gOverlay57Delay = 0xA00;
-        object = (Overlay57Object *)&gOverlay57Object;
+        o57TransitionDelay = 0xA00;
+        object = &gOverlay57Object;
         gOverlay57Timer = 13;
         object->value = 0x3F;
         func_8005055C(((u8 *) object)[3]);
-        animseqStartPath(gOverlay57ObjectId);
-        result = func_800508B4(gOverlay57ObjectId);
+        animseqStartPath(((u8 *)&gOverlay57Object.value)[3]);
+        result = func_800508B4(((u8 *)&gOverlay57Object.value)[3]);
         if (result != NULL) {
             result->flags |= 2;
         }
@@ -1688,12 +1676,12 @@ static void overlay57HandleModeInput(s32 updateRate) {
     o57State_o057Reloc = 3;
 
     if (((D_800D31B8 & 0x9000) != 0) &&
-        (o57TransitionComplete_o057Reloc == 0)) {
+        (o57TransitionComplete == 0)) {
         amSndPlay(12, 0);
 
-        gO57ModeOutputs[0].value =
+        o57RuntimeOutput[0].controller =
             (s8) o57CharacterOrder_o057Reloc[gO57ModeChoices[0].tableIndex];
-        gO57ModeOutputs[0].mode = 2;
+        o57RuntimeOutput[0].type = 2;
         D_8007BEF8 = 1;
         D_8007BEFC = 0;
         D_8007BF0C = 0;
@@ -1705,7 +1693,7 @@ static void overlay57HandleModeInput(s32 updateRate) {
         outputIndex = 0; do {
             enabled[i] = gO57ModeChoices[i].enabled;
             if (gO57ModeChoices[i].enabled != 0) {
-                gO57ModeOutputs[outputIndex].value =
+                o57RuntimeOutput[outputIndex].controller =
                     (s8) o57CharacterOrder_o057Reloc[
                         gO57ModeChoices[i].tableIndex];
                 outputIndex++;
@@ -1719,26 +1707,26 @@ static void overlay57HandleModeInput(s32 updateRate) {
                                o57CharacterOrder_o057Reloc[
                                    gO57ModeChoices[0].tableIndex],
                                0, 5, 1, 0);
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
         overlay84Mark();
     } else if (((D_800D31B8 & 0x4000) != 0) &&
-               (o57TransitionComplete_o057Reloc == 0)) {
+               (o57TransitionComplete == 0)) {
         amSndPlay(13, 0);
         overlay84ClearMode();
-        animseqStopPath(gO57ModeExternalByte);
+        animseqStopPath(((u8 *)&gOverlay57Object.value)[3]);
         gOverlay57Timer = 7;
         o57State_o057Reloc = 0;
         overlay84ActivateCurrent(2);
 
-        idPtr = gO57ModePrimaryIds;
+        idPtr = o57PrimaryPathIds;
         while (*idPtr != -1) {
             animseqStartPath((u8) *idPtr);
-            overlay57SetNodeValue(*idPtr, gO57ModePrimaryValues[*idPtr],
+            overlay57SetNodeValue(*idPtr, o57PrimaryNodeArguments[*idPtr],
                                   0.0070000002f);
             idPtr++;
         }
 
-        idPtr = gO57ModeSecondaryIds;
+        idPtr = o57SecondaryPathIds;
         while (*idPtr != -1) {
             animseqStopPath((u8) *idPtr);
             idPtr++;
@@ -1747,28 +1735,28 @@ static void overlay57HandleModeInput(s32 updateRate) {
     }
 
     for (i = 0; i < updateRate; i++) {
-        gOverlay57Delay -= gOverlay57Delay >> 3;
+        o57TransitionDelay -= o57TransitionDelay >> 3;
     }
 
-    func_8002FB34(&D_800D3140, gO57ModeFinalArg1,
-                            (f32) ((gOverlay57Delay >> 5) + 0x104), 184.0f,
+    func_8002FB34(&D_800D3140, o57CaptionSprites,
+                            (f32) ((o57TransitionDelay >> 5) + 0x104), 184.0f,
                             1.0f, 1.0f, -2, 3);
 }
 
 /* DKR v77/v80 and JFG have no matching donor for this mode transition. */
 static void overlay57StartMode(s32 value) {
     Overlay57Result *result;
-    Overlay57Object *object;
+    Overlay57ModeObject *object;
 
     gOverlay57ModeFlag = 0;
     if (overlay84GetActive(value) == 0) {
-        object = (Overlay57Object *)&gOverlay57Object;
+        object = &gOverlay57Object;
         gOverlay57Timer = 16;
         object->value = 68;
         o57State_o057Reloc = 5;
         func_8005055C(((u8 *) object)[3]);
-        animseqStartPath(gOverlay57ObjectId);
-        result = func_800508B4(gOverlay57ObjectId);
+        animseqStartPath(((u8 *)&gOverlay57Object.value)[3]);
+        result = func_800508B4(((u8 *)&gOverlay57Object.value)[3]);
         if (result != NULL) {
             result->flags |= 2;
         }
@@ -1798,16 +1786,16 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
 
     gOverlay57ModeFlag = 0;
     for (index = 0; index < updateRate; index++) {
-        gO57ModeSetup21C.horizontal += (0x104 - gO57ModeSetup21C.horizontal) >> 3;
-        gO57ModeSetup21C.vertical += (0xBE - gO57ModeSetup21C.vertical) >> 3;
+        o57RightPanelSprites[0].x += (0x104 - o57RightPanelSprites[0].x) >> 3;
+        o57RightPanelSprites[0].y += (0xBE - o57RightPanelSprites[0].y) >> 3;
     }
 
-    if (D_800D31BE < -16 && o57TransitionComplete_o057Reloc == 0) {
+    if (D_800D31BE < -16 && o57TransitionComplete == 0) {
         if (gOverlay57TableIndex < o57SelectionCount_o057Reloc) {
             gOverlay57TableIndex++;
             o57LayoutMoving_o057Reloc = 1;
         }
-    } else if (D_800D31BE >= 17 && o57TransitionComplete_o057Reloc == 0) {
+    } else if (D_800D31BE >= 17 && o57TransitionComplete == 0) {
         if (gOverlay57TableIndex > 0) {
             gOverlay57TableIndex--;
             o57LayoutMoving_o057Reloc = 1;
@@ -1815,12 +1803,12 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
     }
 
     overlay57ApplyTable();
-    if ((D_800D31B8 & 0x9000) && o57TransitionComplete_o057Reloc == 0) {
+    if ((D_800D31B8 & 0x9000) && o57TransitionComplete == 0) {
         amSndPlay(12, 0);
         current = overlay84GetEnabledCurrent();
         mainChangeCameras(D_8007C1A0);
         if (D_8007C1A0 == 1) {
-            gOverlay57MenuEntries[0].type = 0;
+            o57RuntimeOutput[0].type = 0;
             D_8007BEF8 = 6;
             D_8007BEFC = 5;
             D_8007BF0C = 0;
@@ -1833,7 +1821,7 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
             }
             gOverlay57MenuHalf = 0x3FC;
         } else {
-            gOverlay57MenuEntries[0].type = 3;
+            o57RuntimeOutput[0].type = 3;
             if ((D_8007C1A0 == 2 || D_8007C1A0 == 3) &&
                 gOverlay57MirrorFlag != 0) {
                 D_8007BEFC = 4 - D_8007C1A0;
@@ -1861,7 +1849,7 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
         for (i = 0, index = 0; &gOverlay57MenuSources[index] < &gOverlay57MenuSources[4]; index++) {
             playerOrder[index] = gOverlay57MenuSources[index].active;
             if (gOverlay57MenuSources[index].active != 0) {
-                gOverlay57MenuEntries[i].controller =
+                o57RuntimeOutput[i].controller =
                     o57CharacterOrder_o057Reloc[gOverlay57MenuSources[index].index];
                 activePlayers[o57CharacterOrder_o057Reloc[gOverlay57MenuSources[index].index]] = 0;
                 i++;
@@ -1872,13 +1860,13 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
             while (activePlayers[i] == 0) {
                 i++;
             }
-            gOverlay57MenuEntries[index].controller = i;
+            o57RuntimeOutput[index].controller = i;
             i++;
         }
         joyCreateMap(playerOrder);
-        gOverlay57MenuEntries[0].mode = current;
-        gOverlay57MenuEntries[0].variant = 0;
-        gOverlay57MenuEntries[0].subtype = 3;
+        o57RuntimeOutput[0].mode = current;
+        o57RuntimeOutput[0].variant = 0;
+        o57RuntimeOutput[0].subtype = 3;
         if (D_8007BF0C == 0 || (D_8007BF0C != 0 && gO57ChoicePublishedReloc != 0)) {
             func_80005548(D_8007BEF8);
             if (gO57ChoicePublishedReloc != 0) {
@@ -1893,19 +1881,19 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
                 func_800291B4();
                 func_8003A680(0);
             }
-            i = gO57UnlockTable[gOverlay57MenuEntries[0].mode][gOverlay57MenuEntries[0].variant];
+            i = gO57UnlockTable[o57RuntimeOutput[0].mode][o57RuntimeOutput[0].variant];
             if (i != -1) {
                 if (!((1 << i) & D_800D3128.unlockMask)) {
                     D_800D3128.unlockMask |= 1 << i;
                     func_800291B4();
                     func_8003A680(
-                        gO57UnlockTable[gOverlay57MenuEntries[0].mode][gOverlay57MenuEntries[0].variant] + 0xE);
+                        gO57UnlockTable[o57RuntimeOutput[0].mode][o57RuntimeOutput[0].variant] + 0xE);
                 }
             }
         }
 
         if (D_8007BF44 > 0) {
-            gO57MiddleData31E8 = gO57CourseTable[gOverlay57MenuEntries[0].mode][gOverlay57MenuEntries[0].variant];
+            gO57MiddleData31E8 = gO57CourseTable[o57RuntimeOutput[0].mode][o57RuntimeOutput[0].variant];
             gO57MiddleData31EC = o57CharacterOrder_o057Reloc[gOverlay57MenuSources[0].index];
             gO57MiddleData31F0 = 5;
             gO57MiddleData31F4 = 0;
@@ -1913,26 +1901,26 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
             mainSetAnimGroup(1);
         } else {
             mainSetMode(0);
-            mainChangeLevel(gO57CourseTable[gOverlay57MenuEntries[0].mode][gOverlay57MenuEntries[0].variant],
+            mainChangeLevel(gO57CourseTable[o57RuntimeOutput[0].mode][o57RuntimeOutput[0].variant],
                             o57CharacterOrder_o057Reloc[gOverlay57MenuSources[0].index], 0, 5, 1, 0);
         }
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
         overlay84Mark();
-    } else if ((D_800D31B8 & 0x4000) && o57TransitionComplete_o057Reloc == 0) {
+    } else if ((D_800D31B8 & 0x4000) && o57TransitionComplete == 0) {
         amSndPlay(13, 0);
         overlay84ClearMode();
-        animseqStopPath(gOverlay57ObjectId);
+        animseqStopPath(((u8 *)&gOverlay57Object.value)[3]);
         gOverlay57Timer = 7;
         o57State_o057Reloc = 0;
         overlay84ActivateCurrent(3);
 
-        link = gO57ModePrimaryIds;
+        link = o57PrimaryPathIds;
         while (*link != -1) {
             animseqStartPath(*link);
-            overlay57SetNodeValue(*link, gO57ModePrimaryValues[*link], 0.007f);
+            overlay57SetNodeValue(*link, o57PrimaryNodeArguments[*link], 0.007f);
             link++;
         }
-        link = gO57ModeSecondaryIds;
+        link = o57SecondaryPathIds;
         while (*link != -1) {
             animseqStopPath(*link);
             link++;
@@ -2025,16 +2013,16 @@ static void overlay57UpdateModeTrigger(s32 updateRate) {
 /* DKR v77/v80 and JFG checks found no matching mode-initialization donor. */
 static void overlay57InitializeMode(s32 value) {
     Overlay57Result *result;
-    Overlay57Object *object;
+    Overlay57ModeObject *object;
 
     gOverlay57ModeFlag = 1;
     if (overlay84GetActive(value) == 0) {
-        object = (Overlay57Object *)&gOverlay57Object;
+        object = &gOverlay57Object;
         gOverlay57Timer = 20;
         object->value = 84;
         func_8005055C(((u8 *) object)[3]);
-        animseqStartPath(gOverlay57ObjectId);
-        result = func_800508B4(gOverlay57ObjectId);
+        animseqStartPath(((u8 *)&gOverlay57Object.value)[3]);
+        result = func_800508B4(((u8 *)&gOverlay57Object.value)[3]);
         if (result != NULL) {
             result->flags |= 2;
         }
@@ -2093,7 +2081,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
     s32 row;
     O57MiddleRenderItem *renderItems;
     O57MiddleRecord *records;
-    O57MiddleTextureNode textureNodes[2];
+    RcpTextureNode textureNodes[2];
     O57MiddleChoice *choice;
     char stackB0[2];
     s16 *color;
@@ -2101,7 +2089,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
     char renderState[24];
     u8 *active;
     s8 *source;
-    O57MiddleOutput *output;
+    Overlay57MenuEntry *output;
     s32 stack80;
     s32 stack7C;
     s32 stack78;
@@ -2128,14 +2116,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
 
         if (gOverlay57ObjectStatus_o057Reloc == 0) {
             page = o57SelectedEntry_o057Reloc / 6;
-            if ((D_800D31BC < -16) && (o57SelectedEntry_o057Reloc > 0) && (o57TransitionComplete_o057Reloc == 0)) {
+            if ((D_800D31BC < -16) && (o57SelectedEntry_o057Reloc > 0) && (o57TransitionComplete == 0)) {
                 o57LayoutMoving_o057Reloc = 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
                 o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
                 o57SelectedEntry_o057Reloc -= 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], -0xA0, 0xBE, 4);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], -0xA0, 0xBE, 4);
                 o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
                 o57LayoutValue_o057Reloc = 0xFF;
                 if ((o57SelectedEntry_o057Reloc % 6) == 5) {
@@ -2145,14 +2133,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                         0x2F, (o57SelectedEntry_o057Reloc / 6) + 5, 0.012f);
                 }
             } else if ((D_800D31BC >= 17) && (o57SelectedEntry_o057Reloc < limit) &&
-                       (o57TransitionComplete_o057Reloc == 0)) {
+                       (o57TransitionComplete == 0)) {
                 o57LayoutMoving_o057Reloc = 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
                 o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
                 o57SelectedEntry_o057Reloc += 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0x1E0, 0xBE, 4);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0x1E0, 0xBE, 4);
                 o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
                 o57LayoutValue_o057Reloc = 0xFF;
                 if ((o57SelectedEntry_o057Reloc % 6) == 0) {
@@ -2162,15 +2150,15 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                         0x2F, o57SelectedEntry_o057Reloc / 6, 0.012f);
                 }
             } else if ((D_800D31BE < -16) && (o57SelectedEntry_o057Reloc < (limit - 2)) &&
-                       (o57TransitionComplete_o057Reloc == 0)) {
+                       (o57TransitionComplete == 0)) {
                 o57LayoutMoving_o057Reloc = 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
                 o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
                 previousGroup = o57SelectedEntry_o057Reloc / 6;
                 o57SelectedEntry_o057Reloc += 3;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 4);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 4);
                 o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
                 o57LayoutValue_o057Reloc = 0xFF;
                 currentGroup = o57SelectedEntry_o057Reloc / 6;
@@ -2181,15 +2169,15 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                         0x2F, currentGroup, 0.012f);
                 }
             } else if ((D_800D31BE >= 17) && (o57SelectedEntry_o057Reloc >= 3) &&
-                    (o57TransitionComplete_o057Reloc == 0)) {
+                    (o57TransitionComplete == 0)) {
                     o57LayoutMoving_o057Reloc = 1;
                     overlay45ConfigureLayout(
-                        gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                        o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
                     o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
                     previousGroup = o57SelectedEntry_o057Reloc / 6;
                     o57SelectedEntry_o057Reloc -= 3;
                     overlay45ConfigureLayout(
-                        gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 4);
+                        o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 4);
                     o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
                     o57LayoutValue_o057Reloc = 0xFF;
                     currentGroup = o57SelectedEntry_o057Reloc / 6;
@@ -2200,14 +2188,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                             0x2F, currentGroup + 5, 0.012f);
                     }
                 } else if ((D_800D31B8 & 0x2020) && (o57SelectedEntry_o057Reloc >= 6) &&
-                           (o57TransitionComplete_o057Reloc == 0)) {
+                           (o57TransitionComplete == 0)) {
                 o57LayoutMoving_o057Reloc = 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
                 o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
                 o57SelectedEntry_o057Reloc -= 6;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], -0xA0, 0xBE, 4);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], -0xA0, 0xBE, 4);
                 o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
                 o57LayoutValue_o057Reloc = 0xFF;
                 gOverlay57SetupStatus_o057Reloc = 0;
@@ -2215,14 +2203,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                 overlay57SetNodeValue(
                     0x2F, (o57SelectedEntry_o057Reloc / 6) + 5, 0.012f);
                 } else if ((D_800D31B8 & 0x10) && (page < state) &&
-                           (o57TransitionComplete_o057Reloc == 0)) {
+                           (o57TransitionComplete == 0)) {
                 o57LayoutMoving_o057Reloc = 1;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104, 0x104);
                 o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
                 o57SelectedEntry_o057Reloc += 6;
                 overlay45ConfigureLayout(
-                    gO57MiddleItems[o57SelectedEntry_o057Reloc], 0x1E0, 0xBE, 4);
+                    o57CourseDescriptors[o57SelectedEntry_o057Reloc], 0x1E0, 0xBE, 4);
                 o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
                 o57LayoutValue_o057Reloc = 0xFF;
                 gOverlay57SetupStatus_o057Reloc = 0;
@@ -2234,11 +2222,11 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                 }
                 }
 
-            if ((D_800D31B8 & 0x4000) && (o57TransitionComplete_o057Reloc == 0) &&
-                (gO57MiddleCanLeave != 0)) {
+            if ((D_800D31B8 & 0x4000) && (o57TransitionComplete == 0) &&
+                (o57DetailAvailable != 0)) {
                 func_80000F94(0xD, 0);
                 overlay84ClearMode();
-                func_80050704(gO57MiddlePathId);
+                func_80050704(((u8 *)&gOverlay57Object.value)[3]);
                 gOverlay57Timer_o057Reloc = 7;
                 overlay57SetNodeValue(
                     0x2F, 0, -0.012f);
@@ -2246,14 +2234,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                 o57State_o057Reloc = 0;
                 overlay84ActivateCurrent(1);
 
-                list = gO57MiddlePathList;
+                list = o57PrimaryPathIds;
                 while (*list != -1) {
                     func_80050688((u8)*list);
                     overlay57SetNodeValue(
-                        *list, gO57MiddlePathIndices[*list], 0.007f);
+                        *list, o57PrimaryNodeArguments[*list], 0.007f);
                     list++;
                 }
-                list = gO57MiddleStopList;
+                list = o57SecondaryPathIds;
                 while (*list != -1) {
                     func_80050704((u8)*list);
                     list++;
@@ -2261,15 +2249,15 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
             }
 
             for (i = 0; i < updateRate; i++) {
-                gO57MiddlePanelPosition += (-0x1400 - gO57MiddlePanelPosition) >> 2;
+                o57PanelPosition += (-0x1400 - o57PanelPosition) >> 2;
             }
         } else {
             if (gOverlay57ObjectStatus_o057Reloc == 1) {
                 for (i = 0; i < updateRate; i++) {
-                    gO57MiddlePanelPosition += (-gO57MiddlePanelPosition) >> 2;
+                    o57PanelPosition += (-o57PanelPosition) >> 2;
                 }
             }
-            if ((D_800D31B8 & 0x4000) && (o57TransitionComplete_o057Reloc == 0)) {
+            if ((D_800D31B8 & 0x4000) && (o57TransitionComplete == 0)) {
                 func_80000F94(0xD, 0);
                 gOverlay57ObjectStatus_o057Reloc = 0;
                 o57State_o057Reloc = 2;
@@ -2277,18 +2265,18 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
         }
 
         func_overlay_057_F0001020_18A4C18(updateRate);
-        if ((gO57MiddlePanelPosition >> 4) >= -0x135) {
+        if ((o57PanelPosition >> 4) >= -0x135) {
             records = func_800291C4();
             renderItems = records[func_80025D60(D_8007C0E8[o57SelectedEntry_o057Reloc])].items;
             fontUseFont(0);
             row = 0x51;
-            panelX = gO57MiddlePanelPosition >> 4;
+            panelX = o57PanelPosition >> 4;
             D_800D3550.position = (f32) panelX;
             D_800D3550.scale = 7.0f;
             func_80022A50(&D_800D3140, &D_800D3144);
             frontDrawObj(8);
             func_8004B0B8(
-                gO57MiddleInfo.value08, gO57MiddleInfo.value09, gO57MiddleInfo.value0A,
+                o57ColourCycle.red, o57ColourCycle.green, o57ColourCycle.blue,
                 0xFF, 0xFF);
             fontPrintXY(
                 &D_800D3140, panelX + 0xA0, 0x23,
@@ -2301,7 +2289,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
             if (overlay68CheckKind(
                     D_8007C0E8[o57SelectedEntry_o057Reloc]) != 0) {
                     func_8002F618(
-                        &D_800D3140, gO57MiddleBadge, panelX + 0x30,
+                        &D_800D3140, o57BadgeSprites, panelX + 0x30,
                         0x26, 0xFF, 0xFF, 0xFF, 0xFF);
             }
 
@@ -2359,7 +2347,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                 row += 0x1B;
             }
             func_8002FB34(
-                &D_800D3140, gO57MiddleCaption, (f32)(panelX + 0x2D),
+                &D_800D3140, o57CaptionSprites, (f32)(panelX + 0x2D),
                 184.0f, 1.0f, 1.0f, -2, 3);
         }
 
@@ -2372,7 +2360,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
             }
         }
 
-        if ((D_800D31B8 & 0x9000) && (o57TransitionComplete_o057Reloc == 0)) {
+        if ((D_800D31B8 & 0x9000) && (o57TransitionComplete == 0)) {
             func_80000F94(0xC, 0);
             if (D_8007C1A0 >= 2 || gOverlay57ObjectStatus_o057Reloc == 1) {
                 outputIndex = 10;
@@ -2384,7 +2372,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                     rank = gO57MiddleChoices[index].active;
                     sourceState[index] = rank;
                     if (rank != 0) {
-                        gO57MiddleOutput[i].controller =
+                        o57RuntimeOutput[i].controller =
                             o57CharacterOrder_o057Reloc[gO57MiddleChoices[index].tableIndex];
                         activePlayers[o57CharacterOrder_o057Reloc[gO57MiddleChoices[index].tableIndex]] = 0;
                         i++;
@@ -2395,7 +2383,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                     while (activePlayers[i] == 0) {
                         i++;
                     }
-                    gO57MiddleOutput[outputIndex].controller = i;
+                    o57RuntimeOutput[outputIndex].controller = i;
                     i++;
                 }
                 func_80025444(
@@ -2404,14 +2392,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                 func_80028540(D_8007C1A0);
                 D_8007BF44 = 0;
                 if (D_8007C1A0 == 1) {
-                    gO57MiddleOutput[0].value0 = 1;
+                    o57RuntimeOutput[0].type = 1;
                     if (D_800D3128.pending) {
                         D_800D3128.pending = 0;
                         func_800291B4();
                         func_8003A680(0x14);
                     }
                 } else {
-                    gO57MiddleOutput[0].value0 = 4;
+                    o57RuntimeOutput[0].type = 4;
                 }
                 if (((D_8007C1A0 == 2) || (D_8007C1A0 == 3)) &&
                     (gO57MiddleData3214 != 0)) {
@@ -2438,7 +2426,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
                         o57CharacterOrder_o057Reloc[gO57MiddleChoices[0].tableIndex],
                         0, 5, 1, 0);
                 }
-                o57TransitionComplete_o057Reloc = 1;
+                o57TransitionComplete = 1;
                 overlay84Mark();
                 if ((D_8007BF0C == 0) ||
                     ((D_8007BF0C != 0) && (gO57MiddleData3208 != 0))) {
@@ -2482,67 +2470,67 @@ static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {
 
     o57State_o057Reloc = 6;
     if (D_800D31BC < -16 && o57SelectedEntry_o057Reloc > 0 &&
-        o57TransitionComplete_o057Reloc == 0) {
+        o57TransitionComplete == 0) {
         o57LayoutMoving_o057Reloc = 1;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
                                  0x104);
         o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
         o57SelectedEntry_o057Reloc--;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], -0xA0, 0xBE,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], -0xA0, 0xBE,
                                  4);
         o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
         o57LayoutValue_o057Reloc = 0xFF;
     } else if (D_800D31BC >= 17 && o57SelectedEntry_o057Reloc < 3 &&
-               o57TransitionComplete_o057Reloc == 0) {
+               o57TransitionComplete == 0) {
         o57LayoutMoving_o057Reloc = 1;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
                                  0x104);
         o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
         o57SelectedEntry_o057Reloc++;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0x1E0, 0xBE,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0x1E0, 0xBE,
                                  4);
         o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
         o57LayoutValue_o057Reloc = 0xFF;
     } else if (D_800D31BE < -16 && o57SelectedEntry_o057Reloc < 2 &&
-               o57TransitionComplete_o057Reloc == 0) {
+               o57TransitionComplete == 0) {
         o57LayoutMoving_o057Reloc = 1;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
                                  0x104);
         o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
         o57SelectedEntry_o057Reloc += 2;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
                                  4);
         o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
         o57LayoutValue_o057Reloc = 0xFF;
     } else if (D_800D31BE >= 17 && o57SelectedEntry_o057Reloc >= 2 &&
-               o57TransitionComplete_o057Reloc == 0) {
+               o57TransitionComplete == 0) {
         o57LayoutMoving_o057Reloc = 1;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
                                  0x104);
         o57PreviousEntry_o057Reloc = o57SelectedEntry_o057Reloc;
         o57SelectedEntry_o057Reloc -= 2;
-        overlay45ConfigureLayout(gOverlay57Layouts[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
+        overlay45ConfigureLayout(o57PlayerDescriptors[o57SelectedEntry_o057Reloc], 0xA0, 0x104,
                                  4);
         o57PreviousLayoutValue_o057Reloc = o57LayoutValue_o057Reloc;
         o57LayoutValue_o057Reloc = 0xFF;
     }
 
-    if ((D_800D31B8 & 0x4000) && o57TransitionComplete_o057Reloc == 0 &&
-        gOverlay57ObjectReady != 0) {
+    if ((D_800D31B8 & 0x4000) && o57TransitionComplete == 0 &&
+        o57DetailAvailable != 0) {
         amSndPlay(13, 0);
         overlay84ClearMode();
-        animseqStopPath(gOverlay57ObjectId);
+        animseqStopPath(((u8 *)&gOverlay57Object.value)[3]);
         gOverlay57Timer = 7;
         o57State_o057Reloc = 0;
         overlay84ActivateCurrent(1);
 
-        link = gOverlay57StartLinks;
+        link = o57PrimaryPathIds;
         while (*link != -1) {
             animseqStartPath(*link);
-            overlay57SetNodeValue(*link, gOverlay57NodeArguments[*link], 0.007f);
+            overlay57SetNodeValue(*link, o57PrimaryNodeArguments[*link], 0.007f);
             link++;
         }
-        link = gOverlay57StopLinks;
+        link = o57SecondaryPathIds;
         while (*link != -1) {
             animseqStopPath(*link);
             link++;
@@ -2550,7 +2538,7 @@ static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {
     }
 
     func_overlay_057_F0001020_18A4C18(updateRate);
-    if ((D_800D31B8 & 0x9000) && o57TransitionComplete_o057Reloc == 0) {
+    if ((D_800D31B8 & 0x9000) && o57TransitionComplete == 0) {
         amSndPlay(12, 0);
         count = 10;
         while (count--) {
@@ -2560,7 +2548,7 @@ static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {
             rank = gOverlay57MenuSources[index].active;
             playerOrder[index] = rank;
             if (rank != 0) {
-                gOverlay57MenuEntries[i].controller =
+                o57RuntimeOutput[i].controller =
                     o57CharacterOrder_o057Reloc[gOverlay57MenuSources[index].index];
                 activePlayers[o57CharacterOrder_o057Reloc[gOverlay57MenuSources[index].index]] = 0;
                 i++;
@@ -2571,13 +2559,13 @@ static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {
             while (activePlayers[i] == 0) {
                 i++;
             }
-            gOverlay57MenuEntries[count].controller = i;
+            o57RuntimeOutput[count].controller = i;
             i++;
         }
         joyCreateMap(playerOrder);
         mainSetMode(0);
         mainChangeCameras(D_8007C1A0);
-        gOverlay57MenuEntries[0].type = 5;
+        o57RuntimeOutput[0].type = 5;
         if (D_8007C1A0 == 1) {
             D_8007BEF8 = 4;
             D_8007BEFC = 3;
@@ -2591,14 +2579,14 @@ static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {
         D_8007BF0C = D_8007C1A0 >= 2;
         D_8007BF04 = 2;
         for (i = 0; i < 6; i++) {
-            gOverlay57MenuEntries[i].value08 = 0;
+            o57RuntimeOutput[i].value08 = 0;
         }
         gOverlay57MenuHalf = 0x3FC;
         D_8007BF08 = 0;
         mainChangeLevel(gOverlay57LevelBySelection[o57SelectedEntry_o057Reloc],
                         o57CharacterOrder_o057Reloc[gOverlay57MenuSources[0].index],
                         0, 5, 1, 0);
-        o57TransitionComplete_o057Reloc = 1;
+        o57TransitionComplete = 1;
         overlay84Mark();
     }
 }
@@ -2630,13 +2618,13 @@ static void overlay57ApplyTable(void) {
 
     if (o57DetailLayoutMode_o057Reloc != 0) {
         for (i = 0; i != 5; i++) {
-            overlay57ApplyValue(0x4C, gOverlay57TableLabels[i],
-                                gOverlay57TableB[gOverlay57TableIndex][i]);
+            overlay57ApplyValue(0x4C, o57ModeTextureSlots[i],
+                                o57ExpandedModeValues[gOverlay57TableIndex][i]);
         }
     } else {
         for (i = 0; i != 5; i++) {
-            overlay57ApplyValue(0x4C, gOverlay57TableLabels[i],
-                                gOverlay57TableA[gOverlay57TableIndex][i]);
+            overlay57ApplyValue(0x4C, o57ModeTextureSlots[i],
+                                o57CompactModeValues[gOverlay57TableIndex][i]);
         }
     }
     overlay57ApplyValue(0x4C, 0, gOverlay57TableIndex);
@@ -2652,9 +2640,9 @@ static void overlay57UpdateNode(void) {
     void *first;
     Overlay57Result *result;
 
-    flag = (gOverlay57UpdateFlags[gOverlay57UpdateSelection] &
-            gOverlay57UpdateMasks[gOverlay57UpdateIndex]) >>
-           gOverlay57UpdateShifts[gOverlay57UpdateIndex];
+    flag = (gOverlay57UpdateFlags[o57ModeChoice] &
+            o57OptionFieldMasks[gOverlay57UpdateIndex]) >>
+           o57OptionFieldShifts[gOverlay57UpdateIndex];
     if (flag == 0) {
         animseqStopPath(0x4D);
         return;
@@ -2664,7 +2652,7 @@ static void overlay57UpdateNode(void) {
     result = func_800508B4(0x4D);
     if (result != NULL && result->node != NULL) {
         if (first != NULL) {
-            result->valueC = gOverlay57UpdateScale;
+            result->valueC = o57NodeUpdateScale;
             result->byte14 = 0;
             result->node->byte3A = D_8007BF2C;
             func_8005AD64_o057Reloc(result->node, 0, 0, result->node->value28);

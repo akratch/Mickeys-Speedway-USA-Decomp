@@ -1,4 +1,6 @@
+#include "game/overlay_target_search.h"
 #include "overlays/overlay_004.h"
+#include "overlays/overlay_001.h"
 
 void overlay4InitializeObjectMotion(Overlay4InitObject *object,
                                     Overlay4InitConfig *config) {
@@ -12,7 +14,7 @@ void overlay4InitializeObjectMotion(Overlay4InitObject *object,
     state->trigger = 0;
     state->phase = 0;
     func_8005AD64(object, 0, -1, 0.0f);
-    gOverlay4InitStatus = 2;
+    gOverlay1Mode = 2;
 }
 
 /*

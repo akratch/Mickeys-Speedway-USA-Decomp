@@ -8,8 +8,8 @@
  * outside its relocation addends are byte-proved against Mickey. */
 
 /* Unexported, so static: their calls are JUMP records. */
-static void func_overlay_008_F0001294_185EFEC(O8P1294Owner *owner,
-                                              O8P1294State *state, f32 update);
+static void func_overlay_008_F0001294_185EFEC(O8P0058Owner *owner,
+                                              O8P0058State *state, f32 update);
 static void func_overlay_008_F0002640_1860398(
     O8P2640Anchor *anchor, O8P2640Config *config, s32 orientation,
     s32 randomLow, s32 randomHigh, f32 distanceX, f32 unusedStackFloat,
@@ -510,88 +510,6 @@ f32 func_overlay_008_F0001000_185ED58(void *unused, O8PhaseState *state, f32 inp
     return input;
 }
 
-struct O8P1294Owner {
-    u8 pad00[0x0C];
-    f32 unkC;
-    f32 unk10;
-    f32 unk14;
-    u8 pad18[8];
-    f32 unk20;
-    u8 pad24[4];
-    f32 unk28;
-    u8 pad2C[0x0F];
-    s8 unk3B;
-    u8 pad3C[0x44];
-    s32 unk80;
-};
-
-struct O8P1294State {
-    u8 pad000[2];
-    u8 unk2;
-    u8 pad003;
-    f32 unk4;
-    f32 unk8;
-    u8 pad00C[0x50];
-    f32 unk5C;
-    u8 pad060[0x42];
-    s16 unkA2;
-    u8 pad0A4[4];
-    void *unkA8;
-    void *unkAC;
-    u8 pad0B0[8];
-    void *unkB8;
-    u8 pad0BC[0x18];
-    O8P0058Peer *unkD4;
-    u8 pad0D8[8];
-    f32 unkE0;
-    f32 unkE4;
-    u8 pad0E8[8];
-    s16 unkF0;
-    u8 pad0F2[0x0A];
-    s16 unkFC;
-    s16 unkFE;
-    s16 unk100;
-    s16 unk102;
-    s16 unk104;
-    s16 unk106;
-    s16 unk108;
-    u8 pad10A[0x2A];
-    void *unk134;
-    void *unk138;
-    u8 pad13C[8];
-    s16 unk144;
-    s16 unk146;
-    f32 unk148;
-    u8 pad14C[0x0C];
-    s16 unk158;
-    u8 pad15A[0x14];
-    s8 unk16E;
-    u8 pad16F[0x13];
-    u8 unk182;
-    u8 pad183;
-    u8 unk184;
-    u8 unk185;
-    u8 pad186[2];
-    f32 unk188;
-    u8 pad18C;
-    s8 unk18D;
-    u8 pad18E[4];
-    u8 unk192;
-    u8 pad193[5];
-    u8 unk198;
-    u8 pad199[0x189];
-    u8 unk322;
-    u8 unk323;
-    u8 pad324[0x25];
-    u8 unk349;
-    u8 pad34A[0xD2];
-    u32 unk41C;
-    u32 unk420;
-    u8 pad424[4];
-    s32 unk428;
-    s32 unk42C;
-};
-
 typedef struct O8P1294ColorTarget {
     u8 pad00[0x24];
     u8 color24[4];
@@ -660,11 +578,11 @@ extern s32 mathDiffAngle(s32 current, s32 target);
  * through a one-block temporary that would otherwise take v0 first.
  * The update loop tests the old counter; the braking global is a halfword;
  * mathDiffAngle accepts the full requested angle. */
-static void func_overlay_008_F0001294_185EFEC(O8P1294Owner *owner,
-                                       O8P1294State *state, f32 update) {
+static void func_overlay_008_F0001294_185EFEC(O8P0058Owner *owner,
+                                       O8P0058State *state, f32 update) {
     s32 updateCount;
     f32 value;
-    s32 angle;              /* brake result, then the state->unk108 copy */
+    s32 angle;              /* brake result, then the state->field108 copy */
     s32 steeringInput;      /* the drift difference, then the stick at the spin test */
     s32 updatesRemaining;
     s32 steeringTarget;     /* the stick read directly, clamped, then the target angle */
@@ -690,50 +608,50 @@ static void func_overlay_008_F0001294_185EFEC(O8P1294Owner *owner,
 
     tuning = o8P1294IndexedReloc(state);
     impactBoost = 0;
-    index = state->unk192;
+    index = state->field192;
     effectMask = 0;
     if ((s32) index >= 0xB) {
         index = 0xA;
     }
     D_10 = ((f32) index * tuning->levelStep) + tuning->response[O8_RESPONSE_SPEED_BASE];
-    if (state->unkD4 != NULL) {
-        D_10 *= 1.0f + (-0.3f * state->unkD4->state64->blend14);
+    if (state->peerD4 != NULL) {
+        D_10 *= 1.0f + (-0.3f * state->peerD4->state64->blend14);
     }
-    if (state->unk185 == 0) {
-        if (state->unk5C != 0.0f) {
-            factor = 1.0f - state->unk5C * 0.5f * tuning->slopeFactor;
+    if (state->field185 == 0) {
+        if (state->direction5C != 0.0f) {
+            factor = 1.0f - state->direction5C * 0.5f * tuning->slopeFactor;
             /* Two regions: factor then spans six blocks and the unk5C load
              * is coloured first (f0), as shipped. */
             do { if (factor < 0.1f) { factor = 0.1f; } } while (0);
             do { D_10 *= factor; } while (0);
         }
     }
-    if (state->unk102 != 0) {
-        animation = owner->unk3B;
+    if (state->field102 != 0) {
+        animation = owner->mode3B;
         if ((animation == 0x10) || (animation == 0xF)) {
-            scale = owner->unk28 * 1.5f;
+            scale = owner->scale28 * 1.5f;
             if (scale > 1.0f) {
                 scale = 1.0f;
             }
-            if (state->unk102 > 0) {
+            if (state->field102 > 0) {
                 scale = -scale;
             }
-            state->unk104 = (s16) (s32) (65536.0f * scale);
-            if (owner->unk28 == 1.0f) {
-                state->unk102 = 0;
-                state->unk104 = 0;
+            state->field104 = (s16) (s32) (65536.0f * scale);
+            if (owner->scale28 == 1.0f) {
+                state->field102 = 0;
+                state->field104 = 0;
             } else {
-                state->unk185 = 0U;
-                state->unk188 = 0.0f;
+                state->field185 = 0U;
+                state->field188 = 0.0f;
             }
         }
         controlSetRumble(state, 0x32, 0.15f);
     }
-    modeFlags = state->unk184;
+    modeFlags = state->alternate184;
     if ((modeFlags != 0) && (((s32) modeFlags >= 2) ||
-        (inputFlags = state->unk41C, ((inputFlags & 0x4000) != 0)) ||
+        (inputFlags = state->flags41C, ((inputFlags & 0x4000) != 0)) ||
         !(inputFlags & 0x8000))) {
-        state->unk184 = 0U;
+        state->alternate184 = 0U;
     }
     index = (s32) update;
     update = 0.0f; /* kills the conversion's operand: index keeps the count (v1) */
@@ -745,94 +663,94 @@ static void func_overlay_008_F0001294_185EFEC(O8P1294Owner *owner,
             if (31.99f < value) {
                 speedLimit = 31.99f;
             }
-            inputFlags = state->unk41C;
-            if ((!(inputFlags & 0x4000)) && (state->unk5C > 0.0f) && (state->unk4 < -D_10)) {
+            inputFlags = state->flags41C;
+            if ((!(inputFlags & 0x4000)) && (state->direction5C > 0.0f) && (state->lower4 < -D_10)) {
                 angle = 1;
-            } else if ((!(inputFlags & 0x4000)) && (state->unk5C < 0.0f)) {
+            } else if ((!(inputFlags & 0x4000)) && (state->direction5C < 0.0f)) {
                 angle = 1;
-            } else if (!(inputFlags & 0xC000) && (state->unk5C > 0.0f)) {
+            } else if (!(inputFlags & 0xC000) && (state->direction5C > 0.0f)) {
                 angle = 1;
             } else {
                 angle = 0;
             }
-            if ((angle != 0) && (state->unk185 == 0)) {
-                state->unk4 += D_800CB304 * state->unk5C;
-                if (state->unk4 > tuning->reverseCap) {
-                    state->unk4 = tuning->reverseCap;
+            if ((angle != 0) && (state->field185 == 0)) {
+                state->lower4 += D_800CB304 * state->direction5C;
+                if (state->lower4 > tuning->reverseCap) {
+                    state->lower4 = tuning->reverseCap;
                 }
             }
-            if (state->unk102 != 0) {
-                state->unk428 = 0;
-                state->unk42C = 0;
-                state->unk41C = 0;
-                state->unk420 = 0;
-                state->unk4 *= 0.99f;
-                state->unk8 *= 0.99f;
+            if (state->field102 != 0) {
+                state->signed428 = 0;
+                state->value42C = 0;
+                state->flags41C = 0;
+                state->modeFlags420 = 0;
+                state->lower4 *= 0.99f;
+                state->upper8 *= 0.99f;
             }
-            scale = (state->unk148 - state->unk4) * 10920.0f;
+            scale = (state->field148 - state->lower4) * 10920.0f;
             if (scale < -1092.0f) {
                 scale = -1092.0f;
             }
             if (1092.0f < scale) {
                 scale = 1092.0f;
             }
-            state->unk144 += ((s32) scale - state->unk144) >> 3;
-            scale = (state->unk148 - state->unk4) * 16380.0f;
+            state->field144 += ((s32) scale - state->field144) >> 3;
+            scale = (state->field148 - state->lower4) * 16380.0f;
             if (scale < -2184.0f) {
                 scale = -2184.0f;
             }
             if (2184.0f < scale) {
                 scale = 2184.0f;
             }
-            inputFlags = state->unk41C;
-            state->unk148 = state->unk4;
+            inputFlags = state->flags41C;
+            state->field148 = state->lower4;
             braking = inputFlags & 0x4000;
-            state->unk146 += ((s32) scale - state->unk146) >> 3;
-            if ((braking != 0) && (inputFlags & 0x10) && ((state->unk428 < -0x1E) || (state->unk428 >= 0x1F))) {
-                if (state->unk4 < -5.0f) {
-                    state->unk4 += 0.2f;
-                    if (state->unk4 > -5.0f) {
-                        state->unk4 = -5.0f;
+            state->field146 += ((s32) scale - state->field146) >> 3;
+            if ((braking != 0) && (inputFlags & 0x10) && ((state->signed428 < -0x1E) || (state->signed428 >= 0x1F))) {
+                if (state->lower4 < -5.0f) {
+                    state->lower4 += 0.2f;
+                    if (state->lower4 > -5.0f) {
+                        state->lower4 = -5.0f;
                     }
                 } else {
-                    state->unk4 -= 0.1f;
-                    if (state->unk4 < -5.0f) {
-                        state->unk4 = -5.0f;
+                    state->lower4 -= 0.1f;
+                    if (state->lower4 < -5.0f) {
+                        state->lower4 = -5.0f;
                     }
                 }
                 effectMask |= 0x3C;
                 D_4 = 1;
-                if (state->unkE4 < 1.0f) {
-                    state->unkE4 += 0.1f;
+                if (state->fieldE4 < 1.0f) {
+                    state->fieldE4 += 0.1f;
                 }
             } else if (braking != 0) {
-                if (state->unk4 < -5.0f) {
+                if (state->lower4 < -5.0f) {
                     effectMask |= 0x3C;
                     D_4 = 1;
                 }
-                if (state->unk4 < 0.0f) {
-                    state->unk4 += tuning->response[O8_RESPONSE_BRAKING + (s32)-state->unk4];
-                    if ((state->unk4 > 0.0f) && (state->unk42C >= -0x1E)) {
+                if (state->lower4 < 0.0f) {
+                    state->lower4 += tuning->response[O8_RESPONSE_BRAKING + (s32)-state->lower4];
+                    if ((state->lower4 > 0.0f) && (state->value42C >= -0x1E)) {
                         goto block_74;
                     }
-                } else if (state->unk42C < -0x1E) {
-                    state->unk4 += tuning->response[O8_RESPONSE_REVERSE + (s32)state->unk4];
-                    if (state->unk4 > tuning->reverseCap) {
-                        state->unk4 = tuning->reverseCap;
+                } else if (state->value42C < -0x1E) {
+                    state->lower4 += tuning->response[O8_RESPONSE_REVERSE + (s32)state->lower4];
+                    if (state->lower4 > tuning->reverseCap) {
+                        state->lower4 = tuning->reverseCap;
                     }
                 } else {
-                    state->unk4 -= tuning->response[O8_RESPONSE_BRAKING];
-                    if (state->unk4 <= 0.0f) {
+                    state->lower4 -= tuning->response[O8_RESPONSE_BRAKING];
+                    if (state->lower4 <= 0.0f) {
 block_74:
-                        state->unk4 = 0.0f;
+                        state->lower4 = 0.0f;
                     }
                 }
-                if (state->unkE4 < 1.0f) {
-                    state->unkE4 += 0.1f;
+                if (state->fieldE4 < 1.0f) {
+                    state->fieldE4 += 0.1f;
                 }
             } else if (inputFlags & 0x8000) {
-                if ((state->unk184 != 0) ||
-                    (modeFlags = state->unk185, (modeFlags == 1)) ||
+                if ((state->alternate184 != 0) ||
+                    (modeFlags = state->field185, (modeFlags == 1)) ||
                     (modeFlags == 2)) {
                     impactBoost = 1;
                     if (D_8007BF04 == 0) {
@@ -843,84 +761,84 @@ block_74:
                     controlSetRumble(state, 0x32, 0.15f);
 
                 } else {
-                    if (state->unk4 > 0.0f) {
+                    if (state->lower4 > 0.0f) {
                         curve = &tuning->response[O8_RESPONSE_BRAKING];
-                        index = (s32) state->unk4;
-                        scale = state->unk4 - (f32) index;
+                        index = (s32) state->lower4;
+                        scale = state->lower4 - (f32) index;
                     } else {
                         curve = &tuning->response[O8_RESPONSE_FORWARD];
-                        index = (s32) -state->unk4;
-                        scale = -state->unk4 - (f32) index;
+                        index = (s32) -state->lower4;
+                        scale = -state->lower4 - (f32) index;
                     }
                     scale = curve[index] + ((curve[index + 1] - curve[index]) * scale);
                 }
-                if (state->unk4 < -speedLimit) {
-                    state->unk4 *= 0.99f;
-                    if (state->unk4 > -speedLimit) {
-                        state->unk4 = -speedLimit;
+                if (state->lower4 < -speedLimit) {
+                    state->lower4 *= 0.99f;
+                    if (state->lower4 > -speedLimit) {
+                        state->lower4 = -speedLimit;
                     }
-                    if (state->unk184 != 0) {
-                        state->unk184 = 2U;
+                    if (state->alternate184 != 0) {
+                        state->alternate184 = 2U;
                     }
                 } else {
-                    state->unk4 -= scale;
-                    if (state->unk4 < -speedLimit) {
-                        state->unk4 = -speedLimit;
-                        if (state->unk184 != 0) {
-                            state->unk184 = 2U;
+                    state->lower4 -= scale;
+                    if (state->lower4 < -speedLimit) {
+                        state->lower4 = -speedLimit;
+                        if (state->alternate184 != 0) {
+                            state->alternate184 = 2U;
                         }
                     } else if (0.2f <= scale) {
-                        if ((impactBoost == 0) || (state->unk184 != 0)) {
+                        if ((impactBoost == 0) || (state->alternate184 != 0)) {
                             effectMask |= 0xC;
                         }
                         effectMask |= 0x30;
                     }
                 }
-                if (0.05f <= state->unkE4) {
-                    state->unkE4 -= 0.05f;
+                if (0.05f <= state->fieldE4) {
+                    state->fieldE4 -= 0.05f;
                 }
             } else {
-                if ((-tuning->response[O8_RESPONSE_COAST_THRESHOLD] < state->unk4) &&
-                    (state->unk4 < tuning->response[O8_RESPONSE_COAST_THRESHOLD])) {
-                    state->unk4 = 0.0f;
+                if ((-tuning->response[O8_RESPONSE_COAST_THRESHOLD] < state->lower4) &&
+                    (state->lower4 < tuning->response[O8_RESPONSE_COAST_THRESHOLD])) {
+                    state->lower4 = 0.0f;
                 } else {
-                    state->unk4 *= 0.99f;
+                    state->lower4 *= 0.99f;
                 }
             }
-            if ((state->unk18D == 0) && (state->unk158 == 0) && (state->unk349 != 0)) {
-                if ((-0.2f < state->unk4) && (state->unk4 < 0.2f) &&
+            if ((state->disabled18D == 0) && (state->gate158 == 0) && (state->lowering349 != 0)) {
+                if ((-0.2f < state->lower4) && (state->lower4 < 0.2f) &&
                     (func_800299E8(0, 0x7F) >= 0x73)) {
-                    owner->unk80 |= 0xC;
+                    owner->flags80 |= 0xC;
                 }
             }
-            cooldown = state->unkA2;
+            cooldown = state->fieldA2;
             if (cooldown != 0) {
-                state->unkA2 = (s16) (cooldown - 1);
+                state->fieldA2 = (s16) (cooldown - 1);
             }
-            if ((state->unk41C & 0x10) && (state->unk100 == 0) && (state->unk4 < -3.0f)) {
-                if (state->unk428 < -0xF) {
-                    state->unk100 = -1;
+            if ((state->flags41C & 0x10) && (state->field100 == 0) && (state->lower4 < -3.0f)) {
+                if (state->signed428 < -0xF) {
+                    state->field100 = -1;
                 }
-                if (state->unk428 >= 0x10) {
-                    state->unk100 = 1;
+                if (state->signed428 >= 0x10) {
+                    state->field100 = 1;
                 }
-                if (state->unk100 != 0) {
-                    if (state->unkA2 == 0) {
-                        owner->unk20 += 3.0f;
-                        state->unkA2 = 0xF;
+                if (state->field100 != 0) {
+                    if (state->fieldA2 == 0) {
+                        owner->field20 += 3.0f;
+                        state->fieldA2 = 0xF;
                     }
-                    if (state->unkA8 != NULL) {
-                        amSndStopXYZ(state->unkA8);
+                    if (state->fieldA8 != NULL) {
+                        amSndStopXYZ(state->fieldA8);
                     }
-                    amSndPlayXYZ(5, owner->unkC, owner->unk10,
-                                  owner->unk14, 4, &state->unkA8);
+                    amSndPlayXYZ(5, owner->xC, owner->y10,
+                                  owner->z14, 4, &state->fieldA8);
                 }
             }
-            if (state->unk4 > -2.0f) {
-                state->unk100 = 0;
+            if (state->lower4 > -2.0f) {
+                state->field100 = 0;
             }
-            scale = state->unk4;
-            if (state->unk4 < 0.0f) {
+            scale = state->lower4;
+            if (state->lower4 < 0.0f) {
                 scale = -scale;
             }
             if (scale <= 0.2f) {
@@ -928,29 +846,29 @@ block_74:
             } else {
                 scale = scale - 0.2f;
                 if (1.6f < scale) { scale = 1.6f; }
-                if (state->unk100 != 0) {
+                if (state->field100 != 0) {
                     scale = (scale * 68.0f * 60.0f) / tuning->steeringCoefficient;
                 } else {
                     scale = (scale * 58.0f * 60.0f) / tuning->steeringCoefficient;
                 }
-                if (state->unk4 > 0.0f) {
+                if (state->lower4 > 0.0f) {
                     scale = -scale;
                 }
             }
 
-            steeringTarget = state->unk428;
-            if ((state->unk41C & 0x10) && (braking = 0x2710, (state->unk100 != 0))) {
-                if (state->unk428 >= 0x33) {
+            steeringTarget = state->signed428;
+            if ((state->flags41C & 0x10) && (braking = 0x2710, (state->field100 != 0))) {
+                if (state->signed428 >= 0x33) {
                     steeringTarget = 0x32;
                 } else if (steeringTarget < -0x32) {
                     steeringTarget = -0x32;
                 }
-                if (((steeringTarget > 0) && (state->unk100 > 0)) || ((steeringTarget < 0) && (state->unk100 < 0))) {
+                if (((steeringTarget > 0) && (state->field100 > 0)) || ((steeringTarget < 0) && (state->field100 < 0))) {
                     steeringTarget = steeringTarget >> 2;
                 }
-                steeringTarget += state->unk100 * 0x3C;
+                steeringTarget += state->field100 * 0x3C;
             } else {
-                state->unk100 = 0;
+                state->field100 = 0;
                 if (steeringTarget >= 0x3D) {
                     steeringTarget = 0x3C;
                 } else if (steeringTarget < -0x3C) {
@@ -959,46 +877,46 @@ block_74:
                 braking = (s32) tuning->steeringLimit;
             }
             steeringTarget = (s32) (((f32) -steeringTarget * tuning->steeringCoefficient) / 60.0f);
-            angleStep = (s32) ((f32) (steeringTarget - state->unk108) * 0.145f);
+            angleStep = (s32) ((f32) (steeringTarget - state->field108) * 0.145f);
             if (angleStep != 0) {
-                state->unk108 += angleStep;
+                state->field108 += angleStep;
             } else {
-                state->unk108 = (s16) steeringTarget;
+                state->field108 = (s16) steeringTarget;
             }
-            if ((state->unk4 > -10.0f) && (state->unk4 < 10.0f)) {
-                if (state->unk4 < 0.0f) {
-                    value = state->unk4 * -0.1f;
+            if ((state->lower4 > -10.0f) && (state->lower4 < 10.0f)) {
+                if (state->lower4 < 0.0f) {
+                    value = state->lower4 * -0.1f;
                 } else {
-                    value = state->unk4 * 0.1f;
+                    value = state->lower4 * 0.1f;
                 }
                 value = ((D_C - 1.0f) * value) + 1.0f;
             } else {
                 value = D_C;
             }
-            angle = state->unk108;
-            state->unk4 *= value;
+            angle = state->field108;
+            state->lower4 *= value;
             if ((angle < -braking) || (braking < angle)) {
-                state->unk4 *= tuning->turnMultiplier;
+                state->lower4 *= tuning->turnMultiplier;
             }
-            turnAmount = (s32) ((f32) state->unk108 * scale);
-            state->unk182 = (state->unk182 + 1) & 0xF;
+            turnAmount = (s32) ((f32) state->field108 * scale);
+            state->field182 = (state->field182 + 1) & 0xF;
             if (turnAmount != 0) {
                 turnDirection = 0;
-                if ((state->unk100 < 0) || (turnAmount < -0x1400)) {
+                if ((state->field100 < 0) || (turnAmount < -0x1400)) {
                     turnDirection = -1;
-                } else if ((state->unk100 > 0) || (turnAmount >= 0x1401)) {
+                } else if ((state->field100 > 0) || (turnAmount >= 0x1401)) {
                     turnDirection = 1;
                 }
                 if (turnDirection != 0) {
-                    angleStep = (func_8002A204((s16)(state->unk182 << 12)) *
-                               ((state->unk106 * 8) + 0x200)) >> 16;
+                    angleStep = (func_8002A204((s16)(state->field182 << 12)) *
+                               ((state->field106 * 8) + 0x200)) >> 16;
                     if (turnDirection < 0) {
                         angleStep = -angleStep;
                     }
                     turnAmount += angleStep;
                 }
             }
-            index = mathDiffAngle(state->unkFC, turnAmount) >> 2;
+            index = mathDiffAngle(state->fieldFC, turnAmount) >> 2;
 
             turnAmount = index;
             if (index < -0x2EE) {
@@ -1006,118 +924,118 @@ block_74:
             } else if (index >= 0x2EF) {
                 turnAmount = 0x2EE;
             }
-            state->unkFC += turnAmount;
-            cooldown = state->unkFE; /* v0 before the difference is coloured */
-            steeringInput = (state->unk100 << 0xD) - cooldown;
+            state->fieldFC += turnAmount;
+            cooldown = state->fieldFE; /* v0 before the difference is coloured */
+            steeringInput = (state->field100 << 0xD) - cooldown;
             do { index = steeringInput >> 4; } while (0); /* no shift temporary */
             if (index == 0) {
                 index = steeringInput;
             }
-            state->unkFE = cooldown + index;
-            if (state->unk100 != 0) {
-                steeringInput = state->unk428;
-                if (((steeringInput >= 0x1A) && (state->unk100 < 0)) || ((steeringInput < -0x19) && (state->unk100 > 0))) {
-                    state->unk106++;
+            state->fieldFE = cooldown + index;
+            if (state->field100 != 0) {
+                steeringInput = state->signed428;
+                if (((steeringInput >= 0x1A) && (state->field100 < 0)) || ((steeringInput < -0x19) && (state->field100 > 0))) {
+                    state->field106++;
                 } else {
-                    state->unk106 = 0;
+                    state->field106 = 0;
                 }
-                if (state->unk106 >= 0x3D) {
+                if (state->field106 >= 0x3D) {
                     controlSetRumble(state, 0x28, 0.15f);
                 }
-                if (state->unk106 >= 0x5B) {
-                    state->unk102 = -state->unk100;
-                    state->unk100 = 0;
+                if (state->field106 >= 0x5B) {
+                    state->field102 = -state->field100;
+                    state->field100 = 0;
                 }
             } else {
-                state->unk106 = 0;
+                state->field106 = 0;
             }
-            scale = state->unk4;
-            if (state->unk4 < 0.0f) {
+            scale = state->lower4;
+            if (state->lower4 < 0.0f) {
                 scale = -scale;
             }
             if (scale > 1.0f) {
                 scale = 1.0f;
             }
-            if (state->unk4 > 0.0f) {
+            if (state->lower4 > 0.0f) {
                 scale = -scale;
             }
-            if (state->unk41C & 0x4000) {
-                if (state->unk100 != 0) {
+            if (state->flags41C & 0x4000) {
+                if (state->field100 != 0) {
                     scale *= 3.0f;
                 } else {
-                    scale *= 1.0f + state->unkE4;
+                    scale *= 1.0f + state->fieldE4;
                 }
             }
             scale *= D_8;
-            state->unkF0 += (s32) ((f32) state->unk108 * scale);
-            state->unkE0 += ((-0.05f * state->unk4) - state->unkE0) * 0.065f;
-            state->unk8 *= 0.96f;
-            if ((-0.1f < state->unk8) && (state->unk8 < 0.1f)) {
-                state->unk8 = 0.0f;
+            state->angleF0 += (s32) ((f32) state->field108 * scale);
+            state->fieldE0 += ((-0.05f * state->lower4) - state->fieldE0) * 0.065f;
+            state->upper8 *= 0.96f;
+            if ((-0.1f < state->upper8) && (state->upper8 < 0.1f)) {
+                state->upper8 = 0.0f;
             }
             updateCount = updatesRemaining;
             updatesRemaining = updateCount - 1;
         } while (updateCount != 0);
     }
-    if ((state->unk41C & 0x4000) && (state->unk420 & 0x8000) && (state->unk4 == 0.0f)) {
-        if (state->unkB8 != NULL) {
-            amSndStopXYZ(state->unkB8);
+    if ((state->flags41C & 0x4000) && (state->modeFlags420 & 0x8000) && (state->lower4 == 0.0f)) {
+        if (state->resourceB8 != NULL) {
+            amSndStopXYZ(state->resourceB8);
         }
-        amSndPlayXYZ(2, owner->unkC, owner->unk10, owner->unk14, 4,
-                      &state->unkB8);
+        amSndPlayXYZ(2, owner->xC, owner->y10, owner->z14, 4,
+                      &state->resourceB8);
     }
-    if ((state->unk349 != 0) && ((state->unk16E > 0) || (state->unk100 != 0) || (state->unk102 != 0) || (effectMask & 0x30) || (owner->unk3B == 0x18) || ((state->unk41C & 0x4000) && (state->unk4 < 0.0f)))) {
-        if (state->unkAC == NULL) {
-            amSndPlayXYZ(3, owner->unkC, owner->unk10, owner->unk14, 1,
-                          &state->unkAC);
+    if ((state->lowering349 != 0) && ((state->counter16E > 0) || (state->field100 != 0) || (state->field102 != 0) || (effectMask & 0x30) || (owner->mode3B == 0x18) || ((state->flags41C & 0x4000) && (state->lower4 < 0.0f)))) {
+        if (state->fieldAC == NULL) {
+            amSndPlayXYZ(3, owner->xC, owner->y10, owner->z14, 1,
+                          &state->fieldAC);
         } else {
-            amSndSetXYZ(state->unkAC, owner->unkC, owner->unk10,
-                          owner->unk14);
+            amSndSetXYZ(state->fieldAC, owner->xC, owner->y10,
+                          owner->z14);
         }
     } else {
-        if (state->unkAC != NULL) {
-            amSndStopXYZ(state->unkAC);
+        if (state->fieldAC != NULL) {
+            amSndStopXYZ(state->fieldAC);
         }
     }
-    if ((state->unk2 != 0) || (state->unkD4 != NULL)) {
+    if ((state->surfaceActive2 != 0) || (state->peerD4 != NULL)) {
         angleStep = 1;
         inputFlags = 1;
     } else {
-        angleStep = state->unk322 & 0xF;
-        inputFlags = state->unk323 & 0xF;
+        angleStep = state->selectors320[2] & 0xF;
+        inputFlags = state->selectors320[3] & 0xF;
     }
-    if (state->unk102 != 0) {
+    if (state->field102 != 0) {
         effectMask |= 0x30;
-    } else if ((state->unk100 != 0) && (state->unk41C & 0x8000)) {
-        modeFlags = state->unk349;
+    } else if ((state->field100 != 0) && (state->flags41C & 0x8000)) {
+        modeFlags = state->lowering349;
         if (modeFlags & 4) {
             effectMask |= 0x11;
         }
         if (modeFlags & 8) {
             effectMask |= 0x22;
         }
-    } else if (state->unk16E > 0) {
+    } else if (state->counter16E > 0) {
         effectMask |= 0x3C;
-    } else if ((state->unk198 != 0) && (state->unk41C & 0x8000)) {
+    } else if ((state->field198 != 0) && (state->flags41C & 0x8000)) {
         effectMask |= 0x33;
-    } else if (owner->unk3B == 0x18) {
+    } else if (owner->mode3B == 0x18) {
         effectMask |= 3;
     }
     if (effectMask & 1) {
-        owner->unk80 |= D_460[angleStep];
+        owner->flags80 |= D_460[angleStep];
     }
     if (effectMask & 2) {
-        owner->unk80 |= D_4A0[inputFlags];
+        owner->flags80 |= D_4A0[inputFlags];
     }
     if (effectMask & 4) {
-        owner->unk80 |= D_3E0[angleStep];
+        owner->flags80 |= D_3E0[angleStep];
     }
     if (effectMask & 8) {
-        owner->unk80 |= D_420[inputFlags];
+        owner->flags80 |= D_420[inputFlags];
     }
     colorEnabled[0] = 0;
     colorEnabled[1] = 0;
-    if ((state->unk2 == 0) && (D_8007BF0C == 0)) {
+    if ((state->surfaceActive2 == 0) && (D_8007BF0C == 0)) {
         if (effectMask & 0x10) {
             colorEnabled[0] = 1;
         }
@@ -1125,8 +1043,8 @@ block_74:
             colorEnabled[1] = 1;
         }
     }
-    colorTarget = state->unk134;
-    if ((colorTarget != NULL) && (colorEnabled[0] != 0) && (state->unk349 & 4)) {
+    colorTarget = state->field134;
+    if ((colorTarget != NULL) && (colorEnabled[0] != 0) && (state->lowering349 & 4)) {
         color = (angleStep * 4) + D_4E0;
         if (color[3] != 0) {
             colorTarget->color24[0] = (u8) color[0];
@@ -1136,8 +1054,8 @@ block_74:
             D_14 = 1;
         }
     }
-    colorTarget = state->unk138;
-    if ((colorTarget != NULL) && (colorEnabled[1] != 0) && (state->unk349 & 8)) {
+    colorTarget = state->field138;
+    if ((colorTarget != NULL) && (colorEnabled[1] != 0) && (state->lowering349 & 8)) {
         color = (inputFlags * 4) + D_4E0;
         if (color[3] != 0) {
             colorTarget->color24[0] = (u8) color[0];
@@ -1509,7 +1427,7 @@ void overlay8ScaleOutputs(void *unused, Overlay8ScaleState *state,
     f32 lowerThreshold;
 
     pair = output->pairs;
-    cursor = output->outputs[output->outputIndex];
+    cursor = ((s16 **)(output + 1))[output->outputIndex];
     i = 0;
 
     if (context->count > 0) {

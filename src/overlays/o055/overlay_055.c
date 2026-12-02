@@ -1,4 +1,5 @@
 #include "overlays/overlay_055.h"
+#include "overlays/overlay_001.h"
 
 /* Module-private functions: no ORT row, so their callers use JUMP
  * records. */
@@ -250,7 +251,7 @@ void func_overlay_055_F000031C_18A1E34(s32 updateRate) {
         } else {
             gOverlay55Items[player] = -1;
         }
-        if (mainGetMode() == 0 && *func_80028F54() == 5 && ext_o1_83e0 == 0 &&
+        if (mainGetMode() == 0 && *func_80028F54() == 5 && gOverlay1UnfinishedCount == 0 &&
             gOverlay55TransitionDone == 0) {
             mainChangeCameras(1);
             func_800016EC(1);

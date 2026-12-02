@@ -25,6 +25,7 @@ import runlink_pack as rp
 
 SECTIONS = (".text", ".data", ".rodata", ".bss")
 ABI_METADATA = (".reginfo", ".MIPS.abiflags")
+SHT_MIPS_GPTAB = 0x70000003
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.$]*\Z")
 IMPORT_PREFIX = "__runlink_import_"
 _LOADED_MODULE_PATH = Path(__file__).resolve()
@@ -277,8 +278,9 @@ def callback_data_shape(elf, facts):
             or data["size"] % 16 or any(elf.rels(s) for s in (".text", ".rodata"))):
         raise LinkError("callback DATA lacks its unique actual source owner/allocation")
     payload = bytearray(elf.size(".data"))
+    stride = facts["record_stride"]
     for row, mask in enumerate(facts["masks"]):
-        struct.pack_into(">H", payload, row*12+8, mask)
+        struct.pack_into(">H", payload, (row + 1) * stride - 4, mask)
     if bytes(payload) != elf.bytes_of(".data"):
         raise LinkError("callback original scalar/NULL/padding bytes differ from source")
     rels = elf.rels(".data")
@@ -331,12 +333,12 @@ def callback_effective_input(elf, capture, output):
     return view
 
 
-def callback_text_group(providers, directory, ld, commands):
+def callback_text_group(providers, directory, ld, commands, *, root=None):
     """Real FUNCTION-bearing C prefix; no fabricated padding/zero bindings."""
     callback_implementation_current()
     if not providers or len({p.path for p in providers}) != len(providers):
         raise LinkError("callback TEXT prefix needs distinct ordinary source inputs")
-    root = Path.cwd().resolve()
+    root = Path(root or Path.cwd()).resolve()
     names = []
     for obj in providers:
         try:
@@ -348,10 +350,14 @@ def callback_text_group(providers, directory, ld, commands):
         names.append(name)
         section = obj.section(".text")
         debug = obj.section(".mdebug")
+        gp_tables = [s for s in obj.sections if s["name"] in (".gptab.bss", ".gptab.data")]
         if (struct.unpack_from(">HH", obj.data, 16) != (1, 8)
                 or not section or section["type"] != 1 or section["flags"] & 6 != 6
                 or section["addr"] or not section["size"] or section["size"] % 4
                 or (debug and debug["flags"] & 2)
+                or len({s["name"] for s in gp_tables}) != len(gp_tables)
+                or any(s["type"] != SHT_MIPS_GPTAB or s["flags"] or s["addr"]
+                       or obj.rels(s["name"]) for s in gp_tables)
                 or any(s["flags"] & 2 and s["size"] and s["name"] not in SECTIONS+ABI_METADATA for s in obj.sections)):
             raise LinkError("callback provider has unsupported TEXT/allocated sections")
     if len({Path(n).parent for n in names}) != 1:
@@ -360,7 +366,9 @@ def callback_text_group(providers, directory, ld, commands):
     script.write_text("SECTIONS { .text 0 : SUBALIGN(4) { "+" ".join(
         json.dumps(str(p.path.resolve()))+"(.text)" for p in providers)
         +" } .data : { *(.data) } .rodata : { *(.rodata) } .bss : { *(.bss) *(COMMON) }"
-        +" /DISCARD/ : { *(.mdebug) } }\n")
+        # GNU ld cannot carry IDO's nonallocated GP size table through this
+        # relocatable link. The tables describe GP allocation and carry no runtime bytes.
+        +" /DISCARD/ : { *(.mdebug) *(.gptab.bss) *(.gptab.data) } }\n")
     output = directory/"callback-providers.elf"
     run([ld, "-r", "-T", script, "-Map", directory/"callback-providers.map",
          "-o", output, *[p.path.resolve() for p in providers]], commands)

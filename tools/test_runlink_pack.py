@@ -19,6 +19,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -242,12 +243,12 @@ class Tree:
 
     # -- overlay 1's raw objects
 
-    def write_objects(self):
+    def write_objects(self, resident_callee="resFunc"):
         a_text = words(jal(), lui(0), addiu(0x10), jal(), jal(), lui(0), addiu(4), jal())
         a = (ObjBuilder()
              .section(".text", a_text).section(".rodata", words(4, 8)).section(".bss", nobits=BSS)
              .sym("a_func", 0, 0x20, GLOBAL, FUNC, ".text")
-             .rel(".text", 0x00, R26, "resFunc")
+             .rel(".text", 0x00, R26, resident_callee)
              .rel(".text", 0x04, HI16, ("section", ".bss"))
              .rel(".text", 0x08, LO16, ("section", ".bss"))
              .rel(".text", 0x0C, R26, "b_exported")
@@ -257,7 +258,7 @@ class Tree:
              .rel(".text", 0x1C, R26, "D_123")
              .rel(".rodata", 0x0, R32, ("section", ".text"))
              .rel(".rodata", 0x4, R32, ("section", ".text")))
-        for n in ("resFunc", "b_exported", "b_static", "resData", "D_123"):
+        for n in (resident_callee, "b_exported", "b_static", "resData", "D_123"):
             a.sym(n)
         b = (ObjBuilder()
              .section(".text", words(jal(), *([0] * 7)))
@@ -471,6 +472,32 @@ class MetadataEmitterTests(unittest.TestCase):
         self.assertEqual(status, 2, log)
         self.assertIn("borrowing ledger is stale", log)
         self.assertFalse(self.out.exists())
+
+    def test_ledger_payload_is_required_for_check_and_emission(self):
+        path = self.tree.root / "config/runlink-residuals.us.json"
+        canonical = json.loads(path.read_text())
+        path.write_text(json.dumps(canonical, sort_keys=True))
+        self.assertEqual(run(self.tree.args("compare", "--check"))[0], 0)
+
+        for change in ("count", "duplicate", "schema", "duplicate-key"):
+            with self.subTest(change=change):
+                ledger = json.loads(json.dumps(canonical))
+                placeholder = ledger["borrowed"]["placeholder"]
+                if change == "count":
+                    placeholder["count"] += 1
+                elif change == "duplicate":
+                    placeholder["entries"].append(placeholder["entries"][0])
+                elif change == "schema":
+                    ledger["schema"] = True
+                content = json.dumps(ledger)
+                if change == "duplicate-key":
+                    content = '{"schema": 1, ' + content[1:]
+                path.write_text(content)
+                status, log = run(self.tree.args("compare", "--check"))
+                self.assertNotEqual(status, 0, log)
+                status, log = self.emit()
+                self.assertEqual(status, 2, log)
+                self.assertFalse(self.out.exists())
 
     def test_input_change_during_packing_is_refused(self):
         pack = rp.pack_all
@@ -806,7 +833,7 @@ class CompoundFrontendTests(unittest.TestCase):
         # compiling a game or reproducing Make's scheduling in Python.
         fragment = source.split('.PHONY: check-runlink-build\n', 1)[1].split('\nrunlink-residuals:', 1)[0]
         path = self.tree.p('checks.mk')
-        path.write_text('RUNLINK_PACK = echo ORT\nHOST_PYTHON = echo KIT\nTOOLS_DIR = tools\n'
+        path.write_text('RUNLINK_PACK = echo ORT\nPYTHON = echo KIT\nTOOLS_DIR = tools\n'
                         'QUIET_ELF_BUILD = :\n.PHONY: check-runlink-build runlink-raw\n'
                         + fragment + '\nrunlink-raw:\n\t@:\n')
         result = subprocess.run(['gmake', '--no-print-directory', '-s', '-f', str(path),
@@ -886,14 +913,32 @@ class SyntheticTreeTests(unittest.TestCase):
         rel = rp.CReloc(objects[0], ".text", 0, HI16, None, 0, target)
         resolver = SimpleNamespace(target_base=lambda t: ("ov", 1, 0x4C),
             export_row=lambda t, base: None, ort=SimpleNamespace(entries={}))
+        provider.runtime_role = "data"
+        module = rp.pack_module(world, resolver, 1, [rel])
+        self.assertEqual(module.table2[0].symidx, 0x40)
+        self.assertEqual(module.borrowed["rodata-base"], [[1]])
         provider.runtime_origin = 0x44
-        for role, expected in (("ro-origin", 0x48), ("data", 0x40), ("ro-member", 0x44)):
-            provider.runtime_role = role
-            module = rp.pack_module(world, resolver, 1, [rel])
-            self.assertEqual(module.table2[0].symidx, expected)
-            self.assertEqual(module.table2[0].full, ("ov", 1, 0x4C))
-            self.assertEqual(module.borrowed["rodata-base"], [[1]])
-        provider.runtime_role = "ro-origin"
+        with mock.patch.object(world.shipped, "rodata_base", side_effect=AssertionError("shipped RO base read")):
+            for role, expected in (("ro-member", 0x44), ("ro-origin", 0x48)):
+                provider.runtime_role = role
+                module = rp.pack_module(world, resolver, 1, [rel])
+                self.assertEqual(module.rodata_base, expected)
+                self.assertEqual(module.table2[0].symidx, expected)
+                self.assertEqual(module.table2[0].full, ("ov", 1, 0x4C))
+                self.assertNotIn("rodata-base", module.borrowed)
+            member = rp.ObjRef(1, provider.path, "overlays/o001/member", 0, 0, "c", provider.elf,
+                               {".data": (0x50, "link")}, {}, "ro-member", 0x44)
+            objects.append(member)
+            with self.assertRaisesRegex(rp.PackError, "RO origin lacks a unique placement"):
+                rp.pack_module(world, resolver, 1, [rel])
+            provider.runtime_role = "data"
+            provider.placement[".data"] = (0x40, "link")
+            with self.assertRaisesRegex(rp.PackError, "ordinary DATA conflicts"):
+                rp.validate_plain_roles({1: objects})
+            with self.assertRaisesRegex(rp.PackError, "ordinary DATA conflicts"):
+                rp.pack_module(world, resolver, 1, [rel])
+            provider.runtime_role = "ro-origin"
+            provider.placement[".data"] = (0x48, "link")
         with self.assertRaisesRegex(rp.PackError, "duplicate ordinary data RO"):
             rp.validate_plain_roles({1: [provider, provider]})
         other = rp.ObjRef(1, provider.path, "overlays/o001/other", 0, 0, "c", provider.elf,
@@ -1054,6 +1099,15 @@ class SyntheticTreeTests(unittest.TestCase):
         self.assertEqual(status, 1, out)
         self.assertIn("GONE   diff callee 1 0x0", out)
 
+    def test_a_different_callee_at_a_listed_site_fails(self):
+        self.assertEqual(run(self.tree.args("ort", "--write"))[0], 0)
+        self.tree.write_objects("resFunY")
+        self.assertEqual(run(self.tree.args("compare", "--write-residuals"))[0], 0)
+        self.tree.write_objects("resFunc2")
+        status, log = run(self.tree.args("compare", "--check"))
+        self.assertEqual(status, 1, log)
+        self.assertIn("ledger payload differs", log)
+
     def test_order_differences_are_classified(self):
         world, packed = self.pack()
         pm = packed.modules[1]
@@ -1199,6 +1253,35 @@ class LinkedBssTests(unittest.TestCase):
         info["bss_inputs"].append(rp.MapInput(".overlay_001_bss", ".bss",
             rp.OVERLAY_VMA + 0x80, 0x10, "build/src/overlays/o001/b.c.o"))
         self.assertEqual(rp.header_bss(world, 1), (0x40, True))
+
+    def test_header_accepts_contiguous_inputs_under_recorded_subalignment(self):
+        world, obj, _relocs = self.fixture()
+        raw = (ObjBuilder().section(".text", bytes(0x44)).section(".data", bytes(0x10))
+               .section(".bss", nobits=0x20))
+        obj.elf = rp.Elf("raw/a.c.o", raw.build())
+        info = world.module_info[1]
+        info["inputs"][0] = replace(info["inputs"][0], size=0x44)
+        info["inputs"][1] = replace(info["inputs"][1], addr=rp.OVERLAY_VMA + 0x44)
+        info["bss_inputs"][0] = replace(info["bss_inputs"][0], addr=rp.OVERLAY_VMA + 0x54)
+        info["text_size"], info["prefix"], info["atlas_bss"] = 0x44, 0x54, 0x80
+        info["bss_vma"] = world.elf.section(".overlay_001_bss")["addr"] = rp.OVERLAY_VMA + 0x54
+        self.assertEqual(rp.header_bss(world, 1), (0x80, False))
+        world._overlay_subalignments = {".overlay_001": 4}
+        self.assertEqual(rp.header_bss(world, 1), (0x80, False))
+        world._overlay_subalignments[".overlay_001_bss"] = 4
+        self.assertEqual(rp.header_bss(world, 1), (0x20, True))
+
+        world._overlay_subalignments[".overlay_001"] = 8
+        self.assertEqual(rp.header_bss(world, 1), (0x80, False))
+        world._overlay_subalignments[".overlay_001"] = 4
+        info["inputs"][1] = replace(info["inputs"][1], addr=rp.OVERLAY_VMA + 0x48, size=0xC)
+        obj.elf.section(".data")["size"] = 0xC
+        self.assertEqual(rp.header_bss(world, 1), (0x80, False))
+
+        item = replace(info["inputs"][1], addr=rp.OVERLAY_VMA + 0x50)
+        self.assertFalse(rp.header_input_starts(rp.OVERLAY_VMA + 0x44, item, 16, world._overlay_subalignments))
+        item = replace(item, addr=rp.OVERLAY_VMA + 0x48)
+        self.assertTrue(rp.header_input_starts(rp.OVERLAY_VMA + 0x45, item, 16, world._overlay_subalignments))
 
     def test_zero_bss_has_no_reserve_or_unaccounted_producer(self):
         world, obj, _relocs = self.fixture()
@@ -2173,24 +2256,50 @@ class DataOnlyProducerDiscoveryTests(unittest.TestCase):
                 target+": POSTPROCESS = python3 tools/trim_elf_section.py "+target+
                 " .data 8 --literal-array-end src/"+self.source+".c\n")
         changed=marker.replace("PLAIN_DATA_RO_ORIGIN_SECTION = .rodata\n", "PLAIN_DATA_RO_ORIGIN_SECTION = .data\n")
-        readonly=rp.Elf("origin",ObjBuilder().section(".rodata",bytes(8)).build())
+        readonly=rp.Elf("origin",ObjBuilder().section(".rodata",bytes(8))
+                        .sym("label",type=1,section=".rodata").build())
+        member=rp.Elf("member",ObjBuilder().section(".data",bytes(8)).build())
         def validate(world,_ov,_row,source,**keywords):
             directory="build/capture-"+source.rsplit("/",1)[1]
             (self.tree.root/directory).mkdir(parents=True,exist_ok=True)
             world.data_import_provider_receipts[source]={"directory":directory}
             self.assertEqual(keywords,{"storage":".rodata"} if source==origin else {})
-            return (readonly,0x40) if source==origin else (self.obj.elf,0x48)
+            return (readonly,0x40) if source==origin else (member,0x48)
         with mock.patch.object(audit,"run_make_database",side_effect=[marker,marker,changed,marker,marker]),                 mock.patch.object(provenance,"literal_profile_inputs",return_value={}),                 mock.patch.object(rp,"validate_plain_data",side_effect=validate) as fresh:
             rp.guard_data_module_imports(self.world,self.exports)
-            first=self.world._guarded_data_objects[1][0]
+            first, readonly_obj = self.world._guarded_data_objects[1]
             self.assertEqual((first.runtime_role,first.runtime_origin),("ro-member",0x40))
+            resolver = rp.Resolver(self.world, self.exports)
+            label = resolver.resolve_name("label", 1)
+            self.assertIs(label.obj, readonly_obj)
+            self.assertEqual(label.secname, ".rodata")
+            self.assertEqual(resolver.target_base(label), ("ov", 1, 0x40))
             with self.assertRaisesRegex(rp.PackError,"origin section"):
                 rp.guard_data_module_imports(self.world,self.exports)
             self.assertIsNone(self.world._guarded_data_objects);self.assertIsNone(self.world._objects)
             self.assertIsNone(self.world._defs)
             rp.guard_data_module_imports(self.world,self.exports)
             self.assertIsNot(self.world._guarded_data_objects[1][0],first)
+            self.assertIsNot(resolver.resolve_name("label", 1).obj, readonly_obj)
             self.assertEqual(fresh.call_count,4)
+
+    def test_overlay_padding_inventory_excludes_resident_recipes(self):
+        import postprocess_audit as audit
+        from proof_provenance import MetadataProofError
+        for name in ("tools/proof_provenance.py", "tools/source_module_link_proof.py",
+                     "tools/postprocess_audit.py", "tools/static_symbols.py", ".venv/bin/python"):
+            path = self.tree.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture")
+        resident = ("build/src/main/menu.c.o: POSTPROCESS = $(OBJCOPY) --weaken-symbol=state $@ && "
+                    "$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x4 --compiler-end-padding\n")
+        overlay = resident.replace("main/menu.c.o", "overlays/o001/a.c.o")
+        with mock.patch.object(audit, "run_make_database", return_value=resident):
+            rp.guard_data_module_imports(self.world, self.exports)
+            self.assertEqual(self.world._end_padding_plans, {})
+        with mock.patch.object(audit, "run_make_database", return_value=overlay):
+            with self.assertRaisesRegex(MetadataProofError, "unsupported objcopy metadata operation"):
+                rp.guard_data_module_imports(self.world, self.exports)
 
     def test_literal_parser_inputs_are_held_before_initial_metadata_snapshot(self):
         import postprocess_audit as audit
@@ -2724,7 +2833,7 @@ class UnitTests(unittest.TestCase):
             with self.assertRaisesRegex(rp.PackError,"link_overlay_module"):
                 rp.readonly_provider_identity()
 
-    def test_explicit_readonly_origin_requires_literal_member_and_exact_same_module_contiguity(self):
+    def test_explicit_readonly_origin_precedes_member_in_same_module(self):
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/"map"
             origin="build/src/overlays/o001/labels.c.o";target="build/src/overlays/o001/tail.c.o"
@@ -2747,16 +2856,19 @@ class UnitTests(unittest.TestCase):
                             target_section=".data",runtime_local_base=base)]
             replay=rules.build_module(1,refs,codec.Header(0,0,32,108,0,0,0,-1,-1),bytes(140),rodata_base=96)
             self.assertEqual((replay.table2[0].rec.symidx,replay.table2[0].full),(64,("ov",1,0x84)))
-            for case in ("default","not-literal","no-origin","wrong-role","unknown-section","gap","foreign","duplicate"):
+            path.write_text(header + text.replace("0080", "0084"))
+            world._literal_array_plans = {}
+            later_member = rp.plain_data_role_context(world, roles, origins, sections)[target]
+            self.assertEqual((later_member["origin"], later_member["input_start"]), (0x40, 0x84))
+            for case in ("default","no-origin","wrong-role","unknown-section","overlap","foreign","duplicate"):
                 with self.subTest(case=case):
                     path.write_text(header+text);world._literal_array_plans={target:[]}
                     r,o,q=dict(roles),dict(origins),dict(sections)
                     if case=="default":q={}
-                    elif case=="not-literal":world._literal_array_plans={}
                     elif case=="no-origin":o={}
                     elif case=="wrong-role":r[target]="data"
                     elif case=="unknown-section":q[target]=".data"
-                    elif case=="gap":path.write_text(header+text.replace("0080","0084"))
+                    elif case=="overlap":path.write_text(header+text.replace("0080","007c"))
                     elif case=="foreign":path.write_text(header+text.splitlines()[0]+"\n.overlay_002 0xf0000000 0x90\n"+text.splitlines()[1]+"\n")
                     elif case=="duplicate":path.write_text(header+text+text.splitlines()[0]+"\n")
                     with self.assertRaises(rp.PackError):rp.plain_data_role_context(world,r,o,q)
@@ -3178,6 +3290,30 @@ class EditedInputGroupTests(unittest.TestCase):
 
 
 class EditedResidentCellTests(unittest.TestCase):
+    def initialized_fixture(self, *, value=0, padding=0, prefix_value=0, prefix_relocation=None,
+                            relocation_type=R32):
+        def image(label, builder, section, flags):
+            data = bytearray(builder.build())
+            elf = rp.Elf(label, data)
+            row = elf.section(section)
+            struct.pack_into(">I", data, struct.unpack_from(">I", data, 32)[0] + row["index"] * 40 + 8, flags)
+            return rp.Elf(label, bytes(data))
+
+        def source(label, data):
+            return image(label, ObjBuilder().section(".data", data)
+                         .sym("cell", 0, 4, GLOBAL, OBJECT, ".data"), ".data", 3)
+
+        original = source("original", words(value, padding, 0, 0))
+        configured = source("configured", words(value))
+        builder = ObjBuilder().section(".main", words(0, 0, prefix_value, 0x1020), addr=0x80001000)
+        builder.sym("cell", 8, 4, GLOBAL, OBJECT, ".main")
+        if prefix_relocation is not None:
+            builder.rel(".main", prefix_relocation, relocation_type, "cell")
+        prefix = image("prefix", builder, ".main", 7)
+        item = rp.MapInput(".main", ".data", 0x80001008, 4, "build/src/main/provider.c.o")
+        ctx = dict(elf=prefix, map=[item], holds={}, prefix_capture=SimpleNamespace(current=lambda: {}))
+        return ctx, original, configured, item
+
     def fixture(self):
         import dataclasses
         original=rp.Elf('original',ObjBuilder().section('.bss',nobits=16)
@@ -3236,14 +3372,20 @@ class EditedResidentCellTests(unittest.TestCase):
             obj['source_inputs']=tuple(members)
             observations=tuple((e,hashlib.sha256(e.data).hexdigest(),pp._static_parsed_surface(e))
                                for e in (original,configured,context['elf']))
+            cell_type = ('pointer', ('primitive', ('short', 'unsigned')))
             witness=rp.EditedResidentCell('cell',0x80001008,original,configured,context,item,
-                observations,(),lambda:{},{},rp._EDITED_CELL_SEAL)
+                observations, (), lambda: ({}, cell_type), {}, rp._EDITED_CELL_SEAL, cell_type)
             context['cells']={'cell':witness}
             selected={66:dict(exports=['first','second','third'],entries=dict(init=None,resume=None),
                             kinds={name:'function' for name in ('first','second','third')})}
             exports=rp.OrtNames(['first','second','third','cell'],{})
-            with mock.patch.object(pp,'resident_cell_declarations'), mock.patch.object(batch,'source_dependencies',return_value={}):
+            with (
+                mock.patch.object(batch, 'source_dependencies', return_value={}),
+                mock.patch.object(pp, 'resident_cell_declarations',
+                                  wraps=pp.resident_cell_declarations) as declarations,
+            ):
                 result=rp.edited_module_records(66,{66:obj},selected,exports,context)
+                self.assertEqual(declarations.call_count, 2)
                 self.assertEqual([j['offset'] for j in result['joins']],[4,8,12,16])
                 self.assertEqual([j['full'] for j in result['joins']],[('res',0x80001008)]*4)
                 self.assertEqual([j['original_offset'] for j in result['joins']],[0,4,0,4])
@@ -3263,8 +3405,117 @@ class EditedResidentCellTests(unittest.TestCase):
                 correspondence=second['symbol_correspondence'];second['symbol_correspondence']=((),(),())
                 with self.assertRaises(rp.PackError):rp.edited_module_records(66,{66:obj},selected,exports,context)
                 second['symbol_correspondence']=correspondence
+                other_source = path / 'incompatible.c'
+                other_source.write_text('extern void *cell;')
+                other_cpp = other_source.with_suffix('.i')
+                other_cpp.write_bytes(other_source.read_bytes())
+                other = dict(second, source_path=other_source, source_sha256=rp.edited_sha(other_source),
+                             effective_cpp=(other_cpp.read_bytes(), other_cpp))
+                obj['source_inputs'] = (*members[:2], other)
+                with self.assertRaisesRegex(rp.PackError, 'resident cell types differ'):
+                    rp.edited_module_records(66, {66: obj}, selected, exports, context)
+                obj['source_inputs'] = tuple(members)
                 context['cells']['cell']=dataclasses.replace(context['cells']['cell'],address=0x8000100c)
                 with self.assertRaises(rp.PackError):rp.edited_module_records(66,{66:obj},selected,exports,context)
+
+    def test_fresh_pointer_cell_binds_matching_effective_aggregate_type(self):
+        import permute_batch as batch
+        import proof_provenance as pp
+
+        provider_type = b"typedef union { unsigned int words[2]; long long align; } Packet; "
+        code = (
+            ObjBuilder()
+            .section(".text", words(lui(0), addiu(0)))
+            .sym("read_cell", 0, 8, type=FUNC, section=".text")
+            .sym("cell", size=4, type=OBJECT)
+            .rel(".text", 0, HI16, "cell")
+            .rel(".text", 4, LO16, "cell")
+        )
+        consumer = rp.Elf("consumer", code.build())
+        flags = ("-32",)
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "consumer.c"
+            cpp = source.with_suffix(".i")
+            text = provider_type + b"extern Packet *cell;"
+            for file in (source, cpp):
+                file.write_bytes(text)
+            member = dict(raw=consumer, compiler=consumer, linked=consumer, bases={},
+                          source_path=source, source_sha256=rp.edited_sha(source),
+                          source_closure={}, compiler_flags=flags, effective_cpp=(text, cpp),
+                          capture_current=lambda: self.assertEqual(cpp.read_bytes(), text))
+            incompatible = provider_type.replace(b"words[2]", b"words[3]")
+            for owner_type, initialized in ((provider_type, False), (incompatible, False),
+                                            (provider_type, True), (incompatible, True)):
+                with self.subTest(owner=owner_type, initialized=initialized):
+                    fixture = self.initialized_fixture if initialized else self.fixture
+                    context, original, configured, item = fixture()
+                    context.update(root=Path.cwd(), prefix_capture=mock.Mock(spec=pp.EditedPrefixCapture))
+                    declaration = b"Packet *cell = 0;" if initialized else b"Packet *cell;"
+                    capture = (original, configured, owner_type + declaration, flags,
+                               lambda: {}, {"inputs": {}}, {})
+                    with (
+                        mock.patch.object(batch, "source_dependencies", return_value={}),
+                        mock.patch.object(rp, "edited_resident_source_capture", return_value=capture),
+                    ):
+                        rel = consumer.rels(".text")[0]
+                        if provider_type == owner_type:
+                            self.assertEqual(rp.edited_resident_cell(context, "cell", member, ".text", rel, 0),
+                                             (("res", 0x80001008), (item.insec, 0, 4, OBJECT)))
+                            context["cells"]["cell"].current()
+                        else:
+                            with self.assertRaisesRegex(rp.PackError, "resident cell types differ"):
+                                rp.edited_resident_cell(context, "cell", member, ".text", rel, 0)
+                            self.assertFalse(context["cells"])
+
+    def test_initialized_cell_requires_null_bytes_and_untouched_extent(self):
+        for prefix_relocation in (None, 4):
+            context, original, configured, item = self.initialized_fixture(prefix_relocation=prefix_relocation)
+            self.assertEqual(rp.edited_cell_geometry(context, "cell", original, configured, item), 0x80001008)
+        for changes, message in (
+            (dict(value=1), "initialized cell is not null"),
+            (dict(padding=1), "outside zero padding"),
+            (dict(prefix_value=1), "initialized cell is not null"),
+            (dict(prefix_relocation=8), "relocation touches"),
+            (dict(prefix_relocation=4, relocation_type=rp.R_MIPS_64), "relocation touches"),
+            (dict(prefix_relocation=0, relocation_type=0xff), "unknown relocation width"),
+        ):
+            with self.subTest(changes=changes), self.assertRaisesRegex(rp.PackError, message):
+                context, original, configured, item = self.initialized_fixture(**changes)
+                rp.edited_cell_geometry(context, "cell", original, configured, item)
+
+    def test_cached_pointer_cell_requires_the_requested_name_and_provider(self):
+        context, _, _, item = self.fixture()
+        original = rp.Elf('original', ObjBuilder().section('.bss', nobits=16)
+            .sym('first', 8, 4, GLOBAL, OBJECT, '.bss')
+            .sym('second', 12, 4, GLOBAL, OBJECT, '.bss').build())
+        configured = rp.Elf('configured', original.data)
+        context['elf'] = rp.Elf('prefix', ObjBuilder().section('.main_bss', nobits=64, addr=0x80001000)
+            .sym('first', 8, 4, GLOBAL, OBJECT, '.main_bss')
+            .sym('second', 12, 4, GLOBAL, OBJECT, '.main_bss').build())
+        compiler = rp.Elf('consumer', ObjBuilder().section('.text', words(lui(0), lui(0)))
+            .sym('first', size=4, type=OBJECT).sym('second', size=4, type=OBJECT)
+            .rel('.text', 0, HI16, 'first').rel('.text', 4, HI16, 'second').build())
+        consumer = {'compiler': compiler}
+        pointee = ('pointer', ('primitive', ('short', 'unsigned')))
+        first, second = (
+            rp.EditedResidentCell(name, address, original, configured, context, item, (), (),
+                                  lambda: ({}, pointee), {}, rp._EDITED_CELL_SEAL, pointee,
+                                  ((consumer, lambda: None),))
+            for name, address in (('first', 0x80001008), ('second', 0x8000100c))
+        )
+        rel_first, rel_second = compiler.rels('.text')
+        context['cells'] = {'first': first, 'second': second}
+        for rel, witness in ((rel_first, first), (rel_second, second)):
+            self.assertEqual(rp.edited_resident_cell(context, witness.name, consumer, '.text', rel, 0),
+                             witness.current())
+        with self.assertRaisesRegex(rp.PackError, 'witness identity differs: first'):
+            rp.edited_resident_cell(dict(context), 'first', consumer, '.text', rel_first, 0)
+        context['cells'] = {'first': second, 'second': first}
+        with self.assertRaisesRegex(rp.PackError, 'witness identity differs: first'):
+            rp.edited_resident_cell(context, 'first', consumer, '.text', rel_first, 0)
+        with self.assertRaisesRegex(rp.PackError, 'witness identity differs: first'):
+            rp.edited_check_provider_holds(context)
 
     def test_actual_sized_cell_and_unrelated_local_name(self):
         import dataclasses
@@ -3314,13 +3565,16 @@ class EditedResidentCellTests(unittest.TestCase):
         observations=tuple((e,hashlib.sha256(e.data).hexdigest(),pp._static_parsed_surface(e))
                            for e in (original,configured,context['elf']))
         state={'epoch':1}
+        pointee = ('pointer', ('primitive', ('short', 'unsigned')))
         witness=rp.EditedResidentCell('cell',0x80001008,original,configured,context,item,
-            observations,(),lambda:dict(state),dict(state),rp._EDITED_CELL_SEAL)
+            observations, (), lambda: (dict(state), pointee), dict(state), rp._EDITED_CELL_SEAL, pointee)
         self.assertEqual(witness.current()[0],('res',0x80001008))
         with self.assertRaisesRegex(rp.PackError,'untrusted'):
             dataclasses.replace(witness,seal=object()).current()
         with self.assertRaisesRegex(rp.PackError,'address changed'):
             dataclasses.replace(witness,address=0x8000100C).current()
+        with self.assertRaisesRegex(rp.PackError, 'capture context changed'):
+            dataclasses.replace(witness, cell_type=('pointer', ('primitive', ('void',)))).current()
         row=next(s for s in original.symbols if s.name=='cell');at=original.symbols.index(row)
         original.symbols[at]=dataclasses.replace(row,index=row.index+1)
         with self.assertRaisesRegex(rp.PackError,'parsed observation'):

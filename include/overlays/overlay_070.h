@@ -123,7 +123,6 @@ extern O70VerticalStepTable gOverlay70VerticalStepReloc;
 extern O70AngleTable gOverlay70AngleReloc;
 extern s16 gOverlay70PairTableReloc[];
 extern s16 gOverlay70HeightTableReloc[];
-extern s32 gOverlay70SharedCounterReloc;
 
 /* Resident functions. */
 extern s32 mathRnd(s32 lower, s32 upper);

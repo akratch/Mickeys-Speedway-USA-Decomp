@@ -1483,8 +1483,8 @@
 1472 overlay23SpawnAttachments
 1473 func_overlay_064_F0000000_18C3B28
 1474 D_overlay_001_F0008120_1854500
-1475 B_overlay_001_F00083E0
-1476 B_overlay_001_F00083E4
+1475 gOverlay1UnfinishedCount
+1476 gOverlay1Mode
 1477 overlay1PreviousPointer
 1478 overlay1NextPointer
 1479 overlay1GetEntry

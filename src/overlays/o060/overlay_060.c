@@ -1,4 +1,5 @@
 #include "overlays/overlay_060.h"
+#include "game/menu_text.h"
 
 /* Tier B: the four rank labels reach fontPrintXY, whose converter reads
  * them into separate scratch; all six formats are read-only sprintf inputs.
@@ -93,23 +94,23 @@ void func_overlay_060_F0000000_18B9DD8(void) {
     Overlay60Inner *inner;
     s32 i;
 
-    o60MenuText_o060Reloc[0] = D_8007C0B8_o060Reloc[0x44 / 4];
-    o60MenuText_o060Reloc[1] = D_8007C0B8_o060Reloc[0x1C8 / 4];
-    o60MenuText_o060Reloc[2] = D_8007C0B8_o060Reloc[0x1E4 / 4];
-    o60MenuText_o060Reloc[3] = D_8007C0B8_o060Reloc[0x48 / 4];
-    o60MenuText_o060Reloc[4] = D_8007C0B8_o060Reloc[0x40 / 4];
-    o60MenuText_o060Reloc[5] = D_8007C0B8_o060Reloc[0x3C / 4];
-    o60MenuText_o060Reloc[6] = D_8007C0B8_o060Reloc[0x4C / 4];
-    o60MenuText_o060Reloc[7] = D_8007C0B8_o060Reloc[0x278 / 4];
-    o60MenuText_o060Reloc[8] = D_8007C0B8_o060Reloc[0x1CC / 4];
-    o60MenuText_o060Reloc[9] = D_8007C0B8_o060Reloc[0x1D0 / 4];
+    o60MenuText_o060Reloc[0] = D_8007C0B8[0x44 / 4];
+    o60MenuText_o060Reloc[1] = D_8007C0B8[0x1C8 / 4];
+    o60MenuText_o060Reloc[2] = D_8007C0B8[0x1E4 / 4];
+    o60MenuText_o060Reloc[3] = D_8007C0B8[0x48 / 4];
+    o60MenuText_o060Reloc[4] = D_8007C0B8[0x40 / 4];
+    o60MenuText_o060Reloc[5] = D_8007C0B8[0x3C / 4];
+    o60MenuText_o060Reloc[6] = D_8007C0B8[0x4C / 4];
+    o60MenuText_o060Reloc[7] = D_8007C0B8[0x278 / 4];
+    o60MenuText_o060Reloc[8] = D_8007C0B8[0x1CC / 4];
+    o60MenuText_o060Reloc[9] = D_8007C0B8[0x1D0 / 4];
 
-    o60StereoText_o060Reloc[0] = D_8007C0B8_o060Reloc[0x00 / 4];
-    o60StereoText_o060Reloc[1] = D_8007C0B8_o060Reloc[0x04 / 4];
-    o60StereoText_o060Reloc[2] = D_8007C0B8_o060Reloc[0x08 / 4];
-    o60StereoText_o060Reloc[3] = D_8007C0B8_o060Reloc[0x0C / 4];
-    o60ToggleText_o060Reloc[0] = D_8007C0B8_o060Reloc[0x1C / 4];
-    o60ToggleText_o060Reloc[1] = D_8007C0B8_o060Reloc[0x18 / 4];
+    o60StereoText_o060Reloc[0] = D_8007C0B8[0x00 / 4];
+    o60StereoText_o060Reloc[1] = D_8007C0B8[0x04 / 4];
+    o60StereoText_o060Reloc[2] = D_8007C0B8[0x08 / 4];
+    o60StereoText_o060Reloc[3] = D_8007C0B8[0x0C / 4];
+    o60ToggleText_o060Reloc[0] = D_8007C0B8[0x1C / 4];
+    o60ToggleText_o060Reloc[1] = D_8007C0B8[0x18 / 4];
 
     o60MenuOpacity_o060Reloc = 0;
     o60PanelOpacity_o060Reloc = 0;
@@ -181,7 +182,7 @@ void func_overlay_060_F0000000_18B9DD8(void) {
  * words carry the physical-address bias (the module's KSEG0 base plus
  * 0x80000000 wraps to its physical address), so the DMA command takes the
  * list's address plus that bias, folded into the relocation addend. */  /* (was on extern gOverlay60Data0B0) */
-#define O60_TEXT(offset) D_8007C0B8_o060Reloc[(offset) / 4]
+#define O60_TEXT(offset) D_8007C0B8[(offset) / 4]
 
 /* Tier B/D: menu update and drawing reconstructed from Mickey's call graph,
  * field accesses, and ten-case dispatch. Matched: linked byte-identical. */
@@ -388,7 +389,7 @@ void func_overlay_060_F0000334_18BA10C(s32 ticks) {
                 }
                 fontColour(0x64, 0xFF, 0x64, 0xFF, o60PanelOpacity_o060Reloc);
                 fontPrintXY(&D_800D3140_o060Reloc, 0x91, 0x9B,
-                              D_8007C0B8_o060Reloc[0x1E8 / 4 + i], 0xC);
+                              D_8007C0B8[0x1E8 / 4 + i], 0xC);
                 break;
             case 3:
                 for (i = 0, count = 0; i < 16; i++) {
@@ -424,7 +425,7 @@ void func_overlay_060_F0000334_18BA10C(s32 ticks) {
                         fontColour(0, 0xBE, 0, 0xFF, o60PanelOpacity_o060Reloc);
                     }
                     fontPrintXY(&D_800D3140_o060Reloc, 0x4D, y,
-                                  D_8007C0B8_o060Reloc[0x2A4 / 4 + enabled[i]], 8);
+                                  D_8007C0B8[0x2A4 / 4 + enabled[i]], 8);
                     fontPrintXY(&D_800D3140_o060Reloc, 0xC1, y,
                         o60ToggleText_o060Reloc[(D_8007BF1C_o060Reloc >> enabled[i]) & 1], 8);
                     y += 0xC;
@@ -636,7 +637,7 @@ void func_overlay_060_F0000334_18BA10C(s32 ticks) {
                     switch (o60PanelSelection_o060Reloc) {
                     case 0:
                         previewMode = o60PanelValue_o060Reloc;
-                        o60MenuText_o060Reloc[7] = D_8007C0B8_o060Reloc[D_8007C11C_o060Reloc[previewMode]];
+                        o60MenuText_o060Reloc[7] = D_8007C0B8[D_8007C11C_o060Reloc[previewMode]];
                         if (((D_800D3128_o060Reloc.progress[0] & 0x1C0) >> 6) >= 3 &&
                             ((D_800D3128_o060Reloc.progress[1] & 0x1C0) >> 6) >= 3 &&
                             ((D_800D3128_o060Reloc.progress[2] & 0x1C0) >> 6) >= 3) {
@@ -717,7 +718,7 @@ void func_overlay_060_F0000334_18BA10C(s32 ticks) {
                         texDPInit(&D_800D3140_o060Reloc);
                         camStandardPersp(&D_800D3140_o060Reloc, &D_800D3144_o060Reloc);
                         previewMode = o60PanelValue_o060Reloc;
-                        o60MenuText_o060Reloc[7] = D_8007C0B8_o060Reloc[0x220 / 4 + previewMode];
+                        o60MenuText_o060Reloc[7] = D_8007C0B8[0x220 / 4 + previewMode];
                         if (((D_800D3128_o060Reloc.progress[0] & 0x1C0) >> 6) >= 3 &&
                             ((D_800D3128_o060Reloc.progress[1] & 0x1C0) >> 6) >= 3 &&
                             ((D_800D3128_o060Reloc.progress[2] & 0x1C0) >> 6) >= 3) {
@@ -1008,7 +1009,7 @@ void func_overlay_060_F0000334_18BA10C(s32 ticks) {
                         fontColour(0, 0xBE, 0, 0xFF, o60PanelOpacity_o060Reloc);
                     }
                     fontPrintXY(&D_800D3140_o060Reloc, 0x4D, y,
-                        D_8007C0B8_o060Reloc[0x1F0 / 4 + i], 8);
+                        D_8007C0B8[0x1F0 / 4 + i], 8);
                     fontPrintXY(&D_800D3140_o060Reloc, 0xC1, y,
                         o60ToggleText_o060Reloc[(D_8007BF14_o060Reloc >> (i + 2)) & 1], 8);
                     y += 0xC;

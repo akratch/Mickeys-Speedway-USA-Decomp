@@ -12,8 +12,6 @@ import hashlib
 import struct
 import dataclasses
 import copy
-import ast
-import inspect
 from unittest import mock
 from types import SimpleNamespace
 
@@ -128,37 +126,32 @@ class AsciiLiteralTests(unittest.TestCase):
     def test_scalar_publication_guard_pins_outer_recipe_collections(self):
         import runlink_pack as rp
         import runlink_metadata_link as ml
-        # Execute the production capture and guard with scalar-only state.
-        # This isolates receipt-input replacement without inventing a full game build.
-        tree=ast.parse(inspect.getsource(ml.edited_build))
-        function=tree.body[0]
-        guards=[n for n in function.body if isinstance(n,ast.FunctionDef) and n.name=='graphs_current']
-        captures=[n for n in ast.walk(function) if isinstance(n,ast.Expr)
-            and isinstance(n.value,ast.Call) and isinstance(n.value.func,ast.Attribute)
-            and isinstance(n.value.func.value,ast.Name)
-            and n.value.func.value.id=='literal_holds' and n.value.func.attr=='append']
-        self.assertEqual((len(guards),len(captures)),(1,1))
-        observed=[]
-        held=lambda:observed.append('held')
-        obj={'ascii_literal_current':held}
-        products={62:(pathlib.Path('source.o'),pathlib.Path('linked.o'),{}, {})}
-        arguments={62:['-32','-O2']};closures={62:{'header.h':'held'}};objects={62:obj}
-        scope={'number':62,'objects':objects,'products':products,'arguments':arguments,
-            'closures':closures,'literal_holds':[],'graph_holds':[],'require':rp.edited_require}
-        module=ast.fix_missing_locations(ast.Module(body=[copy.deepcopy(captures[0]),copy.deepcopy(guards[0])],type_ignores=[]))
-        exec(compile(module,ml.__file__,'exec'),scope)
-        guard=scope['graphs_current'];guard();self.assertEqual(observed,['held'])
-        for label,collection,replacement in [('arguments',arguments,['-32','-O1']),
-                ('products',products,tuple([*products[62]])),
-                ('closures',closures,{'other.h':'changed'}),
-                ('objects',objects,dict(obj))]:
-            old=collection[62];collection[62]=replacement
+
+        observed = []
+        obj = {'capture_current': lambda: None,
+               'ascii_literal_current': lambda: observed.append('held')}
+        products = {62: (pathlib.Path('source.o'), pathlib.Path('linked.o'), {}, {})}
+        arguments = {62: ['-32', '-O2']}
+        closures = {62: {'header.h': 'held'}}
+        objects = {62: obj}
+        current = ml.edited_compilation_guard(objects, products, arguments, closures, {})
+        self.assertEqual(observed, ['held'])
+        for label, collection, replacement in (
+            ('arguments', arguments, ['-32', '-O1']),
+            ('products', products, tuple(list(products[62]))),
+            ('closures', closures, {'other.h': 'changed'}),
+            ('objects', objects, dict(obj)),
+        ):
+            old = collection[62]
+            collection[62] = replacement
             try:
-                with self.subTest(collection=label),self.assertRaises(rp.PackError):
-                    guard()
+                with self.subTest(collection=label), self.assertRaisesRegex(rp.PackError, 'replaced'):
+                    current()
             finally:
-                collection[62]=old
-            before=len(observed);guard();self.assertEqual(len(observed),before+1)
+                collection[62] = old
+            before = len(observed)
+            current()
+            self.assertEqual(len(observed), before + 1)
 
     def test_loaded_and_consumed_observations_remain_held(self):
         import runlink_pack as rp
@@ -496,6 +489,33 @@ class CaptureDeadlineTests(unittest.TestCase):
         with self.assertRaisesRegex(TimeoutError, "whole-batch deadline"):
             current()
         self.assertEqual(self.operations, [("recipe", 1241.0), ("dependencies", 1241.0)])
+
+    def test_compiler_end_replays_inline_renames_before_surface_rebind(self):
+        target = self.configured.relative_to(self.root).as_posix()
+        metadata = (f"tools/binutils/mips64-elf-objcopy --redefine-sym before=after {target}"
+                    f" && python3 tools/trim_elf_section.py {target} .rodata 0x8 --compiler-end-padding")
+        surface = f"tools/binutils/mips64-elf-objcopy --redefine-sym caller=runtimeCaller {target}"
+        suffix = ""
+
+        def command(arguments, deadline, **keywords):
+            result = self.command(arguments, deadline, **keywords)
+            if arguments[0] == "gmake":
+                compile_line = result.stdout.splitlines()[0]
+                result.stdout = "\n".join((compile_line, metadata, surface, suffix))
+            return result
+
+        with mock.patch.object(self.batch, "bounded_capture", side_effect=command):
+            _raw, plan, receipt, current = provenance.capture_nonexec_producer_raw(
+                self.root, self.source, self.configured, self.linked, self.root / "build/image.map")
+            self.assertEqual(plan, [
+                ("rename", [("before", "after")]),
+                ("nonexec-end", (".rodata", 8)),
+                ("rename", [("caller", "runtimeCaller")]),
+            ])
+            self.assertEqual(receipt["inputs"], current())
+            suffix = f"unknown {target}"
+            with self.assertRaisesRegex(provenance.MetadataProofError, "unknown compiler pool recipe line"):
+                current()
 
     def test_keep_capture_holds_original_replay_and_exact_recipe_through_late_checks(self):
         original, prepared = KeepOnlyRecipeTests.objects()
@@ -994,7 +1014,7 @@ class ProducerCaptureLifecycleTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("synthetic producer input\n")
-            with mock.patch.object(metadata, "provenance_context", side_effect=
+            with mock.patch.object(metadata, "provenance_observation", side_effect=
                     metadata.MetadataLinkError("stale final output")), mock.patch.object(
                     metadata, "link_command", return_value=["ordinary-bootstrap-link"]) as link:
                 producer = provenance.producer_link_context(
@@ -1150,7 +1170,7 @@ class LiteralArrayEndTests(unittest.TestCase):
           for module in ("parser","lexical"):
             with self.subTest(module=module, profile=profile),tempfile.TemporaryDirectory() as directory:
                 root=pathlib.Path(directory);tools=root/"tools";tools.mkdir()
-                for name in ("proof_provenance.py","proof_artifacts.py","trim_elf_section.py","candidate_context.py"):
+                for name in ("proof_provenance.py","proof_artifacts.py","resident_array_proof.py","trim_elf_section.py","candidate_context.py"):
                     shutil.copy2(canonical/"tools"/name,tools/name)
                 shutil.copytree(canonical/"tools/permuter/perm_pycparser",tools/"permuter/perm_pycparser",
                                 ignore=shutil.ignore_patterns("__pycache__","*.pyc"))
@@ -1231,11 +1251,13 @@ class LiteralArrayEndTests(unittest.TestCase):
                 rows=[dict(name="first",const=False,literal="x"),dict(name="second",const=False,literal="yz")]
                 with mock.patch.object(provenance,"literal_profile_inputs",side_effect=tool_inputs), \
                      mock.patch.object(provenance,"literal_array_facts",return_value=rows), \
+                     mock.patch("permute_batch.checked_tool_identity", return_value={"fixture": True}), \
                      mock.patch("permute_batch.source_dependencies",return_value={}), \
-                     mock.patch.object(provenance,"run_owned",side_effect=cpp):
-                    with self.assertRaises(provenance.MetadataProofError):
+                     mock.patch.object(provenance,"run_owned",side_effect=cpp) as ran_cpp:
+                    with self.assertRaisesRegex(provenance.MetadataProofError, "context changed"):
                         provenance.prove_literal_arrays(raw,source,root,
                           compiler_command="tools/ido/cc -c -nostdinc -o raw.o src/strings.c")
+                    ran_cpp.assert_called_once()
 
 
 class StaticSourceExtentTests(unittest.TestCase):
@@ -1248,6 +1270,14 @@ class StaticSourceExtentTests(unittest.TestCase):
         short = provenance.static_source_facts(self.CPP.replace(b'[8]',b'[7]'), ['-32'], self.ROOT, {'states'})
         self.assertEqual(short[0]['size'],28)
         self.assertEqual(short[0]['count'],7)
+
+    def test_only_complete_aggregate_arrays_use_compiler_extents(self):
+        aggregate = b'typedef struct Record { int value; } Record; static Record records[4];'
+        with self.assertRaises(provenance.StaticAggregateExtentRequired):
+            provenance.static_source_facts(aggregate, ['-32'], self.ROOT, {'records'})
+        with self.assertRaisesRegex(provenance.MetadataProofError, 'element type'):
+            provenance.static_source_facts(aggregate + b' static unsigned long wrong = 0;',
+                                           ['-32'], self.ROOT, {'records', 'wrong'})
 
     def test_missing_duplicate_nested_and_unsupported_types_fail_closed(self):
         cases = [b'typedef int Counter; static Counter index=0;',
@@ -1560,31 +1590,86 @@ address.particle=pool; word+=(u32)address.particle->x; return word; }
             with self.subTest(mutation=mutation), self.assertRaises((rp.PackError,provenance.MetadataProofError)):
                 provenance.integer_word_witness(raw,raw,linked,use,exports,'source','cpp',(),self.ROOT,'tools')
 
-class ResidentPointerCellSourceTests(unittest.TestCase):
+class ResidentCellSourceTests(unittest.TestCase):
     ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-    def facts(self, text, definition=True, flags=('-32',)):
-        return provenance.resident_cell_declarations(text.encode(), flags, self.ROOT, {'cell'}, definition=definition)
+    def facts(self, text, definition=True, flags=('-32',), *, initialized=False):
+        return provenance.resident_cell_declarations(
+            text.encode(), flags, self.ROOT, {'cell'}, definition=definition, initialized=initialized)
 
     def test_actual_pointer_type_with_header_extern_and_tentative_definition(self):
-        text='typedef unsigned short u16; extern u16 *cell; u16 *cell;'
-        self.assertEqual(self.facts(text), ('cell',))
-        self.assertEqual(self.facts('typedef unsigned short u16; extern u16 *cell;',False), ('cell',))
+        owner = self.facts('typedef unsigned short u16; extern u16 *cell; u16 *cell;')
+        self.assertEqual(owner, self.facts('extern unsigned short int *cell;', False))
+        self.assertEqual(owner, {'cell': ('pointer', ('primitive', ('short', 'unsigned')))})
+
+    def test_signed_word_definition_preserves_the_full_c_type(self):
+        owner = self.facts('typedef long s32; extern s32 cell; s32 cell;')
+        self.assertEqual(owner, self.facts('extern signed long int cell;', False))
+        self.assertEqual(owner, self.facts('signed long cell = 0;', initialized=True))
+        self.assertNotEqual(owner, self.facts('extern long *cell;', False))
+        self.assertNotEqual(owner, self.facts('extern int cell;', False))
+        for invalid in ('unsigned long cell;', 'signed short cell;', 'volatile long cell;',
+                        'extern long *cell; long cell;'):
+            with self.subTest(invalid=invalid), self.assertRaises(provenance.MetadataProofError):
+                self.facts(invalid)
+        with self.assertRaises(provenance.MetadataProofError):
+            self.facts('long cell = (void *)0;', initialized=True)
+
+    def test_initialized_definition_requires_plain_null_and_unrelated_weak_alias(self):
+        owner = '#pragma weak old = new\nextern char **cell; char **cell = ((void *)0);'
+        expected = self.facts('extern char **cell;', False)
+        self.assertEqual(self.facts(owner, initialized=True), expected)
+        self.assertEqual(self.facts('char **cell = 0;', initialized=True), expected)
+        for invalid in (owner.replace('old = new', 'old = cell'), owner.replace('weak old = new', 'pack(1)'),
+                        owner.replace('((void *)0)', '((void *)1)'), owner.replace('((void *)0)', '(char **)0'),
+                        owner.replace(' = ((void *)0)', ''), 'char **target; char **cell = &target;'):
+            with self.subTest(invalid=invalid), self.assertRaises(provenance.MetadataProofError):
+                self.facts(invalid, initialized=True)
+
+    def test_edited_initialized_recipe_refuses_unknown_transformations(self):
+        target = 'build/src/main/input.c.o'
+        copy = f'tools/binutils/mips64-elf-objcopy --redefine-sym alias=object --weaken-symbol=other {target}'
+        readonly = f'python3 tools/trim_elf_section.py {target} .rodata 0xC'
+        data = f'python3 tools/trim_elf_section.py {target} .data 4 --compiler-end-padding'
+        provenance.edited_data_provider_recipe(' && '.join((copy, readonly, data)), target)
+        for invalid in (copy.replace('--weaken-symbol=other', '--remove-section=.text'),
+                        readonly.replace('.rodata', '.text'), data.removesuffix(' --compiler-end-padding'),
+                        readonly + ' deadbeef', data + ' && ' + data, data.replace(target, target + '.copy')):
+            with self.subTest(invalid=invalid), self.assertRaises(provenance.MetadataProofError):
+                provenance.edited_data_provider_recipe(invalid, target)
+
+    def test_effective_types_include_pointee_arrays_fields_and_bit_widths(self):
+        prefix = 'typedef unsigned int Word; typedef struct { Word op:5; Word arg:27; } Command; '
+        owner = self.facts(prefix + 'typedef union { Command c; long raw[4][4]; } Packet; Packet *cell;')
+        alias = prefix + 'typedef union { Command c; long int raw[4][0x4]; } Other; extern Other *cell;'
+        self.assertEqual(owner, self.facts(alias, False))
+        for changed in (alias.replace('arg:27', 'arg:26'),
+                        alias.replace('raw[4][0x4]', 'raw[4][5]'),
+                        alias.replace('Command c', 'Command alias'),
+                        alias.replace('union', 'struct')):
+            with self.subTest(changed=changed):
+                self.assertNotEqual(owner, self.facts(changed, False))
+        self.assertEqual(self.facts('void *cell;'), self.facts('extern void *cell;', False))
+        self.assertNotEqual(self.facts('typedef struct { int bit:1; } Rec; Rec *cell;'),
+                            self.facts('typedef struct { signed int bit:1; } Rec; extern Rec *cell;', False))
+        self.assertNotEqual(self.facts('typedef struct { void *slot; } Rec; Rec *cell;'),
+                            self.facts('typedef struct { char *slot; } Rec; extern Rec *cell;', False))
 
     def test_source_size_or_a_name_does_not_supply_object_authority(self):
-        for text in ('unsigned short cell[2];','unsigned long cell;','void *cell;',
-                     'unsigned short *cell=0;','static unsigned short *cell;',
+        for text in ('unsigned short cell[2];', 'unsigned long cell;', 'struct Opaque *cell;',
+                     'unsigned short *cell=0;', 'static unsigned short *cell;',
                      'unsigned short *cell; unsigned short *cell;',
                      'extern unsigned short *cell;', 'const unsigned short *cell;',
+                     'extern void *cell; unsigned short *cell;',
                      'unsigned short *cell; void f(void){unsigned short *cell;}',
+                     'typedef struct { int x[2 + 2]; } Rec; Rec *cell;',
                      '#pragma GLOBAL_ASM("proxy.s")\nunsigned short *cell;'):
             with self.subTest(text=text), self.assertRaises(provenance.MetadataProofError):
                 self.facts(text)
         with self.assertRaises(provenance.MetadataProofError):
-            self.facts('unsigned short *cell;',flags=('-n32',))
+            self.facts('unsigned short *cell;', flags=('-n32',))
         with self.assertRaises(provenance.MetadataProofError):
-            self.facts('unsigned short *cell;',False)
-
+            self.facts('unsigned short *cell;', False)
 
 
 class EncodedAddressSourceTests(unittest.TestCase):
@@ -1965,6 +2050,8 @@ class EncodedAddressOrdinaryReplayTests(unittest.TestCase):
 
     def test_current_canonical_scripts_have_a_complete_explicit_grammar(self):
         root=EncodedAddressSourceTests.ROOT
+        if not (root/'mickey.us.ld').exists() and not (root/'baseroms/mickey.us.z64').exists():
+            self.skipTest('canonical script check requires an extracted US ROM')
         scripts={name:(root/name).read_text() for name in self.script_names}
         names=provenance.encoded_word_link_inputs(scripts)
         self.assertIn(provenance.ENCODED_WORD_TARGET,names)
@@ -2067,6 +2154,8 @@ class EncodedAddressCaptureTests(unittest.TestCase):
         return witness
 
     def test_sealed_factory_uses_actual_final_ld_replay_and_holds_its_parse(self):
+        if not (self.root/'tools/binutils/mips64-elf-ld').is_file():
+            self.skipTest('configured GNU ld absent')
         import shlex
         import runlink_metadata_link as link
         import permute_batch as batch
@@ -2288,7 +2377,7 @@ class EncodedAddressCaptureTests(unittest.TestCase):
                 return paths
             marker.write_text('old completion proof')
             with self.subTest(case=case),mock.patch.object(link,'provenance_paths',side_effect=outer_paths), \
-                    mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1})), \
+                    mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1},mock.Mock())), \
                     mock.patch.object(link,'link_command',return_value=['ld']), \
                     mock.patch.object(provenance,'canonical_encoded_word_readback',side_effect=readback):
                 with self.assertRaises(OSError if case=='private-missing' else link.MetadataLinkError):
@@ -2299,7 +2388,7 @@ class EncodedAddressCaptureTests(unittest.TestCase):
             self.world.data_import_contexts=[];self.world.data_import_inputs={}
             witness=self.capture()
             with mock.patch.object(link,'provenance_paths',return_value=paths), \
-                    mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1})), \
+                    mock.patch.object(link,'check_prepared',return_value=(manifest,{'borrowed_records':1},mock.Mock())), \
                     mock.patch.object(link,'link_command',return_value=['ld']), \
                     mock.patch.object(provenance,'canonical_encoded_word_readback',side_effect=readback):
                 proof=link.prove(self.root)
@@ -2380,6 +2469,35 @@ class CallbackSourceTests(unittest.TestCase):
         for source in mutants:
             with self.subTest(source=source), self.assertRaises(provenance.MetadataProofError):
                 provenance.callback_data_facts(source.encode(),['-32'],root)
+
+    def test_three_callback_fields_preserve_float_and_pointer_types(self):
+        root = pathlib.Path(__file__).resolve().parent.parent
+        source = b"""
+            typedef long s32;
+            typedef float f32;
+            typedef unsigned short u16;
+            typedef struct Row {
+                s32 (*test)(void);
+                void (*position)(f32 *, f32 *);
+                s32 (*heading)(f32, f32);
+                u16 mask;
+            } Row;
+            extern s32 gate(void);
+            extern void position(f32 *x, f32 *z);
+            extern s32 heading(f32 x, f32 z);
+            Row rows[2] = {{0, 0, 0, 1}, {gate, position, heading, 1}};
+        """
+        facts = provenance.callback_data_facts(source, ['-32'], root)
+        self.assertEqual((facts['record_stride'], facts['logical_extent']), (16, 32))
+        self.assertEqual([(f['offset'], f['signature']) for f in facts['callbacks']],
+                         [(16, 's32(void)'), (20, 'void(f32*,f32*)'), (24, 's32(f32,f32)')])
+        with self.assertRaisesRegex(provenance.MetadataProofError, 'signature disagrees'):
+            provenance.callback_data_facts(source.replace(b'position(f32 *x, f32 *z)',
+                                                          b'position(f32 x, f32 *z)'), ['-32'], root)
+        definitions = (b'typedef float f32; void position(f32 *x, f32 *z) {} '
+                       b'long heading(f32 x, f32 z) {return 0;}')
+        self.assertEqual(provenance.callback_function_facts(definitions, ['-32'], root, ['position', 'heading']),
+                         {'position': 'void(f32*,f32*)', 'heading': 's32(f32,f32)'})
 
     def test_definition_abi_not_just_the_import_prototype(self):
         root=pathlib.Path(__file__).resolve().parent.parent

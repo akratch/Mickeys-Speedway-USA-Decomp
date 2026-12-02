@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic ELF tests for branch metadata and digest-guarded data removal."""
+"""Synthetic ELF tests for guarded section and relocation metadata."""
 import hashlib
 import os
 from pathlib import Path
@@ -12,7 +12,7 @@ import unittest
 
 import proof_provenance as provenance
 from reloc_surface import Elf
-from runlink.synth import ElfBuilder, words
+from runlink.synth import ElfBuilder, NOTYPE, OBJECT, words
 
 
 TOOLS = Path(__file__).resolve().parent
@@ -107,6 +107,78 @@ class MetadataContracts(unittest.TestCase):
         before = self.path.read_bytes()
         self.assertNotEqual(self.add_branch().returncode, 0)
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_rebind_checks_original_symbol_placement_before_writing(self):
+        original = (ElfBuilder().section(".text", words(0x3C010000, 0x24210000))
+                    .section(".bss", nobits=16)
+                    .sym("head", size=4, type=OBJECT, section=".bss")
+                    .sym("sectionBase", type=NOTYPE, section="ABS")
+                    .rel(".text", 0, 5, "head").rel(".text", 4, 6, "head").build())
+        for bad_placement in (".bss:4", ".data:0", ".bss"):
+            with self.subTest(placement=bad_placement):
+                self.path.write_bytes(original)
+                result = self.run_tool("rebind_elf_relocations.py", ".text",
+                                       "0:head:sectionBase:.bss:0",
+                                       "4:head:sectionBase:" + bad_placement)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.path.read_bytes(), original)
+
+        before = Elf(self.path)
+        result = self.run_tool("rebind_elf_relocations.py", ".text",
+                               "0:head:sectionBase:.bss:0", "4:head:sectionBase:.bss:0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        after = Elf(self.path)
+        self.assertEqual(after.section_bytes(".text"), before.section_bytes(".text"))
+        self.assertEqual(before.symbols(), after.symbols())
+        self.assertEqual([(section, offset, kind, after.symbols()[index][0])
+                          for section, offset, kind, index in after.relocations()],
+                         [(".text", 0, 5, "sectionBase"), (".text", 4, 6, "sectionBase")])
+
+    def test_section_relative_bss_filters_only_the_compiler_section_symbol(self):
+        obj = (ElfBuilder().section(".text", words(0x3C010000, 0x3C020000, 0x24210004, 0x0C000000))
+               .section(".bss", nobits=16).sym("f", size=16, section=".text")
+               .sym("callee").rel(".text", 0, 5, ("section", ".bss"))
+               .rel(".text", 4, 5, ("section", ".bss")).rel(".text", 8, 6, ("section", ".bss"))
+               .rel(".text", 12, 4, "callee"))
+        self.path.write_bytes(obj.build())
+        before = Elf(self.path)
+        command = ("$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py "
+                   "$@ .text --section-relative-bss")
+        plan = provenance.metadata_filter_plan(command, "input.o")
+        result = self.run_tool("filter_elf_relocations.py", ".text", "--section-relative-bss")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        after = Elf(self.path)
+        accounting = provenance.validate_metadata_objects(
+            before, after, provenance.filter_accounting_plan(plan), "f")
+        self.assertEqual([(row["offset"], row["rtype"]) for row in accounting["filtered"]],
+                         [(0, 5), (4, 5), (8, 6)])
+        self.assertEqual(before.section_bytes(".text"), after.section_bytes(".text"))
+        self.assertEqual(after.relocations(), before.relocations()[-1:])
+
+    def test_section_relative_bss_refuses_unsupported_ownership_or_addends(self):
+        anchor = ("section", ".bss")
+        for problem in ("initialized section", "outside allocation", "named target", "data site", "orphan HI16"):
+            with self.subTest(problem=problem):
+                low = 0x24210020 if problem == "outside allocation" else 0x24210000
+                obj = ElfBuilder().section(".text", words(0x3C010000, low))
+                if problem == "initialized section":
+                    obj.section(".bss", bytes(16))
+                else:
+                    obj.section(".bss", nobits=16)
+                target = anchor
+                if problem == "named target":
+                    obj.sym("cell", size=4, type=OBJECT, section=".bss")
+                    target = "cell"
+                obj.rel(".text", 0, 5, target)
+                if problem != "orphan HI16":
+                    obj.rel(".text", 4, 6, target)
+                if problem == "data site":
+                    obj.section(".data", words(0)).rel(".data", 0, 2, anchor)
+                data = obj.build()
+                self.path.write_bytes(data)
+                result = self.run_tool("filter_elf_relocations.py", ".text", "--section-relative-bss")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(self.path.read_bytes(), data)
 
     def test_digest_trim_keeps_prefix_and_instruction_bytes(self):
         before = Elf(self.path)

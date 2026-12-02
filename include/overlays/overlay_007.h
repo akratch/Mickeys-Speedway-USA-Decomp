@@ -143,13 +143,10 @@ extern void amSndPlay(u16 value, void **argument);
 
 extern u16 D_2AA;
 extern Overlay7Pair D_844[];
-extern void *D_800C947C;
+extern s32 D_800C947C;
 extern void *overlay7RuntimeHandleReloc;
 extern s32 overlay7RuntimeTimerReloc;
 extern Overlay7RuntimeObject *overlay7RuntimeLastObjectReloc;
-/* Tier B: ORT 1476 names this word view at overlay 1 BSS plus four.
- * Its backing remains the retained BSS reserve, not a C-owned allocation. */
-extern s32 B_overlay_001_F00083E4;
 extern u8 D_8007BEFC;
 extern u8 D_8007BEF8;
 extern u8 overlay7RuntimeValuesReloc[];

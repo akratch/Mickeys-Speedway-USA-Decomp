@@ -1,15 +1,9 @@
-#include "PR/ultratypes.h"
+#include "overlays/overlay_011.h"
 
 /* Tier B: the background's opcode-5 packet transfers twelve sixteen-byte
  * triangles from either bank. Its seven-vertex column cache uses indices
  * 0..13. The same record fields are used by Mickey's owned overlay45 and
  * overlay38 geometry. Tier D: names/original declarations are inferred. */
-typedef struct Overlay11TriangleUV { s16 u, v; } Overlay11TriangleUV;
-typedef struct Overlay11BackgroundTriangle {
-    u8 flags, firstIndex, secondIndex, thirdIndex;
-    Overlay11TriangleUV coordinates[3];
-} Overlay11BackgroundTriangle;
-
 Overlay11BackgroundTriangle gOverlay11StorageTriangles[2][12] = {
     {
         { 0x40, 0, 7, 1, {{0, 0}, {0, 0}, {0, 0}} },

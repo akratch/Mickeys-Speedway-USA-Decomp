@@ -1,4 +1,6 @@
 #include "overlays/overlay_062.h"
+#include "game/menu_buttons.h"
+#include "game/menu_text.h"
 
 /* Tier B: separate frame/flags, fade state and resource handle cells.
  * Original declarations and names remain Tier D; no native/API closure. */
@@ -25,7 +27,7 @@ void overlay62Initialize(void) {
     fontUseFont(3);
     fontColour(0xFF, 0xFF, 0xFF, 0, 0xFF);
     o62Descriptor = overlay45CreateDescriptor(
-        D_8007C0B8->primary, 0x28, 0x28, 0);
+        D_8007C0B8[151], 0x28, 0x28, 0);
     o62Sprite = texLoadSprite(0x93, 0);
     o62FadeInTicks = 0x20;
     o62FadeOutTicks = 0;
@@ -108,7 +110,7 @@ void overlay62Update(s32 updateRate) {
         green = 0x40;
         blue = 0x80;
 
-        if ((D_800D3180 & 0x9000) != 0) {
+        if ((D_800D3180[0] & 0x9000) != 0) {
             o62FadeOutTicks = 0x20;
         }
     }
@@ -134,7 +136,7 @@ void overlay62Update(s32 updateRate) {
     sprSetTextureFilter(0);
     camDo2DSprite(&D_800D3140,
                              &D_800D3144,
-                             D_800D3148, &transform,
+                             &D_800D3148, &transform,
                              o62Sprite, 0, 0xFF);
     sprSetTextureFilter(1);
     fontUseFont(2);
@@ -144,17 +146,17 @@ void overlay62Update(s32 updateRate) {
     fontPrintXY(&D_800D3140, 0xC4, 0x28,
                            ">", 4);
     fontPrintXY(&D_800D3140, 0x74, 0x50,
-                           D_8007C0B8->items[0], 4);
+                           D_8007C0B8[152], 4);
     fontPrintXY(&D_800D3140, 0x74, 0x5A,
-                           D_8007C0B8->items[1], 4);
+                           D_8007C0B8[153], 4);
     fontPrintXY(&D_800D3140, 0x74, 0x64,
-                           D_8007C0B8->items[2], 4);
+                           D_8007C0B8[154], 4);
     fontPrintXY(&D_800D3140, 0x74, 0x6E,
-                           D_8007C0B8->items[3], 4);
+                           D_8007C0B8[155], 4);
     fontPrintXY(&D_800D3140, 0x74, 0x78,
-                           D_8007C0B8->items[4], 4);
+                           D_8007C0B8[156], 4);
     fontPrintXY(&D_800D3140, 0x74, 0xB4,
-                           D_8007C0B8->items[5], 4);
+                           D_8007C0B8[157], 4);
 
     texAnimateTexSprite((u8 *)o62TextureNodes[0].texture,
                               &o62AnimationFlags, 2,

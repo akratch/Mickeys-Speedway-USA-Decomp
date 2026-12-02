@@ -2,6 +2,7 @@
 #define OVERLAY_086_H
 
 #include "PR/ultratypes.h"
+#include "overlays/overlay_001.h"
 
 typedef struct Overlay86Vec3f {
     f32 x;
@@ -35,15 +36,6 @@ typedef struct Overlay86State {
     s32 effectSound;
 } Overlay86State;
 
-typedef struct Overlay86RingRecord {
-    f32 x;
-    f32 y;
-    f32 z;
-    s16 angle;
-    u16 pad0E;
-    u16 flags;
-} Overlay86RingRecord;
-
 /* The state block of the racer object the module follows. */
 typedef struct Overlay86RacerState {
     s8 ownerIndex;
@@ -51,7 +43,7 @@ typedef struct Overlay86RacerState {
     u8 pad002[0x37A];
     s16 selectedIndex;
     u8 pad37E[0x62];
-    Overlay86RingRecord *record;
+    Overlay1PathRecord *record;
 } Overlay86RacerState;
 
 typedef struct Overlay86Object {
@@ -88,9 +80,6 @@ extern void func_8005AF14(Overlay86Current *current, Overlay86Resource *resource
 extern void lightObject();
 extern void pointListRPY(s32 mode, void *object, void *input, void *output);
 extern s16 func_8000FAE0(f32 x, f32 y, f32 z);
-extern Overlay86RingRecord *overlay1FindPreviousUsable(
-    s32 index, s32 *selectedIndex);
-extern s32 overlay1NextIndex(s32 index);
 extern Overlay86Object **func_8000572C(s32 *start, s32 *end);
 
 /* Exported. */

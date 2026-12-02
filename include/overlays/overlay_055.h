@@ -98,7 +98,6 @@ extern s32 D_800C947C;
 extern Overlay55DisplayCommand *D_800D3140;
 extern Mtx *D_800D3144;
 extern MenuCurrentObject D_800D3550[];
-extern s32 ext_o1_83e0;
 
 /* Resident functions. */
 extern void amTunePlay(s32 mode);

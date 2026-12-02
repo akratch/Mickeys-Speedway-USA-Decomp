@@ -1,4 +1,4 @@
-#include "overlays/overlay_099.h"
+#include "overlays/overlay_099_entries.h"
 
 /* Tier B: actual overlay99InitializeEntries receives each two-record table,
  * copies its fields and advances sizeof(Overlay99Entry). Reuse the provider

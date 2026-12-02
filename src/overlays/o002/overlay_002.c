@@ -1,4 +1,47 @@
+#include "overlays/overlay_001.h"
 #include "overlays/overlay_002.h"
+
+static s32 gOverlay2TemporaryMode = 1;
+
+/* Unreferenced diagnostics retained in the retail collision overlay. */
+static const char o2IgnorePoint[] = "IGNORE POINT\n";
+static const char o2LineLimitExceeded[] = "ERROR:MAX_LINE_SEGMENTS exceeded\n";
+static const char o2LineOnPartition[] = "LINE ON PARTITION\n";
+static const char o2HorizontalPartition[] = "Horizontal\n";
+static const char o2VerticalPartition[] = "Vertical\n";
+static const char o2PartitionSides[] = "Side:%d,%d\n";
+static const char o2NodeLimitExceeded[] = "ERROR:MAX_BSP_NODES exceeded\n";
+
+static Overlay2Line *gOverlay2Lines;
+static Overlay2Region *gOverlay2Regions;
+static Overlay2Region gOverlay2TemporaryRange;
+static Overlay2BoundaryCandidate *gOverlay2BoundaryCandidates;
+static s32 gOverlay2LineCount;
+static s32 gOverlay2RegionCount;
+static s32 gOverlay2BoundaryCandidateCount;
+static s32 gOverlay2SelectedBoundary;
+/* The builder and query walker both use these split parameters. */
+static s32 gOverlay2BoundaryAxis;
+static f32 gOverlay2BoundaryValue;
+static Overlay2Node *gOverlay2QueryNodes;
+static Overlay2Line *gOverlay2QueryLines;
+static f32 gOverlay2QueryX0;
+static f32 gOverlay2QueryY0;
+static f32 gOverlay2QueryX1;
+static f32 gOverlay2QueryY1;
+static s32 gOverlay2QueryStartSide;
+static s32 gOverlay2QueryEndSide;
+/* Recursive queries share the most recently computed split point. */
+static f32 gOverlay2QuerySplitX;
+static f32 gOverlay2QuerySplitY;
+static Overlay2Hit *gOverlay2QueryHit;
+static f32 gOverlay2QueryHitX;
+static f32 gOverlay2QueryHitY;
+static f32 gOverlay2QueryBest;
+static u16 gOverlay2QueryIndex;
+static u16 gOverlay2QueryOwner;
+static s32 gOverlay2BuiltNodeCount;
+static s32 gOverlay2BuiltLineCount;
 
 /*
  * Overlay 2: collision shapes. Builds a binary partition of each shape's
@@ -35,7 +78,7 @@ static s32 overlay2ValidateRegion(Overlay2Region *region) {
         line = &gOverlay2Lines[region->start];
         remaining = region->count;
         while (remaining--) {
-            angle = (s16)func_8002A910(line->y2 - line->y1,
+            angle = (s16)Arctanf(line->y2 - line->y1,
                                        line->x2 - line->x1);
             if (remaining != 0) {
                 next = line + 1;
@@ -43,17 +86,17 @@ static s32 overlay2ValidateRegion(Overlay2Region *region) {
                 next = &gOverlay2Lines[region->start];
             }
 
-            nextAngle = (s16)func_8002A910(next->y2 - next->y1,
+            nextAngle = (s16)Arctanf(next->y2 - next->y1,
                                            next->x2 - next->x1);
             if ((line->x2 != next->x1) || (line->y2 != next->y1)) {
                 connectorAngle =
-                    (s16)func_8002A910(next->y1 - line->y2,
+                    (s16)Arctanf(next->y1 - line->y2,
                                        next->x1 - line->x2);
-                if ((func_8002AA0C(angle, connectorAngle) < 0) ||
-                    (func_8002AA0C(connectorAngle, nextAngle) < 0)) {
+                if ((mathDiffAngle(angle, connectorAngle) < 0) ||
+                    (mathDiffAngle(connectorAngle, nextAngle) < 0)) {
                     return 0;
                 }
-            } else if (func_8002AA0C(angle, nextAngle) < 0) {
+            } else if (mathDiffAngle(angle, nextAngle) < 0) {
                 return 0;
             }
 
@@ -67,13 +110,20 @@ static s32 overlay2ValidateRegion(Overlay2Region *region) {
 /* Pinned DKR v77/v80 and JFG scans found no line-buffer donor. */
 static void overlay2AppendLine(f32 x1, f32 y1, f32 x2, f32 y2, u16 value1,
                         u16 value2) {
-    if ((x1 != x2) || (y1 != y2)) {
-        /* IDO schedules the endpoint load before the cached count address only when this original macro-like group shares a source line. */
-        do { if (gOverlay2LineCount >= 0xC00) { while (1) { } } gOverlay2Lines[gOverlay2LineCount].x1 = x1; gOverlay2Lines[gOverlay2LineCount].y1 = y1; gOverlay2Lines[gOverlay2LineCount].x2 = x2; gOverlay2Lines[gOverlay2LineCount].y2 = y2; } while (0);
-        gOverlay2Lines[gOverlay2LineCount].value1 = value1;
-        gOverlay2Lines[gOverlay2LineCount].value2 = value2;
-        gOverlay2LineCount++;
+    if ((x1 == x2) && (y1 == y2)) {
+        return;
     }
+    if (gOverlay2LineCount >= 0xC00) {
+        while (1) {
+        }
+    }
+    gOverlay2Lines[gOverlay2LineCount].x1 = x1;
+    gOverlay2Lines[gOverlay2LineCount].y1 = y1;
+    gOverlay2Lines[gOverlay2LineCount].x2 = x2;
+    gOverlay2Lines[gOverlay2LineCount].y2 = y2;
+    gOverlay2Lines[gOverlay2LineCount].value1 = value1;
+    gOverlay2Lines[gOverlay2LineCount].value2 = value2;
+    gOverlay2LineCount++;
 }
 
 static s32 overlay2ClassifyBoundary(f32 x1, f32 y1, f32 x2, f32 y2, s32 *side1,
@@ -162,8 +212,6 @@ static void overlay2ClipLines(Overlay2Region *input, Overlay2Region *output,
     output->count = gOverlay2LineCount - output->start;
 }
 
-#define CANDIDATE_COUNT gOverlay2BoundaryCandidateCount[0]
-
 /* Countdown and source-line scheduling reproduce the owned instruction stream. */
 static void overlay2ChooseBoundary(Overlay2Region *region) {
     s32 scanRemaining;
@@ -186,7 +234,7 @@ static void overlay2ChooseBoundary(Overlay2Region *region) {
     scanRemaining = region->count;
     candidateLine = &gOverlay2Lines[region->start];
     bestScore = 0x7FFFFFFF;
-    CANDIDATE_COUNT = 0;
+    gOverlay2BoundaryCandidateCount = 0;
     if (scanRemaining--) {
         do {
             axis = 1;
@@ -260,24 +308,24 @@ static void overlay2ChooseBoundary(Overlay2Region *region) {
                         score -= 5;
                     }
                     if (score < bestScore) {
-                        CANDIDATE_COUNT = 0;
+                        gOverlay2BoundaryCandidateCount = 0;
                         bestScore = score;
                     }
                     if (score <= bestScore) {
-                        gOverlay2BoundaryCandidates[CANDIDATE_COUNT].lineIndex =
+                        gOverlay2BoundaryCandidates[gOverlay2BoundaryCandidateCount].lineIndex =
                             candidateLine - gOverlay2Lines;
-                        gOverlay2BoundaryCandidates[CANDIDATE_COUNT].side0Count =
+                        gOverlay2BoundaryCandidates[gOverlay2BoundaryCandidateCount].side0Count =
                             side0Count;
-                        gOverlay2BoundaryCandidates[CANDIDATE_COUNT].side1Count =
+                        gOverlay2BoundaryCandidates[gOverlay2BoundaryCandidateCount].side1Count =
                             side1Count;
-                        gOverlay2BoundaryCandidates[CANDIDATE_COUNT]
+                        gOverlay2BoundaryCandidates[gOverlay2BoundaryCandidateCount]
                             .crossingCount = crossingCount;
-                        gOverlay2BoundaryCandidates[CANDIDATE_COUNT].axis =
+                        gOverlay2BoundaryCandidates[gOverlay2BoundaryCandidateCount].axis =
                             gOverlay2BoundaryAxis;
-                        gOverlay2BoundaryCandidates[CANDIDATE_COUNT].value =
+                        gOverlay2BoundaryCandidates[gOverlay2BoundaryCandidateCount].value =
                             gOverlay2BoundaryValue;
-                        if (CANDIDATE_COUNT < 0x20) {
-                            CANDIDATE_COUNT++;
+                        if (gOverlay2BoundaryCandidateCount < 0x20) {
+                            gOverlay2BoundaryCandidateCount++;
                         }
                     }
                 } while (endpoint--);
@@ -286,7 +334,7 @@ static void overlay2ChooseBoundary(Overlay2Region *region) {
         } while (scanRemaining--);
     }
 
-    scanRemaining = CANDIDATE_COUNT;
+    scanRemaining = gOverlay2BoundaryCandidateCount;
     /* Keep the cursor definition and loop opener on the same physical line. */
     if (scanRemaining--) {
         candidate = (Overlay2BoundaryCandidate *)((u8 *)gOverlay2BoundaryCandidates + (scanRemaining << 4)); do {
@@ -515,8 +563,8 @@ void func_overlay_002_F0000C90_1857A88(Overlay2Shape *object,
 }
 
 /* DKR v77/v80 and JFG checks found no exact donor for this mode wrapper. */
-void overlay2Enable(void *object) {
-    func_overlay_002_F0000C90_1857A88_o002Reloc(object, 1);
+void overlay2Enable(Overlay2Shape *object) {
+    func_overlay_002_F0000C90_1857A88(object, 1);
 }
 
 /* Pinned DKR v77/v80 and JFG scans found no exact point-containment donor. */
@@ -686,24 +734,24 @@ static int overlay2QueryNode(f32 x0, f32 y0, f32 x1, f32 y1, Overlay2Node *node)
     if (node->type == 1) {
         leafResult = 0;
         remaining = node->data.leaf.count;
-        line = &D_3C[node->index];
+        line = &gOverlay2QueryLines[node->index];
         while (remaining--) {
-            if (func_overlay_002_F0001364_185815C_o002Reloc(D_40, D_44, D_48, D_4C,
+            if (func_overlay_002_F0001364_185815C(gOverlay2QueryX0, gOverlay2QueryY0, gOverlay2QueryX1, gOverlay2QueryY1,
                                                line->x1, line->y1,
                                                line->x2, line->y2,
                                                &hitX, &hitY) != 0) {
-                if (((((D_40 - hitX) * (D_40 - hitX)) +
-                      ((D_44 - hitY) * (D_44 - hitY))) > 1.0f) &&
-                    ((((D_40 - hitX) * (D_40 - hitX)) +
-                      ((D_44 - hitY) * (D_44 - hitY))) < D_6C)) {
-                    D_6C = ((D_40 - hitX) * (D_40 - hitX)) +
-                           ((D_44 - hitY) * (D_44 - hitY));
-                    D_64 = hitX;
-                    D_68 = hitY;
-                    D_70 = line->value1;
-                    D_72 = line->value2;
+                if (((((gOverlay2QueryX0 - hitX) * (gOverlay2QueryX0 - hitX)) +
+                      ((gOverlay2QueryY0 - hitY) * (gOverlay2QueryY0 - hitY))) > 1.0f) &&
+                    ((((gOverlay2QueryX0 - hitX) * (gOverlay2QueryX0 - hitX)) +
+                      ((gOverlay2QueryY0 - hitY) * (gOverlay2QueryY0 - hitY))) < gOverlay2QueryBest)) {
+                    gOverlay2QueryBest = ((gOverlay2QueryX0 - hitX) * (gOverlay2QueryX0 - hitX)) +
+                           ((gOverlay2QueryY0 - hitY) * (gOverlay2QueryY0 - hitY));
+                    gOverlay2QueryHitX = hitX;
+                    gOverlay2QueryHitY = hitY;
+                    gOverlay2QueryIndex = line->value1;
+                    gOverlay2QueryOwner = line->value2;
                 }
-                if (D_60 != 0) {
+                if (gOverlay2QueryHit != NULL) {
                     leafResult = 1;
                 } else {
                     return 1;
@@ -711,36 +759,36 @@ static int overlay2QueryNode(f32 x0, f32 y0, f32 x1, f32 y1, Overlay2Node *node)
             }
             line++;
         }
-        return (D_60 != 0) ? leafResult : 0;
+        return (gOverlay2QueryHit != NULL) ? leafResult : 0;
     }
 
-    D_50 = ((node->index == 0) ? y0 : x0) < node->data.boundary;
-    D_54 = ((node->index == 0) ? y1 : x1) < node->data.boundary;
+    gOverlay2QueryStartSide = ((node->index == 0) ? y0 : x0) < node->data.boundary;
+    gOverlay2QueryEndSide = ((node->index == 0) ? y1 : x1) < node->data.boundary;
 
-    if (D_50 == D_54) {
+    if (gOverlay2QueryStartSide == gOverlay2QueryEndSide) {
         return overlay2QueryNode(x0, y0, x1, y1,
-                                 (D_50 != 0) ? node->side1 : node->side0);
+                                 (gOverlay2QueryStartSide != 0) ? node->side1 : node->side0);
     }
 
-    D_30 = node->index;
-    D_34 = node->data.boundary;
-    overlay2IntersectBoundary(x0, y0, x1, y1, &D_58, &D_5C);
+    gOverlay2BoundaryAxis = node->index;
+    gOverlay2BoundaryValue = node->data.boundary;
+    overlay2IntersectBoundary(x0, y0, x1, y1, &gOverlay2QuerySplitX, &gOverlay2QuerySplitY);
 
-    if (D_50 != 0) {
-        if (D_60 != 0) {
-            return overlay2QueryNode(x0, y0, D_58, D_5C, node->side1) |
-                   overlay2QueryNode(D_58, D_5C, x1, y1, node->side0);
+    if (gOverlay2QueryStartSide != 0) {
+        if (gOverlay2QueryHit != NULL) {
+            return overlay2QueryNode(x0, y0, gOverlay2QuerySplitX, gOverlay2QuerySplitY, node->side1) |
+                   overlay2QueryNode(gOverlay2QuerySplitX, gOverlay2QuerySplitY, x1, y1, node->side0);
         }
-        return overlay2QueryNode(x0, y0, D_58, D_5C, node->side1) ||
-               overlay2QueryNode(D_58, D_5C, x1, y1, node->side0);
+        return overlay2QueryNode(x0, y0, gOverlay2QuerySplitX, gOverlay2QuerySplitY, node->side1) ||
+               overlay2QueryNode(gOverlay2QuerySplitX, gOverlay2QuerySplitY, x1, y1, node->side0);
     }
 
-    if (D_60 != 0) {
-        return overlay2QueryNode(x0, y0, D_58, D_5C, node->side0) |
-               overlay2QueryNode(D_58, D_5C, x1, y1, node->side1);
+    if (gOverlay2QueryHit != NULL) {
+        return overlay2QueryNode(x0, y0, gOverlay2QuerySplitX, gOverlay2QuerySplitY, node->side0) |
+               overlay2QueryNode(gOverlay2QuerySplitX, gOverlay2QuerySplitY, x1, y1, node->side1);
     }
-    return overlay2QueryNode(x0, y0, D_58, D_5C, node->side0) ||
-           overlay2QueryNode(D_58, D_5C, x1, y1, node->side1);
+    return overlay2QueryNode(x0, y0, gOverlay2QuerySplitX, gOverlay2QuerySplitY, node->side0) ||
+           overlay2QueryNode(gOverlay2QuerySplitX, gOverlay2QuerySplitY, x1, y1, node->side1);
 }
 
 /* Matched.  Two independent edits closed it, each a regression on its own.
@@ -762,43 +810,43 @@ s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
     Overlay2Point *point;
 
     baseEntry = overlay1GetEntry(shapeIndex);
-    D_38 = shape->nodes;
-    gOverlay2QueryLinesReloc = shape->lines;
-    gOverlay2QueryX0Reloc = x0;
-    gOverlay2QueryY0Reloc = y0;
-    gOverlay2QueryX1Reloc = x1;
-    gOverlay2QueryY1Reloc = y1;
-    gOverlay2QueryBestReloc = gOverlay2QueryLimitReloc;
-    gOverlay2QueryHitReloc = hit;
+    gOverlay2QueryNodes = shape->nodes;
+    gOverlay2QueryLines = shape->lines;
+    gOverlay2QueryX0 = x0;
+    gOverlay2QueryY0 = y0;
+    gOverlay2QueryX1 = x1;
+    gOverlay2QueryY1 = y1;
+    gOverlay2QueryBest = 3.402823466e38f;
+    gOverlay2QueryHit = hit;
 
-    overlay2QueryNode(x0, y0, x1, y1, D_38);
-    if (gOverlay2QueryBestReloc == gOverlay2QueryResultReloc) {
+    overlay2QueryNode(x0, y0, x1, y1, gOverlay2QueryNodes);
+    if (gOverlay2QueryBest == 3.402823466e38f) {
         return 0;
     }
 
     if (hit != 0) {
-        hit->x = (s16)gOverlay2QueryHitXReloc;
-        hit->y = (s16)gOverlay2QueryHitYReloc;
-        hit->index = gOverlay2QueryIndexReloc;
-        hit->owner = D_72;
+        hit->x = (s16)gOverlay2QueryHitX;
+        hit->y = (s16)gOverlay2QueryHitY;
+        hit->index = gOverlay2QueryIndex;
+        hit->owner = gOverlay2QueryOwner;
 
-        hitEntry = overlay1GetEntry(D_72);
+        hitEntry = overlay1GetEntry(gOverlay2QueryOwner);
         overlay2AdjacentIndices(hitEntry, hit->index,
                                 &hit->previous, &hit->next);
 
         if (previousIndex != -1) {
             point = &baseEntry->points[previousIndex];
-            if (point->x == (s16)gOverlay2QueryX0Reloc) {
-                if (point->y == (s16)gOverlay2QueryY0Reloc) {
-                    if (overlay2ContainsPoint_o002Reloc(
-                            ((gOverlay2QueryHitXReloc -
-                              gOverlay2QueryX0Reloc) *
+            if (point->x == (s16)gOverlay2QueryX0) {
+                if (point->y == (s16)gOverlay2QueryY0) {
+                    if (overlay2ContainsPoint(
+                            ((gOverlay2QueryHitX -
+                              gOverlay2QueryX0) *
                              0.5f) +
-                                gOverlay2QueryX0Reloc,
-                            ((gOverlay2QueryHitYReloc -
-                              gOverlay2QueryY0Reloc) *
+                                gOverlay2QueryX0,
+                            ((gOverlay2QueryHitY -
+                              gOverlay2QueryY0) *
                              0.5f) +
-                                gOverlay2QueryY0Reloc,
+                                gOverlay2QueryY0,
                             shape) == 0) {
                         hit->x = point->x;
                         hit->y = point->y;
@@ -814,20 +862,20 @@ s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
         }
 
         point = &hitEntry->points[hit->index];
-        if ((point->x == (s16)gOverlay2QueryHitXReloc) &&
-            (point->y == (s16)gOverlay2QueryHitYReloc)) {
+        if ((point->x == (s16)gOverlay2QueryHitX) &&
+            (point->y == (s16)gOverlay2QueryHitY)) {
             hit->flags = 1;
         } else {
-            if (overlay2ContainsPoint_o002Reloc(
-                    ((gOverlay2QueryHitXReloc - gOverlay2QueryX0Reloc) *
+            if (overlay2ContainsPoint(
+                    ((gOverlay2QueryHitX - gOverlay2QueryX0) *
                      0.5f) +
-                        gOverlay2QueryX0Reloc,
-                    ((gOverlay2QueryHitYReloc - gOverlay2QueryY0Reloc) *
+                        gOverlay2QueryX0,
+                    ((gOverlay2QueryHitY - gOverlay2QueryY0) *
                      0.5f) +
-                        gOverlay2QueryY0Reloc,
+                        gOverlay2QueryY0,
                     shape) == 0) {
-                hit->x = (s16)gOverlay2QueryX0Reloc;
-                hit->y = (s16)gOverlay2QueryY0Reloc;
+                hit->x = (s16)gOverlay2QueryX0;
+                hit->y = (s16)gOverlay2QueryY0;
                 hit->previous = hit->index;
                 hit->index = 0xFF;
                 hit->flags = 0;

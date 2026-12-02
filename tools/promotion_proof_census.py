@@ -88,7 +88,8 @@ SYNTHETIC_VMA = 0xF0000000
 TOOL_SOURCES = (
     "tools/promotion_proof.py", "tools/function_preflight.py",
     "tools/reloc_surface.py", "tools/reloc_identity.py", "tools/overlay_call_context.py",
-    "tools/proof_provenance.py", "tools/proof_artifacts.py", "tools/overlay_tables.py",
+    "tools/proof_provenance.py", "tools/proof_artifacts.py",
+    "tools/resident_array_proof.py", "tools/overlay_tables.py",
     "tools/postprocess_audit.py", "tools/function_history.py",
     "tools/wb_compare.sh", "tools/promotion_proof_census.py",
     "tools/filter_elf_relocations.py", "tools/trim_elf_section.py",

@@ -54,7 +54,8 @@ class AnimDriverTests(unittest.TestCase):
     def test_interpreter_rejects_the_s8_carrier(self):
         # 0x60's byte as s8 passes a negative frame for 0x80..0xFF, which
         # func_8005AD64 clamps to 0: a different frame.
-        cand = self.mutant("s8.c", "    s16 signedValue;\n", "    s8 signedValue;\n")
+        cand = self.mutant("s8.c", "func_8005AD64(object, word5, -1, unit);",
+                           "func_8005AD64(object, (s8) word5, -1, unit);")
         self.assertEqual(self.verdict(cand, INTERPRETER), 1)
 
     def test_interpreter_rejects_a_dropped_mask(self):

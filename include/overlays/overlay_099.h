@@ -6,6 +6,7 @@
 #include "game/math.h"
 #include "ultra64.h"
 #include "n_audio/gbi.h"
+#include "overlays/overlay_099_entries.h"
 typedef struct Overlay99Vec3 {
     f32 x;
     f32 y;
@@ -61,25 +62,6 @@ typedef struct Overlay99CameraSprite {
     s32 frameCount;
     u8 *spriteData;
 } Overlay99CameraSprite;
-
-typedef struct Overlay99Object Overlay99Object;
-
-typedef struct Overlay99Entry {
-    f32 value00;
-    f32 value04;
-    f32 value08;
-    f32 value0C;
-    f32 value10;
-    f32 value14;
-    f32 value18;
-    f32 value1C;
-    f32 value20;
-    f32 value24;
-    s16 kind28;
-    s8 mode2A;
-    s8 spawnMode2B;
-    Overlay99Object *object2C;
-} Overlay99Entry;
 
 typedef struct Overlay99Storage {
     Overlay99Entry entries[3];

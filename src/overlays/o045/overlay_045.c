@@ -1,8 +1,15 @@
 #include "overlays/overlay_045.h"
 
 #include "game/font.h"
-#include "n_audio/mbi.h"
 #include "game/math.h"
+#include "game/memory.h"
+#include "n_audio/mbi.h"
+
+void *mmAlloc(s32 size, u32 colourTag);
+s32 mathRnd(s32 minimum, s32 maximum);
+s32 sprintf(char *dest, const char *format, ...);
+
+Overlay45ResourceDescriptor *gOverlay45ResourceHead;
 
 /* The overlay's initialized owner is a display-list setup followed by the
  * allocator diagnostic and the three motion constants used by this range. */
@@ -74,21 +81,6 @@ typedef struct Overlay45FontData {
     Gfx *displayList;
 } Overlay45FontData;
 
-typedef struct Overlay45GlyphData {
-    u8 font;
-    u8 character;
-    u16 allocationOffset;
-    u8 state;
-    u8 chainLength;
-    u16 textureOffset;
-    u16 textureOffset2;
-    u8 left;
-    u8 top;
-    u8 right;
-    u8 bottom;
-    u8 advance;
-} Overlay45GlyphData;
-
 typedef struct Overlay45Vertex {
     s16 x;
     s16 y;
@@ -118,15 +110,6 @@ extern u8 D_800D60E0;
 
 extern Overlay45FontData *D_800D60E4;
 
-extern u32 D_800D6638;
-
-extern u8 *D_800D6648;
-
-extern u8 D_800D664D;
-
-extern void func_8004D39C(char *input, char *output);
-
-extern Overlay45GlyphData *func_8004C690(u8 character);
 
 
 /*
@@ -174,7 +157,7 @@ Overlay45ResourceDescriptor *overlay45CreateDescriptor(
     Overlay45ResourceDescriptor *allocation;
 
     count = overlay45StringLengthReloc(text);
-    allocation = overlay45AllocReloc((count << 5) +
+    allocation = mmAlloc((count << 5) +
                                      (count * sizeof(Overlay45Element)) +
                                      count + 0x35,
                                      0x87);
@@ -200,7 +183,7 @@ Overlay45ResourceDescriptor *overlay45CreateDescriptor(
     descriptor->unk21 = gOverlay45Defaults[0x1D];
     descriptor->unk22 = 0;
     if (flags & 0x200) {
-        descriptor->optionalValue = overlay45RandomRangeReloc(0x78, 0x258);
+        descriptor->optionalValue = mathRnd(0x78, 0x258);
     }
 
     element = descriptor->elements;
@@ -210,13 +193,13 @@ Overlay45ResourceDescriptor *overlay45CreateDescriptor(
             element->unk0A = 0;
             element->x = (f32)width;
             element->y = (f32)height;
-            element->x = (f32)overlay45RandomRangeReloc(0, 0x140);
-            element->y = (f32)overlay45RandomRangeReloc(0, 0xA0);
+            element->x = (f32)mathRnd(0, 0x140);
+            element->y = (f32)mathRnd(0, 0xA0);
             element->scale = 1.0f;
-            element->unk0C = overlay45RandomRangeReloc(0, 0x8000);
-            element->unk0E = overlay45RandomRangeReloc(0x600, 0xA00);
-            element->unk10 = overlay45RandomRangeReloc(0x100, 0x300);
-            if (overlay45RandomRangeReloc(0, 1) == 0) {
+            element->unk0C = mathRnd(0, 0x8000);
+            element->unk0E = mathRnd(0x600, 0xA00);
+            element->unk10 = mathRnd(0x100, 0x300);
+            if (mathRnd(0, 1) == 0) {
                 element->unk10 = -element->unk10;
             }
             i++;
@@ -231,7 +214,7 @@ Overlay45ResourceDescriptor *overlay45CreateDescriptor(
 
     descriptor->next = gOverlay45ResourceHead;
     gOverlay45ResourceHead = descriptor;
-    overlay45FormatReloc(descriptor->elementEnd,
+    sprintf(descriptor->elementEnd,
                          (char *)gOverlay45Defaults + 0x20, text);
     overlay45ConfigureReloc(descriptor, width, height, flags);
     return descriptor;
@@ -258,7 +241,7 @@ void overlay45ReleaseDescriptor(Overlay45ResourceDescriptor *descriptor) {
                 } else {
                     previous->next = target->next;
                 }
-                overlay45FreeReloc(target->allocation);
+                mmFree(target->allocation);
                 target = NULL;
             } else {
                 previous = current;
@@ -280,7 +263,7 @@ void overlay45ConfigureLayout(
     Overlay45Element *element;
     Overlay45LayoutDefaults *defaults;
     Overlay45Metrics *metrics;
-    Overlay45Glyph *glyph;
+    FontGlyphData *glyph;
     u8 *stream;
     u8 code;
     s32 advance;
@@ -290,9 +273,8 @@ void overlay45ConfigureLayout(
     s32 randomize;
     s32 unused;
 
-    overlay45BuildControlStream(descriptor->elementEnd,
-                                gOverlay45ControlStream);
-    stream = gOverlay45ControlStream;
+    func_8004D39C(descriptor->elementEnd, D_800D6648);
+    stream = (u8 *)D_800D6648;
     defaults = descriptor->unk28;
     gOverlay45MetricsIndex = descriptor->unk21;
     metrics = &gOverlay45Metrics[gOverlay45MetricsIndex];
@@ -300,7 +282,7 @@ void overlay45ConfigureLayout(
     if (flags & 5) {
         s32 width;
 
-        width = overlay45MeasureStream(stream, descriptor->unk21, 0);
+        width = fontStringWidth((char *)stream, descriptor->unk21, 0);
         if (flags & 1) {
             x = x - width + 1;
         } else {
@@ -326,16 +308,16 @@ void overlay45ConfigureLayout(
                 drawX = defaults->x + x;
                 drawY = defaults->y + y;
                 advance = gOverlay45AdvanceTables[gOverlay45MetricsIndex][code];
-                glyph = overlay45GetGlyph(code);
+                glyph = func_8004C690(code);
                 if (glyph != NULL) {
                     advance = glyph->advance;
                     element->drawX = drawX;
-                    element->drawY = drawY + glyph->yOffset;
+                    element->drawY = drawY + glyph->top;
                     descriptor->flags |= 0x40;
                     descriptor->flags &= ~0x80;
                 }
             }
-            if (gOverlay45TightAdvance != 0 && advance != 0) {
+            if (D_800D664C != 0 && advance != 0) {
                 advance--;
             }
             x += advance;
@@ -363,8 +345,8 @@ void overlay45ConfigureLayout(
         }
 
         if (randomize) {
-            element->x = (f32)overlay45RandomRangeReloc(-0x20, 0x160);
-            element->y = (f32)overlay45RandomRangeReloc(-0x20, 0xC0);
+            element->x = (f32)mathRnd(-0x20, 0x160);
+            element->y = (f32)mathRnd(-0x20, 0xC0);
         } else if (!(flags & 0x100)) {
             element->x = (f32)element->drawX;
             element->y = (f32)element->drawY;
@@ -394,12 +376,12 @@ void func_overlay_045_F000067C_188CAD4(
         i = 0;
         if (descriptor->count > 0) {
             do {
-                element->offsetX = overlay45RandomRangeStoredReloc(-5, -1);
-                if (overlay45RandomRangeStoredReloc(0, 1) == 1) {
+                element->offsetX = mathRnd(-5, -1);
+                if (mathRnd(0, 1) == 1) {
                     element->offsetX = -element->offsetX;
                 }
-                element->offsetY = overlay45RandomRangeStoredReloc(-5, -1);
-                if (overlay45RandomRangeStoredReloc(0, 1) == 1) {
+                element->offsetY = mathRnd(-5, -1);
+                if (mathRnd(0, 1) == 1) {
                     element->offsetY = -element->offsetY;
                 }
                 i++;
@@ -633,7 +615,7 @@ static void func_overlay_045_F0001158_188D5B0(
     s32 firstVertexIndex;
     u8 *current;
     Overlay45FontData *font;
-    Overlay45GlyphData *glyph;
+    FontGlyphData *glyph;
     Gfx *dList;
     Gfx *fontCommands;
     Overlay45Vertex *vertices;
@@ -654,7 +636,7 @@ static void func_overlay_045_F0001158_188D5B0(
     savedFont = D_800D60E0;
     D_800D60E0 = descriptor->unk21;
     font = &D_800D60E4[D_800D60E0];
-    current = D_800D6648;
+    current = (u8 *)D_800D6648;
 
     gSPDisplayList(dList++, gOverlay45InitializedData.setup);
     if (window != D_800D64E8) {

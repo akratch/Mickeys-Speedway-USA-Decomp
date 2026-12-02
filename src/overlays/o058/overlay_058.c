@@ -1,4 +1,5 @@
 #include "overlays/overlay_058.h"
+#include "game/menu_text.h"
 
 /* Tier B: module-lifetime result-screen storage. Four heading/player slots
  * and six race-entry score/order/tie slots are independently used by the
@@ -182,13 +183,13 @@ void func_overlay_058_F0000000_18AF1E8(void) {
         o58SelectedAlphabetRow_o058Reloc = 0;
     }
     if (state->mode != 5) {
-        o58HeadingText_o058Reloc[0] = D_8007C0B8_o058Reloc->text[0x24];
+        o58HeadingText_o058Reloc[0] = D_8007C0B8[0x24];
     } else {
-        o58HeadingText_o058Reloc[0] = D_8007C0B8_o058Reloc->text[0x70];
+        o58HeadingText_o058Reloc[0] = D_8007C0B8[0x70];
     }
-    o58HeadingText_o058Reloc[1] = D_8007C0B8_o058Reloc->text[0x25];
-    o58HeadingText_o058Reloc[2] = D_8007C0B8_o058Reloc->text[0x26];
-    o58HeadingText_o058Reloc[3] = D_8007C0B8_o058Reloc->text[0x14];
+    o58HeadingText_o058Reloc[1] = D_8007C0B8[0x25];
+    o58HeadingText_o058Reloc[2] = D_8007C0B8[0x26];
+    o58HeadingText_o058Reloc[3] = D_8007C0B8[0x14];
     overlay58FinalizePackedStatus();
     o58PathPending_o058Reloc = 1;
     gOverlay58ResourceReady_o058Reloc = 0;
@@ -278,8 +279,8 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
         }
         break;
     case 4:
-        if (D_2BC != 0) {
-            amSndStop(D_2BC);
+        if (o58TransitionSound_o058Reloc != 0) {
+            amSndStop(o58TransitionSound_o058Reloc);
         }
         o58PathAlpha_o058Reloc -= updateRate * 4;
         if (overlay41IsUnitScale(o58Animation_o058Reloc.word) != 0) {
@@ -326,10 +327,10 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
         if (o58PathAlpha_o058Reloc >= 0xFF) {
             o58PathAlpha_o058Reloc = 0xFE;
         }
-        if (D_2B0 == 0) {
+        if (o58TransitionStarted_o058Reloc == 0) {
             if (D_800D31B8 & 0x4000) {
-                if (D_2BC != 0) {
-                    amSndStop(D_2BC);
+                if (o58TransitionSound_o058Reloc != 0) {
+                    amSndStop(o58TransitionSound_o058Reloc);
                 }
                 amSndPlay(0xD, 0);
                 animseqStopPath(o58Animation_o058Reloc.bytes[3]);
@@ -353,8 +354,8 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
                     o58ScreenState_o058Reloc = 1;
                 }
             } else if (D_800D31B8 & 0x9000) {
-                if (D_2BC != 0) {
-                    amSndStop(D_2BC);
+                if (o58TransitionSound_o058Reloc != 0) {
+                    amSndStop(o58TransitionSound_o058Reloc);
                 }
                 if (D_8007BF0C == 0) {
                     if (status->active < 3) {
@@ -384,7 +385,7 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
                 }
                 if (o58PathState_o058Reloc != 5) {
                     o58PathFinished_o058Reloc = 1;
-                    D_2B4 = 1;
+                    o58TransitionRequested_o058Reloc = 1;
                 }
             }
         }
@@ -427,8 +428,8 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
     if (o58PathAlpha_o058Reloc < 0) {
         o58PathAlpha_o058Reloc = 0;
     }
-    if ((o58PathFinished_o058Reloc != 0) && (D_2B0 == 0)) {
-        if (D_2B4 != 0) {
+    if ((o58PathFinished_o058Reloc != 0) && (o58TransitionStarted_o058Reloc == 0)) {
+        if (o58TransitionRequested_o058Reloc != 0) {
             status->active++;
         }
         if (status->active == 4) {
@@ -477,7 +478,7 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
             }
         }
         amSndPlay(0xC, 0);
-        D_2B0 = 1;
+        o58TransitionStarted_o058Reloc = 1;
     }
     if (o58PathAlpha_o058Reloc < 0) {
         o58PathAlpha_o058Reloc = 0;
@@ -511,21 +512,21 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
             if (stage == o58ActiveState_o058Reloc) {
                 increment = 0.02f;
                 increment *= updateRate;
-                if ((D_2BC == 0) & (D_o058_5CE0 < 1.0f)) {
+                if ((o58TransitionSound_o058Reloc == 0) & (D_o058_5CE0 < 1.0f)) {
                     if (o58PathState_o058Reloc == 3) {
-                        amSndPlay(0x32B, &D_2BC, o58ActiveState_o058Reloc);
+                        amSndPlay(0x32B, &o58TransitionSound_o058Reloc, o58ActiveState_o058Reloc);
                     }
                 }
                 overlay58DrawSegmentStrip(
                     geometry->vertices[start].x, geometry->vertices[start].y,
                     geometry->vertices[start].z, geometry->vertices[end].x,
                     geometry->vertices[end].y, geometry->vertices[end].z,
-                    D_2C0);
-                D_2C0 += increment;
-                if (D_2C0 > 1.0f) {
-                    D_2C0 = 1.0f;
-                    if (D_2BC != 0) {
-                        amSndStop(D_2BC);
+                    o58TransitionProgress_o058Reloc);
+                o58TransitionProgress_o058Reloc += increment;
+                if (o58TransitionProgress_o058Reloc > 1.0f) {
+                    o58TransitionProgress_o058Reloc = 1.0f;
+                    if (o58TransitionSound_o058Reloc != 0) {
+                        amSndStop(o58TransitionSound_o058Reloc);
                     }
                     overlay58DrawPointQuad((s32)geometry->vertices[end].x,
                                            (s32)geometry->vertices[end].y,
@@ -775,7 +776,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
     case 1:
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0))); /* Keep reset in the last argument value. */
 
-        fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58HeadingX_o058Reloc + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x27], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58HeadingX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x27], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         x = o58PrimaryX_o058Reloc + o58SlideX_o058Reloc;
         letter1 = 0; rowY = rowBase;
@@ -796,7 +797,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 } else {
                     fontColour(0, 0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                fontPrintXY(&D_800D3140_o058Reloc, x + 0x71, rowY, D_8007C0B8_o058Reloc->text[o58TimeOrder_o058Reloc[letter1]->character + 0x1A], 0);
+                fontPrintXY(&D_800D3140_o058Reloc, x + 0x71, rowY, D_8007C0B8[o58TimeOrder_o058Reloc[letter1]->character + 0x1A], 0);
                 if (state->mode == 5) {
                     if (i == 0) {
                         overlay56SplitTime(o58TimeOrder_o058Reloc[letter1]->value, &minutes, &seconds, &centiseconds);
@@ -903,7 +904,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
             }
         }
         fontColour(0xFF, 0x80, 0, 0xFF, 0xFF);
-        fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58ScoreX_o058Reloc + o58HeadingX_o058Reloc + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x28], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58ScoreX_o058Reloc + o58HeadingX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x28], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         savedX = o58PrimaryX_o058Reloc;
         savedOffset = o58ScoreX_o058Reloc;
@@ -928,7 +929,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 } else {
                     fontColour(0, 0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58ScoreX_o058Reloc + 0x71, rowY, D_8007C0B8_o058Reloc->text[o58TimeOrder_o058Reloc[letter1]->character + 0x1A], 0);
+                fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58ScoreX_o058Reloc + 0x71, rowY, D_8007C0B8[o58TimeOrder_o058Reloc[letter1]->character + 0x1A], 0);
                 /* `columnX`, not `textY`: uopt colours a symbol as ONE web across
                  * every case (textY is 29 blocks over cases 1/2/8/9/10 and takes
                  * s4 early), and the target's rank difference here sits in s1 with
@@ -985,7 +986,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         break;
     case 3:
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0)));
-        fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58RankX_o058Reloc + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x29], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58RankX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x29], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         savedX = o58PrimaryX_o058Reloc;
 
@@ -1011,7 +1012,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 } else {
                     fontColour(0, 0xFF, 0xFF, 0xFF, 0xFF);
                 }
-                fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58RankX_o058Reloc + 0x71, rowY, D_8007C0B8_o058Reloc->text[o58RankOrder_o058Reloc[textY]->character + 0x1A], 0);
+                fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58RankX_o058Reloc + 0x71, rowY, D_8007C0B8[o58RankOrder_o058Reloc[textY]->character + 0x1A], 0);
                 sprintf(&text[0], D_o058_5D60, o58RankOrder_o058Reloc[textY]->rank);
                 fontColour(0xFF, 0xFF, 0, 0xFF, 0xFF);
                 fontPrintXY(&D_800D3140_o058Reloc, o58PrimaryX_o058Reloc + o58RankX_o058Reloc + 0xD2, rowY, &text[0], 0);
@@ -1095,7 +1096,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
          * Measured on a two-loop mini TU first; docs/whale-self-read.md. */
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0)));
         i &= 0;
-        fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x6E], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x6E], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
 
         /* Roles, not colours: `opponent` is s0 and `columnX` s1 in cases
@@ -1211,7 +1212,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
     case 13:
         /* Initialize the visible index through the last title-colour argument. */
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0)));
-        fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x6F], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x6F], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
 
         if (D_8007BEF8_o058Reloc == 4) {
@@ -1357,12 +1358,12 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         fontColour(0xFF, 0x80, 0, 0xFF, 0xFF);
         if (o58ScreenState_o058Reloc == 7) {
             if (D_8007C1A0_o058Reloc == 1) {
-                fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0xB5], 4);
+                fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8[0xB5], 4);
             } else {
-                fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x2A], 4);
+                fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8[0x2A], 4);
             }
         } else {
-            fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x2B], 4);
+            fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8[0x2B], 4);
         }
         /* Indexed Y and text let strength reduction supply both carriers.
          * Preserve the early visible index across the menu input calls. */
@@ -1471,10 +1472,10 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         break;
     case 5:
         fontColour(0xFF, 0xFF, 0, 0xFF, 0xFF);
-        fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x50, D_8007C0B8_o058Reloc->text[0x2C], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x50, D_8007C0B8[0x2C], 4);
         o58SlideX_o058Reloc = -o58SlideX_o058Reloc;
         fontColour(0xFF, 0, 0, 0xFF, 0xFF);
-        fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x8C, D_8007C0B8_o058Reloc->text[0x2D], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x8C, D_8007C0B8[0x2D], 4);
         o58SlideX_o058Reloc = -o58SlideX_o058Reloc;
 
         o58SlideX_o058Reloc = o58SlideX_o058Reloc - (ticks * 0xF);
@@ -1499,24 +1500,24 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         break;
     case 6:
         fontColour(0xFF, 0xFF, 0, 0xFF, 0xFF);
-        fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x50, D_8007C0B8_o058Reloc->text[0x2C], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x50, D_8007C0B8[0x2C], 4);
         o58SlideX_o058Reloc = -o58SlideX_o058Reloc;
         if (state->active == 0) {
             fontColour(0, 0xFF, 0, 0xFF, 0xFF);
-            fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x8C, D_8007C0B8_o058Reloc->text[0x6C], 4);
+            fontPrintXY(&D_800D3140_o058Reloc, o58SlideX_o058Reloc + 0xA0, 0x8C, D_8007C0B8[0x6C], 4);
             o58SlideX_o058Reloc = -o58SlideX_o058Reloc;
         } else {
             i = 0;
             if (D_8007BF1C_o058Reloc & 0x100) {
-                sprintf(&text[0], D_8007C0B8_o058Reloc->text[0xB3]);
+                sprintf(&text[0], D_8007C0B8[0xB3]);
                 countdownX = 0x6C;
             } else {
 
                 if (state->countdown == 1) {
-                    sprintf(&text[0], D_8007C0B8_o058Reloc->text[0x2E], state->countdown);
+                    sprintf(&text[0], D_8007C0B8[0x2E], state->countdown);
                     countdownX = 0x94;
                 } else {
-                    sprintf(&text[0], D_8007C0B8_o058Reloc->text[0x2F], state->countdown);
+                    sprintf(&text[0], D_8007C0B8[0x2F], state->countdown);
                     countdownX = 0x80;
                 }
             }
@@ -1569,14 +1570,14 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, func_8003A5A0((s32) D_800D304E_o058Reloc), 4);
         x = -x;
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
-        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x39, D_8007C0B8_o058Reloc->text[0x27], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x39, D_8007C0B8[0x27], 4);
 
-        if (D_o058_5CD8 != 0) {
-            if ((D_o058_5CD8 >= 2) && (x == 0)) {
+        if (o58ResultBadgeState_o058Reloc != 0) {
+            if ((o58ResultBadgeState_o058Reloc >= 2) && (x == 0)) {
                 amSndPlay(0x27CU, NULL);
-                D_o058_5CD8 = 1;
+                o58ResultBadgeState_o058Reloc = 1;
             }
-            if (D_o058_5CD8 == 1) {
+            if (o58ResultBadgeState_o058Reloc == 1) {
                 func_8002F618(&D_800D3140_o058Reloc, D_o058_5BA0, x + 0x30, 0x24, (u8) 0xFF, (u8) 0xFF, (u8) 0xFF, (u8) 0xFF);
             }
         }
@@ -1597,7 +1598,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
             } else {
                 fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
             }
-            sprintf(&text[0], D_8007C0B8_o058Reloc->text[0x30], i + 1);
+            sprintf(&text[0], D_8007C0B8[0x30], i + 1);
             fontPrintXY(&D_800D3140_o058Reloc, x + 0x82, textY, &text[0], 1);
             overlay56SplitTime(state->entries[0].lapTimes[opponent], &minutes, &seconds, &centiseconds);
             if (i != gOverlay58FloorChoice_o058Reloc) {
@@ -1621,7 +1622,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         } else {
             fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         }
-        fontPrintXY(&D_800D3140_o058Reloc, x + 0x82, textY, D_8007C0B8_o058Reloc->text[0x31], 1);
+        fontPrintXY(&D_800D3140_o058Reloc, x + 0x82, textY, D_8007C0B8[0x31], 1);
         overlay56SplitTime(state->entries[0].value, &minutes, &seconds, &centiseconds);
         if (gOverlay58InsertChoice_o058Reloc == -1) {
             fontColour(0xFF, 0xFF, 0, 0xFF, 0xFF);
@@ -1661,7 +1662,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
     case 9:
         fontColour(0xFF, 0x80, 0, 0xFF, 0xFF);
         x = o58PrimaryX_o058Reloc + o58SlideX_o058Reloc;
-        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8_o058Reloc->text[0x32], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, D_8007C0B8[0x32], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         o58PrimaryX_o058Reloc -= ticks * 0xF;
         if (o58PrimaryX_o058Reloc < 0) {
@@ -1832,7 +1833,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         } else {
             fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         }
-        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, textY, D_8007C0B8_o058Reloc->text[0x33], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, textY, D_8007C0B8[0x33], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
 
         i = 0;
@@ -1859,18 +1860,18 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x1E, func_8003A5A0((s32) D_800D304E_o058Reloc), 4);
         x = -x;
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
-        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x39, D_8007C0B8_o058Reloc->text[0x34], 4);
+        fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, 0x39, D_8007C0B8[0x34], 4);
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         saves = func_800291C4();
 
         erase = levelGetBlurEffect(D_800D304E_o058Reloc); slot = (SavesSlot *) ((u8 *) saves + erase * 32); /* see case 9 (wv-w) */
 
-        if (D_o058_5CD8 != 0) {
-            if ((D_o058_5CD8 >= 2) && (x == 0)) {
+        if (o58ResultBadgeState_o058Reloc != 0) {
+            if ((o58ResultBadgeState_o058Reloc >= 2) && (x == 0)) {
                 amSndPlay(0x27CU, NULL);
-                D_o058_5CD8 = 1;
+                o58ResultBadgeState_o058Reloc = 1;
             }
-            if (D_o058_5CD8 == 1) {
+            if (o58ResultBadgeState_o058Reloc == 1) {
                 func_8002F618(&D_800D3140_o058Reloc, D_o058_5BA0, x + 0x30, 0x24, (u8) 0xFF, (u8) 0xFF, (u8) 0xFF, (u8) 0xFF);
             }
         }
@@ -1926,7 +1927,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
             if (i == 2) {
                 textY += 0x1B;
                 fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
-                fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, textY, D_8007C0B8_o058Reloc->text[0x35], 4);
+                fontPrintXY(&D_800D3140_o058Reloc, x + 0xA0, textY, D_8007C0B8[0x35], 4);
             }
             opponent += 1;
             i += 1;
@@ -2276,14 +2277,14 @@ static void overlay58EnsureResource(void) {
     if (D_8007A1FC == NULL) {
         D_8007A1FC = overlay68CheckKind(gOverlay58ResourceId);
         if (D_8007A1FC != NULL) {
-            gOverlay58ResourceState = 2;
+            o58ResultBadgeState_o058Reloc = 2;
             ((Overlay58Resource *)D_800D3128)->count++;
             gOverlay58ResourceReady_o058Reloc = 1;
         } else {
-            gOverlay58ResourceState = 0;
+            o58ResultBadgeState_o058Reloc = 0;
         }
     } else {
-        gOverlay58ResourceState = 1;
+        o58ResultBadgeState_o058Reloc = 1;
     }
 }
 

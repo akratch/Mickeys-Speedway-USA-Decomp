@@ -14,12 +14,14 @@ gmake overlay-graph
 gmake check-overlay-graph
 ```
 
-The check is part of `tools/gates.sh --promotion`. It requires local builds
-and reference ROMs, so it is separate from source-only `check-docs` and CI.
-The report records `$JFG_ROOT` as the reference location placeholder rather
-than publishing a workstation path. Set that environment variable to use a
-reference checkout outside the default location documented in `references.md`.
-Both write and check refuse missing reference inputs.
+Promotion runs `gmake check-overlay-graph-local`. It checks Mickey's ROM
+digest, compiled function boundaries, dependency edges and call sites
+against the report. It requires a Mickey build.
+
+The full comparison commands above also require a built JFG reference.
+They reproduce the cross-game scores, name proposals and calibration.
+Set `JFG_ROOT` to use a reference checkout outside the default location.
+[Reference builds](references.md)
 
 ## Inputs and boundaries
 

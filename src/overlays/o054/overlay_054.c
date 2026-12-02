@@ -1,4 +1,6 @@
 #include "overlays/overlay_054.h"
+#include "overlays/overlay_001.h"
+#include "game/menu_text.h"
 
 /* Overlay 54's data, in ROM order: this module is its byte owner. Its
  * runtime records address .data, a 0x10-byte .rodata and .bss through three
@@ -577,7 +579,7 @@ void func_overlay_054_F00005AC_189F24C(s32 updateRate) {
             }
             switch (*(u8 *) func_80028F54_o054Reloc()) {
             case 3:
-                if (o001_data_83E0_o054Reloc == 0 && buttons != 0 && sOverlay54Tail2AC == 0) {
+                if (gOverlay1UnfinishedCount == 0 && buttons != 0 && sOverlay54Tail2AC == 0) {
                     mainChangeCameras_o054Reloc(1);
                     func_800016EC_o054Reloc(1);
                     func_8003A590_o054Reloc();
@@ -588,7 +590,7 @@ void func_overlay_054_F00005AC_189F24C(s32 updateRate) {
                 }
                 break;
             case 4:
-                if (o001_data_83E0_o054Reloc == 0 && buttons != 0 && sOverlay54Tail2AC == 0) {
+                if (gOverlay1UnfinishedCount == 0 && buttons != 0 && sOverlay54Tail2AC == 0) {
                     mainChangeCameras_o054Reloc(1);
                     func_800016EC_o054Reloc(1);
                     func_8003A590_o054Reloc();

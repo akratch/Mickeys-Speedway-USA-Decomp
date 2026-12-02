@@ -1,4 +1,6 @@
+#include "game/overlay_target_search.h"
 #include "overlays/overlay_001.h"
+#include "overlays/overlay1_path_modes.h"
 #include "overlays/overlay1_action_modes.h"
 #include "game/overlay8_tuning.h"
 #include "game/overlay_physics_state.h"
@@ -70,7 +72,6 @@ void overlay1InitializeGaugeObjects(void) {
 
 typedef struct O1VariableRecord { s16 type; u8 size; u8 pad03[9]; u16 index; } O1VariableRecord;
 typedef struct O1RecordOwner { u8 pad00[0xC]; u16 index; } O1RecordOwner;
-extern s32 D_1D8C;
 extern void GetRomlistInfo(O1VariableRecord **records, s32 *length,
                                         s32 enabled);
 
@@ -95,17 +96,17 @@ void overlay1AssignRecordIndex(void *object, O1RecordOwner *owner) {
         if (length > 0) {
             do {
                 if (record->type == 0xCA) {
-                    recordIndex = &D_1D8C;
+                    recordIndex = &gOverlay1PathRecordCount_o001Reloc;
                     newIndex = record->index + 1;
                     next = newIndex;
-                    if (*recordIndex < next) D_1D8C = next;
+                    if (*recordIndex < next) gOverlay1PathRecordCount_o001Reloc = next;
                 }
                 size = record->size;
                 offset += size;
                 record = (O1VariableRecord *)((u8 *)record + size);
             } while (offset < length);
         }
-        owner->index = (u16)D_1D8C;
+        owner->index = (u16)gOverlay1PathRecordCount_o001Reloc;
     }
 }
 
@@ -138,45 +139,7 @@ typedef struct O1ChoiceObject {
     O1ChoiceState *state;
 } O1ChoiceObject;
 
-typedef struct O1ControlPoint {
-    f32 x;
-    f32 z;
-    u8 pad008[4];
-    s8 enabled;
-    u8 pad00D[3];
-} O1ControlPoint;
 
-typedef struct O1ControlTable {
-    u8 pad000[0x10];
-    u16 flags;
-    u8 pad012[2];
-    O1ControlPoint points[8];
-} O1ControlTable;
-
-typedef struct O1Pair {
-    f32 distance;
-    f32 value;
-    s32 valid;
-} O1Pair;
-
-typedef struct Overlay1ValueEntry {
-    f32 value;
-    u8 pad04[8];
-} Overlay1ValueEntry;
-
-typedef struct Overlay1ValueRow {
-    Overlay1ValueEntry entries[6];
-} Overlay1ValueRow;
-
-extern O1ControlTable *D_1D60;
-extern O1ControlTable *D_1D68;
-extern O1ControlTable *D_1D6C;
-extern O1ControlPoint *D_208;
-extern O1ControlPoint *D_20C;
-extern O1ControlPoint *D_210;
-extern O1ControlPoint *D_214;
-extern s32 D_1D94;
-extern Overlay1ValueRow D_1BA8[];
 
 extern void **func_80005750(s32 *count);
 extern void overlay36CallModeZero(void *object);
@@ -185,7 +148,7 @@ extern void overlay1InterpolatePath(f32 *outX, f32 *outZ, s32 path,
 extern O1ChoiceObject *overlay1FindType47ByAngle(f32 angle);
 extern f32 overlay1WrapOffset(f32 first, f32 second);
 
-#define CHOICE_WORLD ((O1ChoiceState *)D_1DA0)
+#define CHOICE_WORLD ((O1ChoiceState *)gOverlay1ActiveState_o001Reloc)
 
 /* Matched 2026-10-01 (lane d-o001) by discarding the inherited shape, from
  * 139 (B3-o001) through 63 to 0. Kept from B3: the -1.2f/400.5f/0.1f
@@ -201,15 +164,15 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
  *    preheader (4 to 0).
  *  - the object loop is indexed (`object = objects[i]`), the score decay's
  *    absolute value is a ternary, MeasureChoice's argument is inline, the
- *    transition step reads `D_1D94 * 8` twice, and the selection loop is a
+ *    transition step reads `gOverlay1TickRate_o001Reloc * 8` twice, and the selection loop is a
  *    `for`.
  *  - callee identities are the shipped ones: FindType47ByAngle takes only
  *    the progress, the wave is func_8002A8BC, the object list
  *    func_80005750, and the submit call is overlay 36's CallModeZero.
  * Relocation order (2026-10-22, lane ov-ident): the control table is read as
- * D_1D68 at every use, with no `table` carrier and no second alias for it.
+ * gOverlay1EndPathRecord_o001Reloc at every use, with no `table` carrier and no second alias for it.
  * Its load before the score loops is then a hoisted invariant, ordered after
- * the D_1DA0 reload as in the shipped table; `pad1` moves up to keep the
+ * the gOverlay1ActiveState_o001Reloc reload as in the shipped table; `pad1` moves up to keep the
  * frame homes the `table` slot held. Bytes are unchanged. */
 void overlay1ChoosePath(f32 *outX, f32 *outZ) {
     s32 i;
@@ -238,22 +201,22 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
                                 0.5f);
         *outX = ((*outX - temporaryX) * weight) + temporaryX;
         *outZ = ((*outZ - temporaryZ) * weight) + temporaryZ;
-        if (CHOICE_WORLD->transition >= D_1D94 * 8) {
-            CHOICE_WORLD->transition -= D_1D94 * 8;
+        if (CHOICE_WORLD->transition >= gOverlay1TickRate_o001Reloc * 8) {
+            CHOICE_WORLD->transition -= gOverlay1TickRate_o001Reloc * 8;
         } else {
             CHOICE_WORLD->transition = 0;
         }
         return;
     }
 
-    if (((O1ControlTable *)D_1D64)->flags & 1) {
-        if (D_1D68->points[CHOICE_WORLD->selector].enabled == 0) {
+    if (gOverlay1StartPathRecord_o001Reloc->pathFlags & 1) {
+        if (gOverlay1EndPathRecord_o001Reloc->points[CHOICE_WORLD->selector].rank == 0) {
             i = 7;
             do {
-                if (D_1D68->points[i].enabled != 0 &&
+                if (gOverlay1EndPathRecord_o001Reloc->points[i].rank != 0 &&
                     i != CHOICE_WORLD->selector &&
-                    D_1D68->points[CHOICE_WORLD->selector].x == D_1D68->points[i].x &&
-                    D_1D68->points[CHOICE_WORLD->selector].z == D_1D68->points[i].z) {
+                    gOverlay1EndPathRecord_o001Reloc->points[CHOICE_WORLD->selector].x == gOverlay1EndPathRecord_o001Reloc->points[i].x &&
+                    gOverlay1EndPathRecord_o001Reloc->points[CHOICE_WORLD->selector].z == gOverlay1EndPathRecord_o001Reloc->points[i].z) {
                     CHOICE_WORLD->previousSelector = i;
                     CHOICE_WORLD->selector = i;
                     CHOICE_WORLD->transition = 0;
@@ -285,8 +248,7 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
             otherState = object->state;
             if (otherState != CHOICE_WORLD && !(otherState->flags & 8)) {
                 difference =
-                    ((O1Pair (*)[6])D_1BA8)[CHOICE_WORLD->playerIndex]
-                                                [otherState->playerIndex].value;
+                    gOverlay1PairMetrics_o001Reloc.byPlayer[CHOICE_WORLD->playerIndex][otherState->playerIndex].angle;
                 if (((difference > -2.0f) && (difference < 2.0f)) ||
                     ((-1.2f < difference) && (difference < 0.0f) &&
                      (CHOICE_WORLD->relationModes[otherState->relationIndex] == 1))) {
@@ -316,14 +278,14 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
     }
 
     for (i = 7; ; ) {
-        scores[i] += D_1D68->points[i].enabled;
+        scores[i] += gOverlay1EndPathRecord_o001Reloc->points[i].rank;
         loopValue = i;
         i--;
         if (loopValue == 0) break;
     }
 
     for (i = 7; ; ) {
-        if (D_1D68->points[i].enabled == 0) scores[i] = -1000000;
+        if (gOverlay1EndPathRecord_o001Reloc->points[i].rank == 0) scores[i] = -1000000;
         loopValue = i;
         i--;
         if (loopValue == 0) break;
@@ -335,7 +297,7 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
             chosenState = object->state;
             difference = overlay1WrapOffset((f32)chosenState->objectValue * 0.1f, CHOICE_WORLD->progress);
             if (difference < 0.1f) {
-                overlay36CallModeZero(D_1D9C);
+                overlay36CallModeZero(gOverlay1ActiveObject_o001Reloc);
             } else if (difference < 3.0f) {
                 scores[chosenState->scoreIndex] += 1000;
             }
@@ -348,10 +310,10 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
         if (step < scores[i]) {
             selected = i;
             step = scores[i];
-            D_208 = &D_1D60->points[i];
-            D_20C = &((O1ControlTable *)D_1D64)->points[i];
-            D_210 = &D_1D68->points[i];
-            D_214 = &D_1D6C->points[i];
+            gOverlay1PathPreviousSample_o001Reloc = &gOverlay1PreviousPathRecord_o001Reloc->points[i];
+            gOverlay1PathStartSample_o001Reloc = &gOverlay1StartPathRecord_o001Reloc->points[i];
+            gOverlay1PathEndSample_o001Reloc = &gOverlay1EndPathRecord_o001Reloc->points[i];
+            gOverlay1PathNextSample_o001Reloc = &gOverlay1NextPathRecord_o001Reloc->points[i];
         }
     }
 
@@ -366,33 +328,15 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
 
 #undef CHOICE_WORLD
 
-/* ---- overlay1SubmitGlobals ---- */
+extern s32 gOverlay1SubmitArg5;
 
-
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
-extern s32 gOverlay1SubmitArg2;
-extern s32 gOverlay1SubmitArg3;
-extern void overlay4FindSearchPosition(s32 value0, s32 value1, s32 arg2, s32 arg3);
-
-void overlay1SubmitGlobals(s32 value0, s32 value1) {
-    overlay4FindSearchPosition(value0, value1, gOverlay1SubmitArg2, gOverlay1SubmitArg3);
+void overlay1SubmitGlobals(f32 *outX, f32 *outZ) {
+    overlay4FindSearchPosition(outX, outZ, gOverlay1ActiveState_o001Reloc, gOverlay1ActiveObject_o001Reloc);
 }
 
-/* ---- overlay1SubmitAll ---- */
-
-
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
-extern s32 gOverlay1SubmitArg2;
-extern s32 gOverlay1SubmitArg3;
-extern s32 gOverlay1SubmitArg4;
-extern s32 gOverlay1SubmitArg5;
-extern void overlay3SelectTarget(s32 value0, s32 value1, s32 arg2, s32 arg3,
-                                   s32 arg4, s32 arg5);
-
-void overlay1SubmitAll(s32 value0, s32 value1) {
-    overlay3SelectTarget(value0, value1, gOverlay1SubmitArg2,
-                           gOverlay1SubmitArg3, gOverlay1SubmitArg4,
-                           gOverlay1SubmitArg5);
+void overlay1SubmitAll(f32 *outX, f32 *outZ) {
+    overlay3SelectTarget(outX, outZ, gOverlay1ActiveState_o001Reloc, gOverlay1ActiveObject_o001Reloc,
+                         gOverlay1TickRate_o001Reloc, gOverlay1SubmitArg5);
 }
 
 /* ---- overlay1AngleBetweenSamples ---- */
@@ -404,7 +348,6 @@ typedef struct Overlay1SampleState {
 } Overlay1SampleState;
 
 /* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
-extern Overlay1SampleState *gOverlay1SampleState;
 extern void overlay1InterpolatePath(f32 *x, f32 *y, s32 selector, f32 scale);
 
 s32 overlay1AngleBetweenSamples(f32 unusedX, f32 unusedY) {
@@ -413,8 +356,8 @@ s32 overlay1AngleBetweenSamples(f32 unusedX, f32 unusedY) {
     f32 secondX;
     f32 secondY;
 
-    overlay1InterpolatePath(&firstX, &firstY, gOverlay1SampleState->selector, 1.0f);
-    overlay1InterpolatePath(&secondX, &secondY, gOverlay1SampleState->selector,
+    overlay1InterpolatePath(&firstX, &firstY, ((Overlay1SampleState *)gOverlay1ActiveState_o001Reloc)->selector, 1.0f);
+    overlay1InterpolatePath(&secondX, &secondY, ((Overlay1SampleState *)gOverlay1ActiveState_o001Reloc)->selector,
                         2.5f);
     return (s16)(Arctanf(firstX - secondX,
                                           firstY - secondY) - 0x8000);
@@ -431,15 +374,14 @@ typedef struct Overlay1Position {
 } Overlay1Position;
 
 /* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
-extern Overlay1Position *gOverlay1Position;
 
 s32 overlay1RelativeAngleA(f32 x, f32 y) {
     s32 angle;
     f32 deltaX;
     f32 deltaY;
 
-    deltaX = x - gOverlay1Position->x;
-    deltaY = y - gOverlay1Position->y;
+    deltaX = x - ((Overlay1Position *)gOverlay1ActiveObject_o001Reloc)->x;
+    deltaY = y - ((Overlay1Position *)gOverlay1ActiveObject_o001Reloc)->y;
     angle = Arctanf(deltaX, deltaY);
     return (s16)(angle + 0x8000);
 }
@@ -449,8 +391,8 @@ s32 overlay1RelativeAngleB(f32 x, f32 y) {
     f32 deltaX;
     f32 deltaY;
 
-    deltaX = x - gOverlay1Position->x;
-    deltaY = y - gOverlay1Position->y;
+    deltaX = x - ((Overlay1Position *)gOverlay1ActiveObject_o001Reloc)->x;
+    deltaY = y - ((Overlay1Position *)gOverlay1ActiveObject_o001Reloc)->y;
     angle = Arctanf(deltaX, deltaY);
     return (s16)(angle + 0x8000);
 }
@@ -509,10 +451,12 @@ typedef struct State {
     u8 selectorB;
     u8 selectorC;
     u8 pad381[0x5F];
-    Spawned *spawned;
+    union {
+        Spawned *object;
+        Overlay1PathRecord *path;
+    } target;
 } State;
 
-extern s32 G_o1_83e4;
 extern void overlay7DispatchSelection(Transform *, s32);
 /* Runtime table-2 record 548 at module +0x4018 makes this the sole inbound to
  * Overlay 1 ORT 1485, +0x378 (overlay1FindType5ByKey). The local State-pointer
@@ -522,59 +466,24 @@ extern Spawned *overlay1FindType5ByKey(State *);
 extern void controlPlayerReInit(Transform *, f32, f32, f32, s16, s16, s16);
 extern void func_8001CB0C(Transform *, State *);
 extern void func_8005AD64(Transform *, s32, s32, f32);
-extern Spawned *overlay1FindPreviousUsable(s16, Spawned **);
-extern s16 overlay1NextIndex(Spawned *);
 
-typedef struct O1RouteSlot {
-    f32 x;
-    f32 z;
-    u8 pad08[8];
-} O1RouteSlot;
-
-typedef struct O1RouteNode {
-    u8 pad00[4];
-    f32 y;
-    u8 pad08[4];
-    s16 angle;
-    u8 pad0E[2];
-    u16 flags;
-    u8 pad12[2];
-    O1RouteSlot slots[1];
-} O1RouteNode;
-
-/* Matched 2026-10-01 by discarding the inherited shape. Three things closed
- * the last 16 words:
- *  - one `u8 phase` local, tested `!phase` and then compared. The boolean
- *    test reads the variable itself; the comparisons read its promoted value,
- *    which uopt keeps as a separate expression web first materialised in the
- *    `== 1` block. That is the target's copy in that test's delay slot and
- *    its constant-first `3 == phase` operand order. A second carrier or a
- *    volatile re-read reproduced neither.
- *  - the route slot is `&node->slots[state->selectorA = 3]` with x and z read
- *    as members. Hand-written byte arithmetic with a separate `+= 0x14`
- *    carried a pointer web that out-ranked `spawned` for v0 and reversed the
- *    address add's operands.
- *  - `phaseValue` and `index` are unreferenced; with `value` and `phase` they
- *    are the four homes that put `sp3C` at 0x3C in the 0x50 frame (L99).
- * Earlier findings kept: rotY is stored before rotX/rotZ, the fade/alpha
- * update is two statements, and func_8005AD64's last parameter is f32. */
+/* Mode three keeps a world object in the transition state. The other modes
+ * reserve a path record until the fade and repositioning sequence finishes. */
 void overlay1TransitionState(Transform *obj, State *state, s32 updateRate) {
     s32 value;
     u8 phase;
-    s32 phaseValue;
-    u8 index;
-    Spawned *sp3C;
-    O1RouteSlot *point;
+    Overlay1ControlPoint *point;
     Spawned *spawned;
+    s32 selectedIndex;
 
-    if (G_o1_83e4 == 3) {
+    if (gOverlay1Mode == 3) {
         phase = state->phase;
         if (!phase) {
             return;
         }
         if (phase == 1) {
             overlay7DispatchSelection(obj, 0x13);
-            state->spawned = overlay1FindType5ByKey(state);
+            state->target.object = overlay1FindType5ByKey(state);
             state->phase = 2;
             return;
         }
@@ -589,7 +498,7 @@ void overlay1TransitionState(Transform *obj, State *state, s32 updateRate) {
             return;
         }
         if (phase == 3) {
-            spawned = state->spawned;
+            spawned = state->target.object;
             obj->x = spawned->x;
             obj->y = spawned->at10.y2 + 100.0f;
             obj->z = spawned->z;
@@ -622,7 +531,7 @@ void overlay1TransitionState(Transform *obj, State *state, s32 updateRate) {
             state->active = 0;
             state->done = 1;
             func_8005AD64(obj, 12, -1, 0.0f);
-            state->spawned = 0;
+            state->target.object = NULL;
         }
     } else {
         phase = state->phase;
@@ -631,9 +540,9 @@ void overlay1TransitionState(Transform *obj, State *state, s32 updateRate) {
         }
         if (phase == 1) {
             overlay7DispatchSelection(obj, 0x13);
-            state->spawned = overlay1FindPreviousUsable(state->pathId, &sp3C);
-            state->pathId = overlay1NextIndex(sp3C);
-            state->spawned->at10.flags |= 8;
+            state->target.path = overlay1FindPreviousUsable(state->pathId, &selectedIndex);
+            state->pathId = overlay1NextIndex(selectedIndex);
+            state->target.path->pathFlags |= 8;
             state->phase = 2;
             return;
         }
@@ -648,14 +557,14 @@ void overlay1TransitionState(Transform *obj, State *state, s32 updateRate) {
             return;
         }
         if (phase == 3) {
-            spawned = state->spawned;
-            point = &((O1RouteNode *)spawned)->slots[state->selectorA = 3];
+            Overlay1PathRecord *path = state->target.path;
+            point = &path->points[state->selectorA = 3];
             state->selectorB = 3;
             state->selectorC = 0;
             obj->x = point->x;
-            obj->y = spawned->y + 100.0f;
+            obj->y = path->y + 100.0f;
             obj->z = point->z;
-            obj->rotY = ((O1RouteNode *)spawned)->angle + 0x4000;
+            obj->rotY = path->angle + 0x4000;
             obj->rotX = 0;
             obj->rotZ = 0;
             controlPlayerReInit(obj, obj->x, obj->y, obj->z, obj->rotY, obj->rotX, obj->rotZ);
@@ -684,8 +593,8 @@ void overlay1TransitionState(Transform *obj, State *state, s32 updateRate) {
             state->active = 0;
             state->done = 1;
             func_8005AD64(obj, 12, -1, 0.0f);
-            state->spawned->at10.flags &= 0xFFF7;
-            state->spawned = 0;
+            state->target.path->pathFlags &= 0xFFF7;
+            state->target.path = NULL;
         }
     }
 }
@@ -726,15 +635,7 @@ typedef struct O1PhysicsSurface {
     u32 flags;
 } O1PhysicsSurface;
 
-typedef struct O1PhysicsPathMode {
-    s32 (*test)(void);
-    void (*position)(f32 *x, f32 *z);
-    s32 (*heading)(f32 x, f32 z);
-    u16 mask;
-    u16 unused;
-} O1PhysicsPathMode;
-
-extern O1PhysicsPathMode gO1PhysicsPaths[4];
+extern O1PhysicsPathMode gO1PhysicsPaths_o001Reloc[4];
 extern O1ActionModeData o1ActionModes_o001Reloc[O1_ACTION_MODE_COUNT];
 
 /* Call identities come from the shipped overlay relocation table. Friendly
@@ -774,15 +675,11 @@ void func_8001D960(void *object, void *state, s32 mode, s32 kind, s32 update);
 void func_overlay_008_F0002EC0_1860C18Reloc(void *object, void *state, s32 update);
 void overlay8UpdateChannels(void *object, O1PhysicsState *state, f32 scale, s32 update);
 void func_8003EDEC(void *object, s32 update);
-extern f32 D_4;
-extern s32 gOverlay1Mode;
 extern f32 D_800CB304;
 extern s32 D_800C947C;
 extern u8 D_8007BF04;
-extern void *D_1BA4;
 extern f32 LOCAL_DATA_4;
 extern s32 LOCAL_BSS_1D78;
-extern s32 gOverlay1TimerStep;
 extern void *LOCAL_BSS_1BA4;
 extern void *LOCAL_BSS_1D9C;
 
@@ -866,8 +763,8 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
         if ((state->disabled18D != 0) || (state->field158 != 0) || (state->reset170 != 0) || (state->field3FA != 0)) {
             func_8001F25C(state, 1);
         }
-        gOverlay1TimerStep = updateRate;
-        D_4 = (f32) updateRate;
+        gOverlay1TickRate_o001Reloc = updateRate;
+        gOverlay1FrameTicks_o001Reloc = (f32) updateRate;
         speed = -state->forwardVelocity;
         overlay8SetValue(0);
         object->flags80 = 0;
@@ -929,35 +826,35 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
             level = 10;
         }
         limit = (((f32) level * tuning->levelStep) + tuning->response[O8_RESPONSE_SPEED_BASE]) * state->speedScale;
-        for (index = 1, path = &gO1PhysicsPaths[1]; index != 4; index++, path++) {
+        for (index = 1, path = &gO1PhysicsPaths_o001Reloc[1]; index != 4; index++, path++) {
             if ((path->test != NULL) && (path->mask & (1 << state->pathMode))) {
                 if (path->test() != 0) {
                     state->pathMode = index;
                 }
             }
         }
-        gO1PhysicsPaths[state->pathMode].position(&targetX, &targetZ);
-        if (D_1BA4 != NULL) {
+        gO1PhysicsPaths_o001Reloc[state->pathMode].position(&targetX, &targetZ);
+        if (gOverlay1CollisionShape_o001Reloc != NULL) {
 
-            if (overlay2ContainsPoint(((O1PhysicsObject *)D_1D9C)->x, ((O1PhysicsObject *)D_1D9C)->z, D_1BA4) != 0) {
+            if (overlay2ContainsPoint(((O1PhysicsObject *)gOverlay1ActiveObject_o001Reloc)->x, ((O1PhysicsObject *)gOverlay1ActiveObject_o001Reloc)->z, gOverlay1CollisionShape_o001Reloc) != 0) {
 
-                ((O1PhysicsState *)D_1DA0)->pathStartX = ((O1PhysicsObject *)D_1D9C)->x;
-                ((O1PhysicsState *)D_1DA0)->pathStartZ = ((O1PhysicsObject *)D_1D9C)->z;
+                ((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathStartX = ((O1PhysicsObject *)gOverlay1ActiveObject_o001Reloc)->x;
+                ((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathStartZ = ((O1PhysicsObject *)gOverlay1ActiveObject_o001Reloc)->z;
             }
-            if (overlay2ContainsPoint(targetX, targetZ, D_1BA4) != 0) {
-                ((O1PhysicsState *)D_1DA0)->pathEndX = targetX;
-                ((O1PhysicsState *)D_1DA0)->pathEndZ = targetZ;
+            if (overlay2ContainsPoint(targetX, targetZ, gOverlay1CollisionShape_o001Reloc) != 0) {
+                ((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathEndX = targetX;
+                ((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathEndZ = targetZ;
             }
             func_overlay_001_F0007D6C_185414C(
-                (s16)(s32)((O1PhysicsState *)D_1DA0)->pathStartX,
-                (s16)(s32)((O1PhysicsState *)D_1DA0)->pathStartZ,
-                (s16)(s32) ((O1PhysicsState *)D_1DA0)->pathEndX, (s16)(s32) ((O1PhysicsState *)D_1DA0)->pathEndZ,
-                &resolvedX, &resolvedZ, D_1D9C);
+                (s16)(s32)((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathStartX,
+                (s16)(s32)((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathStartZ,
+                (s16)(s32) ((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathEndX, (s16)(s32) ((O1PhysicsState *)gOverlay1ActiveState_o001Reloc)->pathEndZ,
+                &resolvedX, &resolvedZ, gOverlay1ActiveObject_o001Reloc);
             targetX = (f32) resolvedX;
             targetZ = (f32) resolvedZ;
         }
         targetHeading = func_8002A910(targetX - object->x, targetZ - object->z) + 0x8000;
-        pathHeading = gO1PhysicsPaths[state->pathMode].heading(targetX, targetZ);
+        pathHeading = gO1PhysicsPaths_o001Reloc[state->pathMode].heading(targetX, targetZ);
         state->targetX = targetX;
         state->targetZ = targetZ;
         value = (f32) func_8002AA0C(object->rotationX, targetHeading) * 0.4f;
@@ -1072,7 +969,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
                 state->boostScale = 0.0f;
             }
         }
-        remaining = gOverlay1TimerStep;
+        remaining = gOverlay1TickRate_o001Reloc;
         while (remaining--) {
             limit = func_overlay_008_F0001000_185ED58Reloc(object, state, limit);
             keys = state->controlKeys;
@@ -1214,7 +1111,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
         object->rotationX = (s16) (state->heading + state->spinAngle);
         heading = state->heading;
         if (state->joypadDisabled == 1) {
-            value = func_8002A878(0.8f, gOverlay1TimerStep);
+            value = func_8002A878(0.8f, gOverlay1TickRate_o001Reloc);
             value2 = state->forwardVelocity;
             if ((value2 < -0.5f) || (value2 > 0.5f)) {
                 state->forwardVelocity = (f32) (value2 * value);
@@ -1228,7 +1125,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
             }
         }
         if (state->impulseActive != 0) {
-            value = (state->impulseVelocity * D_4) + (0.5f * state->impulseAcceleration * D_4 * D_4);
+            value = (state->impulseVelocity * gOverlay1FrameTicks_o001Reloc) + (0.5f * state->impulseAcceleration * gOverlay1FrameTicks_o001Reloc * gOverlay1FrameTicks_o001Reloc);
             impulseX = state->impulseX * value;
             impulseY = state->impulseY * value;
             impulseZ = state->impulseZ * value;
@@ -1242,7 +1139,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
                 }
             }
             scale = 1.0f - (state->impulseVelocity / state->impulseInitial);
-            state->impulseVelocity += state->impulseAcceleration * D_4;
+            state->impulseVelocity += state->impulseAcceleration * gOverlay1FrameTicks_o001Reloc;
             velocityX = func_8002A8C0(heading) * state->forwardVelocity * scale;
             velocityZ = func_8002A8BC(heading) * state->forwardVelocity * scale;
         } else {
@@ -1255,20 +1152,20 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
 
         velocityX += state->sideVelocity * func_8002A8BC(heading);
         velocityZ -= state->sideVelocity * func_8002A8C0(heading);
-        deltaX = (velocityX * D_4) + impulseX;
-        deltaY = ((object->velocityY * D_4) - (0.5f * D_800CB304 * D_4 * D_4)) + impulseY;
-        deltaZ = (velocityZ * D_4) + impulseZ;
-        inverseUpdate = 1.0f / D_4;
+        deltaX = (velocityX * gOverlay1FrameTicks_o001Reloc) + impulseX;
+        deltaY = ((object->velocityY * gOverlay1FrameTicks_o001Reloc) - (0.5f * D_800CB304 * gOverlay1FrameTicks_o001Reloc * gOverlay1FrameTicks_o001Reloc)) + impulseY;
+        deltaZ = (velocityZ * gOverlay1FrameTicks_o001Reloc) + impulseZ;
+        inverseUpdate = 1.0f / gOverlay1FrameTicks_o001Reloc;
         object->velocityX = (f32) (deltaX * inverseUpdate);
-        object->velocityY = (f32) (object->velocityY - (D_800CB304 * D_4));
+        object->velocityY = (f32) (object->velocityY - (D_800CB304 * gOverlay1FrameTicks_o001Reloc));
         object->velocityZ = (f32) (deltaZ * inverseUpdate);
         object->x += deltaX;
         object->y = (f32) (object->y + deltaY);
         object->z += deltaZ;
         if (state->collisionMode == 1) {
-            collision = func_8001E5C4(object, state, D_4);
+            collision = func_8001E5C4(object, state, gOverlay1FrameTicks_o001Reloc);
         } else {
-            collision = func_8001DD70(object, state, D_4);
+            collision = func_8001DD70(object, state, gOverlay1FrameTicks_o001Reloc);
         }
 
         if ((func_80008128(object, 0.0f, 0.0f, 0.0f) != NULL) || (object->positionTag == -1)) {
@@ -1293,7 +1190,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
         state->actualVelocityY = (f32) ((object->y - state->previousY) * inverseUpdate);
         state->actualVelocityZ = (object->z - state->previousZ) * inverseUpdate;
         if ((state->field16A == 0) && (collision != NULL)) {
-            value = func_8002A878(0.9f, gOverlay1TimerStep);
+            value = func_8002A878(0.9f, gOverlay1TickRate_o001Reloc);
             state->speedLimit = (clampLimit = state->speedLimit) + ((3.0f - clampLimit) * (1.0f - value));
             clampLimit = *(volatile f32 *)&state->speedLimit;
             if (state->forwardVelocity < (-clampLimit)) {
@@ -1309,13 +1206,13 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
                 state->sideVelocity = clampLimit;
             }
         } else {
-            value = func_8002A878(0.825f, gOverlay1TimerStep);
+            value = func_8002A878(0.825f, gOverlay1TickRate_o001Reloc);
             state->speedLimit = (work = state->speedLimit) + ((25.0f - work) * (1.0f - value));
         }
         overlay8SetBuffer(state);
-        state->outputScale = func_overlay_008_F00034A0_18611F8Reloc(object, state, limit, D_4);
+        state->outputScale = func_overlay_008_F00034A0_18611F8Reloc(object, state, limit, gOverlay1FrameTicks_o001Reloc);
         overlay8WriteCommand(state);
-        func_8001D41C(object, state, gOverlay1TimerStep);
+        func_8001D41C(object, state, gOverlay1TickRate_o001Reloc);
         for (index = 2, action = &o1ActionModes_o001Reloc[2]; index != 6; index++, action++) {
             if (index != state->actionMode) {
                 predicate = action->test;
@@ -1328,11 +1225,11 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
         if (o1ActionModes_o001Reloc[state->actionMode].update != NULL) {
             o1ActionModes_o001Reloc[state->actionMode].update();
         }
-        func_overlay_008_F0003278_1860FD0Reloc(object, state, gOverlay1TimerStep);
-        func_8001D960(object, state, 0, 3, gOverlay1TimerStep);
-        func_overlay_008_F0002EC0_1860C18Reloc(object, state, gOverlay1TimerStep);
-        overlay8UpdateChannels(object, state, state->outputScale, gOverlay1TimerStep);
-        func_8003EDEC(object, gOverlay1TimerStep);
+        func_overlay_008_F0003278_1860FD0Reloc(object, state, gOverlay1TickRate_o001Reloc);
+        func_8001D960(object, state, 0, 3, gOverlay1TickRate_o001Reloc);
+        func_overlay_008_F0002EC0_1860C18Reloc(object, state, gOverlay1TickRate_o001Reloc);
+        overlay8UpdateChannels(object, state, state->outputScale, gOverlay1TickRate_o001Reloc);
+        func_8003EDEC(object, gOverlay1TickRate_o001Reloc);
         if ((state->field349 != 0) && (state->field16C == 1)) {
             state->field16C = 0U;
         }
@@ -1379,15 +1276,14 @@ typedef struct Overlay1TimerState {
 } Overlay1TimerState;
 
 /* Fresh pinned DKR v77/v80 and JFG object scans found no exact donor. */
-extern s32 gOverlay1TimerStep;
 
 void overlay1ConsumeTimer(void) {
-    if (((Overlay1TimerState *)gOverlay1TimerState)->timer <=
-        gOverlay1TimerStep) {
-        ((Overlay1TimerState *)gOverlay1TimerState)->active = 0;
+    if (((Overlay1TimerState *)gOverlay1ActiveState_o001Reloc)->timer <=
+        gOverlay1TickRate_o001Reloc) {
+        ((Overlay1TimerState *)gOverlay1ActiveState_o001Reloc)->active = 0;
     } else {
-        ((Overlay1TimerState *)gOverlay1TimerState)->timer -=
-            gOverlay1TimerStep;
+        ((Overlay1TimerState *)gOverlay1ActiveState_o001Reloc)->timer -=
+            gOverlay1TickRate_o001Reloc;
     }
 }
 
@@ -1411,8 +1307,6 @@ typedef struct Overlay1CallbackObject {
  * That exact but non-natural reread remains cleanup work; see
  * docs/cleanup-queue.md. Do not repeat the eliminated lifetime spellings. */
 extern s32 overlay1ActivateObject(void *object);
-extern s32 gOverlay1TimerStep;
-extern f32 gOverlay1CallbackStepFloat;
 
 void overlay1StartTimerCallbacks(Overlay1CallbackObject *object, s32 amount)
 {
@@ -1424,12 +1318,12 @@ void overlay1StartTimerCallbacks(Overlay1CallbackObject *object, s32 amount)
   u8 mode;
   if (overlay1ActivateObject(object) != 0)
   {
-    gOverlay1TimerStep = amount;
-    gOverlay1CallbackStepFloat = amount;
+    gOverlay1TickRate_o001Reloc = amount;
+    gOverlay1FrameTicks_o001Reloc = amount;
     entry = o1ActionModes_o001Reloc;
     for (index = 5; index != 6; index++, entry++)
     {
-      mode = ((Overlay1CallbackState *) gOverlay1TimerState)->mode;
+      mode = ((Overlay1CallbackState *) gOverlay1ActiveState_o001Reloc)->mode;
       if (index != mode)
       {
         loadedTestCallback = entry->test;
@@ -1447,7 +1341,7 @@ void overlay1StartTimerCallbacks(Overlay1CallbackObject *object, s32 amount)
       }
     }
 
-    mode = ((Overlay1CallbackState *) gOverlay1TimerState)->mode;
+    mode = ((Overlay1CallbackState *) gOverlay1ActiveState_o001Reloc)->mode;
     updateCallback = o1ActionModes_o001Reloc[mode].update;
     if (updateCallback != 0)
     {
@@ -1479,7 +1373,7 @@ Overlay1DirectionalObject *overlay1FindDirectionalObject(
     Overlay1DirectionalObject *other;
     Overlay1DirectionalObject *best;
     Overlay1ObjectState *otherState;
-    Overlay1ValueEntry *entry;
+    Overlay1PairMetric *entry;
     s32 remaining;
     f32 dx, dz, distance, directionX, directionY, dot, value, bestValue;
 
@@ -1508,8 +1402,8 @@ active:
         directionY = -func_8002A8BC(object->angle);
         dot = (directionX * dx) + (directionY * dz);
         if (DOT_CONDITION) {
-            entry = &D_1BA8[*(s8 *)D_1DA0].entries[otherState->tableIndex];
-            value = entry->value;
+            entry = &gOverlay1PairMetrics_o001Reloc.byPlayer[*(s8 *)gOverlay1ActiveState_o001Reloc][otherState->tableIndex];
+            value = entry->distance;
             if ((value <= maxValue) && (value < bestValue)) {
                 bestValue = value;
                 best = other;
@@ -1551,14 +1445,7 @@ typedef struct Overlay1ModeObject {
     Overlay1ModeState *state;
 } Overlay1ModeObject;
 struct Overlay8ActivationOwner; struct Overlay36Object; struct Overlay36TickSource; struct Overlay36EffectSource;
-#ifndef WORLD_GLOBAL_DECL
-#define WORLD_GLOBAL_DECL extern Overlay1ModeState *D_1DA0_array[];
-#define WORLD D_1DA0_array[0]
-#endif
-#ifndef CASE_END
-#define CASE_END return 0
-#endif
-WORLD_GLOBAL_DECL
+#define WORLD ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)
 extern u8 D_6C[];
 extern void func_overlay_008_F0000F1C_185EC74(struct Overlay8ActivationOwner *object, s32 arg);
 extern Overlay1ModeObject *overlay1FindPreviousAngle(f32 angle);
@@ -1593,13 +1480,13 @@ s32 overlay1DispatchMode(void) {
     world = WORLD;
     switch (world->mode) {
         case 2:
-            func_overlay_008_F0000F1C_185EC74(D_1D9C, 1);
+            func_overlay_008_F0000F1C_185EC74(gOverlay1ActiveObject_o001Reloc, 1);
             WORLD->timer--;
             if (WORLD->timer == 0) {
                 WORLD->mode = 0xFF;
                 WORLD->task = 0;
             }
-            CASE_END;
+            return 0;
         case 3:
             if (D_6C[WORLD->index] < mathRnd(1, 100)) {
                 object = overlay1FindPreviousAngle(WORLD->angle);
@@ -1607,11 +1494,11 @@ s32 overlay1DispatchMode(void) {
                 if (candidateObject != 0) {
                     state = object->state;
                     if (WORLD->status[state->index] >= 3) {
-                        overlay36SpawnDirectional(D_1D9C);
+                        overlay36SpawnDirectional(gOverlay1ActiveObject_o001Reloc);
                     }
                 }
             }
-            CASE_END;
+            return 0;
         case 4:
             if (D_6C[WORLD->index] < mathRnd(1, 100)) {
                 object = overlay1FindPreviousAngle(WORLD->angle);
@@ -1622,23 +1509,23 @@ s32 overlay1DispatchMode(void) {
                         difference = overlay1WrapOffset(WORLD->angle,
                                                         angleState->angle);
                         if ((0.5f <= difference) && (difference <= 4.0f)) {
-                            overlay36SpawnLinked7F(D_1D9C);
+                            overlay36SpawnLinked7F(gOverlay1ActiveObject_o001Reloc);
                         }
                     }
                 }
             }
-            CASE_END;
+            return 0;
         case 5:
             if (D_6C[WORLD->index] < mathRnd(1, 100)) {
                 object = overlay1FindPreviousAngle(WORLD->angle);
                 if (object != 0) {
                     state = object->state;
                     if (WORLD->status[state->index] >= 3) {
-                        overlay36SpawnOffsetA9(D_1D9C);
+                        overlay36SpawnOffsetA9(gOverlay1ActiveObject_o001Reloc);
                     }
                 }
             }
-            CASE_END;
+            return 0;
         case 6:
             object = overlay1FindNextAngle(WORLD->angle);
             if (object != 0) {
@@ -1647,20 +1534,20 @@ s32 overlay1DispatchMode(void) {
                 difference = overlay1WrapOffset(WORLD->angle, state->angle);
                 if ((difference <= 3.0f) &&
                     (WORLD->status[state->index] >= 3) &&
-                    (state->group == WORLD->group)) {
-                    overlay36CallModeZero(D_1D9C);
+                    (WORLD->group == state->group)) {
+                    overlay36CallModeZero(gOverlay1ActiveObject_o001Reloc);
                 }
             }
-            CASE_END;
+            return 0;
         case 7:
-            overlay36TickState(D_1D9C);
-            CASE_END;
+            overlay36TickState(gOverlay1ActiveObject_o001Reloc);
+            return 0;
         case 8:
-            overlay36UpdatePeers(D_1D9C);
-            CASE_END;
+            overlay36UpdatePeers(gOverlay1ActiveObject_o001Reloc);
+            return 0;
         case 9:
-            overlay36SpawnFinalEffect(D_1D9C);
-            CASE_END;
+            overlay36SpawnFinalEffect(gOverlay1ActiveObject_o001Reloc);
+            return 0;
     }
     return 0;
 }
@@ -1672,7 +1559,6 @@ s32 overlay1DispatchMode(void) {
 /* ---- overlay1HandleCachedMode ---- */
 
 typedef struct W { u8 p0[0xD4]; void *object; u8 pD8[0xC3]; u8 enabled; s32 state; } W;
-extern s32 D_83E4;
 extern s32 overlay27CanUse(void *);
 extern s32 overlay3RunCachedModeAction(void *, W *);
 extern s32 overlay1DispatchMode(void);
@@ -1684,13 +1570,13 @@ extern s32 overlay1DispatchMode(void);
  * dispatch block and costs one extra branch to reach the epilogue. The
  * world pointer is re-read after the call because it is caller-saved. */
 s32 overlay1HandleCachedMode(void) {
-    if ((((W *)D_1DA0)->enabled == 0) ||
-        (overlay27CanUse(((W *)D_1DA0)->object) != 0)) {
-        ((W *)D_1DA0)->state = 0;
+    if ((((W *)gOverlay1ActiveState_o001Reloc)->enabled == 0) ||
+        (overlay27CanUse(((W *)gOverlay1ActiveState_o001Reloc)->object) != 0)) {
+        ((W *)gOverlay1ActiveState_o001Reloc)->state = 0;
         return 0;
     }
-    if (D_83E4 == 3) {
-        return overlay3RunCachedModeAction(D_1D9C, (W *)D_1DA0);
+    if (gOverlay1Mode == 3) {
+        return overlay3RunCachedModeAction(gOverlay1ActiveObject_o001Reloc, (W *)gOverlay1ActiveState_o001Reloc);
     }
     return overlay1DispatchMode();
 }
@@ -1730,10 +1616,8 @@ s32 overlay1ChooseModeObject(void) {
         object = objects[count];
         {
             O1SelectState *state = object->state;
-            if (object != D_1D9C) {
-                if (D_1BA8[((O1SelectWorld *)D_1DA0)->row]
-                        .entries[state->tableIndex]
-                        .value < 600.0f) {
+            if (object != gOverlay1ActiveObject_o001Reloc) {
+                if (gOverlay1PairMetrics_o001Reloc.byPlayer[((O1SelectWorld *)gOverlay1ActiveState_o001Reloc)->row][state->tableIndex].distance < 600.0f) {
                     choices[choiceCount++] = object;
                 }
             }
@@ -1743,11 +1627,11 @@ s32 overlay1ChooseModeObject(void) {
     if (choiceCount != 0) {
         count = mathRnd(1, choiceCount) - 1;
         object = choices[count];
-        selection = &((O1SelectWorld *)D_1DA0)->selection;
+        selection = &((O1SelectWorld *)gOverlay1ActiveState_o001Reloc)->selection;
         selection->object = object;
         selection->value = mathRnd(0x5A, 0x84);
-        ((O1SelectWorld *)D_1DA0)->mode = 5;
-        ((O1SelectWorld *)D_1DA0)->selected = object;
+        ((O1SelectWorld *)gOverlay1ActiveState_o001Reloc)->mode = 5;
+        ((O1SelectWorld *)gOverlay1ActiveState_o001Reloc)->selected = object;
         return 1;
     }
     return 0;
@@ -1766,9 +1650,6 @@ typedef struct Overlay1CountdownObject {
     Overlay1Countdown countdown;
 } Overlay1CountdownObject;
 
-extern Overlay1CountdownObject *gOverlay1CountdownObject;
-extern s32 gOverlay1CountdownAmount;
-extern void *gOverlay1CountdownResource;
 extern void overlay1CountdownReloc(void *, s32);
 
 /* DKR v77/v80 and JFG contain no exact donor for this countdown update. */
@@ -1778,8 +1659,8 @@ void overlay1UpdateCountdown(void) {
     register s32 mode;
     u16 countdown;
 
-    object = (u8 *)gOverlay1CountdownObject;
-    amount = gOverlay1CountdownAmount;
+    object = (u8 *)((Overlay1CountdownObject *)gOverlay1ActiveState_o001Reloc);
+    amount = gOverlay1TickRate_o001Reloc;
     countdown = *(u16 *)(object + 0x394); mode = 0x78; object += 0x390;
     /* Legacy inert condition. Removing it keeps the symbol size and
      * reschedules the function, so it stays. Tracked in
@@ -1787,7 +1668,7 @@ void overlay1UpdateCountdown(void) {
     if ((((u32)object & mode) != 0) && (object == 0)) {
     }
     if (countdown <= amount) {
-        overlay1CountdownReloc(gOverlay1CountdownResource, mode);
+        overlay1CountdownReloc(gOverlay1ActiveObject_o001Reloc, mode);
     } else {
         *(u16 *)(object + 4) = countdown - amount;
     }
@@ -1940,21 +1821,19 @@ typedef struct Overlay1SoundModeObject {
     u16 flags;
 } Overlay1SoundModeObject;
 
-extern Overlay1SoundModeObject *gOverlay1ModeObject;
-extern void *gOverlay1ModeResource;
 extern void overlay1ModeSoundReloc(void *, s32);
 
 /* DKR v77/v80 and JFG contain no exact donor for this mode-gated wrapper. */
 void overlay1UpdateModeSound(void) {
     Overlay1SoundModeObject *object;
 
-    object = gOverlay1ModeObject;
+    object = ((Overlay1SoundModeObject *)gOverlay1ActiveState_o001Reloc);
     if (object->mode == 13) {
         if (object->flags & 2) {
-            overlay1ModeSoundReloc(gOverlay1ModeResource, 0x78);
+            overlay1ModeSoundReloc(gOverlay1ActiveObject_o001Reloc, 0x78);
         }
     } else {
-        overlay1ModeSoundReloc(gOverlay1ModeResource, 0x78);
+        overlay1ModeSoundReloc(gOverlay1ActiveObject_o001Reloc, 0x78);
     }
 }
 
@@ -2401,7 +2280,6 @@ typedef struct Overlay1TransientWorld {
     u32 status;
 } Overlay1TransientWorld;
 
-extern f32 D_4;
 extern f32 overlay1AimedScaleReloc;
 extern f32 overlay1AimedThresholdReloc;
 extern f32 overlay1AimedTrigReloc;
@@ -2419,26 +2297,11 @@ extern void overlay1ReadSelectionReloc(Overlay1Object *object, s32 index, f32 *o
 extern void overlay1InitTimedStateReloc(Overlay1TimedObject *object, s32 timer);
 extern s32 func_8002A910(f32 y, f32 x);
 
-/* Matched 2026-09-16 (lane lm-b). The last residual, fourteen positional
- * words in the prologue, was one assembler directive: the target loads the
- * shared-world pointer through a uopt-created address web, and ugen stamps
- * such a load with `.noalias <reg>,$sp`, so as1 schedules it above the
- * register saves. A declared `u32` address carrier keeps the web but launders
- * the provenance, ugen emits no directive, and as1 gives the load an ordering
- * edge from every save (measured on `cc -S` output: removing the directive from
- * a byte-exact sibling prologue in overlay 14 drops its load below ten saves;
- * adding it to this function's listing lifts the load into the target's slot).
- *
- * uopt builds that web only for a global read twice in a procedure that also
- * contains a loop, and it then serves every read of that symbol; the target
- * serves two reads from the web and four from plain symbol loads, so the two
- * groups must be spelled through different symbols at the same address. The
- * head read and the store site use `D_1DA0`; the four reloads use the
- * `D_1DA0_array` alias this TU already declares. The ROM cannot distinguish
- * the two symbols, so which group carries which name is a reconstruction
- * choice; both assignments produce identical text. The unused `owner`
- * declaration supplies the frame's last eight bytes, which the old carrier had
- * been occupying, and it must precede `savedState` for that home to land. */
+/* IDO shares the address used for the initial read and the object store.
+ * The matching build still uses a second spelling for the four reloads.
+ * Both refer to the active state pointer in the module's BSS. */
+extern void *D_1DA0_array[];
+
 void overlay1UpdateAimedTransient(void) {
     Overlay1TransientOwner *owner;
     Overlay1TransientWorld *world;
@@ -2459,25 +2322,25 @@ void overlay1UpdateAimedTransient(void) {
     s16 sourceAngle;
     s16 objectAngle;
 
-    world = D_1DA0;
+    world = gOverlay1ActiveState_o001Reloc;
     object = world->object;
     source = world->source;
     if (object == 0) {
-        object = overlay36SpawnTransient(D_1D9C, world);
+        object = overlay36SpawnTransient(gOverlay1ActiveObject_o001Reloc, world);
         if (object != 0) {
             state = object->state;
-            state->owner = D_1D9C;
+            state->owner = gOverlay1ActiveObject_o001Reloc;
             state->type = 3;
             state->active = 1;
             state->selector = 9;
             state->pad0A = 0;
             object->scale = overlay1AimedScaleReloc;
-            overlay1ReadSelectionReloc(D_1D9C, 9, &object->x, &object->y,
+            overlay1ReadSelectionReloc(gOverlay1ActiveObject_o001Reloc, 9, &object->x, &object->y,
                                        &object->z);
-            ((Overlay1TransientWorld *)D_1DA0)->object = object;
+            ((Overlay1TransientWorld *)gOverlay1ActiveState_o001Reloc)->object = object;
             savedState = state;
         }
-        world = (Overlay1TransientWorld *)D_1DA0_array[0];
+        world = D_1DA0_array[0];
         state = savedState;
     } else {
         state = object->state;
@@ -2485,7 +2348,7 @@ void overlay1UpdateAimedTransient(void) {
 
     if ((world->mode == 0xD) && state->active &&
         (overlay1AimedThresholdReloc <=
-         ((Overlay1TransientOwner *)D_1D9C)->distance)) {
+         ((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->distance)) {
         state->active = 0;
         state->mode = 0xC;
         if (source != 0) {
@@ -2507,7 +2370,7 @@ void overlay1UpdateAimedTransient(void) {
                     deltaX *= factor;
                     deltaZ *= factor;
                 }
-                factor = distance / (30.0f * D_4);
+                factor = distance / (30.0f * gOverlay1FrameTicks_o001Reloc);
             } while (iteration--);
 
             sourceAngle = func_8002A910(deltaX, deltaZ);
@@ -2522,28 +2385,28 @@ void overlay1UpdateAimedTransient(void) {
             object->velocityZ = func_8002A8BC(sourceAngle) * trig * 30.0f;
         } else {
             state->linkedIndex = -1;
-            factor = func_8002A8C0(((Overlay1TransientOwner *)D_1D9C)->angle);
+            factor = func_8002A8C0(((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->angle);
             trig = overlay1AimedTrigReloc;
             if (1) {
                 object->velocityX = factor * trig * -30.0f;
                 object->velocityY = overlay1AimedVelocityYReloc;
                 object->velocityZ =
-                    func_8002A8BC(((Overlay1TransientOwner *)D_1D9C)->angle) * trig *
+                    func_8002A8BC(((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->angle) * trig *
                     -30.0f;
             }
         }
         *object->flags &= ~2;
-        world = (Overlay1TransientWorld *)D_1DA0_array[0];
+        world = D_1DA0_array[0];
     }
 
     if (world->flags & 2) {
         if (world->mode == 0xD) {
-            overlay1InitTimedStateReloc(D_1D9C, 0x78);
-            world = (Overlay1TransientWorld *)D_1DA0_array[0];
+            overlay1InitTimedStateReloc(gOverlay1ActiveObject_o001Reloc, 0x78);
+            world = D_1DA0_array[0];
         }
         if (world->mode == 0xD) {
             world->mode = 0xD;
-            world = (Overlay1TransientWorld *)D_1DA0_array[0];
+            world = D_1DA0_array[0];
         }
     }
     if (!(world->status & 0x2000) && world->mode == 0xD) {
@@ -2604,32 +2467,32 @@ void overlay1UpdateTransient(void) {
     Overlay1SimpleTransientObject *object;
     Overlay1SimpleTransientState *state;
 
-    object = ((Overlay1SimpleTransientWorld *)D_1DA0)->object;
+    object = ((Overlay1SimpleTransientWorld *)gOverlay1ActiveState_o001Reloc)->object;
     if (object == 0) {
         object = overlay1TransientCallReloc(
-            (Overlay1SimpleTransientOwner *)D_1D9C,
-            (Overlay1SimpleTransientWorld *)D_1DA0);
+            (Overlay1SimpleTransientOwner *)gOverlay1ActiveObject_o001Reloc,
+            (Overlay1SimpleTransientWorld *)gOverlay1ActiveState_o001Reloc);
         if (object != 0) {
             state = object->state;
-            state->owner = D_1D9C;
+            state->owner = gOverlay1ActiveObject_o001Reloc;
             state->type = 2;
             state->active = 1;
             state->selector = 9;
             state->pad0A = 0;
             object->scale = gOverlay1TransientScale;
-            overlay1TransientCallReloc(D_1D9C, 9, &object->x, &object->y,
+            overlay1TransientCallReloc(gOverlay1ActiveObject_o001Reloc, 9, &object->x, &object->y,
                                        &object->z);
-            ((Overlay1SimpleTransientWorld *)D_1DA0)->object = object;
+            ((Overlay1SimpleTransientWorld *)gOverlay1ActiveState_o001Reloc)->object = object;
         }
     } else {
         state = object->state;
     }
 
-    if (((Overlay1SimpleTransientWorld *)D_1DA0)->flags & 2) {
-        overlay1TransientCallReloc(D_1D9C, 0x78);
+    if (((Overlay1SimpleTransientWorld *)gOverlay1ActiveState_o001Reloc)->flags & 2) {
+        overlay1TransientCallReloc(gOverlay1ActiveObject_o001Reloc, 0x78);
     }
-    if ((((Overlay1SimpleTransientWorld *)D_1DA0)->mode == 0xD) &&
-        (((Overlay1SimpleTransientOwner *)D_1D9C)->distance >= gOverlay1TransientThreshold) &&
+    if ((((Overlay1SimpleTransientWorld *)gOverlay1ActiveState_o001Reloc)->mode == 0xD) &&
+        (((Overlay1SimpleTransientOwner *)gOverlay1ActiveObject_o001Reloc)->distance >= gOverlay1TransientThreshold) &&
         state->active) {
         state->active = 0;
         state->linkedIndex = -1;
@@ -2644,31 +2507,6 @@ void overlay1UpdateTransient(void) {
 /* ---- overlay1AllocateRecord ---- */
 
 
-typedef struct Overlay1PoolBits {
-    u8 high;
-    u8 group : 6;
-    u8 unused : 1;
-    u8 active : 1;
-} Overlay1PoolBits;
-
-typedef union Overlay1PoolFlags {
-    u16 value;
-    Overlay1PoolBits bits;
-} Overlay1PoolFlags;
-
-typedef struct Overlay1PoolRecord {
-    u8 pad00[0xC0];
-    Overlay1PoolFlags flags;
-    u8 padC2[6];
-    u32 value;
-} Overlay1PoolRecord;
-
-extern Overlay1PoolRecord *D_218;
-extern Overlay1PoolRecord D_220[];
-extern Overlay1PoolRecord D_1BA0[];
-extern s32 D_1D88;
-extern s32 gOverlay1PoolExhausted;
-extern s32 D_1D84;
 
 /* The redundant width mask is semantically inert for the u16 value; it
  * preserves IDO's shipped temporary-FIFO phase. See docs/cleanup-queue.md. */
@@ -2676,22 +2514,22 @@ Overlay1PoolRecord *overlay1AllocateRecord(void) {
     Overlay1PoolRecord *cursor;
     Overlay1PoolRecord *result;
 
-    cursor = D_218;
+    cursor = gOverlay1PathPoolCursor_o001Reloc;
     result = cursor;
     do {
-        cursor = (D_218 = cursor + 1);
-        if (cursor >= D_1BA0) {
-            D_218 = D_220;
-            cursor = D_220;
+        cursor = (gOverlay1PathPoolCursor_o001Reloc = cursor + 1);
+        if (cursor >= gOverlay1PathPool_o001Reloc + 32) {
+            gOverlay1PathPoolCursor_o001Reloc = gOverlay1PathPool_o001Reloc;
+            cursor = gOverlay1PathPool_o001Reloc;
         }
         if (result == cursor) {
-            D_1D84 = 1;
+            gOverlay1PathPoolExhausted_o001Reloc = 1;
             return 0;
         }
-    } while ((((u32)*((u8 *)cursor + 0xC1) >> 2) == D_1D88) &&
+    } while ((((u32)*((u8 *)cursor + 0xC1) >> 2) == gOverlay1PathPoolGroup_o001Reloc) &&
              (((cursor->flags.value & 0xFFFF) & 1) == 0));
 
-    result->flags.bits.group = D_1D88;
+    result->flags.bits.group = gOverlay1PathPoolGroup_o001Reloc;
     return result;
 }
 
@@ -2732,13 +2570,6 @@ void *overlay1CloneRecord(u32 *source)
 /* ---- overlay1UpdateValueCache ---- */
 
 
-typedef struct Overlay1CacheValueEntry {
-    s16 keyA;
-    s16 keyB;
-    u32 value;
-} Overlay1CacheValueEntry;
-
-extern Overlay1CacheValueEntry gOverlay1ValueCache[64];
 
 /* Matched 2026-08-29 after a bounded permuter found the zero-valued counter
  * expression that preserves IDO's target caller-saved web order. The stock
@@ -2749,7 +2580,7 @@ s32 overlay1UpdateValueCache(s16 keyA, s16 keyB, f32 value) {
     Overlay1CacheValueEntry *entry;
     s32 remaining;
 
-    entry = gOverlay1ValueCache;
+    entry = gOverlay1ValueCache_o001Reloc;
     remaining = 0x3F;
     do {
         if ((entry->value != 0) && (searchKeyA == entry->keyA) &&
@@ -2763,7 +2594,7 @@ s32 overlay1UpdateValueCache(s16 keyA, s16 keyB, f32 value) {
         entry++;
     } while (remaining--);
 
-    entry = gOverlay1ValueCache;
+    entry = gOverlay1ValueCache_o001Reloc;
     remaining = 0x3F;
     do {
         if (entry->value == 0) {
@@ -2794,8 +2625,6 @@ typedef struct Overlay1PathState {
 } Overlay1PathState;
 
 extern s32 overlay1UpdateValueCache(s16 x, s16 y, f32 value);
-extern s16 overlay1AnchorX;
-extern s16 overlay1AnchorY;
 
 /* Exact C: 106 words, the 0x28 frame, and all eight relocation records. The
  * anchor block reuses `dx` and `dy` and reads the two anchor globals directly
@@ -2825,11 +2654,11 @@ void overlay1AppendPathPoint(Overlay1PathState *state, s16 x, s16 y,
         return;
     }
 
-    if ((pointX == overlay1AnchorX) && (pointY == overlay1AnchorY)) {
+    if ((pointX == gOverlay1AnchorX_o001Reloc) && (pointY == gOverlay1AnchorY_o001Reloc)) {
         state->anchorDistanceSquared = 0;
     } else {
-        dx = pointX - overlay1AnchorX;
-        dy = pointY - overlay1AnchorY;
+        dx = pointX - gOverlay1AnchorX_o001Reloc;
+        dy = pointY - gOverlay1AnchorY_o001Reloc;
         state->anchorDistanceSquared = (dx * dx) + (dy * dy);
     }
 }
@@ -2837,18 +2666,6 @@ void overlay1AppendPathPoint(Overlay1PathState *state, s16 x, s16 y,
 /* ---- overlay1BendPathPoint ---- */
 
 
-typedef struct Overlay1PathPoint {
-    s16 x;
-    s16 y;
-} Overlay1PathPoint;
-
-typedef struct Overlay1Path {
-    Overlay1PathPoint *points;
-    u32 count;
-} Overlay1Path;
-
-/* Fresh pinned DKR v77/v80 and JFG scans found no Overlay 1 donor. */
-extern Overlay1Path *overlay1GetEntry(s32 selector);
 extern s32 mathDiffAngle(s16 first, s16 second);
 
 /* Matched 2026-10-01 from a plain rewrite; four things closed the last 19:
@@ -2865,10 +2682,10 @@ extern s32 mathDiffAngle(s16 first, s16 second);
  *    mask of its own: as1 folds the argument copy into the entry narrowing,
  *    which schedules the mask early and leaves the delay slot to the spill. */
 void overlay1BendPathPoint(s16 *x, s16 *y, u8 index, u8 selector) {
-    Overlay1PathPoint *previous;
-    Overlay1PathPoint *current;
-    Overlay1Path *path;
-    Overlay1PathPoint *next;
+    Overlay2Point *previous;
+    Overlay2Point *current;
+    Overlay2Shape *path;
+    Overlay2Point *next;
     s16 firstAngle, secondAngle, midpointAngle;
     s32 i;
 
@@ -2877,10 +2694,10 @@ void overlay1BendPathPoint(s16 *x, s16 *y, u8 index, u8 selector) {
     if (index) {
         i = index - 1;
     } else {
-        i = path->count - 1;
+        i = (u32)path->pointCount - 1;
     }
     previous = i + path->points;
-    if (index >= path->count) {
+    if (index >= (u32)path->pointCount) {
         i = 0;
     } else {
         i = index + 1;
@@ -2923,9 +2740,6 @@ typedef struct Overlay1TraceResult {
 extern void *overlay1CloneRecord(u32 *source);
 extern void overlay1AppendPathPoint(Overlay1PathState *state, s16 x, s16 y,
                                     u8 primary, u8 secondary);
-extern s16 overlay1AnchorX;
-extern s16 overlay1AnchorY;
-extern s32 gOverlay1PoolExhausted;
 
 /* DKR v77/v80, JFG, and the five-reference skeleton scan found no credible
  * donor for this bounded path advance. */
@@ -2975,11 +2789,11 @@ s32 overlay1AdvancePath(Overlay1PathBits *state) {
     }
 
     if (!func_overlay_002_F0001A94_185888C((f32)currentX, (f32)currentY,
-                                (f32)overlay1AnchorX, (f32)overlay1AnchorY,
+                                (f32)gOverlay1AnchorX_o001Reloc, (f32)gOverlay1AnchorY_o001Reloc,
                                 (void *)gOverlay1SubmitArg5, &result,
                                 state->primary[count], state->secondary[count]) ||
-        ((result.x == overlay1AnchorX) && (result.y == overlay1AnchorY))) {
-        overlay1AppendPathPoint((Overlay1PathState *)state, overlay1AnchorX, overlay1AnchorY, 0xFF, 0);
+        ((result.x == gOverlay1AnchorX_o001Reloc) && (result.y == gOverlay1AnchorY_o001Reloc))) {
+        overlay1AppendPathPoint((Overlay1PathState *)state, gOverlay1AnchorX_o001Reloc, gOverlay1AnchorY_o001Reloc, 0xFF, 0);
         return 1;
     }
 
@@ -2992,7 +2806,7 @@ s32 overlay1AdvancePath(Overlay1PathBits *state) {
         }
     }
 
-    if ((result.base != result.first) && (gOverlay1PoolExhausted == 0)) {
+    if ((result.base != result.first) && (gOverlay1PathPoolExhausted_o001Reloc == 0)) {
         child = overlay1CloneRecord((u32 *)state);
         if (child != NULL) {
             overlay1AppendPathPoint((Overlay1PathState *)child,
@@ -3003,7 +2817,7 @@ s32 overlay1AdvancePath(Overlay1PathBits *state) {
         }
     }
 
-    if ((result.base != result.second) && (gOverlay1PoolExhausted == 0)) {
+    if ((result.base != result.second) && (gOverlay1PathPoolExhausted_o001Reloc == 0)) {
         child = overlay1CloneRecord((u32 *)state);
         if (child != NULL) {
             overlay1AppendPathPoint((Overlay1PathState *)child,
@@ -3020,7 +2834,7 @@ s32 overlay1AdvancePath(Overlay1PathBits *state) {
 
 
 /* Mickey-only reconstruction; pinned DKR v77/v80 and JFG scans have no exact
- * byte donor. Exact C: all 30 instruction words, frameless, and both D_1D88
+ * byte donor. Exact C: all 30 instruction words, frameless, and both gOverlay1PathPoolGroup_o001Reloc
  * relocation sites. The countdown and the group cache share one physical
  * source line: uopt numbers the pool webs by first surviving definition in
  * source statement order, so `remaining` must be written first to take a2 and
@@ -3036,11 +2850,11 @@ Overlay1PoolRecord *overlay1FindBestRecord(void) {
     u32 value;
     s32 remaining;
     s32 group;
-    record = D_220;
+    record = gOverlay1PathPool_o001Reloc;
     bestValue = (u32)-1;
     result = NULL;
     value = 0;
-    remaining = 31; group = D_1D88;
+    remaining = 31; group = gOverlay1PathPoolGroup_o001Reloc;
     do {
         if (record->flags.bits.group == group) {
             value = record->value;

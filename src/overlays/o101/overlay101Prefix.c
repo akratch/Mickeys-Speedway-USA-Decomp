@@ -1,9 +1,7 @@
-/* Tier B: label-pointer users and the active order/node builder counters.
- * Tier D: the object boundaries below are a natural reconstruction hypothesis.
- * Legacy counter aliases in overlay_101 remain separate source-view debt.
- * The labels are mutable byte arrays; their runtime RO role does not imply const.
- */
 #include "PR/ultratypes.h"
+
+/* Tier B: presentation builders index one pointer array and advance the
+ * independent order and node counters. The labels are mutable byte arrays. */
 
 extern u8 o101Label000[];
 extern u8 o101Label001[];
@@ -119,9 +117,8 @@ extern u8 o101Label110[];
 extern u8 o101Label111[];
 extern u8 o101Label112[];
 
-/* Tier B: the complete contiguous pointer cells and three independently
- * addressed signed counters. Tier D: this decomposition is a source object
- * hypothesis, not a recovered original declaration. No storage is mirrored. */
+/* Tier A: the pointer cells and the three counters occupy the full DATA
+ * prefix in this order. The compiler supplies their end alignment. */
 u8 *o101LabelPointers[113] = {
     o101Label000,
     o101Label001,

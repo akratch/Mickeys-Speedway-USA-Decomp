@@ -2,17 +2,51 @@
 
 ## Set up once
 
+Install the toolchain and pinned parser from the
+[README prerequisites](../README.md#dependencies-macos) before running this
+command.
+
 ```sh
 gmake setup
 ```
 
-That bootstraps the venv, installs dependencies, copies the toolchain, verifies
+That bootstraps the venv, installs dependencies, locates the toolchain, verifies
 your baserom's SHA1, splits the ROM, and points git at `.githooks/`, which is
 what activates the clean-room gates. `core.hooksPath` is per-clone
 configuration, not a tracked file, so **every fresh clone needs this once**.
 `gmake hooks` does that step alone.
 
 Full build instructions are in [`README.md`](../README.md).
+
+For documentation and tooling work, install the pinned parser using the
+README instructions, then use the setup target that needs no ROM.
+
+```sh
+gmake setup-tools
+gmake cleanroom check-docs
+```
+
+This installs the Python dependencies, builds Workbench from the Git commit
+pinned in `requirements.txt`, and initializes the tool submodules. The
+documentation and tooling checks use that environment. Install the MIPS
+toolchain from the README before `gmake check-tooling` so the ELF fixtures can
+assemble and link. Tests that need a split ROM report their skips before
+extraction. Run the complete release checks after setup and extraction.
+
+## Publish a verified release
+
+Use the canonical `origin` remote and an integrated, reviewed commit.
+Finish the release checks in the sprint plan before running the landing script
+from a clean worktree with the project tools and ROM installed.
+
+```sh
+tools/land.sh --release-ref <verified-commit>
+```
+
+The script compares the merged tree with the pinned release, regenerates the
+overlay aliases and reruns the ROM, clean-room, documentation and scoreboard
+checks before pushing `master`. Each result belongs to the checked commit.
+[Release checks](FINAL_SPRINT.md#5-candidate-freeze-and-publication)
 
 ## Decisions
 
@@ -41,8 +75,8 @@ object database to avoid duplicate assignments and find newly matched siblings;
 it never reads a sibling worktree, index, process, or uncommitted file.
 `tools/lane_status.py` also includes fetched
 `refs/remotes/origin/lane/burn-b-*` tips, so cross-machine Session B ownership
-becomes visible after an ordinary private-origin fetch without materialising a
-remote worktree. Run
+becomes visible when those refs have been fetched from the canonical origin.
+The tool reads the fetched commits directly. Run
 `tools/lane_status.py --pending-only` for the fleet view or
 `tools/lane_status.py --symbol <name>` before assignment. Its rows are
 commit-message claims, not match evidence; integration repeats every normal
@@ -137,8 +171,8 @@ Its strict schema has `schema_version: 1`, `work_class: "raw-reference-only"`, a
 `claims` keyed first by full tip commit ID and then by exact `main/` owner.
 Each owner row contains only `state` (`rejected` or `superseded`), the full
 ancestor `decision_commit`, and a nonempty `reason`. Tips require full commit-ID
-syntax but need not exist locally: a reviewed private lane may be absent from a
-public clone. A tip can dismiss a lane only by exact hash equality. Decisions
+syntax. A clone can validate the decision without the reviewed lane ref,
+provided it has the decision commit and its ancestry. A tip can dismiss a lane only by exact hash equality. Decisions
 must resolve to real ancestor commits. Unknown fields, duplicate keys, invalid owner names and
 nonancestor decisions fail closed. These rows use the same legacy-only check
 above; they never dismiss raw identity, C-path or handoff changes. The existing
@@ -594,9 +628,7 @@ assignments straight out of that expansion, then classifies each one:
   `normalize_o63_*.py`, `resize_elf_function.py`,
   `extend_elf_function_to_text.py`, `patch_elf_words.py`, a section-rewriting
   `objcopy` (`--update-section`, `--add-section`, `--change-section`, or
-  `--set-section-flags`/`--remove-section` on `.text`), and
-  `externalize_elf_section.py` with a nonzero anchor,
-  which adds the anchor to every LO16 immediate that addresses the section).
+  `--set-section-flags`/`--remove-section` on `.text`).
   Forbidden by ADR 0002, and enforced: `tools/progress.py` withdraws the
   scoreboard credit of every such object the atlas would otherwise count
   (`credit_refusals`; an overlay object loses its ownership range, a resident
@@ -604,8 +636,9 @@ assignments straight out of that expansion, then classifies each one:
   Makefile so a stale JSON cannot restore it, and `--check-credit` (run by
   `gmake check-docs`) fails while one exists.
 - **`metadata`** — everything ADR 0002 permits: ELF header/ABI bits, symbol
-  renames, section trimming, relocation filter/rebind, and unanchored section
-  externalization. Safe to credit.
+  renames, section trimming, relocation filter/rebind, and digest-guarded
+  section externalization. An absolute anchor changes the ELF symbol used
+  by the linker.
 - **`review-required`** — a helper the classifier does not know, or arguments
   it cannot parse. Fails closed: never silently `metadata`.
 
@@ -616,6 +649,14 @@ section size/alignment and the section symbol's size; typed-object symbols and
 initialized bytes remain unchanged. The caller still needs independent evidence
 for the C storage ownership. The helper's synthetic byte-difference test checks
 that contract and its refusal tests preserve the input object.
+
+When one input owns the module's BSS, its text can carry BSS-relative offsets
+in ordinary HI16 and LO16 records against the local section symbol.
+`filter_elf_relocations.py` with `--section-relative-bss` checks the section
+and offsets and removes those records from the matching-link copy. The packer
+continues to consume the original compiler relocations with the actual BSS
+placement. Promotion captures and replays the recipe so the filter must match
+the compiled sites. O057 uses this form.
 
 To bind compiler-private literals or jump tables to the copy a module's
 retained rodata already ships, keep the compiler's addends and move the base
@@ -794,13 +835,10 @@ interrupted report without recompiling recorded identities, and repeated
   address, and the link fails after integration. Overlays are excluded —
   their extern names are lane-owned and link through the overlay relocation
   model, not the resident symbol table.
-- **`tools/refresh_atlas_digest.py`** refreshes just the `sha256` field
-  `config/overlay-donors.us.json` stores over `config/overlays.us.json`,
-  for a layout-only atlas regeneration (ownership rows, nonmatching flags)
-  that doesn't actually change any donor result. The full `--write` donor
-  rescan needs the out-of-tree reference farm and fails if a reference
-  checkout has moved past its pin; this script is the documented workaround
-  when only the digest went stale.
+- **`tools/refresh_atlas_digest.py`** checks the stored ROM identity and
+  overlay text windows against the current atlas. Ownership-only changes
+  pass with the existing report. Changes to the search inputs require
+  `gmake overlay-donors-write` with the pinned reference builds.
 
 ### `docs/modules.md` / `docs/overlays.md` split
 

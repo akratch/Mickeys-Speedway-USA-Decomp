@@ -3,16 +3,11 @@
 
 #include "PR/ultratypes.h"
 #include "game/menu_resources.h"
+#include "game/menu_cursors.h"
 #include "n_audio/mbi.h"
 #include "game/texture_header.h"
 
 /* Overlay 62. */
-
-typedef struct Overlay62Root {
-    u8 pad00[0x25C];
-    void *primary;
-    void *items[6];
-} Overlay62Root;
 
 typedef Gfx Overlay62Gfx;
 
@@ -44,7 +39,6 @@ typedef struct Overlay62Transform {
 /* The complete module directly references its actual DATA/BSS definitions. */
 
 /* Resident data and functions. */
-extern Overlay62Root *D_8007C0B8;
 /* The shared polymorphic cache supplies entry 6 through the asset path.
  * Resource bounds and lifetime remain separate from cache storage. */
 extern void loadFrontEndList(s16 *assetGroup);
@@ -57,10 +51,6 @@ extern struct Sprite *texLoadSprite(s32 spriteId, s32 flags);
 extern void texFreeSprite(struct Sprite *sprite);
 extern void overlay45SetMode(Overlay45ResourceDescriptor *descriptor, s32 mode);
 extern void overlay45ReleaseDescriptor(Overlay45ResourceDescriptor *descriptor);
-extern s32 D_800D3180;
-extern Overlay62Gfx *D_800D3140;
-extern Mtx *D_800D3144;
-extern u8 D_800D3148[];
 extern void rcpSetScreenColour(s32 red, s32 green, s32 blue, s32 alpha);
 extern void mainChangeLevel(s32 type, s32 arg1, s32 arg2,
                                           s32 arg3, s32 arg4, s32 arg5);

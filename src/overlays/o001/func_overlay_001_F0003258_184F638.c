@@ -72,8 +72,6 @@ typedef struct O1RaceState {
     O1RaceEntry entries[6];
 } O1RaceState;
 
-extern s32 D_1D58;
-extern s32 D_1D8C;
 extern u8 gO1RankOrder[];
 extern f32 gO1RankWeights[];
 
@@ -106,7 +104,7 @@ void func_overlay_001_F0003258_184F638(void) {
     if (count == 0) {
         return;
     }
-    if (D_1D58 == 0) {
+    if (gOverlay1PointRecords_o001Reloc == NULL) {
         return;
     }
     i = count;
@@ -122,9 +120,9 @@ void func_overlay_001_F0003258_184F638(void) {
             if (state->index == gO1RankOrder[j]) {
                 distance = gO1RankWeights[j];
                 if (distance == -666.0f) {
-                    distance = (f32)(state->lap * D_1D8C) + state->offset;
+                    distance = (f32)(state->lap * gOverlay1PathRecordCount_o001Reloc) + state->offset;
                 }
-                ratio = distance / (f32)(level->laps * D_1D8C);
+                ratio = distance / (f32)(level->laps * gOverlay1PathRecordCount_o001Reloc);
                 state->total += (s32)((f32)state->total * (1.0f - ratio));
             }
             race->entries[state->index].value = state->total;

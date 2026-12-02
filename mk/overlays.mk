@@ -48,7 +48,6 @@ test-overlay-aliases:
 	$(HOST_PYTHON) $(TOOLS_DIR)/test_render_overlay_aliases.py
 
 check-docs: check-overlay-aliases
-check-tooling: test-overlay-aliases
 
 include mk/overlay_061.mk
 # The natural O86 tail owns the exact 662-word semantic program and all 32
@@ -212,33 +211,33 @@ $(O7_OBJ): POSTPROCESS = \
 # Overlay 1 has three C islands separated by owned assembly.  Mixed
 # -Wo,-loopunroll,4 / -Wab,-r4300_mul flag groups require five further
 # boundaries; one object cannot span either an asm range or a flag change.
+$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001.c.o: $(TOOLS_DIR)/trim_elf_section.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001.c.o: POSTPROCESS = \
 	$(OBJCOPY) \
 		--redefine-sym splinePos=splinePos_o001Reloc $@ && \
 	$(OBJCOPY) --redefine-sym func_8000572C=func_overlay_001_F0000000_184C3E0 $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x7B0 && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x8 --compiler-end-padding && \
 	$(OBJCOPY) --add-symbol gOverlay1PhaseScaleLiteral=0xAC,global \
-		--add-symbol gOverlay1ClosestDistanceLiteral=0xAC,global $@ && \
+		--add-symbol gOverlay1ClosestDistanceLiteral=0xAC,global \
+		--add-symbol gOverlay1ModeStoredAddend=0x0,local $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text \
 		0x20C:.rodata:gOverlay1PhaseScaleLiteral \
 		0x214:.rodata:gOverlay1PhaseScaleLiteral \
+		0x4E8:gOverlay1Mode:gOverlay1ModeStoredAddend:.bss:0x4 \
+		0x500:gOverlay1Mode:gOverlay1ModeStoredAddend:.bss:0x4 \
 		0x638:.rodata:gOverlay1ClosestDistanceLiteral \
-		0x65C:.rodata:gOverlay1ClosestDistanceLiteral && \
-	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:1d7b89af4d351d9ddbd145e42d03699fe64438f929f54453cd84005fa12e645e
+		0x65C:.rodata:gOverlay1ClosestDistanceLiteral
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_build.c.o: OPT_FLAGS := -O2 -Wo,-loopunroll,4
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_build.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_build.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x424
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_head.c.o: CFLAGS += -Wab,-r4300_mul
-# overlay1LoadBuildRecords is instruction-exact. Its seven float literals
-# (0.8, 0.98, 1.15, 0.65, 0.9, 1.1 and FLT_MAX) are a pool that duplicates the
-# retained overlay data at rodata-relative +0xBC (the shipped hi/lo pairs are
-# LOCAL records): bind the pairs to an absolute 0xBC symbol, the form the
-# overlay's rank-weight update uses, and assert the pool by digest. Resident
-# callees go through the generated surface entries; no instruction is edited.
+# The compiler supplies this pool. Its text operands keep their local
+# readonly-section addends through the ordinary metadata rebind.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_head.c.o: config/normalizations/overlay1LoadBuildRecords.rebind.spec
+$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_head.c.o: $(TOOLS_DIR)/trim_elf_section.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_head.c.o: POSTPROCESS = \
 	$(OBJCOPY) \
 		--redefine-sym func_overlay_001_F0000F84_184D364=overlay1MeasureCurves \
@@ -249,19 +248,17 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_head.c.o: POSTPROCESS = \
 		--redefine-sym func_8002A8C0=func_8002A8C0_o001Reloc $@ && \
 	$(OBJCOPY) --redefine-sym overlay1PreviousIndex=func_overlay_001_F0000000_184C3E0 $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x11A4 && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x1C --compiler-end-padding && \
 	$(OBJCOPY) --add-symbol gOverlay1BuildRecordsPool=0xBC,global $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text \
-		@config/normalizations/overlay1LoadBuildRecords.rebind.spec && \
-	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:a9e8bb2ddde2c0045fe459a7a498fe7611a867b6388de34508f2f49849204ffa
+		@config/normalizations/overlay1LoadBuildRecords.rebind.spec
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0001D78_184E158.c.o: CFLAGS += -Wab,-r4300_mul
 # Every call but overlay1InitMotionScale's is a SYMBOL record (the shipped
 # word carries the 0xF0000000 addend), the overlay 1 callees included, so all
 # of them go through generated surface names. The -666.0f sentinel is a
-# one-constant pool duplicating the retained overlay data at rodata-relative
-# +0xD8 (a LOCAL hi/lo record with stored addend 0xD8): the pair is bound to
-# an absolute 0xD8 symbol and the pool asserted by digest, as in the sibling
-# func_overlay_001_F0003258_184F638. No instruction is edited.
+# one-constant compiler pool. The LOCAL pair keeps its addend relative to
+# the module's read-only origin, as in func_overlay_001_F0003258_184F638.
+$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0001D78_184E158.c.o: $(TOOLS_DIR)/trim_elf_section.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0001D78_184E158.c.o: POSTPROCESS = \
 	$(OBJCOPY) \
 		--redefine-sym func_80028F54=func_80028F54_o001Reloc \
@@ -279,12 +276,11 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0001D78_184E158.c.o: POS
 		--redefine-sym overlay1NextPointer=overlay1NextPointerReloc \
 		--redefine-sym overlay1PreviousPointer=overlay1PreviousPointerReloc $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x9CC && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x4 --compiler-end-padding && \
 	$(OBJCOPY) --add-symbol gOverlay1PositionSentinelLiteral=0xD8,global $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text \
 		0x8FC:.rodata:gOverlay1PositionSentinelLiteral \
-		0x900:.rodata:gOverlay1PositionSentinelLiteral && \
-	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:e0209c986e6e6bc1c834c0bc7b6616de0b4512a3cbadf1f68ab10c158c66bc53
+		0x900:.rodata:gOverlay1PositionSentinelLiteral
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0002B4C_184EF2C.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0002B4C_184EF2C.c.o: POSTPROCESS = \
 	$(OBJCOPY) \
@@ -296,12 +292,10 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0002B4C_184EF2C.c.o: POS
 		--redefine-sym func_8005830C=func_8005830C_o001Reloc $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x70C
 # The rank-weight update is instruction-exact. Its -666.0f sentinel is a
-# one-constant pool that duplicates the retained overlay data at
-# rodata-relative +0xE4 (the shipped hi/lo pair is a LOCAL record with stored
-# addend 0xE4): bind the pair to an absolute 0xE4 symbol (overlay_001.c's
-# literal form) and assert the pool by digest. The three resident callees and
-# overlay 7's selection dispatch go through the generated surface entries; no
-# instruction is edited.
+# one-constant compiler pool. The LOCAL pair keeps its addend relative to
+# the module's read-only origin. The resident calls and overlay 7's dispatch
+# use the generated relocation surface.
+$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0003258_184F638.c.o: $(TOOLS_DIR)/trim_elf_section.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0003258_184F638.c.o: POSTPROCESS = \
 	$(OBJCOPY) \
 		--redefine-sym func_80005750=func_80005750_o001Reloc \
@@ -309,12 +303,11 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/func_overlay_001_F0003258_184F638.c.o: POS
 		--redefine-sym levelGetLevel=levelGetLevel_o001Reloc \
 		--redefine-sym overlay7DispatchSelection=overlay1Overlay7DispatchSelectionReloc $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x320 && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x4 --compiler-end-padding && \
 	$(OBJCOPY) --add-symbol gOverlay1RankSentinelLiteral=0xE4,global $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text \
 		0x84:.rodata:gOverlay1RankSentinelLiteral \
-		0xA0:.rodata:gOverlay1RankSentinelLiteral && \
-	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:e0209c986e6e6bc1c834c0bc7b6616de0b4512a3cbadf1f68ab10c158c66bc53
+		0xA0:.rodata:gOverlay1RankSentinelLiteral
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_middle.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x408
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_tail.c.o: CFLAGS += -Wab,-r4300_mul
@@ -411,17 +404,25 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o019/overlay_019.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o004/overlay_004.c.o: CFLAGS += -Wab,-r4300_mul
 O8_OBJ := $(BUILD_DIR)/$(SRC_DIR)/overlays/o008/overlay_008.c.o
 # Complete pure-ORT pointer input; separate artifacts and durable data guard.
-MODULE_LINKED_DATA_SOURCES += overlays/o001/overlay1ActionModes
-O1_ACTION_TEXT_SOURCES := overlay_001 overlay_001_build overlay_001_head \
+# The two scalars and the object-class relation table explain the whole input.
+O1_BUILD_PARAMETERS := $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay1BuildParameters.c.o
+$(O1_BUILD_PARAMETERS): $(TOOLS_DIR)/trim_elf_section.py
+$(O1_BUILD_PARAMETERS): private POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x6C --compiler-end-padding
+$(O1_BUILD_PARAMETERS): private PLAIN_DATA_PROOF = 1
+$(O1_BUILD_PARAMETERS): private PLAIN_DATA_RUNTIME_ROLE = data
+
+MODULE_LINKED_DATA_SOURCES += overlays/o001/overlay1ActionModes overlays/o001/overlay1PathModes
+O1_CALLBACK_TEXT_SOURCES := overlay_001 overlay_001_build overlay_001_head \
     func_overlay_001_F0001D78_184E158 overlay_001_middle \
     func_overlay_001_F0002B4C_184EF2C func_overlay_001_F0003258_184F638 \
     overlay_001_tail overlay_001_create overlay_001_end overlay_001_scaled
-O1_ACTION_TEXT_OBJECTS := $(addprefix $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/,$(addsuffix .c.o,$(O1_ACTION_TEXT_SOURCES)))
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay1ActionModes.c.o: $(O1_ACTION_TEXT_OBJECTS)
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay1ActionModes.c.o: $(TOOLS_DIR)/proof_provenance.py $(TOOLS_DIR)/candidate_context.py $(wildcard $(TOOLS_DIR)/permuter/perm_pycparser/*.py $(TOOLS_DIR)/permuter/perm_pycparser/ply/*.py)
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay1ActionModes.c.o: private CALLBACK_DATA_PROFILE = typed-callback-records-v1
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay1ActionModes.c.o: private CALLBACK_SOURCE = src/overlays/o001/overlay1ActionModes.c
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay1ActionModes.c.o: private CALLBACK_TEXT_INPUTS = $(O1_ACTION_TEXT_OBJECTS)
+O1_CALLBACK_TEXT_OBJECTS := $(addprefix $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/,$(addsuffix .c.o,$(O1_CALLBACK_TEXT_SOURCES)))
+O1_CALLBACK_TABLES := $(addprefix $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/,overlay1ActionModes.c.o overlay1PathModes.c.o)
+$(O1_CALLBACK_TABLES): $(O1_CALLBACK_TEXT_OBJECTS)
+$(O1_CALLBACK_TABLES): $(TOOLS_DIR)/proof_provenance.py $(TOOLS_DIR)/callback_source.py $(TOOLS_DIR)/candidate_context.py $(wildcard $(TOOLS_DIR)/permuter/perm_pycparser/*.py $(TOOLS_DIR)/permuter/perm_pycparser/ply/*.py)
+$(O1_CALLBACK_TABLES): private CALLBACK_DATA_PROFILE = typed-callback-records-v1
+$(O1_CALLBACK_TABLES): private CALLBACK_SOURCE = $(patsubst $(BUILD_DIR)/%,%,$(@:.o=))
+$(O1_CALLBACK_TABLES): private CALLBACK_TEXT_INPUTS = $(O1_CALLBACK_TEXT_OBJECTS)
 
 MODULE_LINKED_DATA_SOURCES += overlays/o008/overlay8TuningTables
 # Complete frame aggregate; same-input LOCAL pointers are checked independently.
@@ -462,15 +463,26 @@ $(O8_OBJ): POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
 		sha256:7624884a94483694a30029849c2e893068ed2d27134576687d72ef03019418f7 0xB0 keep
 
-# Overlay 9 keeps the genuine parameter definition with its consumers.
-# Explicit initialized ownership places its complete .data input before the
-# camera tables; the compiler literal pool keeps its existing bounded tail.
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o009/overlay_009.c.o: CFLAGS += -Wab,-r4300_mul
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o009/overlay_009.c.o: $(TOOLS_DIR)/trim_elf_section.py
-$(BUILD_DIR)/$(SRC_DIR)/overlays/o009/overlay_009.c.o: POSTPROCESS = \
-	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x54 --compiler-end-padding && \
+# Runtime DATA references in the retail image are relative to the start
+# of initialized storage. The raw objects keep their compiler symbols.
+O9_MAIN := $(BUILD_DIR)/$(SRC_DIR)/overlays/o009/overlay_009.c.o
+O9_CAMERA_TABLES := $(BUILD_DIR)/$(SRC_DIR)/overlays/o009/overlay9CameraTables.c.o
+$(O9_CAMERA_TABLES): private PLAIN_DATA_PROOF = 1
+$(O9_CAMERA_TABLES): private PLAIN_DATA_RUNTIME_ROLE = data
+$(O9_MAIN): CFLAGS += -Wab,-r4300_mul
+$(O9_MAIN): $(TOOLS_DIR)/trim_elf_section.py $(TOOLS_DIR)/externalize_elf_section.py \
+	$(TOOLS_DIR)/filter_elf_relocations.py $(TOOLS_DIR)/rebind_elf_relocations.py \
+	config/normalizations/overlay_009.rebind.spec
+$(O9_MAIN): POSTPROCESS = \
+	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x58 --compiler-end-padding && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:11187ab836764385f6a30e2f0fb3b4647a356a77e4eda9a7ac1915167c22bffa 0 keep
+		sha256:3dd2293571581f5081eb51593248e6753de1bebcad2d612ff563a119c91a786d 0 keep && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py $@ .text --section-relative-bss && \
+	$(OBJCOPY) --add-symbol gOverlay9CameraTargetXReloc=0x300,local \
+		--add-symbol gOverlay9CameraTargetYReloc=0x340,local \
+		--add-symbol gOverlay9CameraAnglesReloc=0x380,local \
+		--add-symbol gOverlay9CameraCyclesReloc=0x388,local $@ && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text @config/normalizations/overlay_009.rebind.spec
 
 # Overlay 36 owns its callback records, weight/state tables, private literals,
 # and postponed-read queue. Ordinary module linking preserves their section
@@ -627,15 +639,83 @@ $(O94_RESPONSE_SCALARS): private PLAIN_DATA_RUNTIME_ROLE = ro-origin
 # Overlay101 retains all ordinary source instructions and its three compiler
 # switch tables. Only source-proved zero end alignment is removed. Runtime
 # section bindings and exported calls remain metadata-only operations.
+# The matching link uses aliases relative to runtime DATA or RO for local
+# references. Resident imports keep their stored addends. The raw objects
+# and edited links keep the actual names.
 O101_MAIN := $(BUILD_DIR)/$(SRC_DIR)/overlays/o101/overlay_101.c.o
 O101_TAIL := $(BUILD_DIR)/$(SRC_DIR)/overlays/o101/overlay101TailConstants.c.o
+O101_DATA_INPUTS := $(addprefix $(BUILD_DIR)/$(SRC_DIR)/overlays/o101/,overlay101State.c.o overlay101ClockData.c.o overlay101EventStreams.c.o)
+O101_RO_ORIGIN := $(BUILD_DIR)/$(SRC_DIR)/overlays/o101/overlay101Labels.c.o
+O101_RO_MEMBERS := $(addprefix $(BUILD_DIR)/$(SRC_DIR)/overlays/o101/,overlay101LabelTail.c.o overlay101WindowLabels.c.o)
+$(O101_DATA_INPUTS) $(O101_RO_ORIGIN) $(O101_RO_MEMBERS): private PLAIN_DATA_PROOF = 1
+$(O101_DATA_INPUTS): private PLAIN_DATA_RUNTIME_ROLE = data
+$(O101_RO_ORIGIN): private PLAIN_DATA_RUNTIME_ROLE = ro-origin
+$(O101_RO_MEMBERS): private PLAIN_DATA_RUNTIME_ROLE = ro-member
+$(O101_RO_MEMBERS): private PLAIN_DATA_RO_ORIGIN_OBJECT = build/src/overlays/o101/overlay101Labels.c.o
 $(O101_MAIN): CFLAGS += -Wab,-r4300_mul -woff 835
 $(O101_MAIN): $(TOOLS_DIR)/trim_elf_section.py $(TOOLS_DIR)/externalize_elf_section.py $(TOOLS_DIR)/filter_elf_relocations.py config/normalizations/overlay_101.filter.spec
 $(O101_MAIN): POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x104 --compiler-end-padding && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py $@ .text @config/normalizations/overlay_101.filter.spec && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata sha256:e5ff3af6dc806907602f46f91f31f6a91ba210aa5ed124fcf6084e49682d9c5a 0xE0C keep && \
-	$(OBJCOPY) --remove-section .rel.rodata $@
+	$(OBJCOPY) --remove-section .rel.rodata \
+		--redefine-sym o101TextNodeCount=o101TextNodeCount_o101Reloc \
+		--redefine-sym o101Backdrop=o101Backdrop_o101Reloc \
+		--redefine-sym o101Panel=o101Panel_o101Reloc \
+		--redefine-sym o101PresentationTicks=o101PresentationTicks_o101Reloc \
+		--redefine-sym o101PresentationDone=o101PresentationDone_o101Reloc \
+		--redefine-sym o101ActiveEntryCount=o101ActiveEntryCount_o101Reloc \
+		--redefine-sym o101Events=o101Events_o101Reloc \
+		--redefine-sym o101EventIndex=o101EventIndex_o101Reloc \
+		--redefine-sym o101EventClock=o101EventClock_o101Reloc \
+		--redefine-sym o101ClockTextureState=o101ClockTextureState_o101Reloc \
+		--redefine-sym o101ClockPoints=o101ClockPoints_o101Reloc \
+		--redefine-sym o101ClockTicks=o101ClockTicks_o101Reloc \
+		--redefine-sym o101ClockTexture=o101ClockTexture_o101Reloc \
+		--redefine-sym o101LabelPointers=o101LabelPointers_o101Reloc \
+		--redefine-sym o101OrderCounter=o101OrderCounter_o101Reloc \
+		--redefine-sym o101InitialEvents=o101InitialEvents_o101Reloc \
+		--redefine-sym o101SequenceCE0Events=o101SequenceCE0Events_o101Reloc \
+		--redefine-sym o101Sequence10ECEvents=o101Sequence10ECEvents_o101Reloc \
+		--redefine-sym o101Sequence1514Events=o101Sequence1514Events_o101Reloc \
+		--redefine-sym o101Sequence1920Events=o101Sequence1920Events_o101Reloc \
+		--redefine-sym o101Sequence1D2CEvents=o101Sequence1D2CEvents_o101Reloc \
+		--redefine-sym o101Sequence2608Events=o101Sequence2608Events_o101Reloc \
+		--redefine-sym o101Sequence2934Events=o101Sequence2934Events_o101Reloc \
+		--redefine-sym o101Sequence2C60Events=o101Sequence2C60Events_o101Reloc \
+		--redefine-sym o101Sequence2F8CEvents=o101Sequence2F8CEvents_o101Reloc \
+		--redefine-sym o101PresentationAEvents=o101PresentationAEvents_o101Reloc \
+		--redefine-sym o101PresentationBEvents=o101PresentationBEvents_o101Reloc \
+		--redefine-sym o101PresentationCEvents=o101PresentationCEvents_o101Reloc \
+		--redefine-sym o101PresentationDEvents=o101PresentationDEvents_o101Reloc \
+		--redefine-sym o101TailA6BCEvents=o101TailA6BCEvents_o101Reloc \
+		--redefine-sym o101TailAB4CEvents=o101TailAB4CEvents_o101Reloc \
+		--redefine-sym o101TailB544Events=o101TailB544Events_o101Reloc \
+		--redefine-sym o101TailBA34Events=o101TailBA34Events_o101Reloc \
+		--redefine-sym o101TailC144Events=o101TailC144Events_o101Reloc \
+		--redefine-sym o101WindowLabel00=o101WindowLabel00_o101Reloc \
+		--redefine-sym o101WindowLabel01=o101WindowLabel01_o101Reloc \
+		--redefine-sym o101WindowLabel02=o101WindowLabel02_o101Reloc \
+		--redefine-sym o101WindowLabel03=o101WindowLabel03_o101Reloc \
+		--redefine-sym o101WindowLabel04=o101WindowLabel04_o101Reloc \
+		--redefine-sym o101WindowLabel05=o101WindowLabel05_o101Reloc \
+		--redefine-sym o101WindowLabel06=o101WindowLabel06_o101Reloc \
+		--redefine-sym o101WindowLabel07=o101WindowLabel07_o101Reloc \
+		--redefine-sym o101WindowLabel08=o101WindowLabel08_o101Reloc \
+		--redefine-sym o101WindowLabel09=o101WindowLabel09_o101Reloc \
+		--redefine-sym o101WindowLabel10=o101WindowLabel10_o101Reloc \
+		--redefine-sym o101WindowLabel11=o101WindowLabel11_o101Reloc \
+		--redefine-sym o101WindowLabel12=o101WindowLabel12_o101Reloc \
+		--redefine-sym o101WindowLabel13=o101WindowLabel13_o101Reloc \
+		--redefine-sym o101WindowLabel14=o101WindowLabel14_o101Reloc \
+		--redefine-sym o101WindowLabel15=o101WindowLabel15_o101Reloc \
+		--redefine-sym o101WindowLabel16=o101WindowLabel16_o101Reloc \
+		--redefine-sym o101WindowLabel17=o101WindowLabel17_o101Reloc \
+		--redefine-sym o101WindowLabel18=o101WindowLabel18_o101Reloc \
+		--redefine-sym D_8007BF48=D_8007BF48_o101Reloc \
+		--redefine-sym D_8007BF50=D_8007BF50_o101Reloc \
+		--redefine-sym D_8007BF54=D_8007BF54_o101Reloc \
+		--redefine-sym D_8007BF58=D_8007BF58_o101Reloc $@
 $(O101_TAIL): $(TOOLS_DIR)/trim_elf_section.py
 $(O101_TAIL): POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x2C --compiler-end-padding
 $(O101_TAIL): private PLAIN_DATA_PROOF = 1
@@ -714,10 +794,15 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o044/overlay_044.c.o: CFLAGS += -Wab,-r4300_mul
 # Overlay 92 is one translation unit under the overlay flag set; its text
 # ends exactly at the module's text size, so no trim is needed, and its
 # resident and cross-module callees go through the generated surface renames.
+# Camera records keep their BSS-relative operands in the matching link. The
+# raw object supplies their loader relocations.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o092/overlay_092.c.o: CFLAGS += -Wab,-r4300_mul
+$(BUILD_DIR)/$(SRC_DIR)/overlays/o092/overlay_092.c.o: \
+	$(TOOLS_DIR)/filter_elf_relocations.py $(TOOLS_DIR)/runlink_pack.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o092/overlay_092.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:9461cbd0af6b26cd9c381dee94eb45aa8af47144e840b4291f334e19bf3f7008 keep
+		sha256:9461cbd0af6b26cd9c381dee94eb45aa8af47144e840b4291f334e19bf3f7008 keep && \
+	$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py $@ .text --section-relative-bss
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o093/overlay_093.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o095/overlay_095.c.o: CFLAGS += -Wab,-r4300_mul
 # Overlay 97 directly owns its transform context and scale literal pool.
@@ -751,7 +836,9 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o100/overlay_100.c.o: POSTPROCESS = \
 # shipped words that address it are section-relative, so the setup-list
 # sites are rebound to a zero-valued base, and the path updater's float pool,
 # a duplicate of the three motion constants at data +0x24, is bound to a base
-# valued 0x24 and dropped after its digest agrees. No instruction is edited.
+# valued 0x24 and dropped after its digest agrees. The descriptor head owns
+# offset zero in .bss. The matching link keeps the head's relocations relative
+# to the runtime BSS base. No instruction is edited.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o045/overlay_045.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o045/overlay_045.c.o: \
 	$(TOOLS_DIR)/rebind_elf_relocations.py \
@@ -759,7 +846,8 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o045/overlay_045.c.o: \
 	config/normalizations/overlay_045.rebind.spec
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o045/overlay_045.c.o: POSTPROCESS = \
 	$(OBJCOPY) --add-symbol gOverlay45DataBaseReloc=0x0,global \
-		--add-symbol gOverlay45RetainedMotionConstants=0x24,global $@ && \
+		--add-symbol gOverlay45RetainedMotionConstants=0x24,global \
+		--add-symbol gOverlay45BssBaseReloc=0x0,local $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/rebind_elf_relocations.py $@ .text \
 		@config/normalizations/overlay_045.rebind.spec && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
@@ -847,8 +935,9 @@ $(O12_TRIANGLE_DATA): $(TOOLS_DIR)/trim_elf_section.py
 $(O12_TRIANGLE_DATA): private POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x64 --compiler-end-padding
 $(O12_TRIANGLE_DATA): private PLAIN_DATA_PROOF = 1
 $(O12_TRIANGLE_DATA): private PLAIN_DATA_RUNTIME_ROLE = data
-# Overlay 2 is one translation unit at the overlay flag set.
+# Overlay 2 supplies its whole image, including diagnostics and query scratch.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o002/overlay_002.c.o: CFLAGS += -Wab,-r4300_mul
+MODULE_LINKED_OVERLAYS += 002
 # Overlay 11 retains the complete compiler RO input: two strings, six switch
 # tables and two float literals. The zero anchor preserves the runtime-local
 # addends; original RAW R32 records remain the runtime table authority.

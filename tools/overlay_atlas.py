@@ -82,7 +82,7 @@ OVERLAY_RAM_CLASS = "overlay_modules"
 # automatic .bss inputs reserve nothing when every C object has empty BSS.
 # Explicit unowned segments materialize authenticated loader capacity;
 # remove or split it when actual source-owned storage replaces that reserve.
-UNOWNED_BSS_RESERVE_OVERLAYS = frozenset({1, 33})
+UNOWNED_BSS_RESERVE_OVERLAYS = frozenset({33})
 
 # The ladder exercises successively harder format cases before the generated
 # split is treated as settled.  These are campaign choices, not inferred names.
@@ -211,7 +211,13 @@ CANONICAL_FIXED_DATA_RODATA_OWNERSHIP = {
     18: [(0x0, 0x80, "overlay_018", ".rodata")],
     43: [(0x38, 0xB8, "overlay_043", ".data"),
          (0xB8, 0xC8, "overlay43Viewport", ".data")],
-    1: [(0xBC, 0x104, "overlay1ActionModes", ".data")],
+    1: [(0x0, 0x6C, "overlay1BuildParameters", ".data"),
+        (0x7C, 0xBC, "overlay1PathModes", ".data"),
+        (0xBC, 0x104, "overlay1ActionModes", ".data"),
+        (0x1BC, 0x1C4, "overlay_001", ".rodata"),
+        (0x1CC, 0x1E8, "overlay_001_head", ".rodata"),
+        (0x1E8, 0x1EC, "func_overlay_001_F0001D78_184E158", ".rodata"),
+        (0x1F4, 0x1F8, "func_overlay_001_F0003258_184F638", ".rodata")],
     62: [(0x0, 0x30, "overlay_062", ".data"),
          (0x30, 0x40, "overlay_062", ".rodata")],
     73: [(0x0, 0xD0, "overlay73Geometry", ".data"),
@@ -242,6 +248,8 @@ CANONICAL_FIXED_DATA_RODATA_OWNERSHIP = {
          (0x120, 0x190, "overlay_014", ".rodata")],
     3: [(0x0, 0x10, "overlay3ModeChances", ".data"),
         (0x10, 0x20, "overlay3SearchData", ".data")],
+    2: [(0x0, 0x10, "overlay_002", ".data"),
+        (0x10, 0xB0, "overlay_002", ".rodata")],
     11: [(0x30, 0x1B0, "overlay11BackgroundTriangles", ".data"),
          (0x1B0, 0x1E0, "overlay11MenuControls", ".data"),
          (0x1F0, 0x210, "overlay11BaseHandles", ".data"),
@@ -285,7 +293,7 @@ CANONICAL_FIXED_DATA_RODATA_OWNERSHIP = {
         (0x27C, 0x31C, "overlay57TextureRows", ".data"),
         (0x32C, 0x36C, "overlay57DetailSprites", ".data"),
         (0x36C, 0x380, "overlay57CharacterOrder", ".data"),
-        (0x390, 0x3A4, "overlay57UnlockLabels", ".data"),
+        (0x388, 0x3A4, "overlay57UnlockLabels", ".data"),
         (0x3A4, 0x3C8, "overlay57ModeTables", ".data"),
         (0x4B8, 0x4D0, "overlay57DetailColours", ".data"),
         (0x3C8, 0x4B8, "overlay57MenuTables", ".data"),
@@ -326,7 +334,7 @@ CANONICAL_FIXED_DATA_RODATA_OWNERSHIP = {
     ],
     9: [(0x2D0, 0x300, "overlay_009", ".data"),
         (0x300, 0x390, "overlay9CameraTables", ".data"),
-        (0x390, 0x3E4, "overlay_009", ".rodata")],
+        (0x390, 0x3E8, "overlay_009", ".rodata")],
     24: [(0x0, 0x10, "overlay_024", ".rodata")],
     25: [
         (0x0, 0x20, "overlay_025", ".data"),
@@ -372,6 +380,8 @@ CANONICAL_FIXED_DATA_RODATA_OWNERSHIP = {
 DATA_ONLY_FIXED_DATA_SOURCES = {
     (50, "overlay50ResourceGroups", ".data"),
     (43, "overlay43Viewport", ".data"),
+    (1, "overlay1BuildParameters", ".data"),
+    (1, "overlay1PathModes", ".data"),
     (1, "overlay1ActionModes", ".data"),
     (73, "overlay73Geometry", ".data"),
     (13, "overlay13QuadTriangles", ".data"),
@@ -2072,10 +2082,10 @@ def render_yaml_block(
             bss_size = int(row["bss_size"], 16)
             if bss_size <= 0:
                 raise ValueError(f"overlay {ov} unowned BSS reserve has no capacity")
-            body_size = int(row["sections"]["text"]["size"], 16) + data_size
+            bss_start = SYNTHETIC_VMA + int(row["sections"]["text"]["size"], 16) + data_size
             lines.append(
                 "      - { type: bss, vram: "
-                f"{hx(SYNTHETIC_VMA + body_size)}, name: {name}_bss_reserve }}"
+                f"{hx(bss_start)}, name: {name}_bss_reserve }}"
             )
         for section, suffix in (("reloc1", "_reloc1"), ("reloc2", "_reloc2")):
             section_row = row["sections"][section]

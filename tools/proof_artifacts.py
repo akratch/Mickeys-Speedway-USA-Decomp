@@ -42,6 +42,10 @@ def _cleanup(directories):
         raise errors[0]
 
 
+class CaptureUnavailableError(RuntimeError):
+    """The capture has been released or its implementation has changed."""
+
+
 class CaptureArtifacts:
     """One factory's files, retained by its returned freshness checker."""
 
@@ -55,9 +59,9 @@ class CaptureArtifacts:
 
     def require_open(self):
         if self._closed:
-            raise RuntimeError('proof capture has been released')
+            raise CaptureUnavailableError('proof capture has been released')
         if hashlib.sha256(_SOURCE.read_bytes()).digest() != _LOADED:
-            raise RuntimeError('loaded proof artifact implementation changed')
+            raise CaptureUnavailableError('loaded proof artifact implementation changed')
 
     def directory(self, parent):
         self.require_open()

@@ -9,10 +9,9 @@ nothing detected the gap. This script instead discovers every
 `tools/test_*.py` and `tests/test_*.py` file in the tree and runs each one,
 so the set of tests that runs is always the set of tests that exists.
 
-Each discovered file is still run as its own subprocess -- exactly as the
-old hand-written recipe lines did (`$(HOST_PYTHON) tools/test_foo.py`) --
-because a handful of files need something other than "run this file with
-the default interpreter and no arguments":
+Each discovered file runs in its own process and must report at least one
+unittest case. The Make target uses the project virtual environment. Direct
+invocation can use a different interpreter, with these per-file overrides:
 
   * `tools/test_score_symbol.py` exercises real compiles in most of its
     classes, but `ForcedObjectTests` mocks out `compile_configured_tu` and
@@ -23,9 +22,8 @@ the default interpreter and no arguments":
 
   * `tools/test_raw_asm_census.py`, `tools/test_candidate_context.py` and
     `tools/test_source_fidelity.py` run under the venv interpreter
-    (`.venv/bin/python`, `$(PYTHON)` in the Makefile) rather than the host
-    interpreter (`$(HOST_PYTHON)`, plain `python3`) that every other file
-    uses. For the latter two this is load-bearing: they import
+    (`.venv/bin/python`, `$(PYTHON)` in the Makefile) rather than the interpreter
+    used for the rest of a direct invocation. The latter two import
     `candidate_context`/`permute_batch`, which reach into
     `tools/permuter`'s vendored `perm_pycparser`, installed only in the
     venv. For `test_raw_asm_census.py` it is parity rather than necessity:
@@ -74,7 +72,7 @@ INTERPRETER_OVERRIDES = {
     "tools/test_objdiff_config.py": VENV_PYTHON,
 }
 
-SUMMARY_RE = re.compile(r"^(OK|FAILED)(?:\s*\((?P<detail>[^)]*)\))?\s*$", re.MULTILINE)
+SUMMARY_RE = re.compile(r"^(OK|FAILED|NO TESTS RAN)(?:\s*\((?P<detail>[^)]*)\))?\s*$", re.MULTILINE)
 RAN_RE = re.compile(r"^Ran (\d+) tests?", re.MULTILINE)
 
 
@@ -87,18 +85,19 @@ class Result:
     failures: int = 0
     errors: int = 0
     skipped: int = 0
-    reason: str | None = None  # set when counts could not be parsed
+    reason: str | None = None
     output: str = field(default="", repr=False)
 
     @property
     def ok(self) -> bool:
-        return self.returncode == 0
+        return (self.returncode == 0 and self.total is not None and self.total > 0
+                and not self.failures and not self.errors and self.reason is None)
 
     @property
     def passed(self) -> int | None:
         if self.total is None:
             return None
-        return self.total - self.failures - self.errors - self.skipped
+        return max(0, self.total - self.failures - self.errors - self.skipped)
 
 
 def discover(repo_root: Path) -> list[Path]:
@@ -108,20 +107,16 @@ def discover(repo_root: Path) -> list[Path]:
     return sorted(found, key=lambda p: p.relative_to(repo_root).as_posix())
 
 
-def parse_unittest_output(output: str) -> tuple[int | None, int, int, int]:
-    """Return (total, failures, errors, skipped) from a unittest TextTestRunner
-    trailer, or (None, 0, 0, 0) if the output doesn't look like one."""
+def parse_unittest_output(output: str) -> tuple[str | None, int | None, int, int, int]:
+    """Return the reported status, case count, failures, errors and skips."""
     ran = RAN_RE.search(output)
-    summary = SUMMARY_RE.search(output)
+    summary = SUMMARY_RE.search(output, ran.end()) if ran else None
     if not ran or not summary:
-        return None, 0, 0, 0
-    total = int(ran.group(1))
+        return None, None, 0, 0, 0
     detail = summary.group("detail") or ""
     counts = dict(re.findall(r"(\w+)=(\d+)", detail))
-    failures = int(counts.get("failures", 0))
-    errors = int(counts.get("errors", 0))
-    skipped = int(counts.get("skipped", 0))
-    return total, failures, errors, skipped
+    return (summary.group(1), int(ran.group(1)), int(counts.get("failures", 0)),
+            int(counts.get("errors", 0)), int(counts.get("skipped", 0)))
 
 
 def run_one(path: Path, default_interpreter: str) -> Result:
@@ -134,8 +129,10 @@ def run_one(path: Path, default_interpreter: str) -> Result:
         text=True,
     )
     duration = time.monotonic() - start
-    total, failures, errors, skipped = parse_unittest_output(proc.stdout)
-    reason = None if total is not None else "could not parse a unittest summary"
+    status, total, failures, errors, skipped = parse_unittest_output(proc.stdout)
+    reason = {None: "no unittest summary", 0: "no unittest cases ran"}.get(total)
+    if status == "FAILED" and total and not failures and not errors:
+        reason = "unittest reported failure"
     return Result(
         path=rel, returncode=proc.returncode, duration=duration,
         total=total, failures=failures, errors=errors, skipped=skipped,
@@ -181,24 +178,15 @@ def main(argv: list[str]) -> int:
 
     default_interpreter = sys.executable
     results: list[Result] = []
-    any_failed = False
     for f in files:
         result = run_one(f, default_interpreter)
         results.append(result)
-        if result.ok and result.total is not None:
-            status = "PASS"
-            counts = f"{result.passed} passed, {result.failures} failed, " \
-                     f"{result.errors} errors, {result.skipped} skipped"
-        elif result.ok:
-            status = "PASS"
-            counts = f"(exit 0, {result.reason})"
+        status = "PASS" if result.ok else "FAIL"
+        if result.reason:
+            counts = f"(exit {result.returncode}, {result.reason})"
         else:
-            status = "FAIL"
-            any_failed = True
             counts = (f"{result.passed} passed, {result.failures} failed, "
-                      f"{result.errors} errors, {result.skipped} skipped"
-                      if result.total is not None
-                      else f"(exit {result.returncode}, {result.reason})")
+                      f"{result.errors} errors, {result.skipped} skipped")
         print(f"{status}  {result.path:<48} {counts}  ({result.duration:.2f}s)")
         if status == "FAIL":
             tail = "\n".join(result.output.splitlines()[-20:])
@@ -219,7 +207,7 @@ def main(argv: list[str]) -> int:
         for r in sorted(results, key=lambda r: r.duration, reverse=True)[:10]:
             print(f"  {r.duration:7.2f}s  {r.path}")
 
-    return 1 if any_failed else 0
+    return 1 if failed_files else 0
 
 
 if __name__ == "__main__":

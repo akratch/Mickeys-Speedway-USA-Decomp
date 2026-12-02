@@ -54,7 +54,7 @@ s32 levelGetNumber_o050Reloc(void); /* 0:+0x2630C */
 
 void fontUseFont_o050Reloc(s32); /* 0:+0x4AC54 */
 
-void *func_8003A5A0_o050Reloc(s32); /* 0:+0x3A150 */
+char *func_8003A5A0_o050Reloc(s32); /* 0:+0x3A150 */
 
 void *overlay45CreateDescriptor_o050Reloc(void *, s32, s32, s32); /* 45:+0xC */
 

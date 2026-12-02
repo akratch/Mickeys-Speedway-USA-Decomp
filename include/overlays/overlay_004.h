@@ -174,7 +174,6 @@ typedef struct Overlay4SearchKey {
     u8 mode;
 } Overlay4SearchKey;
 
-extern s32 gOverlay4InitStatus;
 extern Overlay4Group gOverlay4Groups[];
 extern f32 gOverlay4SearchMaxDistance;
 

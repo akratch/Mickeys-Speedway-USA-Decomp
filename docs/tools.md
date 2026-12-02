@@ -511,8 +511,12 @@ scoreboard gates remain the proof that a promotion is valid.
 
 ## Deterministic public-release reconciliation
 
-`tools/public_release.py` is the final, push-incapable release preflight for a
-checked-out publication branch. Both the branch and remote must be named on
+`tools/public_release.py` supports the former separate mirror workflow. That
+workflow deliberately excluded operator files that the canonical repository
+publishes. Current releases use the pinned landing procedure in the
+contribution guide. [Publish a verified release](CONTRIBUTING.md#publish-a-verified-release)
+
+For historical mirror manifests, both the branch and remote must be named on
 the command line; the tool confirms the current branch, both remote URLs, the
 local remote-tracking ref, and that the release is a fast-forward from that
 ref. It deliberately does not fetch, merge, copy from another checkout, or
@@ -569,10 +573,10 @@ gmake public-release \
   PUBLIC_RELEASE_ARGS="--remote public --branch master --write-derived"
 ```
 
-Write mode invokes only these existing public-safe generators, in order:
+Write mode runs these generators and the donor input check in order.
 
 1. `overlay-atlas-write`;
-2. the atlas digest refresh for the donor ledger;
+2. the donor ledger's ROM and text-window check;
 3. `postprocess_audit.py --write`;
 4. `overlay-syms`;
 5. `scoreboard`.
@@ -692,7 +696,7 @@ this file is a map, not a manual, for the rest.
 | `tools/lane_status.py` | Read committed `lane/*` refs without opening sibling worktrees; reports advisory match claims and gives `--symbol` a fail-closed assignment verdict from exact source identity, batched descendant target-guard comparisons, plateau handoffs, per-symbol shards, and legacy target-specific triage history. Complete queue scans reuse one source-identity and lane-path index (ADR 0011). | [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) `## Lane helpers` |
 | `tools/assignment_packet.py` | Composes one assignment packet for a queued target from the tree instead of by hand: the fail-closed assignment verdict, the retained configured measurement, the committed plateau handoff, the reopen authorization verbatim, and the workbench playbook its measured mismatch class routes to. Prints counts, offsets and paths only, and cites `decomp-workbench guide` rather than inlining lever prose, so the field guide stays the single source of truth. | [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) `## Lane helpers` |
 | `tools/merge_lanes.sh` | Integrates several lane branches under one run of the heavy gates, using the same conflict rules and per-commit hooks as `merge_lane.sh`. A wave of finished lanes otherwise pays a full extract/build/verify per lane to answer one question about the combined tree. The tradeoff is attribution: a failing batch does not name the lane, so it prints the pre-batch commit for `git reset --hard` recovery and one-at-a-time retry. Integrate a lane carrying a new match on its own. | [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) `## Lane helpers` |
-| `tools/fix_stale_externs.py`, `tools/refresh_atlas_digest.py`, `tools/resolve_modules_split.py` | Post-merge/integration housekeeping: stale `func_<VRAM>` externs, a stale atlas digest, and the `docs/modules.md`/`docs/overlays.md` split conflict. | [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) `## Integration housekeeping` and `## docs/modules.md / docs/overlays.md split` |
+| `tools/fix_stale_externs.py`, `tools/refresh_atlas_digest.py`, `tools/resolve_modules_split.py` | Refresh old resident externs, check donor search inputs and resolve the `docs/modules.md`/`docs/overlays.md` split conflict. | [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) `## Integration housekeeping` and `## docs/modules.md / docs/overlays.md split` |
 | `tools/postprocess_audit.py` | Classifies every object's `POSTPROCESS` build step as `altered` (forbidden, ADR 0002) or `metadata` (permitted); the mechanical check behind the scoreboard's decompiled line. | [`docs/CONTRIBUTING.md`](CONTRIBUTING.md) `## Auditing post-compile steps` |
 | `tools/public_release.py` | Regenerates/checks public-safe derived artifacts, emits and validates reviewed exact-blob release manifests across rewritten histories, reports exact release deltas, scans every outgoing tree/message, and composes all release gates. It never publishes or copies source files. | this file, `## Deterministic public-release reconciliation` |
 | `tools/run_logged.py` | Runs one build command with complete output under `build/`, prints one compact PASS/FAIL receipt, and shows only a bounded tail on failure. Verification and progress/scoreboard targets use it for their noisy build prerequisites. | `gmake verify`, `gmake progress`, `gmake scoreboard` |

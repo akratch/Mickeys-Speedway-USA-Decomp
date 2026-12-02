@@ -1,4 +1,5 @@
 #include "overlays/overlay_011.h"
+#include "game/menu_text.h"
 
 /*
  * Overlay 11: the front-end menus. One translation unit; only
@@ -38,12 +39,12 @@ void overlay11Initialize(s32 argument) {
     func_800290AC(1);
     amTuneSetFade(0.5f, 0);
     gOverlay11StoragePadIndex_o011Reloc = argument;
-    gOverlay11Timer = 30;
-    gOverlay11Counter = 0;
-    gOverlay11Selection = 0;
+    gOverlay11StorageInputDelay_o011Reloc = 30;
+    gOverlay11StorageDone_o011Reloc = 0;
+    gOverlay11StorageHighlight_o011Reloc = 0;
     overlay66Select(1);
     status = func_80028F54();
-    if (gOverlay11Initialized == 0) {
+    if (gOverlay11StorageGroupsActive_o011Reloc == 0) {
         fontUseFont(3);
         func_8004B0B8(255, 255, 255, 0, 255);
         switch (status->mode) {
@@ -70,7 +71,7 @@ void overlay11Initialize(s32 argument) {
         }
         gOverlay11StorageAction_o011Reloc = 0;
         overlay11CreateHandles();
-        gOverlay11Initialized = 1;
+        gOverlay11StorageGroupsActive_o011Reloc = 1;
     }
 }
 
@@ -113,22 +114,22 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
     s32 unused;
 
     if (func_800290A0_o011Reloc() != 0) {
-        if (gOverlay11Fade == 0.0f) {
+        if (gOverlay11StorageFade_o011Reloc == 0.0f) {
             for (row = 0; row < 13; row++) {
                 for (column = 0; column < 17; column++) {
-                    gOverlay11GridPhases[row][column] =
+                    gOverlay11StoragePhases_o011Reloc[row][column] =
                         mathRnd_o011Reloc(-0x8000, 0x7FFF);
                 }
             }
         }
-        gOverlay11Fade += 0.05f * (f32)updateRate;
-        if (gOverlay11Fade > 1.0f) {
-            gOverlay11Fade = 1.0f;
+        gOverlay11StorageFade_o011Reloc += 0.05f * (f32)updateRate;
+        if (gOverlay11StorageFade_o011Reloc > 1.0f) {
+            gOverlay11StorageFade_o011Reloc = 1.0f;
         }
     } else {
-        gOverlay11Fade -= .05f * (f32)updateRate;
-        if (gOverlay11Fade <= 0.0f) {
-            gOverlay11Fade = 0.0f;
+        gOverlay11StorageFade_o011Reloc -= .05f * (f32)updateRate;
+        if (gOverlay11StorageFade_o011Reloc <= 0.0f) {
+            gOverlay11StorageFade_o011Reloc = 0.0f;
             return;
         }
     }
@@ -150,11 +151,11 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
 
     for (row = 0; row < 13; row++) {
         for (column = 0; column < 17; column++) {
-            gOverlay11GridPhases[row][column] += updateRate << 8;
+            gOverlay11StoragePhases_o011Reloc[row][column] += updateRate << 8;
             alpha[row][column] =
-                (u8)((func_8002A8C0_o011Reloc(gOverlay11GridPhases[row][column]) * 32.0f +
+                (u8)((func_8002A8C0_o011Reloc(gOverlay11StoragePhases_o011Reloc[row][column]) * 32.0f +
                       96.0f) *
-                     gOverlay11Fade);
+                     gOverlay11StorageFade_o011Reloc);
         }
     }
 
@@ -169,7 +170,8 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
                 command = D_800D3140++;
                 command->w0 = 0x05B100C0;
                 command->w1 =
-                    (u32)(gOverlay11GridTriangles + (column % 2 * 0xC0)) + 0x80000000;
+                    (u32)((u8 *)&gOverlay11StorageTriangles_o011Reloc +
+                         (column % 2 * sizeof(gOverlay11StorageTriangles_o011Reloc[0]))) + 0x80000000;
             }
             for (row = 0; row < 7; row++) {
                 O11_WRITE_VERTEX(x, y, alpha[row + block * 6][column]);
@@ -179,23 +181,23 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
         }
     }
 
-    if ((gOverlay11InputDelay == 0) && (gOverlay11OptionDone == 0)) {
-        if ((gOverlay11StorageDataMode_o011Reloc == 0) && (gOverlay11OptionAction == 0) &&
+    if ((gOverlay11StorageInputDelay_o011Reloc == 0) && (gOverlay11StorageDone_o011Reloc == 0)) {
+        if ((gOverlay11StorageDataMode_o011Reloc == 0) && (gOverlay11StorageAction_o011Reloc == 0) &&
             (joyGetPressed_o011Reloc(gOverlay11StoragePadIndex_o011Reloc) & 0x5000)) {
             overlay66Select(0);
             func_800290AC_o011Reloc(0);
             func_800291D8_o011Reloc(0x1E);
             amTuneSetFadeScaled_o011Reloc(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            gOverlay11OptionDone = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
         } else {
-            gOverlay11OptionHighlight += gOverlay11HighlightStep * updateRate;
-            if (gOverlay11OptionHighlight >= 0x100) {
-                gOverlay11OptionHighlight = 0x1FF - gOverlay11OptionHighlight;
-                gOverlay11HighlightStep = -gOverlay11HighlightStep;
-            } else if (gOverlay11OptionHighlight < 0) {
-                gOverlay11OptionHighlight = -gOverlay11OptionHighlight;
-                gOverlay11HighlightStep = -gOverlay11HighlightStep;
+            gOverlay11StorageHighlight_o011Reloc += gOverlay11StorageHighlightStep_o011Reloc * updateRate;
+            if (gOverlay11StorageHighlight_o011Reloc >= 0x100) {
+                gOverlay11StorageHighlight_o011Reloc = 0x1FF - gOverlay11StorageHighlight_o011Reloc;
+                gOverlay11StorageHighlightStep_o011Reloc = -gOverlay11StorageHighlightStep_o011Reloc;
+            } else if (gOverlay11StorageHighlight_o011Reloc < 0) {
+                gOverlay11StorageHighlight_o011Reloc = -gOverlay11StorageHighlight_o011Reloc;
+                gOverlay11StorageHighlightStep_o011Reloc = -gOverlay11StorageHighlightStep_o011Reloc;
             }
             if (gOverlay11StorageDataMode_o011Reloc != 0) {
                 overlay11UpdateSelection(updateRate);
@@ -226,10 +228,10 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
         }
     }
 
-    if (gOverlay11InputDelay != 0) {
-        gOverlay11InputDelay -= updateRate;
-        if (gOverlay11InputDelay < 0) {
-            gOverlay11InputDelay = 0;
+    if (gOverlay11StorageInputDelay_o011Reloc != 0) {
+        gOverlay11StorageInputDelay_o011Reloc -= updateRate;
+        if (gOverlay11StorageInputDelay_o011Reloc < 0) {
+            gOverlay11StorageInputDelay_o011Reloc = 0;
         }
     }
 
@@ -242,18 +244,18 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
 
 /* DKR v77/v80 contain only generic fixed-resource creation sequences. */
 static void overlay11CreateHandles(void) {
-    gOverlay11Handles[0] = overlay45CreateDescriptor(D_8007C0B8->resource2D0,
+    gOverlay11StorageBaseHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[180],
                                                 160, 40, 4);
-    gOverlay11Handles[1] = overlay45CreateDescriptor("/",
+    gOverlay11StorageBaseHandles_o011Reloc[1] = overlay45CreateDescriptor("/",
                                                 160, 120, 4);
-    gOverlay11Handles[2] = overlay45CreateDescriptor(D_8007C0B8->resource58,
+    gOverlay11StorageBaseHandles_o011Reloc[2] = overlay45CreateDescriptor(D_8007C0B8[22],
                                                 120, 120, 4);
-    gOverlay11Handles[3] = overlay45CreateDescriptor(D_8007C0B8->resource5C,
+    gOverlay11StorageBaseHandles_o011Reloc[3] = overlay45CreateDescriptor(D_8007C0B8[23],
                                                 200, 120, 4);
-    overlay45SetMode(gOverlay11Handles[0], 0);
-    overlay45SetMode(gOverlay11Handles[1], 0);
-    overlay45SetMode(gOverlay11Handles[2], 0);
-    overlay45SetMode(gOverlay11Handles[3], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[0], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[1], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[2], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[3], 0);
     gOverlay11StorageHandleMode_o011Reloc = 3;
 }
 
@@ -264,89 +266,89 @@ static void overlay11InitializeFour(void) {
 
     status = func_80028F54();
     if (status->value3 == 2) {
-        sprintf(buffer, "%s", D_8007C0B8->value190);
+        sprintf(buffer, "%s", D_8007C0B8[100]);
     } else {
-        sprintf(buffer, D_8007C0B8->format194, status->value3 - 1);
+        sprintf(buffer, D_8007C0B8[101], status->value3 - 1);
     }
 
-    gOverlay11Created[0] = overlay45CreateDescriptor(
-        D_8007C0B8->resource198, 160, 40, 4);
-    gOverlay11Created[1] = overlay45CreateDescriptor(
-        D_8007C0B8->resource19C, 160, 100, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(
+        D_8007C0B8[102], 160, 40, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(
+        D_8007C0B8[103], 160, 100, 4);
 
     if (status->value3 == 1) {
-        gOverlay11Created[2] = overlay45CreateDescriptor(
-            D_8007C0B8->resource50, 160, 135, 4);
-        gOverlay11Created[3] = 0;
+        gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(
+            D_8007C0B8[20], 160, 135, 4);
+        gOverlay11StorageOptionHandles_o011Reloc[3] = 0;
     } else {
         if (D_8007BF1C & 0x100) {
-            gOverlay11Created[2] = overlay45CreateDescriptor(
-                D_8007C0B8->resource1A8, 160, 135, 4);
+            gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(
+                D_8007C0B8[106], 160, 135, 4);
         } else if (status->value1 == 0) {
-            gOverlay11Created[2] = overlay45CreateDescriptor(
-                D_8007C0B8->resource1A0, 160, 135, 4);
+            gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(
+                D_8007C0B8[104], 160, 135, 4);
         } else {
-            gOverlay11Created[2] =
+            gOverlay11StorageOptionHandles_o011Reloc[2] =
                 overlay45CreateDescriptor(buffer, 160, 135, 4);
         }
-        gOverlay11Created[3] = overlay45CreateDescriptor(
-            D_8007C0B8->resource50, 160, 170, 4);
+        gOverlay11StorageOptionHandles_o011Reloc[3] = overlay45CreateDescriptor(
+            D_8007C0B8[20], 160, 170, 4);
     }
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
 /* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeSixB(void) {
-    gOverlay11Created[0] = overlay45CreateDescriptor(D_8007C0B8->resource1A4, 160, 40, 4);
-    gOverlay11Created[1] = overlay45CreateDescriptor(D_8007C0B8->resource19C, 160, 80, 4);
-    gOverlay11Created[2] = overlay45CreateDescriptor(D_8007C0B8->resource1A8, 160, 110, 4);
-    gOverlay11Created[3] = overlay45CreateDescriptor(D_8007C0B8->resource94, 160, 140, 4);
-    gOverlay11Created[4] = overlay45CreateDescriptor(D_8007C0B8->resource98, 160, 170, 4);
-    gOverlay11Created[5] = overlay45CreateDescriptor(D_8007C0B8->resource50, 160, 200, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[105], 160, 40, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 80, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(D_8007C0B8[106], 160, 110, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[3] = overlay45CreateDescriptor(D_8007C0B8[37], 160, 140, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[4] = overlay45CreateDescriptor(D_8007C0B8[38], 160, 170, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[5] = overlay45CreateDescriptor(D_8007C0B8[20], 160, 200, 4);
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
 /* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeThreeA(void) {
-    gOverlay11Created0 = overlay45CreateDescriptor(D_8007C0B8->resource1AC, 160, 40, 4);
-    gOverlay11Created1 = overlay45CreateDescriptor(D_8007C0B8->resource19C, 160, 110, 4);
-    gOverlay11Created2 = overlay45CreateDescriptor(D_8007C0B8->resource50, 160, 140, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[107], 160, 40, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 110, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(D_8007C0B8[20], 160, 140, 4);
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
 /* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeSixA(void) {
-    gOverlay11Created[0] = overlay45CreateDescriptor(
-        D_8007C0B8->resource1AC, 160, 40, 4);
-    gOverlay11Created[1] = overlay45CreateDescriptor(
-        D_8007C0B8->resource19C, 160, 80, 4);
-    gOverlay11Created[2] = overlay45CreateDescriptor(
-        D_8007C0B8->resource1A8, 160, 110, 4);
-    gOverlay11Created[3] = overlay45CreateDescriptor(
-        D_8007C0B8->resource94, 160, 140, 4);
-    gOverlay11Created[4] = overlay45CreateDescriptor(
-        D_8007C0B8->resource98, 160, 170, 4);
-    gOverlay11Created[5] = overlay45CreateDescriptor(
-        D_8007C0B8->resource50, 160, 200, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(
+        D_8007C0B8[107], 160, 40, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(
+        D_8007C0B8[103], 160, 80, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(
+        D_8007C0B8[106], 160, 110, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[3] = overlay45CreateDescriptor(
+        D_8007C0B8[37], 160, 140, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[4] = overlay45CreateDescriptor(
+        D_8007C0B8[38], 160, 170, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[5] = overlay45CreateDescriptor(
+        D_8007C0B8[20], 160, 200, 4);
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
 /* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeSixC(void) {
-    gOverlay11Created[0] = overlay45CreateDescriptor(D_8007C0B8->resource284, 160, 40, 4);
-    gOverlay11Created[1] = overlay45CreateDescriptor(D_8007C0B8->resource19C, 160, 80, 4);
-    gOverlay11Created[2] = overlay45CreateDescriptor(D_8007C0B8->resource1A8, 160, 110, 4);
-    gOverlay11Created[3] = overlay45CreateDescriptor(D_8007C0B8->resource94, 160, 140, 4);
-    gOverlay11Created[4] = overlay45CreateDescriptor(D_8007C0B8->resource98, 160, 170, 4);
-    gOverlay11Created[5] = overlay45CreateDescriptor(D_8007C0B8->resource50, 160, 200, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[161], 160, 40, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 80, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(D_8007C0B8[106], 160, 110, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[3] = overlay45CreateDescriptor(D_8007C0B8[37], 160, 140, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[4] = overlay45CreateDescriptor(D_8007C0B8[38], 160, 170, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[5] = overlay45CreateDescriptor(D_8007C0B8[20], 160, 200, 4);
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
 /* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeThreeB(void) {
-    gOverlay11Created0 = overlay45CreateDescriptor(D_8007C0B8->resource1C4, 160, 40, 4);
-    gOverlay11Created1 = overlay45CreateDescriptor(D_8007C0B8->resource19C, 160, 110, 4);
-    gOverlay11Created2 = overlay45CreateDescriptor(D_8007C0B8->resource50, 160, 140, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[113], 160, 40, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 110, 4);
+    gOverlay11StorageOptionHandles_o011Reloc[2] = overlay45CreateDescriptor(D_8007C0B8[20], 160, 140, 4);
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
@@ -354,18 +356,18 @@ static void overlay11InitializeThreeB(void) {
 static void overlay11EnableHandles(s32 count) {
     s32 i;
 
-    gOverlay11ModeStart = 1;
-    overlay45SetMode(gOverlay11Handles[0], 0xFF);
-    overlay45SetMode(gOverlay11Handles[1], 0xFF);
-    overlay45SetMode(gOverlay11Handles[3], 0xFF);
-    overlay45SetMode(gOverlay11Handles[2], 0xFF);
-    overlay45SetField22(gOverlay11Handles[0], 0);
-    overlay45SetField22(gOverlay11Handles[1], 0);
-    overlay45SetField22(gOverlay11Handles[3], 0);
-    overlay45SetField22(gOverlay11Handles[2], 0);
+    gOverlay11StorageDataMode_o011Reloc = 1;
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[0], 0xFF);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[1], 0xFF);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[3], 0xFF);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[2], 0xFF);
+    overlay45SetField22(gOverlay11StorageBaseHandles_o011Reloc[0], 0);
+    overlay45SetField22(gOverlay11StorageBaseHandles_o011Reloc[1], 0);
+    overlay45SetField22(gOverlay11StorageBaseHandles_o011Reloc[3], 0);
+    overlay45SetField22(gOverlay11StorageBaseHandles_o011Reloc[2], 0);
     gOverlay11StorageHandleMode_o011Reloc = 3;
     for (i = 0; i < count; i++) {
-        overlay45SetMode(gOverlay11Created[i], 0);
+        overlay45SetMode(gOverlay11StorageOptionHandles_o011Reloc[i], 0);
     }
 }
 
@@ -373,14 +375,14 @@ static void overlay11EnableHandles(s32 count) {
 static void overlay11DisableHandles(s32 count) {
     s32 i;
 
-    gOverlay11Flag = 0;
+    gOverlay11StorageAction_o011Reloc = 0;
     gOverlay11StorageDataMode_o011Reloc = 0;
-    overlay45SetMode(gOverlay11Handles[0], 0);
-    overlay45SetMode(gOverlay11Handles[1], 0);
-    overlay45SetMode(gOverlay11Handles[3], 0);
-    overlay45SetMode(gOverlay11Handles[2], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[0], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[1], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[3], 0);
+    overlay45SetMode(gOverlay11StorageBaseHandles_o011Reloc[2], 0);
     for (i = 0; i < count; i++) {
-        overlay45SetMode(gOverlay11Created[i], 0xFF);
+        overlay45SetMode(gOverlay11StorageOptionHandles_o011Reloc[i], 0xFF);
     }
 }
 
@@ -411,13 +413,13 @@ static void overlay11UpdateSelection(s32 updateRate) {
 
     mode = gOverlay11StorageHandleMode_o011Reloc;
     if (mode == 2) {
-        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11Handle2,
-                                          gOverlay11Selection);
-        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11Handle3, 0);
+        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11StorageBaseHandles_o011Reloc[2],
+                                          gOverlay11StorageHighlight_o011Reloc);
+        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11StorageBaseHandles_o011Reloc[3], 0);
     } else if (mode == 3) {
-        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11Handle2, 0);
-        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11Handle3,
-                                          gOverlay11Selection);
+        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11StorageBaseHandles_o011Reloc[2], 0);
+        func_overlay_045_F0001BF4_188E04C_o011Reloc(gOverlay11StorageBaseHandles_o011Reloc[3],
+                                          gOverlay11StorageHighlight_o011Reloc);
     }
 
     if (func_8002554C(gOverlay11StoragePadIndex_o011Reloc) & 0x4000) {
@@ -450,8 +452,8 @@ static void overlay11UpdateSelection(s32 updateRate) {
  *    this function showed for three passes. `uopt` emits the fact,
  *    `.noalias $3,$sp`, at an *indexed* reference whose base it knows is an
  *    array address, and not for a walking pointer it merely copied. Routing
- *    the offset through a pointer variable -- `handle = D_1CC - 1` indexed by
- *    the counter -- is what gets the fact at displacement zero, where every
+ *    the offset through a pointer variable -- using the handle array as the pointer base and indexing
+ *    it with the counter -- is what gets the fact at displacement zero, where every
  *    other pointer-arithmetic spelling folds to base-plus-four with a minus-
  *    four displacement.
  *
@@ -507,13 +509,13 @@ static void overlay11UpdateMenu(s32 updateRate) {
         }
     }
 
-    handle = D_1CC - 1;
+    handle = gOverlay11StorageOptionHandles_o011Reloc;
     for (index = 1; index != 4; index++) {
         func_overlay_045_F0001BF4_188E04C_o011Reloc(handle[index],
-                                          (index == gOverlay11StorageOptionIndex_o011Reloc) ? D_1B8 : 0);
+                                          (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11StorageHighlight_o011Reloc : 0);
     }
 
-    menuInput = (s32 *)(D_menuBase + 0x1C4);
+    menuInput = &gOverlay11StorageAction_o011Reloc;
     if ((func_8002554C(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) || *menuInput != 0) {
         finish = 0;
         index = gOverlay11StorageOptionIndex_o011Reloc;
@@ -524,7 +526,7 @@ static void overlay11UpdateMenu(s32 updateRate) {
             func_800291D8(0x1E);
             func_800006BC(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            D_204 = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
             break;
         case 2:
             index = *menuInput;
@@ -544,17 +546,17 @@ static void overlay11UpdateMenu(s32 updateRate) {
                     finish = 1;
                 } else {
                     if (D_8007BF44 > 0) {
-                        D_paramA = D_table[status->value2][status->value1];
-                        D_paramB = sub->value1;
-                        D_paramC = 5;
-                        D_paramD = 0;
+                        D_8007BF48 = D_8007C0C0[status->value2][status->value1];
+                        D_8007BF4C = sub->value1;
+                        D_8007BF50 = 5;
+                        D_8007BF54 = 0;
                         func_80028374(0x12, 0, 0, 0xF, 1, 0);
                         func_80028528(1);
                     } else {
-                        func_80028374(D_table[status->value2][status->value1],
+                        func_80028374(D_8007C0C0[status->value2][status->value1],
                                      sub->value1, 0, 5, 1, 0);
                     }
-                    D_204 = 1;
+                    gOverlay11StorageDone_o011Reloc = 1;
                 }
             }
             break;
@@ -577,16 +579,16 @@ static void overlay11UpdateMenu(s32 updateRate) {
         if (finish != 0) {
             if (D_8007BF44 > 0) {
                 sub = func_80005820(gOverlay11StoragePadIndex_o011Reloc)->sub64;
-                D_paramA = 0xC;
-                D_paramB = sub->value1;
-                D_paramC = 0xC;
-                D_paramD = 1;
+                D_8007BF48 = 0xC;
+                D_8007BF4C = sub->value1;
+                D_8007BF50 = 0xC;
+                D_8007BF54 = 1;
                 func_80028374(0x12, 0, 0, 0xF, 1, 0);
                 func_80028528(1);
             } else {
                 func_80028374(0xC, 0, 0, 0xC, 1, 0);
             }
-            D_204 = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
         }
     }
 }
@@ -598,15 +600,15 @@ static void overlay11UpdateTwoOptionMenu(s32 updateRate) {
     s16 value;
     void **handle;
 
-    direction = D_0[OVERLAY11_ARGUMENT];
+    direction = D_0[gOverlay11StoragePadIndex_o011Reloc];
     if (direction < -32) {
         if (gOverlay11StorageOptionIndex_o011Reloc < 2) {
             gOverlay11StorageOptionIndex_o011Reloc++;
             func_80000F94(0x32C, 0);
-            direction = D_0_reload_success[OVERLAY11_ARGUMENT];
+            direction = D_800D3194[gOverlay11StoragePadIndex_o011Reloc];
         } else {
             func_80000F94(0x32D, 0);
-            direction = D_0_reload_failure[OVERLAY11_ARGUMENT];
+            direction = D_800D3194[gOverlay11StoragePadIndex_o011Reloc];
         }
     }
     if (direction >= 33) {
@@ -618,17 +620,17 @@ static void overlay11UpdateTwoOptionMenu(s32 updateRate) {
         }
     }
 
-    handle = D_1CC;
+    handle = (gOverlay11StorageOptionHandles_o011Reloc + 1);
     index = 1;
     do {
-        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? OVERLAY11_SELECTION : 0;
+        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11StorageHighlight_o011Reloc : 0;
         func_overlay_045_F0001BF4_188E04C_o011Reloc(*handle, value);
         handle++;
         index++;
     } while (index != 3);
 
-    if ((func_8002554C(OVERLAY11_ARGUMENT) & 0x8000) ||
-        OVERLAY11_MENU_INPUT != 0) {
+    if ((func_8002554C(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) ||
+        gOverlay11StorageAction_o011Reloc != 0) {
         switch (gOverlay11StorageOptionIndex_o011Reloc) {
         case 1:
             func_overlay_066_F0000000(0);
@@ -636,22 +638,22 @@ static void overlay11UpdateTwoOptionMenu(s32 updateRate) {
             func_800291D8(0x1E);
             func_800006BC(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            OVERLAY11_COUNTER = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
             break;
         case 2:
-            if (OVERLAY11_MENU_INPUT == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(3);
                 return;
             }
-            if (OVERLAY11_MENU_INPUT == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(3);
                 return;
             }
-            if (OVERLAY11_MENU_INPUT == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 mainChangeCameras(1);
                 overlay11ReleaseGroup3A();
                 func_80028374(0xC, 0, 0, 0xC, 1, 0);
-                OVERLAY11_COUNTER = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         }
@@ -667,17 +669,17 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
     Overlay11Object *object;
     Overlay11ObjectSub *sub;
     s32 transition;
-    void * volatile *menuInput;
+    volatile s32 *menuInput;
 
     direction = D_0[gOverlay11StoragePadIndex_o011Reloc];
     if (direction < -32) {
         if (gOverlay11StorageOptionIndex_o011Reloc < 5) {
             gOverlay11StorageOptionIndex_o011Reloc++;
             func_80000F94(0x32C, 0);
-            direction = D_0_reload_success[gOverlay11StoragePadIndex_o011Reloc];
+            direction = D_800D3194[gOverlay11StoragePadIndex_o011Reloc];
         } else {
             func_80000F94(0x32D, 0);
-            direction = D_0_reload_failure[gOverlay11StoragePadIndex_o011Reloc];
+            direction = D_800D3194[gOverlay11StoragePadIndex_o011Reloc];
         }
     }
     if (direction >= 33) {
@@ -689,16 +691,16 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
         }
     }
 
-    handle = D_1CC;
+    handle = (gOverlay11StorageOptionHandles_o011Reloc + 1);
     index = 1;
     do {
-        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? D_1B8 : 0;
+        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11StorageHighlight_o011Reloc : 0;
         func_overlay_045_F0001BF4_188E04C_o011Reloc(*handle, value);
         handle++;
         index++;
     } while (index != 6);
 
-    menuInput = (void * volatile *)(D_menuBase + 0x1C4);
+    menuInput = &gOverlay11StorageAction_o011Reloc;
     if ((func_8002554C(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) || *menuInput != 0) {
         switch (gOverlay11StorageOptionIndex_o011Reloc) {
         case 1:
@@ -707,7 +709,7 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
             func_800291D8(0x1E);
             func_800006BC(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            D_204 = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
             break;
         case 2:
             action = *menuInput;
@@ -727,7 +729,7 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
                 sub = object->sub64;
                 transition = func_8002675C();
                 func_80028374(transition, sub->value1, 0, 5, 1, 0);
-                D_204 = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         case 3:
@@ -742,7 +744,7 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
             }
             if (action == (void *)1) {
                 func_80028374(0x1D, 0, 0, 0xB, 1, 0);
-                D_204 = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         case 4:
@@ -757,7 +759,7 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
             }
             if (action == (void *)1) {
                 func_80028374(0xC, 0, 0, 0x11, 1, 0);
-                D_204 = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         case 5:
@@ -772,9 +774,9 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
             }
             if (action == (void *)1) {
                 overlay11ReleaseGroup6A();
-                D_lastMode = 5;
+                D_800D3048 = 5;
                 func_80028374(0xC, 0, 0, 0xC, 1, 0);
-                D_204 = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         }
@@ -821,11 +823,11 @@ static void func_overlay_011_F0001E4C_186A694(s32 updateRate) {
     }
 
     for (index = 1; index < 6; index++) {
-        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11OptionHighlight : 0;
-        overlay45SetField22(gOverlay11OptionHandles[index], value);
+        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11StorageHighlight_o011Reloc : 0;
+        overlay45SetField22(gOverlay11StorageOptionHandles_o011Reloc[index], value);
     }
 
-    if ((joyGetPressed(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) || (gOverlay11OptionAction != 0)) {
+    if ((joyGetPressed(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) || (gOverlay11StorageAction_o011Reloc != 0)) {
         switch (gOverlay11StorageOptionIndex_o011Reloc) {
         case 1:
             overlay66Select(0);
@@ -833,19 +835,19 @@ static void func_overlay_011_F0001E4C_186A694(s32 updateRate) {
             func_800291D8(0x1E);
             amTuneSetFadeScaled(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            gOverlay11OptionDone = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
             break;
         case 2:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
-                if (((D_8007C1A0 == 2) || (D_8007C1A0 == 3)) && (gOverlay11GameStateFlagReloc != 0)) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
+                if (((D_8007C1A0 == 2) || (D_8007C1A0 == 3)) && (D_8007BF74 != 0)) {
                     D_8007BEFC.u = 4 - D_8007C1A0;
                     D_8007BEF8.u = 4;
                 } else {
@@ -853,7 +855,7 @@ static void func_overlay_011_F0001E4C_186A694(s32 updateRate) {
                     D_8007BEF8.u = D_8007C1A0;
                 }
                 sub = func_80005820(gOverlay11StoragePadIndex_o011Reloc)->sub64;
-                gOverlay11OptionDone = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
                 if ((status->mode == 5) || (status->mode == 6)) {
                     for (index = 0; index < 6; index++) {
                         status[index].field8 = 0;
@@ -863,31 +865,31 @@ static void func_overlay_011_F0001E4C_186A694(s32 updateRate) {
             }
             break;
         case 3:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 mainChangeCameras(1);
                 mainChangeLevel(0x1D, 0, 0, 0xB, 1, 0);
-                gOverlay11OptionDone = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         case 4:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
-                gOverlay11OptionDone = 1;
+            if (gOverlay11StorageAction_o011Reloc == 1) {
+                gOverlay11StorageDone_o011Reloc = 1;
                 mainChangeCameras(1);
                 if (status->mode == 5) {
                     mainChangeLevel(0xC, 0, 0, 0x12, 1, 0);
@@ -897,16 +899,16 @@ static void func_overlay_011_F0001E4C_186A694(s32 updateRate) {
             }
             break;
         case 5:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
-                gOverlay11OptionDone = 1;
+            if (gOverlay11StorageAction_o011Reloc == 1) {
+                gOverlay11StorageDone_o011Reloc = 1;
                 overlay11ReleaseGroup6B();
                 mainChangeCameras(1);
                 mainChangeLevel(0xC, 0, 0, 0xC, 1, 0);
@@ -953,11 +955,11 @@ static void func_overlay_011_F00022E8_186AB30(s32 updateRate) {
     }
 
     for (index = 1; index < 6; index++) {
-        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11OptionHighlight : 0;
-        overlay45SetField22(gOverlay11OptionHandles[index], value);
+        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11StorageHighlight_o011Reloc : 0;
+        overlay45SetField22(gOverlay11StorageOptionHandles_o011Reloc[index], value);
     }
 
-    if ((joyGetPressed(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) || (gOverlay11OptionAction != 0)) {
+    if ((joyGetPressed(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) || (gOverlay11StorageAction_o011Reloc != 0)) {
         switch (gOverlay11StorageOptionIndex_o011Reloc) {
         case 1:
             overlay66Select(0);
@@ -965,22 +967,22 @@ static void func_overlay_011_F00022E8_186AB30(s32 updateRate) {
             func_800291D8(0x1E);
             amTuneSetFadeScaled(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            gOverlay11OptionDone = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
             break;
         case 2:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 D_8007BEFC.u = 3;
                 D_8007BEF8.u = 4;
                 sub = func_80005820(gOverlay11StoragePadIndex_o011Reloc)->sub64;
-                gOverlay11OptionDone = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
                 for (index = 0; index < 6; index++) {
                     status[index].field8 = 0;
                 }
@@ -988,49 +990,49 @@ static void func_overlay_011_F00022E8_186AB30(s32 updateRate) {
             }
             break;
         case 3:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 mainChangeCameras(1);
                 mainChangeLevel(0x1D, 0, 0, 0xB, 1, 0);
-                gOverlay11OptionDone = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         case 4:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 mainChangeCameras(1);
                 mainChangeLevel(0xC, 0, 0, 0x12, 1, 0);
-                gOverlay11OptionDone = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         case 5:
-            if (gOverlay11OptionAction == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(6);
                 return;
             }
-            if (gOverlay11OptionAction == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 overlay11ReleaseGroup6C();
-                gOverlay11NextModeReloc = 7;
+                D_800D3048 = 7;
                 mainChangeLevel(0xC, 0, 0, 0xC, 1, 0);
-                gOverlay11OptionDone = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         }
@@ -1044,15 +1046,15 @@ static void overlay11UpdateModeSix(s32 updateRate) {
     s16 value;
     void **handle;
 
-    direction = D_0[OVERLAY11_ARGUMENT];
+    direction = D_0[gOverlay11StoragePadIndex_o011Reloc];
     if (direction < -32) {
         if (gOverlay11StorageOptionIndex_o011Reloc < 2) {
             gOverlay11StorageOptionIndex_o011Reloc++;
             func_80000F94(0x32C, 0);
-            direction = D_0_reload_success[OVERLAY11_ARGUMENT];
+            direction = D_800D3194[gOverlay11StoragePadIndex_o011Reloc];
         } else {
             func_80000F94(0x32D, 0);
-            direction = D_0_reload_failure[OVERLAY11_ARGUMENT];
+            direction = D_800D3194[gOverlay11StoragePadIndex_o011Reloc];
         }
     }
     if (direction >= 33) {
@@ -1064,17 +1066,17 @@ static void overlay11UpdateModeSix(s32 updateRate) {
         }
     }
 
-    handle = D_1CC;
+    handle = (gOverlay11StorageOptionHandles_o011Reloc + 1);
     index = 1;
     do {
-        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? OVERLAY11_SELECTION : 0;
+        value = (index == gOverlay11StorageOptionIndex_o011Reloc) ? gOverlay11StorageHighlight_o011Reloc : 0;
         func_overlay_045_F0001BF4_188E04C_o011Reloc(*handle, value);
         handle++;
         index++;
     } while (index != 3);
 
-    if ((func_8002554C(OVERLAY11_ARGUMENT) & 0x8000) ||
-        OVERLAY11_MENU_INPUT != 0) {
+    if ((func_8002554C(gOverlay11StoragePadIndex_o011Reloc) & 0x8000) ||
+        gOverlay11StorageAction_o011Reloc != 0) {
         switch (gOverlay11StorageOptionIndex_o011Reloc) {
         case 1:
             func_overlay_066_F0000000(0);
@@ -1082,22 +1084,22 @@ static void overlay11UpdateModeSix(s32 updateRate) {
             func_800291D8(0x1E);
             func_800006BC(0.5f, 0x7F);
             overlay11ReleaseCurrentGroup_o011Reloc();
-            OVERLAY11_COUNTER = 1;
+            gOverlay11StorageDone_o011Reloc = 1;
             break;
         case 2:
-            if (OVERLAY11_MENU_INPUT == 0) {
+            if (gOverlay11StorageAction_o011Reloc == 0) {
                 overlay11EnableHandles(3);
                 return;
             }
-            if (OVERLAY11_MENU_INPUT == -1) {
+            if (gOverlay11StorageAction_o011Reloc == -1) {
                 overlay11DisableHandles(3);
                 return;
             }
-            if (OVERLAY11_MENU_INPUT == 1) {
+            if (gOverlay11StorageAction_o011Reloc == 1) {
                 overlay11ReleaseGroup3B();
-                D_lastMode = 6;
+                D_800D3048 = 6;
                 func_80028374(0xC, 0, 0, 0xC, 1, 0);
-                OVERLAY11_COUNTER = 1;
+                gOverlay11StorageDone_o011Reloc = 1;
             }
             break;
         }
@@ -1109,15 +1111,15 @@ static void overlay11ReleaseGroup4(void) {
     void **handle;
     void **end;
 
-    if (gOverlay11GroupsActive != 0) {
-        handle = gOverlay11GroupHandles; end = gOverlay11GroupEnd4;
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
+        handle = gOverlay11StorageOptionHandles_o011Reloc; end = (gOverlay11StorageOptionHandles_o011Reloc + 4);
         do {
             overlay45ReleaseDescriptor(*handle);
             handle++;
             handle[-1] = NULL;
         } while (handle != end);
         overlay11ReleaseHandles();
-        gOverlay11GroupsActive = 0;
+        gOverlay11StorageGroupsActive_o011Reloc = 0;
     }
 }
 
@@ -1126,15 +1128,15 @@ static void overlay11ReleaseGroup3A(void) {
     void **handle;
     void **end;
 
-    if (gOverlay11GroupsActive != 0) {
-        handle = gOverlay11GroupHandles; end = gOverlay11GroupEnd3;
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
+        handle = gOverlay11StorageOptionHandles_o011Reloc; end = (gOverlay11StorageOptionHandles_o011Reloc + 3);
         do {
             overlay45ReleaseDescriptor(*handle);
             handle++;
             handle[-1] = NULL;
         } while (handle != end);
         overlay11ReleaseHandles();
-        gOverlay11GroupsActive = 0;
+        gOverlay11StorageGroupsActive_o011Reloc = 0;
     }
 }
 
@@ -1143,15 +1145,15 @@ static void overlay11ReleaseGroup6A(void) {
     void **handle;
     void **end;
 
-    if (gOverlay11GroupsActive != 0) {
-        handle = gOverlay11GroupHandles; end = gOverlay11GroupEnd6;
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
+        handle = gOverlay11StorageOptionHandles_o011Reloc; end = (gOverlay11StorageOptionHandles_o011Reloc + 6);
         do {
             overlay45ReleaseDescriptor(*handle);
             handle++;
             handle[-1] = NULL;
         } while (handle != end);
         overlay11ReleaseHandles();
-        gOverlay11GroupsActive = 0;
+        gOverlay11StorageGroupsActive_o011Reloc = 0;
     }
 }
 
@@ -1160,15 +1162,15 @@ static void overlay11ReleaseGroup6B(void) {
     void **handle;
     void **end;
 
-    if (gOverlay11GroupsActive != 0) {
-        handle = gOverlay11GroupHandles; end = gOverlay11GroupEnd6;
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
+        handle = gOverlay11StorageOptionHandles_o011Reloc; end = (gOverlay11StorageOptionHandles_o011Reloc + 6);
         do {
             overlay45ReleaseDescriptor(*handle);
             handle++;
             handle[-1] = NULL;
         } while (handle != end);
         overlay11ReleaseHandles();
-        gOverlay11GroupsActive = 0;
+        gOverlay11StorageGroupsActive_o011Reloc = 0;
     }
 }
 
@@ -1177,15 +1179,15 @@ static void overlay11ReleaseGroup6C(void) {
     void **handle;
     void **end;
 
-    if (gOverlay11GroupsActive != 0) {
-        handle = gOverlay11GroupHandles; end = gOverlay11GroupEnd6;
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
+        handle = gOverlay11StorageOptionHandles_o011Reloc; end = (gOverlay11StorageOptionHandles_o011Reloc + 6);
         do {
             overlay45ReleaseDescriptor(*handle);
             handle++;
             handle[-1] = NULL;
         } while (handle != end);
         overlay11ReleaseHandles();
-        gOverlay11GroupsActive = 0;
+        gOverlay11StorageGroupsActive_o011Reloc = 0;
     }
 }
 
@@ -1194,35 +1196,35 @@ static void overlay11ReleaseGroup3B(void) {
     void **handle;
     void **end;
 
-    if (gOverlay11GroupsActive != 0) {
-        handle = gOverlay11GroupHandles; end = gOverlay11GroupEnd3;
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
+        handle = gOverlay11StorageOptionHandles_o011Reloc; end = (gOverlay11StorageOptionHandles_o011Reloc + 3);
         do {
             overlay45ReleaseDescriptor(*handle);
             handle++;
             handle[-1] = NULL;
         } while (handle != end);
         overlay11ReleaseHandles();
-        gOverlay11GroupsActive = 0;
+        gOverlay11StorageGroupsActive_o011Reloc = 0;
     }
 }
 
 /* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseHandles(void) {
-    overlay45ReleaseDescriptor(gOverlay11Handles[0]);
-    overlay45ReleaseDescriptor(gOverlay11Handles[1]);
-    overlay45ReleaseDescriptor(gOverlay11Handles[2]);
-    overlay45ReleaseDescriptor(gOverlay11Handles[3]);
-    gOverlay11Handles[0] = NULL;
-    gOverlay11Handles[1] = NULL;
-    gOverlay11Handles[2] = NULL;
-    gOverlay11Handles[3] = NULL;
+    overlay45ReleaseDescriptor(gOverlay11StorageBaseHandles_o011Reloc[0]);
+    overlay45ReleaseDescriptor(gOverlay11StorageBaseHandles_o011Reloc[1]);
+    overlay45ReleaseDescriptor(gOverlay11StorageBaseHandles_o011Reloc[2]);
+    overlay45ReleaseDescriptor(gOverlay11StorageBaseHandles_o011Reloc[3]);
+    gOverlay11StorageBaseHandles_o011Reloc[0] = NULL;
+    gOverlay11StorageBaseHandles_o011Reloc[1] = NULL;
+    gOverlay11StorageBaseHandles_o011Reloc[2] = NULL;
+    gOverlay11StorageBaseHandles_o011Reloc[3] = NULL;
 }
 
 /* DKR v77/v80 contain no matching state-to-release dispatcher. */
 void overlay11ReleaseCurrentGroup(void) {
     Overlay11Status *state;
 
-    if (gOverlay11GroupsActive != 0) {
+    if (gOverlay11StorageGroupsActive_o011Reloc != 0) {
         state = func_80028F54();
         switch (state->mode) {
         case 0:

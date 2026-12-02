@@ -1,4 +1,5 @@
 #include "overlays/overlay_036.h"
+#include "overlays/overlay_001.h"
 #define O36_DIRECTION_MAX 3.4028234e38f
 
 static void func_overlay_036_F0000818_1883CD0(void *, s32);
@@ -362,7 +363,7 @@ Overlay36Spawned *overlay36SpawnTransient(
     if (spawned != 0) {
         spawned->value3C = 0;
         state = spawned->state;
-        if (B_overlay_001_F00083E4 == 3) {
+        if (gOverlay1Mode == 3) {
             state->value4 = 0xF0;
         } else {
             state->value4 = 0x5A;
@@ -561,7 +562,7 @@ static void func_overlay_036_F0000A60_1883F18(void *object, void *argument, s32 
     inner = ((Overlay36Object_ChooseWeightedState *)object)->inner;
     total = 0;
     if (inner->countdown == 0) {
-        if (B_overlay_001_F00083E4 == 3) {
+        if (gOverlay1Mode == 3) {
             state = gOverlay36AlternateStates[mathRnd(0, 5)];
         } else {
             value = ((overlay1DistanceFromCurrent(object) /
@@ -617,7 +618,7 @@ static void func_overlay_036_F0000A60_1883F18(void *object, void *argument, s32 
         overlay36SelectState((Overlay36SelectSource *)object, argument, state, 1);
     }
 
-    if (B_overlay_001_F00083E4 == 3) {
+    if (gOverlay1Mode == 3) {
         gOverlay36CurrentState->timer4 = 0xF0;
     } else {
         gOverlay36CurrentState->timer4 = 0x3C;

@@ -51,20 +51,21 @@ if name == "gmake" and args == ["cleanroom", "check-docs", "check-scoreboard"] a
     sys.exit(8)
 if name == "authorizer":
     sys.exit(99)
-if name == "python3":
+if name == "python":
     expected = {
         "tools/lane_status.py": (["--check-reopen-history", "--base", "HEAD"], "LAND_TEST_HISTORY", 9),
         "tools/raw_reference_gate.py": (["--check", "--base", "HEAD"], "LAND_TEST_RAW_HISTORY", 10),
     }
     tail, setting, code = expected[args[0]]
     assert args[1:] == tail
-    calls = sum(json.loads(line)[:2] == ["python3", args[0]]
+    calls = sum(json.loads(line)[:2] == ["python", args[0]]
                 for line in pathlib.Path(os.environ["LAND_TEST_LOG"]).read_text().splitlines())
     if calls == int(os.environ[setting]):
         sys.exit(code)
 '''
-            for name in ("git", "gmake", "authorizer", "python3"):
-                path = bin_dir / name
+            for path in (bin_dir / "git", bin_dir / "gmake", bin_dir / "authorizer",
+                         root / ".venv/bin/python"):
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(shim)
                 path.chmod(0o755)
             env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
@@ -101,7 +102,7 @@ if name == "python3":
         self.assertLess(aliases, verify)
         self.assertLess(verify, push)
         raw_checks = [i for i, c in enumerate(commands)
-                      if c[:2] == ["python3", "tools/raw_reference_gate.py"]]
+                      if c[:2] == ["python", "tools/raw_reference_gate.py"]]
         self.assertEqual(len(raw_checks), 2)
         self.assertLess(raw_checks[0], merge)
         self.assertLess(merge, raw_checks[1])

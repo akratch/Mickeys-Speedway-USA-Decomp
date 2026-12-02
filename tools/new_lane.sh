@@ -72,6 +72,11 @@ done
 # so the lane's git status stays clean. A symlink here makes git complain
 # that it "expected submodule path not to be a symbolic link".
 for p in tools/asm-processor tools/asm-differ tools/m2c; do
+  # Older bases used asm-processor as a submodule.
+  case "$(git -C "$dest" ls-tree "$base_commit" -- "$p")" in
+    '160000 '*) ;;
+    *) continue ;;
+  esac
   if ! git -C "$dest" -c protocol.file.allow=always \
       -c "submodule.$p.url=$common/modules/$p" \
       submodule update --init --quiet "$p"; then

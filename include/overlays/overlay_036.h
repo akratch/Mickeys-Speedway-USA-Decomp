@@ -512,7 +512,6 @@ extern void overlay7CommitSelection(s32 value);
 extern void func_overlay_008_F0000F1C_185EC74(Overlay8ActivationOwner *, s32);
 extern void *func_80005820(s32 index);
 extern s32 overlay27Activate(void *resource);
-extern s32 B_overlay_001_F00083E4;
 extern u16 D_8007BF18;
 extern void amSndPlayXYZ(u16 kind, f32 x, f32 y, f32 z, s32 mode, void *resource);
 /* The spawner receives each caller's request view through its packet pointer. */

@@ -1,7 +1,5 @@
 # Splitting the ROM (gmake setup / gmake extract).
-# See docs/splat-upgrade.md for the 0.35.2 -> 0.50.0 evaluation: extraction
-# and the build are byte-identical either way, so this bump is informational
-# until the shared .venv used by other running lanes is actually upgraded.
+# docs/splat-upgrade.md records the parity evaluation for 0.50.0.
 splat64[mips]==0.50.0
 spimdisasm==1.42.4
 
@@ -20,7 +18,7 @@ pycparser<2.23
 # and docs/tools.md; not pip-installable itself -- no pyproject build
 # backend, only [tool.*] config -- so it stays a checkout + sys.path import,
 # not a venv package). Pinned by commit, checked by tools/check_tools.sh:
-#   decompals/decomp-permuter @ 2eefdac0ea531cdf28a71ea9b992dfb4439eb1df (2026-07-27)
+#   simonlindholm/decomp-permuter @ 2eefdac0ea531cdf28a71ea9b992dfb4439eb1df (2026-07-27)
 # toml reads tools/permuter_settings.toml; pynacl is only for its
 # permuter@home networking mode (unused here, but import.py imports it
 # unconditionally at startup).
@@ -32,3 +30,6 @@ pynacl==1.6.2
 # docs/tools.md -- and pinned since decomp.dev-style report generation is a
 # moving target upstream).
 mapfile_parser==2.13.2
+
+# The promotion proof uses --build-env stock, added after the v0.8.0 release.
+n64-decomp-workbench @ git+https://github.com/akratch/n64-decomp-workbench.git@ad01095bad3c172443bfc7c3126d33fdf0c40d86

@@ -1,4 +1,5 @@
 #include "overlays/overlay_041.h"
+#include "game/menu_text.h"
 
 static s16 overlay41InterpolateAngle(f32 amount, s16 start, s16 end);
 static void func_overlay_041_F0001298_18885D0(Overlay41Input *input,

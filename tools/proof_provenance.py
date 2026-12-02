@@ -13,8 +13,6 @@ build provenance, can mention ROM-derived artifacts, and must never be tracked.
 
 from __future__ import annotations
 
-from proof_artifacts import run_owned
-
 import argparse
 import bisect
 import collections
@@ -34,17 +32,23 @@ import uuid
 from typing import Iterable, Sequence
 
 import runlink_metadata_link as metadata_link
-from proof_artifacts import capture_artifacts
+from proof_artifacts import CaptureUnavailableError, capture_artifacts, run_owned
 
 
 class MetadataProofError(RuntimeError):
     """Declared metadata steps do not explain the configured object."""
 
 
+class StaticAggregateExtentRequired(MetadataProofError):
+    """The compiler must measure a supported aggregate array's element size."""
+
+
 def literal_profile_inputs(root):
     """Stable existing parser/helper sources, declared before proof snapshots."""
     root = pathlib.Path(root)
-    names = ["tools/proof_provenance.py", "tools/proof_artifacts.py", "tools/trim_elf_section.py", "tools/candidate_context.py"]
+    names = ["tools/proof_provenance.py", "tools/proof_artifacts.py",
+             "tools/resident_array_proof.py", "tools/trim_elf_section.py",
+             "tools/candidate_context.py"]
     package = root / "tools/permuter/perm_pycparser"
     files = sorted(package.rglob("*.py"))
     if not files or not (package / "c_parser.py").is_file():
@@ -262,124 +266,36 @@ def pointer_scalar_facts(cpp, flags, root):
     return dict(array=array.name, count=count, targets=targets, scalars=[s.name for s in scalars])
 
 
-def callback_data_facts(cpp, flags, root):
-    """Closed o32 callback-record syntax; not a general C layout evaluator."""
+def _callback_facts(cpp, flags, root, selection=None):
+    import callback_source
     import candidate_context as lexical
-    if '-32' not in flags or any(x in flags for x in ('-64', '-n32', '-n64')):
-        raise MetadataProofError('callback DATA requires actual o32 flags')
-    ca, parser, before, lexical_identity = _effective_parser(root)
+
+    helper = pathlib.Path(root) / 'tools/callback_source.py'
+    if (pathlib.Path(callback_source.__file__).resolve() != helper.resolve()
+            or sha256_file(helper) != callback_source.IMPLEMENTATION):
+        raise MetadataProofError('loaded callback source helper changed')
+    if '-32' not in flags or any(flag in flags for flag in ('-64', '-n32', '-n64')):
+        raise MetadataProofError('callback proof requires actual o32 flags')
+    ast, parser, before, lexical_identity = _effective_parser(root)
     if len(cpp) > lexical.MAX_SOURCE_BYTES:
         raise MetadataProofError('callback CPP exceeds the source bound')
     try:
         tree = parser.CParser().parse(cpp.decode('utf-8'))
     except Exception as error:
         raise MetadataProofError('callback CPP cannot be parsed') from error
-    aliases, declarations = collections.defaultdict(list), collections.defaultdict(list)
-    for node in tree.ext:
-        if isinstance(node, ca.Typedef):
-            aliases[node.name].append(node.type)
-        elif isinstance(node, ca.Decl):
-            declarations[node.name].append(node)
-        else:
-            raise MetadataProofError('callback producer contains unsupported top-level source')
-    def resolve(node, seen=()):
-        if isinstance(node, ca.TypeDecl) and isinstance(node.type, ca.IdentifierType):
-            names = node.type.names
-            if len(names) == 1 and names[0] in aliases:
-                if node.quals or names[0] in seen or len(aliases[names[0]]) != 1:
-                    raise MetadataProofError('callback typedef is qualified or ambiguous')
-                return resolve(aliases[names[0]][0], seen+(names[0],))
-        return node
-    def primitive(node, kind):
-        node = resolve(node)
-        if (not isinstance(node, ca.TypeDecl) or node.quals
-                or getattr(node, 'align', None) or not isinstance(node.type, ca.IdentifierType)):
-            return False
-        words = sorted(node.type.names)
-        choices = {'long': [['long'], ['long','signed'], ['int','long'], ['int','long','signed']],
-                   'short': [['short','unsigned'], ['int','short','unsigned']],
-                   'void': [['void']]}
-        return words in choices[kind]
-    def plain(node):
-        return not (node.quals or node.funcspec or node.bitsize or getattr(node,'align',None))
-    def signature(node):
-        node = resolve(node)
-        if (not isinstance(node, ca.FuncDecl) or node.args is None or len(node.args.params)!=1
-                or not isinstance(node.args.params[0], ca.Typename)
-                or not primitive(node.args.params[0].type, 'void')):
-            raise MetadataProofError('callback needs one explicit void parameter list')
-        if primitive(node.type, 'long'):
-            return 's32(void)'
-        if primitive(node.type, 'void'):
-            return 'void(void)'
-        raise MetadataProofError('unsupported callback return type')
-    definitions = [node for rows in declarations.values() for node in rows if node.storage != ['extern']]
-    if len(definitions)!=1 or any(len(rows)!=1 for rows in declarations.values()):
-        raise MetadataProofError('callback DATA requires one unique complete array definition')
-    owner = definitions[0]; array = owner.type
-    if (owner.storage or not plain(owner) or not isinstance(array, ca.ArrayDecl)
-            or array.dim_quals or not isinstance(array.dim, ca.Constant)
-            or array.dim.type!='int' or not re.fullmatch(r'[1-9][0-9]{0,8}',array.dim.value)
-            or not isinstance(owner.init,ca.InitList)):
-        raise MetadataProofError('callback DATA needs a positive literal-bound record array')
-    record = resolve(array.type)
-    if not isinstance(record,ca.TypeDecl) or record.quals or not isinstance(record.type,ca.Struct):
-        raise MetadataProofError('callback array element is not its unique complete struct')
-    fields=record.type.decls
-    if fields is None or len(fields)!=3 or len({field.name for field in fields})!=3:
-        raise MetadataProofError('callback record has unsupported fields')
-    kinds=[]
-    for field in fields[:2]:
-        if not plain(field) or field.storage or not isinstance(field.type,ca.PtrDecl) or field.type.quals:
-            raise MetadataProofError('callback field is not an unqualified function pointer')
-        kinds.append(signature(field.type.type))
-    if kinds!=['s32(void)','void(void)'] or not plain(fields[2]) or not primitive(fields[2].type,'short'):
-        raise MetadataProofError('callback record must contain test/update/unsigned-short mask')
-    count=int(array.dim.value)
-    if not 0<count<=(2**31-1)//12 or len(owner.init.exprs)!=count:
-        raise MetadataProofError('callback array has incomplete initializer rows')
-    def integer(node):
-        if isinstance(node,ca.Constant) and re.fullmatch(r'(?:0[xX][0-9a-fA-F]+|0|[1-9][0-9]*)[uU]?',node.value):
-            value=int(node.value.rstrip('uU'),0)
-        elif isinstance(node,ca.BinaryOp) and node.op in ('|','<<'):
-            left,right=integer(node.left),integer(node.right)
-            if node.op=='<<' and not 0<=right<=15:
-                raise MetadataProofError('callback mask shift exceeds its scalar type')
-            value=left|right if node.op=='|' else left<<right
-        else:
-            raise MetadataProofError('callback mask is not a closed unsigned integer constant')
-        if not 0<=value<=65535:
-            raise MetadataProofError('callback mask exceeds its actual unsigned-short type')
-        return value
-    def null(node):
-        if isinstance(node,ca.Constant):
-            return node.type=='int' and node.value=='0'
-        return (isinstance(node,ca.Cast) and isinstance(node.to_type,ca.Typename)
-                and isinstance(node.to_type.type,ca.PtrDecl) and not node.to_type.type.quals
-                and primitive(node.to_type.type.type,'void')
-                and isinstance(node.expr,ca.Constant) and node.expr.type=='int' and node.expr.value=='0')
-    callbacks=[]; masks=[]
-    for index,row in enumerate(owner.init.exprs):
-        if not isinstance(row,ca.InitList) or len(row.exprs)!=3:
-            raise MetadataProofError('callback row has missing or extra initialized fields')
-        for column,node in enumerate(row.exprs[:2]):
-            if null(node):continue
-            if not isinstance(node,ca.ID):
-                raise MetadataProofError('callback pointer is not a direct named function base')
-            choices=declarations.get(node.name,())
-            if len(choices)!=1 or choices[0].storage!=['extern'] or not plain(choices[0]) or choices[0].init is not None:
-                raise MetadataProofError('callback target lacks one compatible extern prototype')
-            if signature(choices[0].type)!=kinds[column]:
-                raise MetadataProofError('callback initializer function signature disagrees')
-            callbacks.append(dict(offset=index*12+column*4,name=node.name,signature=kinds[column]))
-        masks.append(integer(row.exprs[2]))
-    if set(declarations)!={owner.name,*(item['name'] for item in callbacks)}:
-        raise MetadataProofError('callback source has extra declarations')
-    if before!=literal_profile_inputs(root) or lexical.identity()!=lexical_identity:
-        raise MetadataProofError('callback loaded parser or lexical code changed')
-    return dict(owner=owner.name,count=count,record_stride=12,logical_extent=count*12,
-                declared_field_bytes=count*10,internal_padding_bytes=count*2,callbacks=callbacks,masks=masks)
+    try:
+        facts = (callback_source.data_facts(ast, tree) if selection is None
+                 else callback_source.function_facts(ast, tree, selection))
+    except ValueError as error:
+        raise MetadataProofError(str(error)) from error
+    if (before != literal_profile_inputs(root) or lexical.identity() != lexical_identity
+            or sha256_file(helper) != callback_source.IMPLEMENTATION):
+        raise MetadataProofError('loaded callback source or parser changed')
+    return facts
 
+
+def callback_data_facts(cpp, flags, root):
+    return _callback_facts(cpp, flags, root)
 
 CALLBACK_PROFILE = 'typed-callback-records-v1'
 _CALLBACK_SEAL = object()
@@ -414,51 +330,8 @@ def callback_selection(command, root):
 
 
 def callback_function_facts(cpp, flags, root, wanted):
-    """Actual effective definitions, not the producer's prototypes."""
-    import candidate_context as lexical
-    if '-32' not in flags or any(x in flags for x in ('-64', '-n32', '-n64')):
-        raise MetadataProofError('callback FUNCTION requires actual o32 flags')
-    ca, parser, before, lexical_identity = _effective_parser(root)
-    if len(cpp) > lexical.MAX_SOURCE_BYTES:
-        raise MetadataProofError('callback FUNCTION CPP exceeds bound')
-    try:
-        tree = parser.CParser().parse(cpp.decode('utf-8'))
-    except Exception as error:
-        raise MetadataProofError('callback FUNCTION CPP cannot be parsed') from error
-    aliases = collections.defaultdict(list)
-    for node in tree.ext:
-        if isinstance(node, ca.Typedef):
-            aliases[node.name].append(node.type)
-    def primitive(node, seen=()):
-        if (not isinstance(node, ca.TypeDecl) or node.quals or getattr(node, 'align', None)
-                or not isinstance(node.type, ca.IdentifierType)):
-            raise MetadataProofError('unsupported callback FUNCTION type')
-        words = sorted(node.type.names)
-        if words == ['void']:
-            return 'void'
-        if words in (['long'], ['long', 'signed'], ['int', 'long'], ['int', 'long', 'signed']):
-            return 's32'
-        if len(words) == 1 and words[0] not in seen and len(aliases[words[0]]) == 1:
-            return primitive(aliases[words[0]][0], seen+(words[0],))
-        raise MetadataProofError('unsupported callback FUNCTION primitive')
-    result = {}
-    for name in wanted:
-        rows = [node for node in tree.ext if isinstance(node, ca.FuncDef) and node.decl.name == name]
-        if len(rows) != 1:
-            raise MetadataProofError('callback lacks one actual source function: '+name)
-        decl = rows[0].decl
-        function = decl.type
-        if (decl.storage or decl.quals or decl.funcspec or decl.bitsize or getattr(decl, 'align', None)
-                or not isinstance(function, ca.FuncDecl) or function.args is None
-                or len(function.args.params) != 1
-                or not isinstance(function.args.params[0], ca.Typename)
-                or primitive(function.args.params[0].type) != 'void' or rows[0].param_decls):
-            raise MetadataProofError('callback function has unsupported linkage/parameters: '+name)
-        result[name] = primitive(function.type)+'(void)'
-    if before != literal_profile_inputs(root) or lexical.identity() != lexical_identity:
-        raise MetadataProofError('callback FUNCTION loaded parser changed')
-    return result
-
+    """Actual effective definitions, including each C parameter type."""
+    return _callback_facts(cpp, flags, root, wanted)
 
 def _callback_recipe(root, source, deadline):
     import permute_batch as batch
@@ -516,7 +389,7 @@ def _callback_frontend(root, source, directory, deadline):
     if any(re.match(r'-[DU]sizeof(?:=|$|\()',flag) for flag in actual_flags):
         raise MetadataProofError('callback compiler redefines the layout operator')
     held.update({root/name: sha256_file(root/name) for name in
-                 ('tools/link_overlay_module.py','tools/runlink_pack.py')})
+                 ('tools/link_overlay_module.py', 'tools/runlink_pack.py', 'tools/callback_source.py')})
     cpp_command = ['tools/ido/cc','-E',*actual_flags,str(frontend)]
     cpp = batch.bounded_capture(cpp_command, deadline, check=True).stdout.encode()
     cpp_path = directory/'actual-cpp.c'
@@ -853,7 +726,7 @@ def capture_callback_data(raw, source, root, *, _artifacts):
     prefix = '__mickey_callback_'+uuid.uuid4().hex
     assertions = ''.join('typedef struct { unsigned check : (('+expression+')?1:-1); } '+prefix+str(index)+';\n'
         for index,expression in enumerate((f'sizeof({owner})=={facts["logical_extent"]}',
-            f'sizeof({owner}[0])==12', 'sizeof(void (*)(void))==4', 'sizeof(unsigned short)==2')))
+            f'sizeof({owner}[0])=={facts["record_stride"]}', 'sizeof(void (*)(void))==4', 'sizeof(unsigned short)==2')))
     checked_source = directory/'layout-input.c'
     checked_source.write_bytes(frontend.read_bytes()+b'\n'+assertions.encode())
     checked_output = directory/'layout-checked.o'
@@ -1035,17 +908,20 @@ def static_source_facts(cpp, flags, root, names):
                 declarations[node.name].append(node)
             self.generic_visit(node)
     Declarations().visit(ast)
-    def signed_long(node, seen=()):
-        if (not isinstance(node, c_ast.TypeDecl) or node.quals or getattr(node, 'align', None)
-                or not isinstance(node.type, c_ast.IdentifierType)):
-            return False
-        words = node.type.names
-        if sorted(words) in (["long"], ["long", "signed"], ["int", "long"], ["int", "long", "signed"]):
-            return True
-        if len(words) != 1 or words[0] in seen or len(aliases[words[0]]) != 1:
-            return False
-        return signed_long(aliases[words[0]][0], seen + (words[0],))
+    def element_type(node, seen=()):
+        if not isinstance(node, c_ast.TypeDecl) or node.quals or getattr(node, 'align', None):
+            return None
+        kind = node.type
+        if isinstance(kind, c_ast.IdentifierType) and len(kind.names) == 1:
+            name, = kind.names
+            if name in aliases:
+                if name in seen or len(aliases[name]) != 1:
+                    return None
+                return element_type(aliases[name][0], (*seen, name))
+        return kind
+
     facts = []
+    aggregate = False
     for name in sorted(names):
         matches = declarations[name]
         if len(matches) != 1 or matches[0] not in ast.ext:
@@ -1063,11 +939,21 @@ def static_source_facts(cpp, flags, root, names):
             element, section = element.type, ".bss"
         elif not (isinstance(node.init, c_ast.Constant) and node.init.type == "int" and node.init.value == "0"):
             raise MetadataProofError("static scalar requires integer-zero initialization")
-        if not signed_long(element) or not 0 < count <= ((1 << 31)-1)//4:
-            raise MetadataProofError("unsupported static element type or extent")
+        if not 0 < count <= ((1 << 31)-1)//4:
+            raise MetadataProofError("unsupported static extent")
+        kind = element_type(element)
+        if section == ".bss" and isinstance(kind, (c_ast.Struct, c_ast.Union)) and kind.decls:
+            aggregate = True
+            continue
+        signed_long = (isinstance(kind, c_ast.IdentifierType) and sorted(kind.names)
+                       in (["long"], ["long", "signed"], ["int", "long"], ["int", "long", "signed"]))
+        if not signed_long:
+            raise MetadataProofError("unsupported static element type")
         facts.append(dict(name=name, section=section, element="signed-long-o32", count=count, size=4*count))
     if (before != literal_profile_inputs(root) or lexical.identity() != lexical_identity):
         raise MetadataProofError("loaded static source parser/helper changed")
+    if aggregate:
+        raise StaticAggregateExtentRequired("static aggregate array needs compiler extent")
     return facts
 
 
@@ -2156,10 +2042,24 @@ def validate_literal_proof(elf, record, root):
 
 
 def generated_metadata_context(root):
+    return generated_metadata_observation(root)[0]
+
+
+def generated_metadata_observation(root):
+    failures = (metadata_link.MetadataLinkError, metadata_link.rp.PackError, CaptureUnavailableError,
+                OSError, ValueError, KeyError, TypeError)
     try:
-        return metadata_link.provenance_context(root)
-    except (metadata_link.MetadataLinkError, metadata_link.rp.PackError, OSError, ValueError, KeyError, TypeError) as error:
+        context, current = metadata_link.provenance_observation(root)
+    except failures as error:
         raise MetadataProofError("generated final metadata proof failed: " + str(error)) from error
+
+    def require_current():
+        try:
+            current()
+        except failures as error:
+            raise MetadataProofError("generated final metadata proof failed: " + str(error)) from error
+
+    return context, require_current
 
 
 def _filter_spec_file(argument: str, root: pathlib.Path) -> pathlib.Path:
@@ -2257,8 +2157,8 @@ def metadata_filter_plan(command: str, target: str,
     * ``objcopy`` with ``--redefine-sym``, ``--add-symbol`` and
       ``--remove-section`` (never of ``.text``, its relocations or the symbol
       tables);
-    * ``filter_elf_relocations.py OBJ .text SPEC...``;
-    * ``rebind_elf_relocations.py OBJ SECTION OFFSET:EXPECTED:REPLACEMENT...``;
+    * ``filter_elf_relocations.py OBJ .text SPEC...`` or ``--section-relative-bss``;
+    * ``rebind_elf_relocations.py OBJ SECTION OFFSET:EXPECTED:REPLACEMENT[:SECTION:VALUE] ...``;
     * ``externalize_elf_section.py OBJ SECTION EXPECTED [ANCHOR] [keep]`` of a
       section other than ``.text``. ``keep`` retains the proved payload and
       is not an anchor; an integer anchor is independent of that flag;
@@ -2285,7 +2185,9 @@ def metadata_filter_plan(command: str, target: str,
         elif (len(words) >= 5 and pathlib.Path(words[0]).name.startswith("python")
               and words[2] == target):
             helper = words[1]
-            if helper == "tools/filter_elf_relocations.py" and words[3] == ".text":
+            if helper == "tools/filter_elf_relocations.py" and words[3:] == [".text", "--section-relative-bss"]:
+                plan.append(("filter", None))
+            elif helper == "tools/filter_elf_relocations.py" and words[3] == ".text":
                 requests = []
                 for spec in _expand_specs(words[4:], root):
                     try:
@@ -2301,8 +2203,12 @@ def metadata_filter_plan(command: str, target: str,
                 requests = []
                 for spec in _expand_specs(words[4:], root):
                     try:
-                        offset, expected, replacement = spec.split(":", 2)
+                        offset, expected, replacement, *placement = spec.split(":")
                         row = (int(offset, 0), expected, replacement)
+                        if placement:
+                            section, value = placement
+                            if not section.startswith(".") or int(value, 0) < 0:
+                                raise ValueError(spec)
                     except ValueError as error:
                         raise MetadataProofError("unsupported rebind specification") from error
                     if (row[0] < 0 or row[0] % 4 or not expected or not replacement
@@ -2370,23 +2276,17 @@ def deferred_sections(plan: Sequence[tuple[str, object]]) -> set[str]:
     filters instead, as the build does.
     """
     named = {name for operation, arguments in plan if operation == "filter"
-             for _offset, _kind, name in arguments if name.startswith(".")}
+             for _offset, _kind, name in arguments or () if name.startswith(".")}
     return {section for operation, arguments in plan if operation == "remove-section"
             for section in arguments if section in named}
 
 
 def filter_accounting_plan(plan: Sequence[tuple[str, object]]) -> list[tuple[str, object]]:
-    """The declared filters, restated against the object with every other step applied.
+    """Account for filters against a replay that omitted them.
 
-    The proof compares the configured object with a *replay* of the recipe that
-    skips only the filters (``replay_metadata``).  Filters commute with every
-    other accepted step at the sites they name -- a rebind of a filtered site
-    after the filter would itself fail, and one before it is already reflected
-    in the filter's spelling -- with two exceptions this restatement carries:
-    a rename *after* a filter changes the name the filtered record carries in
-    the replay, so each filter's symbol is carried through the renames that
-    follow it; and a section the filters free for a later removal
-    (``deferred_sections``) is removed here, after them.
+    Carry the filtered symbol names through later renames. Apply any deferred
+    section removals after accounting for the filters. ``None`` selects BSS
+    sites from the replayed input.
     """
     def forward(name: str, later: Sequence[tuple[str, object]]) -> str:
         # One objcopy invocation renames simultaneously; invocations compose.
@@ -2398,8 +2298,9 @@ def filter_accounting_plan(plan: Sequence[tuple[str, object]]) -> list[tuple[str
     result: list[tuple[str, object]] = []
     for index, (operation, arguments) in enumerate(plan):
         if operation == "filter":
-            result.append(("filter", [(offset, kind, forward(name, plan[index + 1:]))
-                                      for offset, kind, name in arguments]))
+            requests = None if arguments is None else [
+                (offset, kind, forward(name, plan[index + 1:])) for offset, kind, name in arguments]
+            result.append((operation, requests))
     deferred = deferred_sections(plan)
     if deferred:
         result.append(("remove-section", sorted(deferred)))
@@ -2486,6 +2387,12 @@ def validate_metadata_objects(raw, configured, plan, symbol: str) -> dict:
                 expected = [row[:3] + (new if row[3] == old else row[3],) + row[4:] for row in expected]
                 expected_symbols = [(new if row[0] == old else row[0],) + row[1:] for row in expected_symbols]
         elif operation == "filter":
+            if arguments is None:
+                import runlink_pack as rp
+                try:
+                    arguments = rp.section_relative_bss_relocations(rp.Elf(raw.path, raw.data))
+                except rp.PackError as error:
+                    raise MetadataProofError(str(error)) from error
             for offset, kind, name in arguments:
                 matches = [row for row in expected if row[:4] == (".text", offset, kind, name)]
                 if len(matches) != 1:
@@ -2853,11 +2760,82 @@ def bind_edited_prefix(root, provider, directory, command, prefix, commands, inp
     return result
 
 
-def resident_cell_declarations(cpp, flags, root, names, *, definition):
-    """Closed o32 unsigned-short pointer cells, not a general C layout engine."""
+def o32_type_signature(ca, aliases, node):
+    """Resolve a closed effective C object type, including self-references."""
+    primitives = {tuple(sorted(kind.split())) for kind in (
+        'void', 'char', 'signed char', 'unsigned char', 'short', 'unsigned short',
+        'int', 'unsigned int', 'long', 'unsigned long', 'long long', 'unsigned long long',
+        'float', 'double', 'long double',
+    )}
+
+    def literal(node):
+        if (not isinstance(node, ca.Constant) or node.type != 'int'
+                or not re.fullmatch(r'0[xX][0-9a-fA-F]+|0|[1-9][0-9]*', node.value)):
+            raise MetadataProofError('resident cell type requires literal extents and bit widths')
+        return int(node.value, 0)
+
+    def type_signature(node, seen=(), tags=(), *, bit_field=False, referent=False):
+        if isinstance(node, ca.PtrDecl) and not node.quals:
+            return ('pointer', type_signature(node.type, seen, tags, referent=True))
+        if isinstance(node, ca.ArrayDecl) and not node.dim_quals and node.dim is not None:
+            return ('array', literal(node.dim), type_signature(node.type, seen, tags))
+        if not isinstance(node, ca.TypeDecl) or node.quals or getattr(node, 'align', None):
+            raise MetadataProofError('unsupported resident cell pointee type')
+        kind = node.type
+        if isinstance(kind, (ca.Struct, ca.Union)):
+            tag = (type(kind).__name__, kind.name)
+            if referent and kind.name and not kind.decls and tag in tags:
+                return ('aggregate reference', *tag)
+            if not kind.decls:
+                raise MetadataProofError('unsupported resident cell pointee type')
+            fields = []
+            for field in kind.decls:
+                if field.quals or field.storage or field.funcspec or getattr(field, 'align', None):
+                    raise MetadataProofError('unsupported resident cell aggregate member')
+                width = literal(field.bitsize) if field.bitsize is not None else None
+                fields.append((field.name, width, type_signature(field.type, seen, (*tags, tag),
+                                                                bit_field=width is not None)))
+            return (*tag, tuple(fields))
+        if not isinstance(kind, ca.IdentifierType):
+            raise MetadataProofError('unsupported resident cell pointee type')
+        words = list(kind.names)
+        if len(words) == 1 and words[0] in aliases:
+            alias = words[0]
+            if alias in seen or len(aliases[alias]) != 1:
+                raise MetadataProofError('ambiguous resident cell typedef')
+            return type_signature(aliases[alias][0], (*seen, alias), tags,
+                                  bit_field=bit_field, referent=referent)
+        if 'signed' in words and 'char' not in words:
+            if any(word in words for word in ('unsigned', 'void', 'float', 'double')):
+                raise MetadataProofError('unsupported resident cell primitive type')
+            words.remove('signed')
+        if ('short' in words or 'long' in words) and 'int' in words and 'double' not in words:
+            words.remove('int')
+        if words in ([], ['unsigned']):
+            words.append('int')
+        base = tuple(sorted(words))
+        if base not in primitives:
+            raise MetadataProofError('unsupported resident cell primitive type')
+        if bit_field and base == ('int',):
+            return ('bit-field int', 'signed' in kind.names)
+        return ('primitive', base)
+
+    return type_signature(node)
+
+
+def resident_cell_declarations(cpp, flags, root, names, *, definition, initialized=False):
+    """Return compatible-type signatures for plain o32 cells.
+
+    Accept signed words, uninitialized unsigned bytes and pointers. Match their
+    effective types across translation units, including aggregate fields and
+    literal extents. Opaque records and unresolved tags need separate authority.
+    """
     import candidate_context as lexical
-    if '-32' not in flags or any(flag in flags for flag in ('-64','-n32','-n64')):
+
+    if '-32' not in flags or any(flag in flags for flag in ('-64', '-n32', '-n64')):
         raise MetadataProofError('resident cell requires actual o32 flags')
+    if initialized and not definition:
+        raise MetadataProofError('resident cell initializer requires its definition')
     ca, parser, before, lexical_identity = _effective_parser(root)
     if len(cpp) > lexical.MAX_SOURCE_BYTES:
         raise MetadataProofError('resident cell CPP exceeds bound')
@@ -2865,51 +2843,92 @@ def resident_cell_declarations(cpp, flags, root, names, *, definition):
         ast = parser.CParser().parse(cpp.decode('utf-8'))
     except Exception as error:
         raise MetadataProofError('resident cell effective C cannot be parsed') from error
+
     aliases, declarations = collections.defaultdict(list), collections.defaultdict(list)
     for node in ast.ext:
         if isinstance(node, ca.Typedef):
             aliases[node.name].append(node.type)
+
     class Visitor(ca.NodeVisitor):
         def visit_Pragma(self, node):
-            raise MetadataProofError('resident cell source has a pragma')
+            alias = re.fullmatch(r'weak\s+([A-Za-z_]\w*)\s*=\s*([A-Za-z_]\w*)', node.string)
+            if not initialized or node not in ast.ext or not alias or names.intersection(alias.groups()):
+                raise MetadataProofError('unsupported resident cell pragma')
+
         def visit_Decl(self, node):
             if node.name in names:
                 declarations[node.name].append(node)
             self.generic_visit(node)
+
     Visitor().visit(ast)
-    def unsigned_short(node, seen=()):
-        if not isinstance(node, ca.TypeDecl) or node.quals or getattr(node,'align',None):
-            return False
-        if not isinstance(node.type, ca.IdentifierType):
-            return False
-        words = node.type.names
-        if sorted(words) in (['short','unsigned'], ['int','short','unsigned']):
-            return True
-        return (len(words) == 1 and words[0] not in seen and len(aliases[words[0]]) == 1
-                and unsigned_short(aliases[words[0]][0], seen+(words[0],)))
-    for name in names:
+
+    def initializer_matches(node):
+        init = node.init
+        if not initialized or node.storage:
+            return init is None
+        if isinstance(init, ca.Cast):
+            pointer = init.to_type.type
+            if (not isinstance(node.type, ca.PtrDecl) or init.to_type.quals
+                    or not isinstance(pointer, ca.PtrDecl) or pointer.quals
+                    or not isinstance(pointer.type, ca.TypeDecl) or pointer.type.quals
+                    or not isinstance(pointer.type.type, ca.IdentifierType)
+                    or pointer.type.type.names != ['void']):
+                return False
+            init = init.expr
+        return isinstance(init, ca.Constant) and init.type == 'int' and init.value == '0'
+
+    result = {}
+    for name in sorted(names):
         rows = declarations[name]
         if not rows or any(node not in ast.ext or node.quals or node.funcspec or node.bitsize
-                or getattr(node,'align',None) or node.init is not None
-                or node.storage not in ([], ['extern']) or not isinstance(node.type,ca.PtrDecl)
-                or node.type.quals or not unsigned_short(node.type.type) for node in rows):
-            raise MetadataProofError('unsupported resident pointer-cell declaration: '+name)
+                or getattr(node, 'align', None) or not initializer_matches(node)
+                or node.storage not in ([], ['extern'])
+                or not isinstance(node.type, (ca.PtrDecl, ca.TypeDecl))
+                or node.type.quals for node in rows):
+            raise MetadataProofError('unsupported resident cell declaration: ' + name)
         if sum(not node.storage for node in rows) != int(definition):
-            raise MetadataProofError('resident pointer-cell definition count differs: '+name)
-        if not definition and any(node.storage != ['extern'] for node in rows):
-            raise MetadataProofError('resident cell consumer is not external')
+            raise MetadataProofError('resident cell definition count differs: ' + name)
+        types = {o32_type_signature(ca, aliases, node.type) for node in rows}
+        if len(types) != 1:
+            raise MetadataProofError('conflicting resident cell declarations: ' + name)
+        signature, = types
+        words = (('primitive', ('int',)), ('primitive', ('long',)))
+        if not initialized:
+            words += (('primitive', ('char', 'unsigned')),)
+        if signature[0] != 'pointer' and signature not in words:
+            raise MetadataProofError('unsupported resident cell type: ' + name)
+        result[name] = signature
     if before != literal_profile_inputs(root) or lexical.identity() != lexical_identity:
         raise MetadataProofError('resident cell parser changed')
-    return tuple(sorted(names))
+    return result
 
 
-def capture_edited_provider_raw(root, source, configured, prefix):
+def edited_data_provider_recipe(command, target):
+    """Accept only the ordinary DATA provider's symbol metadata and zero trims."""
+    parts = [shlex.split(part) for part in command.split('&&')]
+    if parts and parts[0][:1] == ['tools/binutils/mips64-elf-objcopy']:
+        copy = parts.pop(0)
+        if len(copy) < 3 or copy[-1] != target or not re.fullmatch(
+                r'(?:--redefine-sym [A-Za-z_]\w*=[A-Za-z_]\w* |--weaken-symbol=[A-Za-z_]\w* )+',
+                ' '.join(copy[1:-1]) + ' '):
+            raise MetadataProofError('unsupported edited DATA provider symbol metadata')
+    seen = set()
+    for words in parts:
+        if (len(words) not in (5, 6) or words[:3] != ['python3', 'tools/trim_elf_section.py', target]
+                or words[3] in seen or words[3] not in ('.rodata', '.data')
+                or not re.fullmatch(r'0x[0-9a-fA-F]+|[1-9][0-9]*', words[4])
+                or words[5:] != (['--compiler-end-padding'] if words[3] == '.data' else [])):
+            raise MetadataProofError('unsupported edited DATA provider padding recipe')
+        seen.add(words[3])
+
+
+def capture_edited_provider_raw(root, source, configured, prefix, *, initialized=False):
     if not isinstance(prefix, EditedPrefixCapture):
         raise MetadataProofError('resident cell lacks an authenticated edited prefix')
     prefix.current()
     return _capture_configured_raw(root, source, configured, prefix.provider['elf'].path, '',
         producer_map=next(path for path in prefix.provider['holds'] if path.suffix == '.map'),
-        ordinary_provider=True, edited_prefix=prefix)
+        ordinary_provider=True, edited_prefix=prefix, edited_data=initialized)
 
 
 def capture_data_provider_raw(root, source, configured, linked, map_path, *, preserve_compiler=False):
@@ -2922,7 +2941,7 @@ def capture_data_provider_raw(root, source, configured, linked, map_path, *, pre
 @capture_artifacts
 def _capture_configured_raw(root, source, configured, linked, postprocess, *,
                             module_link=False, producer_map=None, ordinary_provider=False, edited_prefix=None,
-                            preserve_compiler=False, _artifacts):
+                            edited_data=False, preserve_compiler=False, _artifacts):
     """Fresh reproduction only: never authenticate an externally supplied raw object."""
     import permute_batch as batch
     import sweep_receipts as receipts
@@ -2944,7 +2963,12 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
         helper = ("tools/link_overlay_module.py" if module_link else
                   "tools/trim_elf_section.py" if ordinary_provider or producer_map is not None
                   else "tools/filter_elf_relocations.py")
-        metadata = [line.strip() for line in output if target in line and helper in line]
+        def is_end_profile(line):
+            return "tools/trim_elf_section.py" in line and any(
+                option in line for option in ("--compiler-end-padding", "--literal-array-end"))
+
+        metadata = [line.strip() for line in output if target in line
+                    and (helper in line or (not module_link and is_end_profile(line)))]
         keep_only = False
         if not metadata and not module_link and not ordinary_provider:
             candidates = [line.strip() for line in output
@@ -2956,7 +2980,7 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
         # The generated resident-call renames (mk/overlay_resident_rebinds.generated.mk)
         # run as their own recipe line after POSTPROCESS; replay them too, in that order.
         rebinds = [line.strip() for line in output if target in line and "--redefine-sym" in line
-                   and "tools/filter_elf_relocations.py" not in line and "tools/ido/cc" not in line]
+                   and "tools/ido/cc" not in line and line.strip() not in metadata]
         if (len(compilers) != 1 or (len(metadata) not in (0, 1) if ordinary_provider else len(metadata) != 1)
                 or len(rebinds) > (0 if module_link or ordinary_provider else 1)):
             raise MetadataProofError("ambiguous expanded compiler/metadata recipe")
@@ -2967,17 +2991,20 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
                            if target in line and "tools/static_symbols.py" in line]
         if len(static_lines) > 1:
             raise MetadataProofError("ambiguous static-symbol recipe")
-        if keep_only and any(target in line and line.strip() not in
-                             set(compilers + metadata + static_lines + rebinds) for line in output):
-            raise MetadataProofError("unknown keep-only recipe line")
+        if keep_only or (not ordinary_provider and any(is_end_profile(line) for line in metadata)):
+            allowed = set(compilers + metadata + static_lines + rebinds)
+            if any(target in line and line.strip() not in allowed for line in output):
+                raise MetadataProofError("unknown compiler pool recipe line")
         if edited_prefix is not None:
             trap = [line.strip() for line in output if target in line and 'tools/trap_names.py' in line]
             expected_trap = ['python3','tools/trap_names.py','rename',target,'config/overlay_funcs_to_trap.us.txt']
-            if (metadata or rebinds or static_lines or len(trap) != 1
+            if (metadata and not edited_data or rebinds or static_lines or len(trap) != 1
                     or shlex.split(trap[0]) != expected_trap
-                    or any(target in line and line.strip() not in set(compilers+trap) for line in output)):
+                    or any(target in line and line.strip() not in set(compilers+metadata+trap) for line in output)):
                 raise MetadataProofError('unsupported edited resident provider recipe')
-            return compilers[0], trap[0], ''
+            if metadata:
+                edited_data_provider_recipe(metadata[0], target)
+            return compilers[0], ' && '.join(metadata + trap), ''
         if ordinary_provider:
             if metadata:
                 provider_plan = metadata_filter_plan(metadata[0], target, root)

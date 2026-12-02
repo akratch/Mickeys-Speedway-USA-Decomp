@@ -1746,6 +1746,26 @@ class FreshnessTests(unittest.TestCase):
                         build_logic_inputs=(),
                     )
 
+    def test_collect_rechecks_held_metadata_before_loading_the_elf(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            resolution = self.resolution(root)
+            elf, rom, atlas = (root / name for name in ("build/canonical.elf", "rom", "atlas"))
+            elf.parent.mkdir()
+            for path in (elf, rom, atlas):
+                path.touch()
+            require_current = mock.Mock(side_effect=fp.pp.MetadataProofError("linked metadata changed"))
+            with (
+                mock.patch.multiple(fp, REPO=root, TARGET_ELF=elf, ROM=rom, ATLAS=atlas),
+                mock.patch.object(fp.pp, "generated_metadata_observation") as fresh_observation,
+                mock.patch.object(fp.rs, "Elf") as load_elf,
+            ):
+                with self.assertRaisesRegex(fp.PreflightError, "linked metadata changed"):
+                    fp.collect(resolution, no_build=True, _metadata_observation=({}, require_current))
+            require_current.assert_called_once_with()
+            fresh_observation.assert_not_called()
+            load_elf.assert_not_called()
+
     def test_newer_recipe_or_config_fails_even_when_make_would_not(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

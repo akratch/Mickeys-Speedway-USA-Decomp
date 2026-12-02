@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Keep test discovery and the legacy recipe's invocation contracts intact."""
+from contextlib import redirect_stdout
+import io
 from pathlib import Path
 import subprocess
 import tempfile
@@ -56,6 +58,46 @@ class InvocationTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.invocation("tools/" + name),
                                  [str(runner.VENV_PYTHON), str(runner.REPO_ROOT / "tools" / name)])
+
+
+class ResultTests(unittest.TestCase):
+    def run_fixture(self, source):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "tools").mkdir()
+            (root / "tools/test_fixture.py").write_text(source)
+            output = io.StringIO()
+            with mock.patch.object(runner, "REPO_ROOT", root), redirect_stdout(output):
+                status = runner.main([])
+            return status, output.getvalue()
+
+    def test_zero_exit_without_any_cases_fails(self):
+        cases = (
+            ("pass\n", "no unittest summary"),
+            ("import unittest\nunittest.main(exit=False)\n", "no unittest cases ran"),
+        )
+        for source, reason in cases:
+            with self.subTest(reason=reason):
+                status, output = self.run_fixture(source)
+                self.assertEqual(status, 1)
+                self.assertIn(reason, output)
+
+    def test_reported_failure_fails_even_if_suite_exits_zero(self):
+        cases = (
+            ("    def test_case(self): self.fail('fixture failure')\n", "1 failed"),
+            ("    @unittest.expectedFailure\n    def test_case(self): pass\n",
+             "unittest reported failure"),
+        )
+        for test_method, reason in cases:
+            with self.subTest(reason=reason):
+                status, output = self.run_fixture(
+                    "import unittest\n"
+                    "class Fixture(unittest.TestCase):\n"
+                    + test_method
+                    + "unittest.main(exit=False)\n"
+                )
+                self.assertEqual(status, 1)
+                self.assertIn(reason, output)
 
 
 if __name__ == "__main__":

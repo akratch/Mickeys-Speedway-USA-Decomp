@@ -89,7 +89,6 @@ extern MenuCurrentObject D_800D3550[];
 extern s16 D_8007C180[];
 extern s32 D_8007C1B0;
 extern s32 D_800C947C;
-extern s32 B_overlay_001_F00083E0;
 
 extern void camStandardOrtho(MenuCommand **, Mtx **);
 extern Overlay52Object **func_80005750(s32 *);
@@ -121,7 +120,6 @@ extern void runlinkDownloadCode(s32);
 extern void overlay56LoadResource(void);
 extern s32 levelGetNumber(void);
 extern void fontUseFont(s32);
-extern s32 func_8003A5A0(s32);
 
 
 extern void overlay56ReleaseResource(void);

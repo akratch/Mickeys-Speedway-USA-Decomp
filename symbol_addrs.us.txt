@@ -197,11 +197,11 @@ D_800D8710 = 0x800D8710;
 D_800D874C = 0x800D874C;
 
 __libm_qnan_f = 0x80084990;
-osTvType = 0x80000300;
+osTvType = 0x80000300; // absolute:True tier-B boot parameter address
 // initialize.c's whole-object match identifies these low-memory SDK globals
 // through its masked relocation pairs (Tier A/B).
-osResetType = 0x8000030C;
-osAppNMIBuffer = 0x8000031C;
+osResetType = 0x8000030C; // absolute:True tier-B boot parameter address
+osAppNMIBuffer = 0x8000031C; // absolute:True tier-B boot parameter address
 osViModeNtscLan1 = 0x80080580;
 osViModeMpalLan1 = 0x80080670;
 osViModePalLan1 = 0x80080760;
@@ -1127,8 +1127,7 @@ jtbl_80083950 = 0x80083950;      // type:jtbl size:0x2C tier-A compiler-owned di
 
 // PROVENANCE: names adapted from JFG src/diCpu.{c,h}. Mickey links the
 // thread control block and the stack-top operand at the same address.
-diCpuOSThread = 0x800D5AA0;      // type:OSThread allow_duplicated:True tier-B (JFG diCpuTraceInit operand roles)
-diCpuThreadStack = 0x800D5AA0;   // type:u64 allow_duplicated:True tier-B (JFG diCpuTraceInit operand roles)
+diCpuOSThread = 0x800D5AA0; // type:OSThread tier-B, initialized by diCpuTraceInit
 
 // diCpu.c. Owns "Watchpoint exception at %x\n" and, right after it, "Module %d
 // at %08x" -- and Mickey's function calls runlinkGetAddressInfo (below)
@@ -1382,7 +1381,7 @@ __Dom2SpeedParam = 0x800D66C8;
 __osPiAccessQueueEnabled = 0x80080850;
 __osPiAccessQueue = 0x800D84E0;
 piAccessBuf = 0x800D84F8;
-osRomBase = 0x80000308;
+osRomBase = 0x80000308; // absolute:True tier-B boot parameter address
 
 // motor.c's whole-object match fixes its private 0x100-byte PIF buffer at the
 // address used by all four masked .bss relocation pairs (Tier A/B). It ends
@@ -3020,10 +3019,10 @@ D_800C99BC = 0x800C99BC; // tier-B ORT1758 export and overlay 35 references, uns
 D_800C94E4 = 0x800C94E4; // tier-B ORT row 1707 plus mapped resident BSS, word accesses between D_800C94E0 and D_800C94E8
 D_800C9464 = 0x800C9464; // tier-B ORT row 1715 plus mapped resident BSS, pointer-word accesses between D_800C9460 and D_800C9468
 
-// Tier B: ORT1476 and word accesses identify this overlay 1 BSS view.
-// The surrounding physical loader reserve remains unowned; no extent claimed.
-B_overlay_001_F00083E0 = 0xF00083E0; // segment:overlay_001 tier-B ORT1475 unsized physical BSS base export
-B_overlay_001_F00083E4 = 0xF00083E4; // segment:overlay_001 tier-B unsized runtime mode export at BSS plus four
+// Tier B: ORT rows 1475 and 1476 and word accesses identify the two BSS fields.
+// The loader reserve following the C prefix still lacks a source owner.
+gOverlay1UnfinishedCount = 0xF00083E0; // segment:overlay_001 type:s32 size:0x4 tier-B ORT row 1475, shared count of unfinished racers
+gOverlay1Mode = 0xF00083E4; // segment:overlay_001 type:s32 size:0x4 tier-B ORT row 1476, shared mode selector
 
 // Tier B: ORT1448 and the accepted resident refractOutputAssembler's two
 // address pairs identify this word-stream workspace inside module 33's real

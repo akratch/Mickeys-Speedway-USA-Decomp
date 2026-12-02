@@ -14,7 +14,10 @@ name remains fail-closed: it must resolve to exactly one symbol-table entry.
 Usage:
 
     rebind_elf_relocations.py OBJECT SECTION \
-        OFFSET:EXPECTED_SYMBOL:REPLACEMENT_SYMBOL [...]
+        OFFSET:EXPECTED_SYMBOL:REPLACEMENT_SYMBOL[:EXPECTED_SECTION:EXPECTED_VALUE] [...]
+
+The optional placement check requires the original symbol to be defined at
+the given section-relative value before its reference can be rebound.
 
 An argument of ``@PATH`` expands non-empty, non-comment specification lines
 from PATH. This keeps large reviewed relocation contracts target-local and
@@ -83,7 +86,7 @@ def elf_sections(data):
     return sections
 
 
-def symbol_names(data, sections, symbol_table_index):
+def symbol_entries(data, sections, symbol_table_index):
     _, table_name, table = sections[symbol_table_index]
     if table[1] != SHT_SYMTAB:
         fail(f"relocation section does not link to a symbol table: {table_name!r}")
@@ -98,25 +101,27 @@ def symbol_names(data, sections, symbol_table_index):
     entry_size = table[9] or 16
     if entry_size < 16 or table[5] % entry_size:
         fail(f"malformed symbol table {table_name!r}")
-    names = []
+    symbols = []
     by_name = {}
     for index, entry_offset in enumerate(
         range(table[4], table[4] + table[5], entry_size)
     ):
         if entry_offset + 16 > len(data):
             fail(f"symbol table {table_name!r} extends past end of file")
-        name_offset = struct.unpack_from(">I", data, entry_offset)[0]
+        name_offset, value, _, _, _, section = struct.unpack_from(
+            ">IIIBBH", data, entry_offset
+        )
         name = c_string(string_data, name_offset, f"symbol {index}")
-        names.append(name)
+        symbols.append((name, value, section))
         if name:
             by_name.setdefault(name, []).append(index)
-    return names, by_name
+    return symbols, by_name
 
 
 if len(sys.argv) < 4:
     fail(
         "usage: rebind_elf_relocations.py OBJECT SECTION "
-        "OFFSET:EXPECTED_SYMBOL:REPLACEMENT_SYMBOL [...]"
+        "OFFSET:EXPECTED_SYMBOL:REPLACEMENT_SYMBOL[:EXPECTED_SECTION:EXPECTED_VALUE] [...]"
     )
 
 path = pathlib.Path(sys.argv[1])
@@ -137,8 +142,14 @@ for argument in sys.argv[3:]:
 
 for argument in specifications:
     try:
-        offset_text, expected, replacement = argument.split(":", 2)
+        offset_text, expected, replacement, *placement = argument.split(":")
         offset = int(offset_text, 0)
+        if placement:
+            section, value_text = placement
+            value = int(value_text, 0)
+            if not section.startswith(".") or value < 0:
+                raise ValueError(argument)
+            placement = (section, value)
     except ValueError:
         fail(f"invalid relocation rebind specification {argument!r}")
     if offset < 0 or offset % 4:
@@ -147,7 +158,7 @@ for argument in specifications:
         fail(f"duplicate relocation offset {offset:#x}")
     if not expected or not replacement or expected == replacement:
         fail(f"invalid relocation symbols in {argument!r}")
-    requests[offset] = (expected, replacement)
+    requests[offset] = (expected, replacement, placement)
 
 data = bytearray(path.read_bytes())
 sections = elf_sections(data)
@@ -168,10 +179,10 @@ for _, relocation_name, relocation in sections:
         fail(f"malformed relocation section {relocation_name!r}")
     symbol_table_index = relocation[6]
     if symbol_table_index not in symbol_cache:
-        symbol_cache[symbol_table_index] = symbol_names(
+        symbol_cache[symbol_table_index] = symbol_entries(
             data, sections, symbol_table_index
         )
-    names, by_name = symbol_cache[symbol_table_index]
+    symbols, by_name = symbol_cache[symbol_table_index]
 
     for entry_offset in range(
         relocation[4], relocation[4] + relocation[5], entry_size
@@ -182,25 +193,34 @@ for _, relocation_name, relocation in sections:
         if instruction_offset not in requests:
             continue
         symbol_index = info >> 8
-        if symbol_index >= len(names):
+        if symbol_index >= len(symbols):
             fail(f"invalid symbol index at {section_name}+{instruction_offset:#x}")
         matches[instruction_offset].append(
-            (entry_offset, info, names[symbol_index], by_name)
+            (entry_offset, info, symbols[symbol_index], by_name)
         )
 
-for offset, (expected, replacement) in requests.items():
+for offset, (expected, replacement, placement) in requests.items():
     entries = matches[offset]
     if len(entries) != 1:
         fail(
             f"expected exactly one relocation at {section_name}+{offset:#x}, "
             f"found {len(entries)}"
         )
-    entry_offset, info, actual, by_name = entries[0]
+    entry_offset, info, (actual, value, section_index), by_name = entries[0]
     if actual != expected:
         fail(
             f"{section_name}+{offset:#x}: expected relocation symbol "
             f"{expected!r}, found {actual!r}"
         )
+    if placement:
+        section = sections[section_index][1] if 0 < section_index < len(sections) else None
+        if (section, value) != placement:
+            expected_section, expected_value = placement
+            fail(
+                f"{section_name}+{offset:#x}: expected {actual!r} at "
+                f"{expected_section}+{expected_value:#x}, found section "
+                f"{section!r} with value {value:#x}"
+            )
     replacement_indices = by_name.get(replacement, [])
     if not replacement_indices:
         fail(f"replacement symbol {replacement!r} is absent from the symbol table")

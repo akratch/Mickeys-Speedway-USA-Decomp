@@ -4702,10 +4702,6 @@
         "name": "overlay20RemoveEntry"
       },
       {
-        "row": 1175,
-        "name": "overlay17ReleaseChain"
-      },
-      {
         "row": 1176,
         "name": "func_overlay_043_F0000280_188A250"
       },
@@ -4746,10 +4742,6 @@
         "name": "overlay56UnpackColor"
       },
       {
-        "row": 1187,
-        "name": "overlay17DrawStrip"
-      },
-      {
         "row": 1188,
         "name": "func_overlay_028_F00004D8_187CDA8"
       },
@@ -4762,16 +4754,8 @@
         "name": "overlay69Init"
       },
       {
-        "row": 1192,
-        "name": "overlay88Init"
-      },
-      {
         "row": 1193,
         "name": "overlay85Configure"
-      },
-      {
-        "row": 1199,
-        "name": "overlay92Init"
       },
       {
         "row": 1203,
@@ -4812,14 +4796,6 @@
       {
         "row": 1215,
         "name": "overlay84CopyPair"
-      },
-      {
-        "row": 1217,
-        "name": "func_overlay_002_F0001DF8_1858BF0"
-      },
-      {
-        "row": 1218,
-        "name": "overlay2CopyColor"
       },
       {
         "row": 1219,
@@ -4952,10 +4928,6 @@
       {
         "row": 1261,
         "name": "overlay69UpdateAnchor"
-      },
-      {
-        "row": 1262,
-        "name": "overlay88UpdateAnchor"
       },
       {
         "row": 1263,
@@ -5126,10 +5098,6 @@
         "name": "overlay69DrawSortedGeometry"
       },
       {
-        "row": 1317,
-        "name": "overlay88DrawSortedGeometry"
-      },
-      {
         "row": 1318,
         "name": "overlay68DrawSortedEntries"
       },
@@ -5166,16 +5134,8 @@
         "name": "overlay20ReleaseTree"
       },
       {
-        "row": 1329,
-        "name": "overlay105CheckWord"
-      },
-      {
         "row": 1330,
         "name": "func_overlay_043_F0000324_188A2F4"
-      },
-      {
-        "row": 1334,
-        "name": "func_overlay_092_F0000308_18D6228"
       },
       {
         "row": 1335,
@@ -5184,10 +5144,6 @@
       {
         "row": 1336,
         "name": "func_overlay_008_F00042A8_1862000"
-      },
-      {
-        "row": 1337,
-        "name": "overlay17CreateChain"
       },
       {
         "row": 1338,
@@ -5246,10 +5202,6 @@
         "name": "overlay33InitializeBuffers"
       },
       {
-        "row": 1354,
-        "name": "overlay42Init"
-      },
-      {
         "row": 1355,
         "name": "overlay16InitializeBuffer"
       },
@@ -5264,14 +5216,6 @@
       {
         "row": 1358,
         "name": "overlay18Load"
-      },
-      {
-        "row": 1359,
-        "name": "overlay42DrawCapturedBuffer"
-      },
-      {
-        "row": 1360,
-        "name": "overlay42Present"
       },
       {
         "row": 1361,
@@ -5458,10 +5402,6 @@
         "name": "overlay101Cleanup"
       },
       {
-        "row": 1408,
-        "name": "overlay62ReleaseAll"
-      },
-      {
         "row": 1409,
         "name": "overlay46InitializeState"
       },
@@ -5528,10 +5468,6 @@
       {
         "row": 1425,
         "name": "func_overlay_101_F000C6E8_18E7F08"
-      },
-      {
-        "row": 1426,
-        "name": "overlay62Initialize"
       },
       {
         "row": 1427,
@@ -5602,10 +5538,6 @@
         "name": "overlay101UpdatePresentation"
       },
       {
-        "row": 1444,
-        "name": "overlay62Update"
-      },
-      {
         "row": 1445,
         "name": "overlay15InitStars"
       },
@@ -5624,10 +5556,6 @@
       {
         "row": 1449,
         "name": "func_overlay_041_F0000854_1887B8C"
-      },
-      {
-        "row": 1450,
-        "name": "overlay104CheckWord"
       },
       {
         "row": 1451,
@@ -5714,20 +5642,16 @@
         "name": "overlay23SpawnAttachments"
       },
       {
-        "row": 1473,
-        "name": "func_overlay_064_F0000000_18C3B28"
-      },
-      {
         "row": 1474,
         "name": "D_overlay_001_F0008120_1854500"
       },
       {
         "row": 1475,
-        "name": "B_overlay_001_F00083E0"
+        "name": "gOverlay1UnfinishedCount"
       },
       {
         "row": 1476,
-        "name": "B_overlay_001_F00083E4"
+        "name": "gOverlay1Mode"
       },
       {
         "row": 1477,
@@ -5806,10 +5730,6 @@
         "name": "D_800D1C40"
       },
       {
-        "row": 1496,
-        "name": "overlay2Enable"
-      },
-      {
         "row": 1497,
         "name": "overlay1ReleaseRecords"
       },
@@ -5884,10 +5804,6 @@
       {
         "row": 1515,
         "name": "overlay8SetValue"
-      },
-      {
-        "row": 1516,
-        "name": "overlay2ContainsPoint"
       },
       {
         "row": 1517,
@@ -5998,10 +5914,6 @@
         "name": "overlay1UpdateTransient"
       },
       {
-        "row": 1544,
-        "name": "func_overlay_002_F0001A94_185888C"
-      },
-      {
         "row": 1545,
         "name": "overlay3TouchObject"
       },
@@ -6028,14 +5940,6 @@
       {
         "row": 1551,
         "name": "overlay1ScaledDistance"
-      },
-      {
-        "row": 1552,
-        "name": "func_overlay_002_F0000C90_1857A88"
-      },
-      {
-        "row": 1553,
-        "name": "func_overlay_002_F0001364_185815C"
       },
       {
         "row": 1554,
@@ -6250,10 +6154,6 @@
         "name": "overlay8ScaleOutputs"
       },
       {
-        "row": 1607,
-        "name": "overlay17AdvanceChain"
-      },
-      {
         "row": 1608,
         "name": "D_80078F80"
       },
@@ -6264,10 +6164,6 @@
       {
         "row": 1611,
         "name": "func_overlay_020_F0001148_1877720"
-      },
-      {
-        "row": 1612,
-        "name": "overlay10Initialize"
       },
       {
         "row": 1613,
@@ -7018,20 +6914,12 @@
         "name": "overlay67BuildVertices"
       },
       {
-        "row": 1805,
-        "name": "overlay42Release"
-      },
-      {
         "row": 1806,
         "name": "D_8007A20C"
       },
       {
         "row": 1807,
         "name": "D_8007A410"
-      },
-      {
-        "row": 1808,
-        "name": "overlay42Resume"
       },
       {
         "row": 1809,
@@ -7836,15 +7724,103 @@
         "module": 33,
         "role": "resume",
         "name": "overlay33CallA"
-      },
-      {
-        "module": 42,
-        "role": "resume",
-        "name": "overlay42Resume"
       }
     ]
   },
   "modules": [
+    {
+      "module": 2,
+      "source": "src/overlays/o002/overlay_002.c",
+      "build": "registered",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1217,
+          "name": "func_overlay_002_F0001DF8_1858BF0",
+          "kind": "function"
+        },
+        {
+          "row": 1218,
+          "name": "overlay2CopyColor",
+          "kind": "function"
+        },
+        {
+          "row": 1496,
+          "name": "overlay2Enable",
+          "kind": "function"
+        },
+        {
+          "row": 1516,
+          "name": "overlay2ContainsPoint",
+          "kind": "function"
+        },
+        {
+          "row": 1544,
+          "name": "func_overlay_002_F0001A94_185888C",
+          "kind": "function"
+        },
+        {
+          "row": 1552,
+          "name": "func_overlay_002_F0000C90_1857A88",
+          "kind": "function"
+        },
+        {
+          "row": 1553,
+          "name": "func_overlay_002_F0001364_185815C",
+          "kind": "function"
+        }
+      ]
+    },
+    {
+      "module": 10,
+      "source": "src/overlays/o010/overlay_010.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1612,
+          "name": "overlay10Initialize",
+          "kind": "function"
+        }
+      ]
+    },
+    {
+      "module": 17,
+      "source": "src/overlays/o017/overlay_017.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1175,
+          "name": "overlay17ReleaseChain",
+          "kind": "function"
+        },
+        {
+          "row": 1187,
+          "name": "overlay17DrawStrip",
+          "kind": "function"
+        },
+        {
+          "row": 1337,
+          "name": "overlay17CreateChain",
+          "kind": "function"
+        },
+        {
+          "row": 1607,
+          "name": "overlay17AdvanceChain",
+          "kind": "function"
+        }
+      ]
+    },
     {
       "module": 26,
       "source": "src/overlays/o026/overlay_026.c",
@@ -7989,6 +7965,84 @@
         "resume": null
       },
       "build": "registered"
+    },
+    {
+      "module": 42,
+      "source": "src/overlays/o042/overlay_042.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": "overlay42Resume"
+      },
+      "exports": [
+        {
+          "row": 1354,
+          "name": "overlay42Init",
+          "kind": "function"
+        },
+        {
+          "row": 1359,
+          "name": "overlay42DrawCapturedBuffer",
+          "kind": "function"
+        },
+        {
+          "row": 1360,
+          "name": "overlay42Present",
+          "kind": "function"
+        },
+        {
+          "row": 1805,
+          "name": "overlay42Release",
+          "kind": "function"
+        },
+        {
+          "row": 1808,
+          "name": "overlay42Resume",
+          "kind": "function"
+        }
+      ]
+    },
+    {
+      "module": 62,
+      "source": "src/overlays/o062/overlay_062.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1408,
+          "name": "overlay62ReleaseAll",
+          "kind": "function"
+        },
+        {
+          "row": 1426,
+          "name": "overlay62Initialize",
+          "kind": "function"
+        },
+        {
+          "row": 1444,
+          "name": "overlay62Update",
+          "kind": "function"
+        }
+      ]
+    },
+    {
+      "module": 64,
+      "source": "src/overlays/o064/overlay_064.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1473,
+          "name": "func_overlay_064_F0000000_18C3B28",
+          "kind": "function"
+        }
+      ]
     },
     {
       "module": 66,
@@ -8157,6 +8211,32 @@
       "build": "registered"
     },
     {
+      "module": 88,
+      "source": "src/overlays/o088/overlay_088.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1192,
+          "name": "overlay88Init",
+          "kind": "function"
+        },
+        {
+          "row": 1262,
+          "name": "overlay88UpdateAnchor",
+          "kind": "function"
+        },
+        {
+          "row": 1317,
+          "name": "overlay88DrawSortedGeometry",
+          "kind": "function"
+        }
+      ]
+    },
+    {
       "module": 89,
       "source": "src/overlays/o089/overlay_089.c",
       "exports": [
@@ -8176,6 +8256,27 @@
         "resume": null
       },
       "build": "registered"
+    },
+    {
+      "module": 92,
+      "source": "src/overlays/o092/overlay_092.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1199,
+          "name": "overlay92Init",
+          "kind": "function"
+        },
+        {
+          "row": 1334,
+          "name": "func_overlay_092_F0000308_18D6228",
+          "kind": "function"
+        }
+      ]
     },
     {
       "module": 97,
@@ -8247,6 +8348,38 @@
         "resume": null
       },
       "build": "registered"
+    },
+    {
+      "module": 104,
+      "source": "src/overlays/o104/overlay_104.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1450,
+          "name": "overlay104CheckWord",
+          "kind": "function"
+        }
+      ]
+    },
+    {
+      "module": 105,
+      "source": "src/overlays/o105/overlay_105.c",
+      "build": "complete-overlay",
+      "entries": {
+        "init": null,
+        "resume": null
+      },
+      "exports": [
+        {
+          "row": 1329,
+          "name": "overlay105CheckWord",
+          "kind": "function"
+        }
+      ]
     }
   ]
 }

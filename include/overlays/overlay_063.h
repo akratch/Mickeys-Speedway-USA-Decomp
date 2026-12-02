@@ -88,7 +88,6 @@ extern void texAnimateTexSprite(s32, void *, s32, f32 *, s32);
 extern void texDPInit(void *);
 extern void camStandardOrtho(void *, Mtx **);
 extern void camDo2DSprite(void *, Mtx **, void *, O63RenderPosition *, void *, s32, s32);
-extern u32 D_800D3180;
 extern s32 overlay63InputTimer_o063Reloc;
 extern s32 gO63ExternalStateAReloc;
 extern s32 gO63ExternalStateBReloc;

@@ -748,9 +748,11 @@ def render_markdown(st):
             + ")"
         )
     n_fully_c = sum(fully_c for _, _, fully_c in tus)
+    scaffold_count = len(tus) - n_fully_c
+    scaffolds = "scaffold that still includes" if scaffold_count == 1 else "scaffolds that still include"
     L.append(
         f"**Source organization**: {n_fully_c} fully-C translation units and "
-        f"{len(tus) - n_fully_c} C scaffolds that still include assembly: "
+        f"{scaffold_count} C {scaffolds} assembly: "
         + "; ".join(parts) + "."
     )
     L.append("")

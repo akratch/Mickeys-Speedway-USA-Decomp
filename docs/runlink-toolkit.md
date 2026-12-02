@@ -231,6 +231,18 @@ producer ledger remains explicit. Promotion preflight/raw receipts and the
 existing census dependency set include the producer/consumer artifacts and
 hashes; missing or tampered evidence cannot be treated as fresh.
 
+The BSS header proof checks the complete initialized and BSS input inventory.
+When the ordinary script specifies `SUBALIGN`, the proof checks each input
+against that alignment. The link log binds the script, ELF and map by digest.
+The metadata producer holds all four files with its other inputs. O101 uses
+this proof after its compiler padding trims are validated.
+
+When a proved input declares the runtime RO origin, both the packer and
+the kit take that origin from its actual linker-map placement. A writable
+compiler DATA input can own the runtime RO origin. Without a declared
+origin, the comparison still checks the shipped base against the observed
+RO inputs.
+
 Normal Make validates content on every canonical invocation, repairs missing or
 tampered generated payloads/wrappers/scripts, and preserves timestamps on an
 unchanged build. Question-mode Make traversals omit build-only validators;
@@ -244,6 +256,11 @@ one Make invocation. Their shared prerequisite runs `check-build` once. Either
 target alone also runs all four checks; separate Make invocations each create
 a fresh inventory. Standalone Python commands keep their independent producer
 behavior.
+
+The core comparison checks the full residual ledger, including each recorded
+value, duplicate entries and the totals. A different callee at a previously
+listed site fails the check. Metadata emission requires the same comparison
+before publishing its outputs.
 
 The combined request shares held compiler/provider observations, not generated
 tables: the kit still constructs fresh resolver, relocation and rule results
@@ -356,6 +373,83 @@ interface belongs to the MSU edited frontend; the portable kit's JFG
 `module-recipe` still takes one already corrected producer ELF as described in
 the [handover](runlink-handover.md).
 
+### Cross-overlay function imports
+
+```sh
+gmake edited-runlink EDITED_MODULES=2
+```
+
+O002 builds its seven declared exports and all 295 relocation records from
+its current compiled source. Four calls target `overlay1GetEntry` or
+`overlay1GetEntryIndex`. The driver links the ordered O001 text inputs to
+obtain both function offsets, checks their final ELF definitions and map
+positions, and writes the results to `provider_overlay_functions` in the
+receipt.
+
+A control run overwrote the old O002 payload, header, relocation tables and
+export rows in the supplied outside image. The selected build reproduced
+the US ROM. A separate source edit grew TEXT by 32 bytes and BSS by 48
+bytes, moved all seven O002 exports and emitted 297 relocation records.
+O001 and the other unselected modules still use their existing images and
+runtime records. Direct calls can use the compiled text prefix of an
+unselected overlay.
+
+### Resident relocation and export tables
+
+The edited build reads resident references from the ordinary link map and
+its contributing objects. The C trap receipts preserve the names of calls
+and callback initializers. The assembler receipt preserves paired address
+operands. The builder assigns ABI rows by name and checks that callable
+targets fall inside TEXT and address targets fall inside BSS.
+
+The build derives 1,349 resident export rows from link inputs. These
+cover 1,150 functions, 77 initialized objects, 31 sized BSS objects and
+91 assembler BSS labels. For a label without a size, the build proves
+its address lies inside the original NOBITS input. The label does not
+supply an object size.
+
+Ordinary relocatable links place the unselected overlay functions and
+storage exports. The storage link uses the current body and BSS
+selectors with the same alignment as the final link. Its BSS begins at
+the end of the allocated body. The final map checks the supplying input,
+offset and, where declared, object size.
+
+The following selection rebuilds all 22 registered overlays together.
+
+```sh
+gmake edited-runlink EDITED_MODULES=2,10,17,26,34,37,38,42,62,64,66,75,76,77,80,81,88,89,92,97,104,105
+```
+
+A control overwrote their old headers, payloads and 1,028 relocation records,
+plus the resident relocation table and 1,956 export rows, and reproduced
+the US ROM. The outside catalog still supplies 48 export rows and 17,514
+relocation records. Its unselected overlay images and headers also remain
+inputs.
+
+A separate O064 control inserted eight bytes ahead of its exported function.
+The resident `D_8007D47C` callback still resolves through the same export row,
+whose target now reflects the function's new TEXT offset.
+
+O092 calls into O001 and O008 and reads the signed resident object-loader
+flag. IDO measures the camera record array and supplies the BSS extent. The
+resident cell check compares the declared C type in both translation units
+and confirms the four-byte allocation in the link. A pointer of the same
+size fails the type check. A control grew the array to five records.
+IDO measured 420 source bytes, and the generated header reserves 432 BSS
+bytes after alignment. The build regenerated the same 40 relocations.
+
+O042 uses the same signed-word check for its two initialized resident
+flags. The input link supplies each definition and its four-byte extent.
+The edited build derives O042's resume offset from its exported function.
+
+O010 initializes three resident arrays using counted loops. For each
+array, the build checks compatible complete C types, bounds and the
+sized allocation from the resident compiler and link. The untouched
+consumer object contains one pair of relocations for the base address
+and another for the end address. The end pair must form an address
+exactly at the allocation limit. The bit-mask and pointer-read checks
+for the earlier array cases use their original, narrower operand rules.
+
 ### Scalar ASCII literal ownership in edited inputs
 
 The scalar edited frontend can authenticate one anonymous ASCII string passed
@@ -382,6 +476,41 @@ and attachment; it does not establish full edited-overlay62 admission, callee
 access bounds, an authored literal edit, or actual final publication of an
 ASCII-bearing graph. Other cache, provider and consumer roles remain open.
 
+### Resident pointer-array element reads
+
+The [array proof](../tools/resident_array_proof.py) checks a resident
+`void *name[N]` or `unsigned long name[N]` against its original compiler
+object, configured object and unique C contributor in the linker map. A
+positive literal C bound gives the complete o32 NOBITS extent. Consumers
+must share the element type and may omit the bound. A pointer read must be
+the direct right-hand side of a function-body assignment. A word read must
+use a literal mask in the evaluated part of an `if` condition. Both forms
+use one constant subscript.
+
+The original compiler output must contain an adjacent LUI/LW pair with ordered
+HI16 and LO16 relocations to the same object. The addend must equal four times
+the source index. An address-only reference, store, dynamic index, ambiguous
+symbol or unproved control entry fails the check.
+
+The build records the full allocation and the subscript addend separately.
+A synthetic fixture exercises a 720-byte allocation and a 24-byte addend
+through both runtime records. For scalar pointer cells, the edited linker
+compares the effective provider and consumer types. It resolves typedefs and
+checks complete aggregate members, array extents and bit widths. The link
+still needs a four-byte source allocation and a zero-addend text reference.
+An incompatible consumer is refused even when its ELF symbol has the same
+width. A DATA cell also needs an explicit null initializer. The proof
+reproduces the ordinary provider recipe, checks the unchanged compiler
+instructions and reads back the same null word from the resident prefix
+and final link. The map identifies the C contribution in both links.
+Pointee extent and lifetime need their own contracts.
+
+Live witnesses hold the provider, consumer, compiler context and effective C
+through final link readback and receipt publication. The operation then
+releases the temporary capture files. Subsequent receipt checks cover the
+durable source, configured object, dependent inputs and dependency closure.
+The edited O062 build still needs its full link and publication proof.
+
 ### Bounded editable-layout diagnostic
 
 `gmake check-editable-layout` compiles copies of the complete overlay75 source
@@ -391,7 +520,9 @@ linker. It checks an unchanged retail control, actual function/data/BSS growth,
 changed exports and relocation counts, an odd-export alignment gap, addition of
 module108, and removal of an unreferenced tail module. Removing either a target
 still referenced by overlay75 or overlay75 itself is refused with actual callers.
-Overlay75 actually calls the new module's offset-zero function and references
+The removal path verifies the preliminary selection, then captures the
+surviving module and its consumed providers again against the same resident
+prefix. Overlay75 actually calls the new module's offset-zero function and references
 its BSS export; both must have authentic raw and final SYMBOL identities.
 The original five variants retain 375 resident overlay-call records. A sixth
 `resident-call` variant compiles a diagnostic copy of `src/main/spranim.c`,

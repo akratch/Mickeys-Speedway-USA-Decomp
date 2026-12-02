@@ -4,49 +4,83 @@
 # One module TU under the overlay flag set; its .text is the module's full
 # 0x6AB0 bytes, trailing pad included, so no trim, and resident calls are
 # renamed by the generated surface rebinds. -woff 835: several resident
-# callees are deliberately unprototyped (overlay_057.h). Two steps stay, both
-# for a mechanical reason:
+# callees are deliberately unprototyped (overlay_057.h). The retail recipe
+# preserves the addends that runlink reads at load time.
 #
 # - .rodata: retain the initializer's fifteen-entry switch table, two blend
 #   literals and the dispatch's twenty-one-entry table at data +0x5AC..+0x644.
 #   Source-proved compiler end alignment removes only the final eight bytes.
 #   The original section supplies the loader's rodata-relative 0x6C anchor;
 #   the runtime table owns the thirty-six R32 records on its text targets.
-# - .bss: the TU defines the module's BSS block (overlay_057.c), so every
-#   access is a section-relative record whose addend is already the offset the
-#   shipped word carries. Overlay 57's runtime table owns those 73 HI16/LO16
-#   records, so the static link must not adjust them: they are removed,
-#   asserted one by one. No instruction word is edited.
+# - .bss: C owns the allocation. The compiler's section-symbol references
+#   already carry BSS-relative offsets. Leave those offsets as compiled in
+#   the matching link. The raw object still supplies the runtime records.
+# - DATA references to other C inputs use DATA-relative aliases in the
+#   matching link. The raw object names the actual definitions.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay_057.c.o: CFLAGS += -Wab,-r4300_mul -woff 835
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay_057.c.o: \
 	$(TOOLS_DIR)/trim_elf_section.py \
 	$(TOOLS_DIR)/externalize_elf_section.py \
-	$(TOOLS_DIR)/filter_elf_relocations.py
+	$(TOOLS_DIR)/filter_elf_relocations.py $(TOOLS_DIR)/runlink_pack.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay_057.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x98 --compiler-end-padding && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
 		sha256:37586b7bbc15e9a7597ad11751411fbfea75cdc79761005a9446ee88296cb78b 0x6C keep && \
 	$(OBJCOPY) --remove-section=.rel.rodata $@ && \
-	$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py $@ .text \
-		0x1AE8:5:.bss 0x1AEC:6:.bss 0x1E84:5:.bss 0x1E90:6:.bss \
-		0x254C:5:.bss 0x2550:6:.bss 0x2F54:5:.bss 0x2F58:6:.bss \
-		0x3000:5:.bss 0x3008:6:.bss 0x3054:5:.bss 0x3060:6:.bss \
-		0x3204:5:.bss 0x3208:6:.bss 0x3FDC:5:.bss 0x3FE8:6:.bss \
-		0x3FFC:5:.bss 0x4008:6:.bss 0x4000:5:.bss 0x400C:6:.bss \
-		0x4070:5:.bss 0x4078:6:.bss 0x4228:5:.bss 0x422C:6:.bss \
-		0x43D0:5:.bss 0x43DC:6:.bss 0x43EC:5:.bss 0x43F4:6:.bss \
-		0x43E8:5:.bss 0x43F0:6:.bss 0x4468:5:.bss 0x4478:6:.bss \
-		0x4B48:5:.bss 0x4B4C:6:.bss 0x4C18:5:.bss 0x4C24:6:.bss \
-		0x4C20:5:.bss 0x4C28:6:.bss 0x4C54:5:.bss 0x4C5C:6:.bss \
-		0x4C74:5:.bss 0x4C94:6:.bss 0x4C8C:6:.bss 0x4C78:5:.bss \
-		0x4C7C:6:.bss 0x4CCC:5:.bss 0x4CD0:6:.bss 0x4CD4:5:.bss \
-		0x4CDC:6:.bss 0x4CD8:5:.bss 0x4CE0:6:.bss 0x4CF0:5:.bss \
-		0x4CF8:6:.bss 0x4CFC:5:.bss 0x4D04:6:.bss 0x4D0C:5:.bss \
-		0x4D1C:6:.bss 0x4D30:5:.bss 0x4D38:6:.bss 0x4D24:5:.bss \
-		0x4D3C:6:.bss 0x4D44:5:.bss 0x4D50:6:.bss 0x4D70:5:.bss \
-		0x4D74:6:.bss 0x4D9C:5:.bss 0x4DA8:6:.bss 0x4DB4:5:.bss \
-		0x4DBC:6:.bss 0x4DB8:5:.bss 0x4DC0:6:.bss 0x6478:5:.bss \
-		0x647C:6:.bss
+	$(HOST_PYTHON) $(TOOLS_DIR)/filter_elf_relocations.py $@ .text --section-relative-bss && \
+	$(OBJCOPY) \
+		--redefine-sym o57DetailAvailable=o57DetailAvailable_o057Reloc \
+		--redefine-sym o57DetailColours=o57DetailColours_o057Reloc \
+		--redefine-sym o57FrontEndObjectGroup=o57FrontEndObjectGroup_o057Reloc \
+		--redefine-sym o57FrontEndResourceGroup=o57FrontEndResourceGroup_o057Reloc \
+		--redefine-sym o57GridAnimationFlags=o57GridAnimationFlags_o057Reloc \
+		--redefine-sym o57GridTextureFrame=o57GridTextureFrame_o057Reloc \
+		--redefine-sym o57InitialSpawnPositions=o57InitialSpawnPositions_o057Reloc \
+		--redefine-sym o57LeftDescriptorResources=o57LeftDescriptorResources_o057Reloc \
+		--redefine-sym o57ModeChoice=o57ModeChoice_o057Reloc \
+		--redefine-sym o57ModeTextureSlots=o57ModeTextureSlots_o057Reloc \
+		--redefine-sym o57OptionFieldMasks=o57OptionFieldMasks_o057Reloc \
+		--redefine-sym o57OptionFieldShifts=o57OptionFieldShifts_o057Reloc \
+		--redefine-sym o57PanelAnimationFlags=o57PanelAnimationFlags_o057Reloc \
+		--redefine-sym o57PanelPosition=o57PanelPosition_o057Reloc \
+		--redefine-sym o57PanelTextureFrame=o57PanelTextureFrame_o057Reloc \
+		--redefine-sym o57PrimaryNodeArguments=o57PrimaryNodeArguments_o057Reloc \
+		--redefine-sym o57PrimaryPathIds=o57PrimaryPathIds_o057Reloc \
+		--redefine-sym o57PrimarySelection=o57PrimarySelection_o057Reloc \
+		--redefine-sym o57PulseAlpha=o57PulseAlpha_o057Reloc \
+		--redefine-sym o57PulseAlphaStep=o57PulseAlphaStep_o057Reloc \
+		--redefine-sym o57RightDescriptorResources=o57RightDescriptorResources_o057Reloc \
+		--redefine-sym o57SecondaryPathIds=o57SecondaryPathIds_o057Reloc \
+		--redefine-sym o57SecondarySelection=o57SecondarySelection_o057Reloc \
+		--redefine-sym o57SelectionChanging=o57SelectionChanging_o057Reloc \
+		--redefine-sym o57SelectionNodeArguments=o57SelectionNodeArguments_o057Reloc \
+		--redefine-sym o57TextureRows=o57TextureRows_o057Reloc \
+		--redefine-sym o57TitleAnimationFlags=o57TitleAnimationFlags_o057Reloc \
+		--redefine-sym o57TitleTextureFrame=o57TitleTextureFrame_o057Reloc \
+		--redefine-sym o57TransitionComplete=o57TransitionComplete_o057Reloc \
+		--redefine-sym o57BadgeSprites=o57BadgeSprites_o057Reloc \
+		--redefine-sym o57CaptionSprites=o57CaptionSprites_o057Reloc \
+		--redefine-sym o57LeftPanelSprites=o57LeftPanelSprites_o057Reloc \
+		--redefine-sym o57MirroredMenuSprites=o57MirroredMenuSprites_o057Reloc \
+		--redefine-sym o57RightPanelSprites=o57RightPanelSprites_o057Reloc \
+		--redefine-sym o57StatusValueSprites=o57StatusValueSprites_o057Reloc \
+		--redefine-sym o57GridTriangleRecords=o57GridTriangleRecords_o057Reloc \
+		--redefine-sym o57FourRowPanelRectangles=o57FourRowPanelRectangles_o057Reloc \
+		--redefine-sym o57ThreeRowPanelRectangles=o57ThreeRowPanelRectangles_o057Reloc \
+		--redefine-sym o57CompactModeValues=o57CompactModeValues_o057Reloc \
+		--redefine-sym o57ExpandedModeValues=o57ExpandedModeValues_o057Reloc \
+		--redefine-sym o57AlwaysEnabledLabels=o57AlwaysEnabledLabels_o057Reloc \
+		--redefine-sym o57FirstUnlockLabels=o57FirstUnlockLabels_o057Reloc \
+		--redefine-sym o57SecondUnlockLabels=o57SecondUnlockLabels_o057Reloc \
+		--redefine-sym o57TailSquaredDistanceLimit=o57TailSquaredDistanceLimit_o057Reloc \
+		--redefine-sym o57TransitionSquaredDistanceLimit=o57TransitionSquaredDistanceLimit_o057Reloc \
+		--redefine-sym o57SelectionThreshold=o57SelectionThreshold_o057Reloc \
+		--redefine-sym o57NodeUpdateScale=o57NodeUpdateScale_o057Reloc \
+		--redefine-sym o57AmateurLabel=o57AmateurLabel_o057Reloc \
+		--redefine-sym o57IntermediateLabel=o57IntermediateLabel_o057Reloc \
+		--redefine-sym o57ProfessionalLabel=o57ProfessionalLabel_o057Reloc \
+		--redefine-sym o57MirroredLabel=o57MirroredLabel_o057Reloc \
+		--redefine-sym o57TransitionDelay=o57TransitionDelay_o057Reloc $@
 
 # Independently bounded mutable state objects. The unknown intervening word
 # remains retained data; only source-proved compiler end alignment is removed.
@@ -66,14 +100,14 @@ $(O57_PATH_RESOURCES): POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_sectio
 $(O57_PATH_RESOURCES): private PLAIN_DATA_PROOF = 1
 $(O57_PATH_RESOURCES): private PLAIN_DATA_RUNTIME_ROLE = data
 
-# Genuine sized selector/colour inputs: retain their complete object ranges
-# and remove only independently derived compiler end alignment.
+# Selector and colour inputs retain their complete compiler-defined objects.
+# The unlock-label input includes the alignment between its slot and label arrays.
 O57_DETAIL_COLOURS := $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57DetailColours.c.o
 O57_UNLOCK_LABELS := $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57UnlockLabels.c.o
 O57_MODE_TABLES := $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57ModeTables.c.o
 $(O57_DETAIL_COLOURS) $(O57_UNLOCK_LABELS) $(O57_MODE_TABLES): $(TOOLS_DIR)/trim_elf_section.py
 $(O57_DETAIL_COLOURS): POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x18 --compiler-end-padding
-$(O57_UNLOCK_LABELS): POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x14 --compiler-end-padding
+$(O57_UNLOCK_LABELS): POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x1C --compiler-end-padding
 $(O57_MODE_TABLES): POSTPROCESS = $(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x24 --compiler-end-padding
 $(O57_DETAIL_COLOURS) $(O57_UNLOCK_LABELS) $(O57_MODE_TABLES): private PLAIN_DATA_PROOF = 1
 $(O57_DETAIL_COLOURS) $(O57_UNLOCK_LABELS) $(O57_MODE_TABLES): private PLAIN_DATA_RUNTIME_ROLE = data
@@ -105,3 +139,24 @@ O57_RESULT_LAYOUT_PROVIDERS := $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57Me
 $(O57_RESULT_LAYOUT): $(O57_RESULT_LAYOUT_PROVIDERS)
 $(O57_RESULT_LAYOUT): private LOCAL_DATA_OBJECTS = 1
 $(O57_RESULT_LAYOUT): private LOCAL_RO_MIXED_PROVIDER_GROUP = $(O57_RESULT_LAYOUT_PROVIDERS)
+
+# Ordinary initialized inputs used by the overlay recipes above.
+O57_DATA_INPUTS := \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57GridTriangles.c.o \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57PanelSprites.c.o \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57DetailSprites.c.o \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57AnimationState.c.o \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57MenuTables.c.o \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57TextureRows.c.o \
+	$(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57DisplayResources.c.o
+$(O57_DATA_INPUTS): private PLAIN_DATA_PROOF = 1
+$(O57_DATA_INPUTS): private PLAIN_DATA_RUNTIME_ROLE = data
+
+# The final scalar inputs follow the menu strings and compiler readonly pool.
+# Their runtime base is the start of the same readonly region.
+O57_RESPONSE_PARAMETERS := $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57ResponseParameters.c.o
+$(O57_RESPONSE_PARAMETERS): $(BUILD_DIR)/$(SRC_DIR)/overlays/o057/overlay57MenuLabels.c.o
+$(O57_RESPONSE_PARAMETERS): private PLAIN_DATA_PROOF = 1
+$(O57_RESPONSE_PARAMETERS): private PLAIN_DATA_RUNTIME_ROLE = ro-member
+$(O57_RESPONSE_PARAMETERS): private PLAIN_DATA_RO_ORIGIN_OBJECT = build/src/overlays/o057/overlay57MenuLabels.c.o
+$(O57_RESPONSE_PARAMETERS): private PLAIN_DATA_RO_ORIGIN_SECTION = .rodata

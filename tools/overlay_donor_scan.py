@@ -34,6 +34,7 @@ ATLAS = os.path.join(REPO, "config", "overlays.us.json")
 REPORT = os.path.join(REPO, "config", "overlay-donors.us.json")
 MATCHER = os.path.join(REPO, "tools", "find_known_objects.py")
 DIGESTER = os.path.join(REPO, "tools", "reference_build_digest.py")
+SCHEMA_VERSION = 2
 
 DEFAULT_REFERENCES = (
     {
@@ -94,12 +95,20 @@ def load_json(path):
         return json.load(fh)
 
 
-def sha256_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def atlas_metadata(atlas):
+    """Bind the report to the ROM, search windows and empty-module classification."""
+    windows = []
+    for module in atlas["modules"]:
+        text = module["sections"]["text"]
+        windows.append((module["overlay"], int(text["start"], 0),
+                        int(text["end"], 0), int(text["size"], 0)))
+    encoded = json.dumps(sorted(windows), separators=(",", ":")).encode("ascii")
+    return {
+        "path": "config/overlays.us.json",
+        "text_windows_sha256": hashlib.sha256(encoded).hexdigest(),
+        "rom_sha1": atlas["source"]["sha1"],
+        "modules": atlas["totals"]["modules"],
+    }
 
 
 def run_output(argv, cwd=REPO):
@@ -174,6 +183,7 @@ def scan_reference(spec, atlas):
         MATCHER,
         root,
         "--all-overlays",
+        "--overlay-atlas", ATLAS,
         "--min-size", "0x18",
         "--max-occurrences", "4",
         "--rom-occ",
@@ -240,16 +250,14 @@ def scan_reference(spec, atlas):
 
 def build_report():
     atlas = load_json(ATLAS)
+    metadata = atlas_metadata(atlas)
     donors = [scan_reference(spec, atlas) for spec in DEFAULT_REFERENCES]
+    if atlas_metadata(load_json(ATLAS)) != metadata:
+        raise RuntimeError("donor search inputs changed during the scan")
     return {
-        "schema_version": 1,
+        "schema_version": SCHEMA_VERSION,
         "generated_by": "tools/overlay_donor_scan.py",
-        "atlas": {
-            "path": "config/overlays.us.json",
-            "sha256": sha256_file(ATLAS),
-            "rom_sha1": atlas["source"]["sha1"],
-            "modules": atlas["totals"]["modules"],
-        },
+        "atlas": metadata,
         "scan_policy": {
             "scope": "all non-empty overlay text ranges",
             "minimum_symbol_size": 24,
@@ -285,13 +293,10 @@ def validate(report):
     errors = []
     atlas = load_json(ATLAS)
     expected_ids = list(range(1, 108))
-    if report.get("schema_version") != 1:
+    if report.get("schema_version") != SCHEMA_VERSION:
         errors.append("unsupported report schema")
-    metadata = report.get("atlas", {})
-    if metadata.get("sha256") != sha256_file(ATLAS):
-        errors.append("atlas digest is stale")
-    if metadata.get("rom_sha1") != atlas["source"]["sha1"]:
-        errors.append("atlas ROM SHA1 differs")
+    if report.get("atlas") != atlas_metadata(atlas):
+        errors.append("donor search inputs changed; rerun the pinned scan with --write")
     donors = report.get("donors", [])
     expected_donors = [spec["id"] for spec in DEFAULT_REFERENCES]
     if [row.get("id") for row in donors] != expected_donors:

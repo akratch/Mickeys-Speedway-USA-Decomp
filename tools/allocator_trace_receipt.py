@@ -263,8 +263,7 @@ def _load_workbench_parsers() -> tuple[Any, Any]:
             return parse_elf, parse_ucode
         except ImportError as error:
             raise ReceiptError(
-                "decomp-workbench Python package is unavailable; run gmake setup "
-                "or invoke this command through the project .venv"
+                "decomp-workbench Python package is unavailable; run gmake setup-tools"
             ) from error
 
 

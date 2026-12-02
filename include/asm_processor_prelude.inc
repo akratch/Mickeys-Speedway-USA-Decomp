@@ -7,7 +7,7 @@
 # asm/*.s output it deliberately carries no `.include "macro.inc"` line of its
 # own (asm-processor is supposed to be the one supplying the prelude).
 #
-# Rather than patch the asm-processor submodule or weaken splat's macro
+# Rather than change asm-processor's prelude or weaken splat's macro
 # options, the Makefile passes this file to the assembler as an additional
 # input ahead of asm-processor's temporary .s -- gas assembles several input
 # files as one stream, so the macros are in scope by the time the generated

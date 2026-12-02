@@ -378,6 +378,49 @@ def callback_fixture(*, missing=False, displaced=False, addend=0, extra=False, w
 
 
 class CallbackDataShapeTests(unittest.TestCase):
+    @unittest.skipUnless(LD.is_file(), "configured MIPS linker is required")
+    def test_callback_text_projection_accepts_ido_gp_tables(self):
+        builder = ElfBuilder().section(".text", words(0x03E00008, 0))
+        builder.section(".bss", nobits=16).section(".gptab.bss", bytes(16))
+        builder.section(".data", bytes(16)).section(".gptab.data", bytes(16))
+        builder.sym("callback", 0, 8, GLOBAL, FUNC, ".text")
+        data = bytearray(builder.build())
+        section = rp.Elf("fixture", data).section(".gptab.bss")
+        header = struct.unpack_from(">I", data, 32)[0] + 40 * section["index"]
+        struct.pack_into(">II", data, header + 4, 0x70000003, 0)
+        data_gp = rp.Elf("fixture", data).section(".gptab.data")
+        data_gp_header = struct.unpack_from(">I", data, 32)[0] + 40 * data_gp["index"]
+        struct.pack_into(">II", data, data_gp_header + 4, 0x70000003, 0)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            path = root / "build/src/overlays/o001/test.c.o"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+            provider = rp.Elf(path)
+            with mock.patch.object(tool.Path, "cwd", return_value=root):
+                projected = tool.callback_text_group([provider], root, LD, [])
+                self.assertEqual(projected.bytes_of(".text"), provider.bytes_of(".text"))
+                self.assertEqual(projected.size(".bss"), 16)
+                self.assertIsNone(projected.section(".gptab.bss"))
+                self.assertEqual(projected.bytes_of(".data"), provider.bytes_of(".data"))
+                self.assertIsNone(projected.section(".gptab.data"))
+                struct.pack_into(">I", data, header + 4, 1)
+                path.write_bytes(data)
+                with self.assertRaisesRegex(tool.LinkError, "unsupported TEXT/allocated sections"):
+                    tool.callback_text_group([rp.Elf(path)], root, LD, [])
+                builder.section(".other_gp_table", bytes(16))
+                duplicate = bytearray(builder.build())
+                elf = rp.Elf("fixture", duplicate)
+                shoff = struct.unpack_from(">I", duplicate, 32)[0]
+                first = shoff + 40 * elf.section(".gptab.bss")["index"]
+                second = shoff + 40 * elf.section(".other_gp_table")["index"]
+                struct.pack_into(">II", duplicate, first + 4, 0x70000003, 0)
+                struct.pack_into(">III", duplicate, second,
+                                 struct.unpack_from(">I", duplicate, first)[0], 1, 0)
+                path.write_bytes(duplicate)
+                with self.assertRaisesRegex(tool.LinkError, "unsupported TEXT/allocated sections"):
+                    tool.callback_text_group([rp.Elf(path)], root, LD, [])
+
     def facts(self):
         import proof_provenance as p
         from test_proof_provenance import CallbackSourceTests

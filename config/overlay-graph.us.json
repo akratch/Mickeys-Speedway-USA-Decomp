@@ -1,9 +1,10 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "generated_by": "tools/overlay_graph_match.py",
   "source": {
     "mickey_atlas": "config/overlays.us.json",
     "mickey_rom_available": true,
+    "mickey_graph_sha256": "41d37cc550776f2e0068df544db561d85109e482ccac6e50151ee0a047c563e9",
     "jfg_root": "$JFG_ROOT",
     "jfg_root_available": true,
     "jfg_rom_available": true

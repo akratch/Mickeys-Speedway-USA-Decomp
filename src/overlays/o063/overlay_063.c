@@ -1,4 +1,5 @@
 #include "overlays/overlay_063.h"
+#include "game/menu_buttons.h"
 
 /* Module-private functions: no ORT row, so their callers use JUMP
  * records. */
@@ -94,7 +95,7 @@ void overlay63UpdateEffects(s32 updateRate) {
     s32 pad0; /* frame 0xF8: the target keeps 8 more bytes of locals */
 
     if (gO63Triggered == 0) {
-        if ((D_800D3180 & 0x9000) && (overlay63InputTimer_o063Reloc <= 0)) {
+        if ((D_800D3180[0] & 0x9000) && (overlay63InputTimer_o063Reloc <= 0)) {
             if (func_80037664() == 1) {
                 func_80037414(0, 0x3FC00000, 0x3F800000, 0, 0, 0, 1);
             }

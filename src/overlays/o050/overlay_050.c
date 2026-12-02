@@ -1,4 +1,5 @@
 #include "overlays/overlay_050.h"
+#include "overlays/overlay_001.h"
 
 /* These remaining local views preserve the offsets used by section-relative
  * runtime records. The configured object drops this TU's .data and .bss;
@@ -160,7 +161,6 @@ static void overlay50PatchIndices(OverlayPatchIndexEntry *entry) {
     }
 }
 
-extern s32 o50Overlay1StateReloc; /* overlay 1 +0x83E0 */
 
 /* Matched 2026-10-01 from a 1,115-word plateau. What it took:
  *   - -Wab,-r4300_mul on this TU (mk/overlays.mk) and plain for loops for
@@ -466,7 +466,7 @@ racer->laps != level->laps
         if (mainGetMode_o050Reloc() == 0) {
             switch (*modeFlag) {
             case 0:
-                if ((o50Overlay1StateReloc == 0) && (joyGetPressed_o050Reloc(0) & 0x9000) && (D_33C == 0)) {
+                if ((gOverlay1UnfinishedCount == 0) && (joyGetPressed_o050Reloc(0) & 0x9000) && (D_33C == 0)) {
                     func_800016EC_o050Reloc(1);
                     func_8003A590_o050Reloc();
                     func_80037414_o050Reloc(2, 4.0f, -1.0f, 0, 0, 0, 0);
@@ -476,7 +476,7 @@ racer->laps != level->laps
                 }
                 break;
             case 1:
-                if ((o50Overlay1StateReloc == 0) && (joyGetPressed_o050Reloc(0) & 0x9000) && (D_33C == 0)) {
+                if ((gOverlay1UnfinishedCount == 0) && (joyGetPressed_o050Reloc(0) & 0x9000) && (D_33C == 0)) {
                     func_800016EC_o050Reloc(1);
                     func_8003A590_o050Reloc();
                     func_80037414_o050Reloc(2, 4.0f, -1.0f, 0, 0, 0, 0);

@@ -47,10 +47,6 @@ typedef struct Overlay58PlayerSlot {
     u8 pad2B[9];
 } Overlay58PlayerSlot;
 
-typedef struct Overlay58LanguageText {
-    char *text[182];
-} Overlay58LanguageText;
-
 typedef struct ColourCycle {
     s32 frame;
     s32 time;
@@ -187,7 +183,6 @@ extern u8 D_8007BEF8_o058Reloc;
 extern u8 D_8007BF0C_o058Reloc;
 extern u16 D_8007BF1C_o058Reloc;
 extern s32 D_8007BF6C_o058Reloc;
-extern Overlay58LanguageText *D_8007C0B8_o058Reloc;
 extern s32 D_8007C1B4_o058Reloc;
 extern Overlay58PlayerSlot D_800D3058_o058Reloc[];
 extern void *D_800D31C8_o058Reloc[];
@@ -206,11 +201,8 @@ extern s16 D_B8[];
 extern s16 gOverlay58PathMap[];
 extern s16 gOverlay58PathMap_o058Reloc[];
 extern u8 D_2A8[];
-extern s32 D_2B0;
-extern s32 D_2B4;
 /* The state update's looping sound handle. */
-extern void *D_2BC;
-extern f32 D_2C0;
+extern f32 o58TransitionProgress_o058Reloc;
 extern f32 D_o058_5CE0;
 extern u8 D_8007BF0C;
 extern s16 gOverlay58SelectionTableReloc[][4];
@@ -253,7 +245,6 @@ extern void func_8002F618(MenuCommand **displayList, RcpTextureNode *node, s32 x
 extern s32 sprintf(char *buffer, const char *format, ...);
 extern void mainSetAnimGroup(s32 group);
 extern void func_8003A754(void);
-extern char *func_8003A5A0(s32 value);
 extern void *func_800291C4(void);
 extern s32 levelGetBlurEffect(s32 level);
 extern s32 func_8003A6B0(u8 index);
@@ -282,7 +273,6 @@ extern s32 D_8007BF50_o058Reloc;
 extern s32 D_8007BF54_o058Reloc;
 extern u8 D_8007BF74_o058Reloc;
 extern s16 D_800D304E_o058Reloc;
-extern s32 D_o058_5CD8;
 extern char D_o058_5D2C[];
 extern char D_o058_5D30[];
 extern char D_o058_5D34[];
@@ -322,7 +312,6 @@ extern u8 D_80000098[];
 extern s16 gOverlay58RankSetIdReloc;
 extern void *D_8007A1FC;
 extern s16 gOverlay58ResourceId;
-extern s32 gOverlay58ResourceState;
 extern void *overlay68CheckKind(s16 id);
 extern u8 D_8007BF04;
 extern u8 D_8007BF08;
@@ -364,5 +353,10 @@ extern s8 o58ActivePlayers_o058Reloc[4];
 void func_overlay_058_F0000000_18AF1E8(void);
 void overlay58ReleaseResources(void);
 void func_overlay_058_F00005FC_18AF7E4(s32 updateRate);
+
+extern s32 o58ResultBadgeState_o058Reloc;
+extern s32 o58TransitionRequested_o058Reloc;
+extern s32 o58TransitionStarted_o058Reloc;
+extern void * o58TransitionSound_o058Reloc;
 
 #endif

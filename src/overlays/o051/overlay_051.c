@@ -1,4 +1,5 @@
 #include "overlays/overlay_051.h"
+#include "overlays/overlay_001.h"
 #include "n_audio/mbi.h"
 
 /*
@@ -99,7 +100,6 @@ extern Mtx *D_800D3144_o051Reloc;
 extern s32 D_800C947C_o051Reloc;
 extern s16 D_8007C180_o051Reloc[];
 extern Overlay51MenuObject D_800D3550_o051Reloc[];
-extern s32 ext_o1_83e0_o051Reloc; /* overlay 1 +0x83E0 */
 
 /* Overlay 51's single-player HUD update: the cut-down sibling of overlay 50's
  * func_overlay_050_F0000334_1896CA4, written the same way and matched as the
@@ -214,7 +214,7 @@ void func_overlay_051_F00000D0_18999D0(Overlay51Object *object, s32 updateRate) 
                 func_8002F618_o051Reloc(&D_800D3140_o051Reloc, messageGlyphs, messageX, messageY, 0xFF, 0xFF, 0xFF, 0xFF);
             }
         }
-        if ((mainGetMode_o051Reloc() == 0) && (*modeFlag == 5) && (ext_o1_83e0_o051Reloc == 0) &&
+        if ((mainGetMode_o051Reloc() == 0) && (*modeFlag == 5) && (gOverlay1UnfinishedCount == 0) &&
             (gOverlay51TransitionDone == 0)) {
             func_800016EC_o051Reloc(1);
             func_8003A590_o051Reloc();

@@ -1,4 +1,5 @@
 #include "overlays/overlay_007.h"
+#include "overlays/overlay_001.h"
 
 /*
  * Overlay 7: the sound-entry pool and the mode dispatcher. One translation
@@ -203,7 +204,7 @@ void func_overlay_007_F0000324_185C1AC(void *displayList, s32 elapsed) {
         cursor--;
     } while (remaining--);
 
-    if (D_800C947C == NULL) {
+    if (D_800C947C == 0) {
         entry = gOverlay7ActiveHead;
         while (entry != NULL) {
             if (entry->active != 0) {
@@ -223,7 +224,7 @@ void func_overlay_007_F0000324_185C1AC(void *displayList, s32 elapsed) {
             overlay7RuntimeTimerReloc -= elapsed;
             remaining = count - 1;
         } else {
-            if (B_overlay_001_F00083E4 == 1) {
+            if (gOverlay1Mode == 1) {
                 remaining = count;
 
                 while (remaining--) {
@@ -243,7 +244,7 @@ void func_overlay_007_F0000324_185C1AC(void *displayList, s32 elapsed) {
             }
 
             remaining = count - 1;
-            if (B_overlay_001_F00083E4 == 1 &&
+            if (gOverlay1Mode == 1 &&
                 ((s32)D_8007BEF8 -
                      (s32)D_8007BEFC ==
                  1) &&

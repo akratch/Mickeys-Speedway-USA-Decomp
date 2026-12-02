@@ -63,6 +63,41 @@ typedef struct DialogueBoxBackground {
     /* 0x24 */ DialogueBox *textBox;
 } DialogueBoxBackground;
 
+/* Resident glyph layout from font.c. That TU records the JFG font.h
+ * cross-check and Mickey's authority for the fields. */
+typedef struct FontGlyphData {
+    u8 font;
+    u8 character;
+    u16 allocationOffset;
+    u8 state;
+    u8 chainLength;
+    u16 textureOffset;
+    u16 textureOffset2;
+    u8 left;
+    u8 top;
+    u8 right;
+    u8 bottom;
+    u8 advance;
+} FontGlyphData;
+
+extern DialogueTextElement D_800D60E8[32];
+extern DialogueBoxBackground D_800D64E8[8];
+extern u8 *D_800D6628[4];
+
+extern u8 D_800D60E0;
+extern u8 *D_800D6638;
+extern FontGlyphData *D_800D663C;
+
+/* Three 0x200-byte buffers allocated by overlay10Initialize. */
+extern char *D_800D6640;
+extern char *D_800D6644;
+extern char *D_800D6648;
+extern u8 D_800D664C;
+extern u8 D_800D664D;
+
+void func_8004D39C(char *input, char *output);
+FontGlyphData *func_8004C690(u8 character);
+s32 fontStringWidth(char *text, s32 font, s32 convertString);
 void fontSetWindowNoise(u8 red, u8 green, u8 blue);
 void fontSetWindow0(s32 width, s32 height);
 void fontColour(s32 red, s32 green, s32 blue, s32 alpha, s32 opacity);

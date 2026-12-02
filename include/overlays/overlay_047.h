@@ -127,7 +127,6 @@ extern Overlay47Player D_800D3058[4];
 extern s8 D_800D3190[4];
 extern s32 D_8007C1A0;
 extern u8 D_8007BF74;
-extern char **D_8007C0B8;
 extern Overlay47Command *D_800D3140;
 extern Mtx *D_800D3144;
 extern void *D_800D3148;

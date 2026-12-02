@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Synthetic function-boundary regressions for the overlay comparison."""
 
+from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 import unittest
 
@@ -64,6 +66,40 @@ class FunctionBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "function escapes its TU"):
             self.ranges([owner("folded", 0, 0x40)], [
                 (Path("build/src/overlays/o001/folded.c.o"), [("first", 0, 0x44, 0x12, 1)])])
+
+
+class MickeyGraphTests(unittest.TestCase):
+    def setUp(self):
+        self.atlas = {"source": {"sha1": "1" * 40},
+                      "modules": [module([owner("folded", 0, 0x40)])]}
+        self.calls = {1: {"calls": Counter({1: 1}), "call_sites": [(4, 1)]}}
+        self.names = {1: "resident"}
+        self.features, self.functions = graph.build_mickey_features(
+            self.atlas, self.calls, self.names, {1: [("entry", 0, 0x40)]})
+        pin = graph.mickey_graph_digest(
+            self.atlas, self.features, self.functions, self.calls, self.names)
+        self.report = {"schema_version": 3,
+                       "source": {"mickey_graph_sha256": pin},
+                       "overlays": [graph.mickey_report_fields(1, self.features[1])]}
+
+    def check(self, report, functions, calls):
+        graph.check_mickey_graph(report, self.atlas, self.features, functions, calls, self.names)
+
+    def test_local_graph_accepts_the_recorded_inputs(self):
+        self.check(self.report, self.functions, self.calls)
+
+    def test_local_graph_rejects_a_changed_callsite_or_function_identity(self):
+        moved = {1: {"calls": Counter({1: 1}), "call_sites": [(8, 1)]}}
+        with self.assertRaisesRegex(ValueError, "Mickey overlay graph inputs changed"):
+            self.check(self.report, self.functions, moved)
+        with self.assertRaisesRegex(ValueError, "Mickey overlay graph inputs changed"):
+            self.check(self.report, {1: [("renamed", 0, 0x40)]}, self.calls)
+
+    def test_local_graph_checks_the_reported_mickey_fields(self):
+        changed = deepcopy(self.report)
+        changed["overlays"][0]["mickey_text_size"] = 12
+        with self.assertRaisesRegex(ValueError, "Mickey overlay graph inputs changed"):
+            self.check(changed, self.functions, self.calls)
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Iterable
+from typing import Callable, Iterable
 
 
 REPO = Path(__file__).resolve().parent.parent
@@ -782,13 +782,14 @@ def _require_fresh_target(
     label: str,
     non_matching: bool,
     build_logic_inputs: Iterable[Path],
-) -> None:
+) -> tuple[dict[str, str], Callable[[], None]] | None:
     if not target.is_file():
         raise StaleEvidenceError(f"missing {label}: {_relative(target)}")
 
+    generated_metadata = None
     if target == TARGET_ELF and not non_matching:
         try:
-            pp.generated_metadata_context(REPO)
+            generated_metadata = pp.generated_metadata_observation(REPO)
         except pp.MetadataProofError as error:
             raise StaleEvidenceError(f"stale {label}: {error}") from error
 
@@ -803,7 +804,7 @@ def _require_fresh_target(
 
     query = _run(_make_freshness_command(target, non_matching=non_matching), capture=True)
     if query.returncode == 0:
-        return
+        return generated_metadata
     if query.returncode == 1:
         mode = " NON_MATCHING=1" if non_matching else ""
         raise StaleEvidenceError(
@@ -817,11 +818,13 @@ def _require_fresh_target(
     )
 
 
-def require_fresh_evidence(resolution: Resolution) -> None:
+def require_fresh_evidence(
+    resolution: Resolution,
+) -> tuple[dict[str, str], Callable[[], None]] | None:
     """Fail before comparison unless both linked and full-TU artifacts are current."""
 
     build_logic = _build_logic_inputs()
-    _require_fresh_target(
+    generated_metadata = _require_fresh_target(
         TARGET_ELF,
         label="canonical linked ELF",
         non_matching=False,
@@ -833,6 +836,7 @@ def require_fresh_evidence(resolution: Resolution) -> None:
         non_matching=resolution.candidate_build_dir == "build_non_matching",
         build_logic_inputs=build_logic,
     )
+    return generated_metadata
 
 
 def _candidate_split_stamp(resolution: Resolution) -> Path:
@@ -3065,7 +3069,10 @@ def _declared_filter_comparison(resolution, comparison, context, records, target
         raise PreflightError("declared metadata accounting failed: " + str(error)) from error
 
 
-def collect(resolution: Resolution, *, no_build: bool = False) -> dict[str, object]:
+def collect(
+    resolution: Resolution, *, no_build: bool = False,
+    _metadata_observation: tuple[dict[str, str], Callable[[], None]] | None = None,
+) -> dict[str, object]:
     for path, label in (
         (TARGET_ELF, "canonical linked ELF"),
         (resolution.candidate_object, "candidate object"),
@@ -3076,7 +3083,11 @@ def collect(resolution: Resolution, *, no_build: bool = False) -> dict[str, obje
             raise PreflightError(f"missing {label}: {_relative(path)}")
 
     try:
-        generated_metadata = pp.generated_metadata_context(REPO)
+        if _metadata_observation is None:
+            generated_metadata, require_current_metadata = pp.generated_metadata_observation(REPO)
+        else:
+            generated_metadata, require_current_metadata = _metadata_observation
+            require_current_metadata()
     except pp.MetadataProofError as error:
         raise PreflightError(str(error)) from error
     input_snapshot = {"linked": pp.sha256_file(TARGET_ELF), "generated_metadata": generated_metadata,
@@ -3207,6 +3218,10 @@ def collect(resolution: Resolution, *, no_build: bool = False) -> dict[str, obje
         "workbench": workbench,
         "preflight": preflight,
     }
+    try:
+        require_current_metadata()
+    except pp.MetadataProofError as error:
+        raise PreflightError(str(error)) from error
     return result
 
 
@@ -3456,8 +3471,8 @@ def main(argv: list[str]) -> int:
         if not args.no_build:
             _build(resolution)
             resolution = resolve(args.symbol)
-        require_fresh_evidence(resolution)
-        report = collect(resolution, no_build=args.no_build)
+        generated_metadata = require_fresh_evidence(resolution)
+        report = collect(resolution, no_build=args.no_build, _metadata_observation=generated_metadata)
     except (OSError, ValueError, rs.SurfaceComparisonError, PreflightError) as error:
         parser.error(str(error))
     if args.json:

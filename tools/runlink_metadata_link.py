@@ -24,6 +24,7 @@ if __name__ == '__main__':
     sys.modules.setdefault('runlink_metadata_link', sys.modules[__name__])
 
 import runlink_pack as rp
+from run_logged import LINK_LAYOUT_PREFIX
 
 REPO = Path(__file__).resolve().parent.parent
 _LOADED = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
@@ -39,6 +40,8 @@ MANIFEST = META + "/manifest.json"
 MARKER = "RUNLINK_METADATA_MANIFEST :="
 SCHEMA = "mickey-generated-metadata-link-v1"
 TOP = {"main_reloc_table.bin", "overlay_rom_table.bin", "overlay_header_table.bin"}
+EDITED_COMPATIBILITY_SCRIPTS = ('undefined_funcs_auto.us.txt', 'undefined_syms_auto.us.txt',
+                                'libultra_undefined_syms.us.txt', 'overlay_undefined_syms.us.txt')
 
 
 class MetadataLinkError(RuntimeError):
@@ -145,8 +148,12 @@ def validate_manifest(root):
     borrowing = manifest["borrowing"]
     if borrowing["path"] != "borrowing.json" or digest(root / META / borrowing["path"]) != borrowing["sha256"]:
         raise MetadataLinkError("changed named borrowing ledger")
-    ledger = json.loads((root / META / borrowing["path"]).read_text())
-    if (ledger != json.loads((root / "config/runlink-residuals.us.json").read_text())
+    try:
+        ledger = rp.read_residual_manifest(root / META / borrowing["path"])
+        expected = rp.read_residual_manifest(root / "config/runlink-residuals.us.json")
+    except rp.PackError as error:
+        raise MetadataLinkError(str(error)) from error
+    if (not rp.residual_manifests_equal(expected, ledger)
             or borrowing["borrowed_records"] != ledger["totals"]["borrowed_records"]
             or borrowing["entries_by_kind"] != {k: v["count"] for k, v in ledger["borrowed"].items()}):
         raise MetadataLinkError("metadata misreports named borrowing")
@@ -254,12 +261,12 @@ def check_prepared(root):
         if digest(root / safe_relative(name)) != sha:
             raise MetadataLinkError(f"changed final metadata wrapper: {name}")
     abi_current()
-    return manifest, receipt
+    return manifest, receipt, abi_current
 
 
-def link_command(root, *, final):
+def link_command(root, *, final, record=None):
     log = FINAL_LOG if final else BOOT_LOG
-    lines = (root / log).read_text().splitlines()
+    lines = ((root / log).read_text() if record is None else record).splitlines()
     if not lines or not lines[0].startswith("command: "):
         raise MetadataLinkError("missing ordinary linker command record")
     argv = shlex.split(lines[0][len("command: "):])
@@ -275,14 +282,72 @@ def link_command(root, *, final):
     return argv
 
 
+def overlay_subalignments(script):
+    """Read the input alignment of each generated overlay output section."""
+    text = re.sub(r'/\*.*?\*/', '', script, flags=re.S)
+    alignments = {}
+    for match in re.finditer(r'(?m)^[ \t]*(\.overlay_\d{3}(?:_bss)?)(?=[ \t:])(.*)$', text):
+        name, declaration = match.groups()
+        rule = re.fullmatch(r'[ \t]+(?:0x[0-9a-fA-F]+|\(NOLOAD\)) : '
+                            r'(?:AT\([A-Za-z_][A-Za-z_0-9]*\) )?SUBALIGN\(([1-9][0-9]*)\)[ \t]*',
+                            declaration)
+        if name in alignments or not rule:
+            raise MetadataLinkError(f'unsupported or repeated ordinary overlay section {name}')
+        alignment = int(rule[1])
+        if alignment & (alignment - 1):
+            raise MetadataLinkError(f'invalid input subalignment for {name}')
+        alignments[name] = alignment
+    return alignments
+
+
+def linked_overlay_subalignments(root, elf, mapping):
+    """Read subalignment from the recorded ordinary link for this ELF/map pair."""
+    root = root.resolve()
+    pair = (Path(elf).resolve(), Path(mapping).resolve())
+    if pair == (root / BOOT_ELF, root / BOOT_MAP):
+        final = False
+        log, script = root / BOOT_LOG, root / 'mickey.us.ld'
+    elif pair == (root / 'build/mickey.us.elf', root / 'build/mickey.us.map'):
+        final = True
+        log, script = root / FINAL_LOG, root / FINAL_SCRIPT
+    else:
+        return {}, {}
+    if not log.is_file() or not script.is_file():
+        return {}, {}
+
+    record = log.read_bytes()
+    log_text = record.decode(errors='replace')
+    link_command(root, final=final, record=log_text)
+    rows = [line[len(LINK_LAYOUT_PREFIX):] for line in log_text.splitlines()
+            if line.startswith(LINK_LAYOUT_PREFIX)]
+    script_bytes = script.read_bytes()
+    held = {script: hashlib.sha256(script_bytes).hexdigest(), **{p: digest(p) for p in pair}}
+    if rows != [' '.join(held.values())]:
+        raise MetadataLinkError('ordinary linker layout evidence is missing or stale')
+    held[log] = hashlib.sha256(record).hexdigest()
+    alignments = overlay_subalignments(script_bytes.decode())
+    if any(digest(path) != sha for path, sha in held.items()):
+        raise MetadataLinkError('ordinary linker inputs changed during subalignment capture')
+    return alignments, held
+
+
 def _prove(root, *, write):
     # Bind the parsed images and map/log/prepared evidence to one stable input
     # snapshot. The proof output is only an input on the read-only path.
-    paths = provenance_paths(root) | {root / "build/mickey.us.elf", root / "build/mickey.us.map"}
-    if write:
-        paths.discard(root / FINAL_PROOF)
+    def input_paths():
+        paths = provenance_paths(root) | {root / "build/mickey.us.elf", root / "build/mickey.us.map"}
+        if write:
+            paths.discard(root / FINAL_PROOF)
+        return paths
+
+    def file_revision(path):
+        stat = path.stat()
+        return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+    paths = input_paths()
+    revisions = {path: file_revision(path) for path in paths}
     before = {path: digest(path) for path in paths}
-    manifest, receipt = check_prepared(root)
+    manifest, receipt, abi_current = check_prepared(root)
     commands = {"bootstrap": link_command(root, final=False), "final": link_command(root, final=True)}
     final = root / "build/mickey.us.elf"
     mapping = rp.parse_map(root / "build/mickey.us.map")
@@ -322,23 +387,29 @@ def _prove(root, *, write):
              "inputs": {n: before[root / n] for n in (RECEIPT, "build/mickey.us.elf", "build/mickey.us.map", FINAL_LOG)}}
     if not write and json.loads((root / FINAL_PROOF).read_text()) != proof:
         raise MetadataLinkError("stale generated final-link proof")
-    after_paths = provenance_paths(root) | {root / "build/mickey.us.elf", root / "build/mickey.us.map"}
-    if write:
-        after_paths.discard(root / FINAL_PROOF)
-    if after_paths != paths or {path: digest(path) for path in paths} != before:
+
+    def require_current():
+        if input_paths() != paths:
+            raise MetadataLinkError("metadata link inputs changed during proof")
+        abi_current()
+        if encoded_current is not None:
+            try:
+                encoded_current()
+            except BaseException as error:
+                if write:
+                    (root / FINAL_PROOF).unlink(missing_ok=True)
+                if isinstance(error, provenance.MetadataProofError):
+                    raise MetadataLinkError("encoded-address prepublication hold: " + str(error)) from error
+                raise
+        if {path: file_revision(path) for path in paths} != revisions:
+            raise MetadataLinkError("metadata link inputs changed during proof")
+
+    if {path: digest(path) for path in paths} != before:
         raise MetadataLinkError("metadata link inputs changed during proof")
-    if encoded_current is not None:
-        try:
-            encoded_current()
-        except BaseException as error:
-            if write:
-                (root / FINAL_PROOF).unlink(missing_ok=True)
-            if isinstance(error, provenance.MetadataProofError):
-                raise MetadataLinkError("encoded-address prepublication hold: " + str(error)) from error
-            raise
+    require_current()
     if write:
         write_changed(root / FINAL_PROOF, json_bytes(proof))
-    return proof, before
+    return proof, before, require_current
 
 
 def prove(root, *, write=True):
@@ -365,11 +436,19 @@ def provenance_paths(root):
     return paths
 
 
-def provenance_context(root):
+def provenance_observation(root):
+    """Keep the validated inputs live for a caller in this process."""
     if not enabled(root):
-        return {}
-    _proof, snapshot = _prove(root, write=False)
-    return {p.relative_to(root).as_posix(): sha for p, sha in sorted(snapshot.items())}
+        def require_disabled():
+            if enabled(root):
+                raise MetadataLinkError("generated metadata was enabled during proof")
+        return {}, require_disabled
+    _proof, snapshot, require_current = _prove(root, write=False)
+    return {p.relative_to(root).as_posix(): sha for p, sha in sorted(snapshot.items())}, require_current
+
+
+def provenance_context(root):
+    return provenance_observation(root)[0]
 
 
 
@@ -758,12 +837,40 @@ def edited_attach_ascii_literal(obj, compiler, cpp, flags, inputs, root, context
     return current
 
 
+def edited_measure_static_extents(root, directory, label, cpp, flags, compiler, prepared,
+                                  linked, reader, inputs, expected, commands):
+    import static_extent_probe as probe
+    import check_editable_layout as pilot
+
+    tool = 'tools/static_extent_probe.py'
+    rp.edited_require(digest(root / tool) == probe.IMPLEMENTATION,
+                      'loaded static extent probe changed')
+    inputs[tool] = probe.IMPLEMENTATION
+    source = directory / (label + '-static-probe.i')
+    output = directory / (label + '-static-probe.o')
+    anchors, scopes = probe.anchor_metadata(compiler, reader)
+    augmented = probe.probe_source(cpp, anchors, scopes, root)
+    write_changed(source, augmented)
+    expected[source.name] = hashlib.sha256(augmented).hexdigest()
+    args = list(flags)
+    args[args.index('-o') + 1] = output.relative_to(root).as_posix()
+    args[-1] = source.relative_to(root).as_posix()
+    command = ['tools/ido/cc', *args]
+    pilot.run(root, command, directory / (label + '-static-probe.log'), commands)
+    measured = rp.Elf(output)
+    expected[output.name] = hashlib.sha256(measured.data).hexdigest()
+    witness = probe.validate_probe(compiler, prepared, linked, measured, reader)
+    return witness, {'command': command, 'source': source.name, 'source_sha256': expected[source.name],
+                     'object': output.name, 'object_sha256': expected[output.name]}
+
+
 def edited_compile(root, directory, label, text, exports, args, commands, *, integer_word_profile=None, capture_only=False):
     """Fresh current source/CPP/compiler/static-symbol/ordinary-link chain."""
     import permute_batch as batch
     import link_overlay_module as module_link
     import check_editable_layout as pilot
     import proof_provenance as pp
+    from resident_array_proof import edited_array_surface
     rp.edited_require(integer_word_profile in (None, 'isolated-full-expression'),
                       'unsupported integer-word source profile')
     rp.edited_require('GLOBAL_ASM' not in text and not re.search(r'\b(?:asm|__asm__)\b', text),
@@ -918,52 +1025,73 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
     ascii_operands = any(rel.sym.section == '.rodata' and rel.sym.type == rp.STT_SECTION
         and rel.type == rp.R_MIPS_LO16 and rp.u32(prepared.bytes_of('.text'),rel.offset) >> 26 == 9
         for rel in prepared.rels('.text'))
-    if target_sections or word_operands or ascii_operands:
-        def source_current():
-            rp.edited_require(digest(root/'tools/proof_provenance.py') == pp._LOADED_METADATA_PROOF,
-                              'loaded effective source proof helper changed')
-            return ({name: digest(root/name) for name in static_inputs}, batch.checked_tool_identity())
-        rp.edited_require(source_current() == (static_inputs, static_tools), 'source context changed before CPP')
-        command = ['tools/ido/cc', *flags]
-        cpp_command = ['tools/ido/cc', '-E', *pp._literal_flags(shlex.join(command), flags[-1]), flags[-1]]
-        result = run_owned(cpp_command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
-        rp.edited_require(result.returncode == 0, 'actual edited effective CPP failed')
-        cpp = result.stdout
+    def source_current():
+        rp.edited_require(digest(root/'tools/proof_provenance.py') == pp._LOADED_METADATA_PROOF,
+                          'loaded effective source proof helper changed')
+        return ({name: digest(root/name) for name in static_inputs}, batch.checked_tool_identity())
+    rp.edited_require(source_current() == (static_inputs, static_tools), 'source context changed before CPP')
+    command = ['tools/ido/cc', *flags]
+    cpp_command = ['tools/ido/cc', '-E', *pp._literal_flags(shlex.join(command), flags[-1]), flags[-1]]
+    result = run_owned(cpp_command, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+    rp.edited_require(result.returncode == 0, 'actual edited effective CPP failed')
+    cpp = result.stdout
+    extent_witness = None
     if target_sections:
+        import static_extent_probe as probe
+
         statics = pp.static_anchor_module(root)
-        debug = [row for row in statics._sections(compiler.data) if row[-1] == '.mdebug']
-        rp.edited_require(len(debug) == 1, 'static source needs actual compiler mdebug')
-        anchors = {'.data': statics.data_anchors(compiler.data, debug[0]),
-                   '.bss': statics.bss_anchors(compiler.data, debug[0])}
+        anchors, scopes = probe.anchor_metadata(compiler, statics)
         names = {name for section in target_sections for name in anchors[section]}
         rp.edited_require(names, 'section operand lacks source-object boundary proof')
-        try:
-            facts = pp.static_source_facts(cpp, flags, root, names)
-            witness = pp.static_source_witness(compiler, prepared, linked_elf, facts, source_hash,
-                                              hashlib.sha256(cpp).hexdigest(), static_inputs.items(), root,
-                                              hashlib.sha256(json_bytes(static_tools)).hexdigest())
-        except pp.MetadataProofError as error:
-            raise MetadataLinkError('static source proof: ' + str(error)) from error
-        rp.edited_require(source_current() == (static_inputs, static_tools)
-            and digest(untouched) == witness.compiler_sha256 and digest(raw) == witness.raw_sha256
-            and digest(linked) == witness.linked_sha256, 'static source/CPP/object context changed')
-        cpp_path = directory/(label+'-effective.i')
-        audit_path = directory/(label+'-static-source.json')
-        audit = {'schema': 'mickey-static-source-extent-v1', 'compiler_command': command,
-            'effective_cpp_command': cpp_command, 'cpp_artifact': cpp_path.name, 'cpp_sha256': witness.cpp_sha256,
-            'source_sha256': witness.source_sha256, 'compiler_sha256': witness.compiler_sha256,
-            'prepared_sha256': witness.raw_sha256, 'linked_sha256': witness.linked_sha256,
-            'prepared_surface': witness.raw_surface, 'linked_surface': witness.linked_surface,
-            'declarations': facts, 'extents': [dataclasses.asdict(x) for x in witness.extents],
-            'restored_elf_symbol_size': 0, 'inputs': static_inputs, 'toolchain_sha256': witness.toolchain_sha256}
+        cpp_path = directory / (label + '-effective.i')
+        audit_path = directory / (label + '-static-source.json')
+        measure = bool(scopes) or any(len(anchors[section]) > 1 for section in target_sections)
+        if not measure:
+            try:
+                facts = pp.static_source_facts(cpp, flags, root, names)
+            except pp.StaticAggregateExtentRequired:
+                measure = True
+            except pp.MetadataProofError as error:
+                raise MetadataLinkError('static source proof: ' + str(error)) from error
+        if measure:
+            rp.edited_require(all(anchors[section] for section in target_sections),
+                              'section operand lacks a compiler static anchor')
+            extent_witness, measurement = edited_measure_static_extents(root, directory, label, cpp, flags,
+                compiler, prepared, linked_elf, statics, static_inputs, expected, commands)
+            obj['static_extent'] = extent_witness
+            audit = {'schema': 'mickey-static-compiler-extents-v1', 'compiler_command': command,
+                'effective_cpp_command': cpp_command, 'cpp_artifact': cpp_path.name,
+                'cpp_sha256': hashlib.sha256(cpp).hexdigest(), 'source_sha256': source_hash,
+                'compiler_sha256': compiler_hash, 'prepared_sha256': receipt['compiler_sha256'],
+                'linked_sha256': receipt['configured_sha256'], 'probe': measurement,
+                'extents': [dataclasses.asdict(row) for row in extent_witness.extents],
+                'inputs': static_inputs, 'toolchain_sha256': hashlib.sha256(json_bytes(static_tools)).hexdigest()}
+        else:
+            try:
+                witness = pp.static_source_witness(compiler, prepared, linked_elf, facts, source_hash,
+                                                  hashlib.sha256(cpp).hexdigest(), static_inputs.items(), root,
+                                                  hashlib.sha256(json_bytes(static_tools)).hexdigest())
+            except pp.MetadataProofError as error:
+                raise MetadataLinkError('static source proof: ' + str(error)) from error
+            rp.edited_require(source_current() == (static_inputs, static_tools)
+                and digest(untouched) == witness.compiler_sha256 and digest(raw) == witness.raw_sha256
+                and digest(linked) == witness.linked_sha256, 'static source/CPP/object context changed')
+            audit = {'schema': 'mickey-static-source-extent-v1', 'compiler_command': command,
+                'effective_cpp_command': cpp_command, 'cpp_artifact': cpp_path.name, 'cpp_sha256': witness.cpp_sha256,
+                'source_sha256': witness.source_sha256, 'compiler_sha256': witness.compiler_sha256,
+                'prepared_sha256': witness.raw_sha256, 'linked_sha256': witness.linked_sha256,
+                'prepared_surface': witness.raw_surface, 'linked_surface': witness.linked_surface,
+                'declarations': facts, 'extents': [dataclasses.asdict(x) for x in witness.extents],
+                'restored_elf_symbol_size': 0, 'inputs': static_inputs, 'toolchain_sha256': witness.toolchain_sha256}
+            obj['static_source'] = witness
         audit_bytes = json_bytes(audit)
-        write_changed(cpp_path, cpp);write_changed(audit_path, audit_bytes)
-        expected[cpp_path.name] = witness.cpp_sha256
+        write_changed(cpp_path, cpp)
+        write_changed(audit_path, audit_bytes)
+        expected[cpp_path.name] = audit['cpp_sha256']
         expected[audit_path.name] = hashlib.sha256(audit_bytes).hexdigest()
         rp.edited_require(source_current() == (static_inputs, static_tools)
-            and digest(cpp_path) == witness.cpp_sha256 and digest(audit_path) == expected[audit_path.name],
+            and all(digest(directory / name) == value for name, value in expected.items()),
             'static CPP/audit context changed before attachment')
-        obj['static_source'] = witness
         obj['static_source_audit'] = audit
     if word_operands:
         try:
@@ -998,41 +1126,55 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
             'integer-word CPP/audit changed before attachment')
         obj['integer_word'] = witness
         obj['integer_word_audit'] = audit
+    cpp_path = directory/(label+'-effective.i')
+    write_changed(cpp_path,cpp)
+    cpp_hash = hashlib.sha256(cpp).hexdigest()
+    expected[cpp_path.name] = cpp_hash
+    map_path = directory/(label+'-module/module.map')
+    map_bytes = map_path.read_bytes()
+    module_map = rp.parse_map(map_path,map_bytes)
+    map_seal = tuple(tuple(vars(row).items()) for row in module_map)
+    expected[map_path.relative_to(directory).as_posix()] = hashlib.sha256(map_bytes).hexdigest()
+    binding_path = directory/(label+'-module/bindings.o')
+    for section in rp.EDITED_SECTIONS:
+        rows = [row for row in module_map if row.outsec==section]
+        rp.edited_require((not rows and linked_elf.size(section) == 0)
+            or len(rows)==1 and rows[0].insec==section
+            and Path(rows[0].file)==binding_path and rows[0].addr==0
+            and rows[0].size==linked_elf.size(section), 'scalar ordinary map origin/allocation differs')
+    rp.edited_require(all(row.outsec in rp.EDITED_SECTIONS for row in module_map),
+                      'scalar ordinary map has foreign allocation')
+    source_inputs = static_inputs | {(directory/name).relative_to(root).as_posix():value
+                                    for name,value in expected.items()}
+    flags_seal, args_seal = tuple(flags), tuple(args)
+    inputs_seal, tools_seal, closure_seal = tuple(sorted(static_inputs.items())), json_bytes(static_tools), json_bytes(closure)
+    expected_seal = tuple(sorted(expected.items()))
+    effective = (cpp, cpp_path)
+    observed = tuple((image, edited_array_surface(image)) for image in (compiler, prepared, linked_elf))
+    bases_object, bases_seal = obj['bases'], dict(obj['bases'])
+    def scalar_context_current():
+        rp.edited_require(obj.get('capture_current') is scalar_context_current
+            and obj.get('static_extent') is extent_witness
+            and obj.get('effective_cpp') is effective and obj['raw'] is prepared
+            and obj['linked'] is linked_elf and obj['compiler'] is compiler
+            and obj['compiler_flags'] is flags and obj['source_closure'] is closure
+            and obj['source_path'] == source and obj['source_sha256'] == source_hash
+            and obj['bases'] is bases_object and obj['bases'] == bases_seal
+            and all(edited_array_surface(image) == value for image, value in observed)
+            and tuple(flags)==flags_seal and tuple(args)==args_seal
+            and tuple(sorted(static_inputs.items()))==inputs_seal
+            and json_bytes(static_tools)==tools_seal and json_bytes(closure)==closure_seal
+            and source_current()==(static_inputs,static_tools)
+            and batch.source_dependencies(source,tuple(args))==closure
+            and tuple(sorted(expected.items()))==expected_seal
+            and tuple(tuple(vars(row).items()) for row in module_map)==map_seal
+            and all(digest(directory/name)==value for name,value in expected_seal),
+            'scalar compiler/CPP/module capture changed')
+    obj.update(effective_cpp=effective, capture_current=scalar_context_current)
+    scalar_context_current()
     if ascii_operands:
-        cpp_path = directory/(label+'-effective.i')
-        write_changed(cpp_path,cpp)
-        cpp_hash = hashlib.sha256(cpp).hexdigest()
-        expected[cpp_path.name] = cpp_hash
-        map_path = directory/(label+'-module/module.map')
-        map_bytes = map_path.read_bytes()
-        module_map = rp.parse_map(map_path,map_bytes)
-        map_seal = tuple(tuple(vars(row).items()) for row in module_map)
-        expected[map_path.relative_to(directory).as_posix()] = hashlib.sha256(map_bytes).hexdigest()
-        binding_path = directory/(label+'-module/bindings.o')
-        for section in rp.EDITED_SECTIONS:
-            rows = [row for row in module_map if row.outsec==section]
-            rp.edited_require(len(rows)==1 and rows[0].insec==section
-                and Path(rows[0].file)==binding_path and rows[0].addr==0
-                and rows[0].size==linked_elf.size(section), 'ASCII ordinary map origin/allocation differs')
-        rp.edited_require(all(row.outsec in rp.EDITED_SECTIONS for row in module_map),
-                          'ASCII ordinary map has foreign allocation')
-        source_inputs = static_inputs | {(directory/name).relative_to(root).as_posix():value
-                                        for name,value in expected.items()}
-        flags_seal, args_seal = tuple(flags), tuple(args)
-        inputs_seal, tools_seal, closure_seal = tuple(sorted(static_inputs.items())), json_bytes(static_tools), json_bytes(closure)
-        expected_seal = tuple(sorted(expected.items()))
-        def ascii_context_current():
-            rp.edited_require(tuple(flags)==flags_seal and tuple(args)==args_seal
-                and tuple(sorted(static_inputs.items()))==inputs_seal
-                and json_bytes(static_tools)==tools_seal and json_bytes(closure)==closure_seal
-                and source_current()==(static_inputs,static_tools)
-                and batch.source_dependencies(source,tuple(args))==closure
-                and tuple(sorted(expected.items()))==expected_seal
-                and tuple(tuple(vars(row).items()) for row in module_map)==map_seal
-                and all(digest(directory/name)==value for name,value in expected_seal),
-                'ASCII compiler/CPP/module capture changed')
         try:
-            edited_attach_ascii_literal(obj,compiler,cpp,flags,source_inputs.items(),root,ascii_context_current,cpp_path)
+            edited_attach_ascii_literal(obj,compiler,cpp,flags,source_inputs.items(),root,scalar_context_current,cpp_path)
         except pp.MetadataProofError as error:
             raise MetadataLinkError('ASCII source proof: '+str(error)) from error
     return (obj, (raw, linked, receipt, expected), closure)
@@ -1122,9 +1264,7 @@ def edited_alias_buffers(buffers, inventory):
 def edited_alias_projection(root, directory, objects, current):
     current()
     inventory = edited_original_provider_inventory(objects)
-    names = ('undefined_funcs_auto.us.txt','undefined_syms_auto.us.txt',
-             'libultra_undefined_syms.us.txt','overlay_undefined_syms.us.txt')
-    buffers = tuple((name,(root/name).read_bytes()) for name in names)
+    buffers = tuple((name, (root / name).read_bytes()) for name in EDITED_COMPATIBILITY_SCRIPTS)
     outputs,audit = edited_alias_buffers(buffers,inventory)
     paths = tuple(directory/('compatibility-'+name) for name,_data in outputs)
     for path,(_name,data) in zip(paths,outputs): write_changed(path,data)
@@ -1297,19 +1437,54 @@ def edited_compile_group(root, directory, label, declaration, exports, arguments
 def edited_cell_readback(elf, mapping, provider):
     """Independent final-link allocation and map role checks for C cells."""
     import check_editable_layout as pilot
+    from resident_array_proof import check_null_cell_bytes
     require = rp.edited_require
     for name, witness in provider.get('cells', {}).items():
-        require(isinstance(witness, rp.EditedResidentCell), 'untrusted final resident cell witness')
+        rp.edited_check_cell_binding(provider, name, witness)
         witness.current()
         actual = pilot.real_symbol(elf, name)
+        section = rp.edited_cell_output(elf, actual, witness.item, witness.size)
+        homes = [item for item in mapping if item.file == witness.item.file and item.insec == witness.item.insec]
+        require(actual.value == witness.address and section['addr'] <= actual.value
+            and actual.value+witness.size <= section['addr']+section['size']
+            and homes == [witness.item], 'final allocated resident cell differs: '+name)
+        if witness.item.insec == '.data':
+            check_null_cell_bytes(elf, actual.section, actual.value - section['addr'],
+                                  relocation_base=section['addr'])
+
+
+def edited_array_readback(elf, mapping, array_current):
+    """Read back the entire source owner in the final linked ELF and input map."""
+    import check_editable_layout as pilot
+    require = rp.edited_require
+    for witness in array_current():
+        witness.current()
+        actual = pilot.real_symbol(elf, witness.name)
         section = elf.section(actual.section)
         homes = [item for item in mapping if item.file == witness.item.file and item.insec == '.bss']
-        require(actual.type == rp.STT_OBJECT and actual.size == 4 and actual.section == '.main_bss'
+        require(actual.type == rp.STT_OBJECT and actual.bind == rp.STB_GLOBAL
+            and actual.size == witness.size and actual.section == '.main_bss'
             and actual.shndx not in (rp.SHN_UNDEF, rp.SHN_ABS, rp.SHN_COMMON)
             and section and section['type'] == rp.SHT_NOBITS and section['flags'] == 3
             and actual.value == witness.address and section['addr'] <= actual.value
-            and actual.value+4 <= section['addr']+section['size']
-            and homes == [witness.item], 'final allocated resident BSS cell differs: '+name)
+            and actual.value + witness.size <= section['addr'] + section['size']
+            and homes == [witness.item], 'final allocated resident array differs: ' + witness.name)
+        require(not any(item not in homes and item.outsec == '.main_bss' and item.size
+            and item.addr < actual.value + witness.size and actual.value < item.addr + item.size
+            for item in mapping), 'final resident array overlaps another input')
+
+
+def edited_array_receipt_guard(receipt, array_current):
+    """Hold the published audit members as well as the actual provider witnesses."""
+    audit = receipt['provider_arrays']
+    seal = json_bytes(audit)
+    def current():
+        expected = [{'name': witness.name, 'address': witness.address, 'size': witness.size,
+                     'input': witness.item.file} for witness in array_current()]
+        rp.edited_require(receipt.get('provider_arrays') is audit
+            and json_bytes(audit) == seal == json_bytes(expected), 'resident array receipt changed')
+    current()
+    return current
 
 
 def edited_word_readback(module, joins):
@@ -1475,6 +1650,181 @@ def edited_current(root, parent, variant, request):
         return None  # Stale/missing products rebuild in a new preserved run.
 
 
+def edited_compilation_guard(objects, products, arguments, closures, vector_checks):
+    """Hold one compiled module selection through generation and publication."""
+    consumed = {
+        number: (obj, products[number], arguments[number], closures[number],
+                 vector_checks[number] if number in vector_checks else obj['capture_current'],
+                 obj.get('ascii_literal_current'))
+        for number, obj in objects.items()
+    }
+
+    vector_modules = frozenset(vector_checks)
+
+    def current():
+        require = rp.edited_require
+        require(tuple(objects) == tuple(consumed)
+                and products.keys() == arguments.keys() == closures.keys() == consumed.keys()
+                and vector_checks.keys() == vector_modules,
+                'consumed module selection changed')
+        for number, (obj, product, args, closure, held, literal) in consumed.items():
+            require(objects[number] is obj and products[number] is product
+                    and arguments[number] is args and closures[number] is closure,
+                    'consumed module object, recipe or closure replaced')
+            if number in vector_checks:
+                require(vector_checks[number] is held and obj['source_closures'] is closure
+                        and len(closure) == len(args), 'consumed vector capture replaced')
+            else:
+                require(obj['capture_current'] is held and obj.get('ascii_literal_current') is literal,
+                        'consumed scalar capture replaced')
+            held()
+            if literal is not None:
+                literal()
+
+    current()
+    return current
+
+
+def edited_resident_storage_export(provider, symbol):
+    """Join a resident object or an assembler BSS label to its input."""
+    require = rp.edited_require
+    elf = provider['elf']
+    output = elf.section(symbol.section)
+    address = output['addr'] + symbol.value
+    bss = symbol.section == '.main_bss'
+    input_section = '.bss' if bss else '.data'
+    section_type = rp.SHT_NOBITS if bss else 1
+    # An unsized assembler label proves an address within NOBITS.
+    span = max(1, symbol.size)
+    homes = [item for item in provider['map']
+             if item.outsec == symbol.section and item.addr < address + span
+             and item.addr + item.size > address and item.size]
+    require(len(homes) == 1, 'resident storage export lacks one allocated input: ' + symbol.name)
+    item, = homes
+    require(item.insec == input_section and item.file.startswith(('build/src/', 'build/asm/'))
+            and item.file.endswith('.o') and item.addr <= address
+            and address + span <= item.addr + item.size and output['type'] == section_type
+            and output['flags'] & 3 == 3 and symbol.value + span <= output['size']
+            and (symbol.size or (bss and item.file.endswith('.s.o'))),
+            'resident storage export escapes its allocation: ' + symbol.name)
+    path = provider['root'] / item.file
+    if path not in provider['loaded']:
+        provider['loaded'][path] = rp.Elf(path)
+    original = provider['loaded'][path]
+    payload = hashlib.sha256(original.data).hexdigest()
+    require(provider['holds'].get(path, payload) == payload, 'resident storage input differs: ' + symbol.name)
+    provider['holds'][path] = payload
+    section = original.section(input_section)
+    choices = [raw for raw in original.symbols if raw.name == symbol.name and raw.bind == rp.STB_GLOBAL
+               and raw.type == rp.STT_OBJECT and raw.section == input_section]
+    require(len(choices) == 1 and section and section['type'] == section_type
+            and section['addr'] == 0 and section['flags'] == 3,
+            'resident storage export lacks one original object definition: ' + symbol.name)
+    raw, = choices
+    require(raw.size == symbol.size and address == item.addr + raw.value
+            and 0 <= raw.value and raw.value + span <= min(item.size, section['size']),
+            'resident storage export geometry differs: ' + symbol.name)
+    return {'address': address, 'size': symbol.size, 'section': symbol.section,
+            'input': item.file, 'input_section': input_section}
+
+
+def edited_resident_ort(provider, exports, cfg):
+    """Resolve ABI names in resident TEXT, DATA and BSS."""
+    from runlink import codec, rules
+
+    require = rp.edited_require
+    definitions = {}
+    for symbol in provider['elf'].symbols:
+        storage_label = symbol.type == rp.STT_OBJECT and symbol.section == '.main_bss'
+        if (symbol.bind != rp.STB_GLOBAL or symbol.name not in exports.by_name
+                or symbol.section not in ('.main', '.main_bss') or symbol.type not in (rp.STT_FUNC, rp.STT_OBJECT)
+                or (not symbol.size and not storage_label)):
+            continue
+        require(symbol.name not in definitions, 'multiple resident export definitions: ' + symbol.name)
+        definitions[symbol.name] = symbol
+
+    rows, storage = {}, {}
+    for name, symbol in definitions.items():
+        if symbol.type == rp.STT_FUNC:
+            identity, _ = rp.edited_resident_function(provider, name)
+            expected_selector = 0
+        else:
+            witness = edited_resident_storage_export(provider, symbol)
+            storage[name] = witness
+            identity = ('res', witness['address'])
+            expected_selector = rp.SEL_BSS if symbol.section == '.main_bss' else rp.SEL_DATA1
+        selector, offset = rules.identity_row(identity, cfg)
+        require(selector == expected_selector, 'resident export is outside its runtime allocation: ' + name)
+        result = codec.OrtRow(selector, offset)
+        result.encode()
+        rows[exports.by_name[name]] = result
+    return rows, storage
+
+
+def edited_main_records(root, provider, exports, ort, modules, cfg):
+    """Generate resident runtime records from held link inputs and the ABI registry."""
+    from types import SimpleNamespace
+    import postprocess_audit
+    from runlink import codec
+
+    require = rp.edited_require
+    elf = provider['elf']
+    prefix = provider['prefix_capture']
+    prefix.current()
+    layout = {}
+    for kind, names, section in (('text', rp.RESIDENT_TEXT_BASE, '.main'),
+                                 ('data', rp.RESIDENT_DATA_BASE, '.main'),
+                                 ('bss', rp.RESIDENT_BSS_BASE, '.main_bss')):
+        values = {s.value for s in elf.symbols if s.name in names and s.section == section
+                  and s.bind == rp.STB_GLOBAL}
+        require(len(values) == 1 and elf.section(section), 'missing or ambiguous resident boundary: ' + kind)
+        offset, = values
+        layout[kind] = elf.section(section)['addr'] + offset
+        require(layout[kind] == getattr(cfg, 'resident_' + kind), 'resident base changed: ' + kind)
+
+    map_path = elf.path.with_suffix('.map')
+    world = SimpleNamespace(
+        elf=elf, map=provider['map'], map_data=map_path.read_bytes(), layout=SimpleNamespace(**layout),
+        paths={'build': root / 'build', 'elf': elf.path, 'map': map_path}, data_import_inputs={},
+        _address_targets=rp.address_targets(postprocess_audit.run_make_database()))
+    entries, borrowed, problems = rp.pack_main(world, SimpleNamespace(ort=exports), source_only=True)
+    if problems:
+        raise MetadataLinkError(problems[0])
+    require(not borrowed, 'resident runtime reference lacks a source identity')
+    module_headers = {module.number: module.header for module in modules}
+    records, names = [], []
+    seen = set()
+    for entry in entries:
+        require(0 <= entry.row < len(ort) and entry.provenance == 'object',
+                'resident runtime reference lacks an ABI row: ' + entry.name)
+        target = ort[entry.row]
+        header = module_headers.get(target.selector)
+        require(header is not None, 'resident runtime target is not an allocated module: ' + entry.name)
+        if entry.type in (rp.R_MIPS_HI16, rp.R_MIPS_LO16):
+            end = header.text + header.data
+            require(end <= target.offset < end + header.bss, 'resident address target is outside BSS: ' + entry.name)
+        else:
+            require(0 <= target.offset < header.text, 'resident callable target is outside TEXT: ' + entry.name)
+        section = '.data' if entry.op == codec.OP_DATA else '.text'
+        site_base = layout['data' if section == '.data' else 'text']
+        site_end = layout['bss' if section == '.data' else 'data']
+        require(site_base <= entry.site <= site_end - 4 and entry.site % 4 == 0
+                and entry.site - site_base == entry.offset and entry.site not in seen,
+                'resident runtime site is outside its section or duplicated')
+        homes = [m for m in provider['map'] if m.outsec == '.main' and m.insec == section
+                 and m.addr <= entry.site and entry.site + 4 <= m.addr + m.size]
+        require(len(homes) == 1 and homes[0].file == entry.obj, 'resident runtime site lacks a unique input')
+        seen.add(entry.site)
+        records.append(codec.Record(entry.row, entry.offset, entry.type, entry.op))
+        names.append(entry.name)
+    prefix.current()
+    for path, expected in world.data_import_inputs.items():
+        require(digest(path) == expected and provider['holds'].get(path, expected) == expected,
+                'resident runtime input changed: ' + str(path.relative_to(root)))
+    provider['holds'].update(world.data_import_inputs)
+    return records, names
+
+
 def edited_build(root, out, variant, outside_rom=None, declarations='config/runlink-edited.us.json', selection=None):
     """Explicit nonmatching source-selected build; retail entry points stay strict."""
     global _EDITED_RUN_STARTED
@@ -1489,6 +1839,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     import permute_batch as batch
     import check_editable_layout as pilot
     from runlink import codec, config, rules, compare
+    from edited_overlay_providers import capture as capture_overlay_functions, capture_storage
     require = rp.edited_require
     require(variant in ('control', 'peer', 'unreferenced'), 'unsupported edited source variant')
     parent = edited_directory(root, out)
@@ -1621,42 +1972,59 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     provider_command = ['tools/binutils/mips64-elf-ld', '-r', '-T', (directory / 'providers.ld').relative_to(root),
                         '-Map', (directory / 'providers.map').relative_to(root), '-o', (directory / 'providers.elf').relative_to(root)]
     pilot.run(root, provider_command, directory / 'providers.log', commands)
-    provider = rp.edited_provider_context(root, directory / 'providers.elf', directory / 'providers.map')
-    provider['prefix_capture'] = pp.bind_edited_prefix(root, provider, directory,
-        provider_command, prefix, commands, outside_hashes)
-    objects, products, closures, graph_holds = {}, {}, {}, []
-    literal_holds = []
+    provider_commands = tuple(tuple(command) for command in commands)
+
+    def capture_provider():
+        context = rp.edited_provider_context(root, directory / 'providers.elf', directory / 'providers.map')
+        context['prefix_capture'] = pp.bind_edited_prefix(root, context, directory, provider_command,
+            prefix, [list(command) for command in provider_commands], outside_hashes)
+        return context
+
+    def hold_source_audit(obj):
+        for name in ('static_source_audit', 'integer_word_audit'):
+            if name in obj:
+                held = obj[name]['inputs']
+                require(all(path not in initial or initial[path] == value for path, value in held.items()),
+                        'conflicting held effective source input observation')
+                initial.update(held)
+
+    provider = capture_provider()
+    objects, products, closures, vector_checks = {}, {}, {}, {}
+    array_current = provider['array_current']
     for number, declaration in selected.items():
         if 'inputs' in declaration:
-            objects[number], products[number], closures[number], held = edited_compile_group(
+            objects[number], products[number], closures[number], vector_checks[number] = edited_compile_group(
                 root, directory, 'overlay'+str(number), declaration, exports, arguments[number], commands, initial)
-            graph_holds.append((number, objects[number], products[number], arguments[number], closures[number], held))
         else:
             text = overrides.get(number, (root / declaration['source']).read_text())
             objects[number], products[number], closures[number] = edited_compile(
-                root, directory, 'overlay' + str(number), text, exports, arguments[number], commands,
+                root, directory, 'overlay'+str(number), text, exports, arguments[number], commands,
                 integer_word_profile=declaration.get('integer_word_profile'))
-        if 'ascii_literal_current' in objects[number]:
-            literal_holds.append((number,objects[number],products[number],arguments[number],
-                                  closures[number],objects[number]['ascii_literal_current']))
-        for audit_name in ('static_source_audit', 'integer_word_audit'):
-            if audit_name in objects[number]:
-                held = objects[number][audit_name]['inputs']
-                require(all(name not in initial or initial[name] == value for name,value in held.items()),
-                        'conflicting held effective source input observation')
-                initial.update(held)
+        hold_source_audit(objects[number])
+    overlay_functions, overlay_exports, overlay_proofs = capture_overlay_functions(
+        root, directory, template, objects, selected, exports, provider, outside_hashes, commands)
+    reserved_exports = set(overlay_exports) | {name for declaration in selected.values() for name in declaration['exports']}
+    # An outside compatibility assignment can still shadow an allocated C name.
+    # Require the final ELF symbol itself for storage exports admitted here.
+    for name in EDITED_COMPATIBILITY_SCRIPTS:
+        path = root / name
+        payload = path.read_bytes()
+        overlay_proofs[path] = hashlib.sha256(payload).hexdigest()
+        reserved_exports.update(re.findall(r'(?m)^\s*([A-Za-z_]\w*)\s*=', payload.decode('ascii')))
+    storage_exports_outside, storage_proofs = capture_storage(
+        root, directory, template, exports.by_name.keys() - reserved_exports, outside_hashes, commands)
+    overlay_proofs.update(storage_proofs)
+    provider['overlay_functions'] = overlay_functions
+    provider['holds'].update(overlay_proofs)
+    compilation_current = edited_compilation_guard(objects, products, arguments, closures, vector_checks)
+
     def graphs_current():
-        for number,obj,product,args,closure,held in literal_holds:
-            require(objects.get(number) is obj and products.get(number) is product
-                    and arguments.get(number) is args and closures.get(number) is closure,
-                    'consumed scalar ASCII object/recipe/closure replaced')
-            held()
-        for number, original, product, args, closure, held in graph_holds:
-            require(objects.get(number) is original and products.get(number) is product
-                    and arguments.get(number) is args and closures.get(number) is closure
-                    and closure is original['source_closures'] and len(closure) == len(args),
-                    'consumed vector module/closure replaced')
-            held()
+        array_current()
+        compilation_current()
+        require(provider['overlay_functions'] is overlay_functions
+                and all(digest(path) == value for path, value in overlay_proofs.items()),
+                'compiled overlay provider observation changed')
+
     graphs_current()
     for number, obj in objects.items():
         actual_registered = {symbol.name for symbol in obj['linked'].symbols
@@ -1678,17 +2046,31 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
         pilot.removed_targets(preliminary, {diagnostic['peer']}, exports.rows,
             {key: name for product in generated.values() for key, name in product['callers'].items()})
         plan_current()
+        graphs_current()
+        rp.edited_check_provider_holds(provider)
+        before_prefix = provider['prefix_capture'].current
+        before_prefix()
         source_number, peer_number = diagnostic['module'], diagnostic['peer']
         before = generated[source_number]['module']
         exports = rp.OrtNames(exports.rows[:-diagnostic['peer_export_count']], dict(exports0.entries))
         write_changed(directory / 'exports.txt', exports.render())
-        del selected[peer_number], objects[peer_number], products[peer_number], closures[peer_number], arguments[peer_number]
+        for scope in (selected, objects, products, closures, arguments, recipes):
+            del scope[peer_number]
         objects[source_number], products[source_number], closures[source_number] = edited_compile(root, directory,
             'overlay-removed', overrides[source_number], exports, arguments[source_number], commands,
             integer_word_profile=selected[source_number].get('integer_word_profile'))
         plan_seal = registry_surface(selected, exports)
         plan_current()
+        hold_source_audit(objects[source_number])
+        compilation_current = edited_compilation_guard(objects, products, arguments, closures, vector_checks)
+        provider = capture_provider()
+        require(before_prefix() == provider['prefix_capture'].current(),
+                'resident provider prefix changed across tail removal')
+        array_current = provider['array_current']
+        provider['overlay_functions'] = overlay_functions
+        provider['holds'].update(overlay_proofs)
         generated = {source_number: rp.edited_module_records(source_number, objects, selected, exports, provider)}
+        graphs_current()
         after = generated[source_number]['module']
         require((before.image, before.table1, before.table2) == (after.image, after.table1, after.table2),
                 'unreferenced tail removal changed surviving ordinary source module')
@@ -1696,57 +2078,75 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     plan_current()
     selected_rows = {exports0.by_name[name] for declaration in selected.values()
                      for name in declaration['exports'] if name in exports0.by_name}
-    # Decode only OUTSIDE compatibility. Selected header cells, ORT target cells,
-    # payloads and runtime records are excluded before interpretation/slicing.
+    resident_rows, storage_exports = edited_resident_ort(provider, exports, cfg)
+    outside_exports = dict(overlay_exports) | dict(storage_exports_outside)
+    outside_rows = {exports.by_name[name]: codec.OrtRow(*rules.identity_row(definition.target()[0], cfg))
+                    for name, definition in outside_exports.items()}
+    compiled_rows = resident_rows.keys() | outside_rows.keys()
+    require(not resident_rows.keys() & outside_rows.keys() and not selected_rows & compiled_rows,
+            'compiled export owners overlap')
+    # The outside catalog supplies only the remaining compatibility entries.
     outside_bytes = cfg.rom.read_bytes()
     outside_hash = hashlib.sha256(outside_bytes).hexdigest()
     initial[cfg.rom.relative_to(root).as_posix()] = outside_hash
-    outside = codec.decode(outside_bytes, cfg, exclude_modules=set(selected), exclude_rows=selected_rows)
+    outside = codec.decode(outside_bytes, cfg, exclude_modules=set(selected),
+                           exclude_rows=selected_rows | compiled_rows, exclude_main=True)
     require(not any(row is not None and row.selector in selected for row in outside.ort),
             'outside catalog contains an undeclared selected-module ORT row')
     ort = list(outside.ort) + [None] * (len(exports.rows) - len(outside.ort))
+    for row, target in (resident_rows | outside_rows).items():
+        ort[row] = target
     for product in generated.values():
         for row, identity in product['exports'].items():
+            require(ort[row] is None, 'selected export row already has an owner')
             ort[row] = codec.OrtRow(*rules.identity_row(identity, cfg))
     require(all(row is not None for row in ort), 'selected export declaration left an ORT hole')
-    # Every selected imported resident export is independently checked against its
-    # actual allocated provider identity, never accepted from its retained row.
+    # Check each import against the actual provider used to generate its record.
     for product in generated.values():
         for ref in product['refs']:
             if ref.row is not None:
                 require(tuple(rules.row_identity(ort[ref.row], cfg)) == ref.base,
                         'declared ORT identity disagrees with actual provider')
-    tables, dynamic, header_end = pilot.checked_layout(outside.main, ort,
-        sorted(outside.modules + [p['module'] for p in generated.values()], key=lambda m: m.number), cfg)
+    modules = sorted(outside.modules + [p['module'] for p in generated.values()], key=lambda m: m.number)
+    main_records, main_targets = edited_main_records(root, provider, exports, ort, modules, cfg)
+    tables, dynamic, header_end = pilot.checked_layout(main_records, ort, modules, cfg)
     callers = {key: name for p in generated.values() for key, name in p['callers'].items()}
     outside_callers = {}
-    for record in outside.main:
+    for record in main_records:
         if record.symidx not in selected_rows:
             continue
-        require(record.type == rp.R_MIPS_26 and record.op == codec.OP_SYMBOL,
-                'selected external resident reference is outside supported call profile')
-        site = cfg.resident_text + record.site
-        homes = [item for item in provider['map'] if item.insec == '.text'
+        callback = record.op == codec.OP_DATA and record.type == rp.R_MIPS_32
+        require(callback or (record.type == rp.R_MIPS_26 and record.op == codec.OP_SYMBOL),
+                'selected resident reference lacks a proved call or callback profile')
+        section = '.data' if callback else '.text'
+        kind = rp.STT_OBJECT if callback else rp.STT_FUNC
+        site = (cfg.resident_data if callback else cfg.resident_text) + record.site
+        homes = [item for item in provider['map'] if item.insec == section
                  and item.addr <= site and site + 4 <= item.addr + item.size]
-        require(len(homes) == 1, 'resident selected caller lacks unique actual input')
-        item = homes[0]
+        require(len(homes) == 1, 'resident selected reference lacks unique actual input')
+        item, = homes
         raw = rp.Elf(root / item.file)
         sidecar_path = root / (item.file + '.trapsites')
         payload = sidecar_path.read_bytes()
         sidecar = json.loads(payload)
-        require(sidecar['text_sha256'] == hashlib.sha256(raw.bytes_of('.text')).hexdigest(),
-                'resident selected-call sidecar is stale')
         offset = site - item.addr
-        named = [r for r in sidecar['sites'] if r['offset'] == offset]
-        rels = [r for r in raw.rels('.text') if r.offset == offset and r.type == record.type]
-        functions = [symbol for symbol in raw.symbols if symbol.type == rp.STT_FUNC
-                     and symbol.size and symbol.section == '.text'
-                     and symbol.value <= offset and offset + 4 <= symbol.value + symbol.size]
-        require(len(named) == len(rels) == len(functions) == 1
-                and named[0]['name'] == exports.rows[record.symidx]
-                and rels[0].sym.name == rp.TRAP, 'resident call/declared selected export differs')
-        callers[(0, record.site, record.type)] = functions[0].name
-        outside_callers[functions[0].name] = named[0]['name']
+        if callback:
+            named = rp.resident_data_callees(raw, sidecar).get(offset)
+        else:
+            require(sidecar['text_sha256'] == hashlib.sha256(raw.bytes_of('.text')).hexdigest(),
+                    'resident selected-call sidecar is stale')
+            names = [row['name'] for row in sidecar['sites'] if row['offset'] == offset]
+            require(len(names) == 1, 'resident selected call lacks unique source identity')
+            named, = names
+        rels = [r for r in raw.rels(section) if r.offset == offset and r.type == record.type]
+        owners = [symbol for symbol in raw.symbols if symbol.type == kind
+                  and symbol.size and symbol.section == section
+                  and symbol.value <= offset and offset + 4 <= symbol.value + symbol.size]
+        require(len(rels) == len(owners) == 1 and named == exports.rows[record.symidx]
+                and rels[0].sym.name == rp.TRAP, 'resident reference and declared selected export differ')
+        owner, = owners
+        callers[(0, record.site, record.type)] = owner.name
+        outside_callers[owner.name] = named
         provider['holds'][root / item.file] = hashlib.sha256(raw.data).hexdigest()
         provider['holds'][sidecar_path] = hashlib.sha256(payload).hexdigest()
     removal = {}
@@ -1788,11 +2188,11 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
               directory / 'final.z64': hashlib.sha256(rom).hexdigest()}
     require(all(snapshot[p.name] == value for p, value in loaded.items()), 'loaded final image/map bytes differ from snapshot')
     held_final_elf, held_final_map = elf, mapping
-    final_surface = pp._static_parsed_surface(elf) if graph_holds or literal_holds else None
-    final_map_seal = tuple(tuple(vars(row).items()) for row in mapping) if graph_holds or literal_holds else None
+    final_surface = pp._static_parsed_surface(elf) if objects else None
+    final_map_seal = tuple(tuple(vars(row).items()) for row in mapping) if objects else None
     final_files = tuple(loaded.items())
     def final_graph_current():
-        if graph_holds or literal_holds:
+        if objects:
             require(elf is held_final_elf and mapping is held_final_map
                 and pp._static_parsed_surface(elf) == final_surface
                 and tuple(tuple(vars(row).items()) for row in mapping) == final_map_seal
@@ -1853,7 +2253,18 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
         require(actual.type == rp.STT_FUNC and actual.size == witness['size']
                 and actual.value == witness['address'] and elf.section(actual.section)['flags'] & 6 == 6,
                 'final allocated resident provider differs: ' + name)
+    for name, witness in storage_exports.items():
+        actual = pilot.real_symbol(elf, name)
+        homes = [item for item in mapping if item.outsec == witness['section']
+                 and item.insec == witness['input_section'] and item.file == witness['input']
+                 and item.addr <= actual.value and actual.value + max(1, actual.size) <= item.addr + item.size]
+        require(actual.type == rp.STT_OBJECT and actual.section == witness['section']
+                and actual.value == witness['address'] and actual.size == witness['size']
+                and len(homes) == 1, 'final allocated resident storage export differs: ' + name)
+    for definition in outside_exports.values():
+        definition.verify_final(elf, mapping)
     edited_cell_readback(elf, mapping, provider)
+    edited_array_readback(elf, mapping, array_current)
     if variant == 'peer':
         try:
             pilot.removed_targets(decoded, {diagnostic['peer']}, exports.rows, callers)
@@ -1934,23 +2345,33 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
         'selected_header': {n: asdict(p['module'].header) for n, p in generated.items()},
         'selected_joins': {n: p['joins'] for n, p in generated.items()},
         'outside_authority': 'retained unselected headers/payloads/records/ORT identities; resident fixed homes',
-        'outside_retained_records': len(outside.main) + sum(len(m.table1) + len(m.table2) for m in outside.modules),
+        'outside_retained_records': sum(len(m.table1) + len(m.table2) for m in outside.modules),
+        'source_main_records': len(main_records), 'source_main_targets': main_targets,
+        'source_resident_ort_rows': len(resident_rows), 'source_resident_storage_ort_rows': len(storage_exports),
+        'source_outside_function_ort_rows': len(overlay_exports),
+        'source_outside_storage_ort_rows': len(storage_exports_outside),
         'generated_metadata_inputs': len(inventory), 'retained_metadata_inputs': 0,
         'retained_fill_inputs': 0, 'selected_removal_refusals': removal, 'peer_removal': peer_removal, 'actual_resident_callers': outside_callers,
+        'provider_overlay_functions': [asdict(function) for function in overlay_functions.values()],
         'provider_cell_cpp': provider.get('cell_source_cpp', {}),
-        'provider_cells': {name: {'address': witness.address, 'size': 4, 'input': witness.item.file}
+        'provider_arrays': [{'name': witness.name, 'address': witness.address, 'size': witness.size,
+                             'input': witness.item.file} for witness in array_current()],
+        'provider_cells': {name: {'address': witness.address, 'size': witness.size, 'input': witness.item.file}
                            for name,witness in provider.get('cells', {}).items()},
         'rom_sha1': hashlib.sha1(rom).hexdigest(), 'provider_holds': {str(p.relative_to(root)): h for p, h in provider['holds'].items()}}
     plan_current()
-    cpp_receipt_seal = json_bytes((cpp_records, receipt_arguments)) if graph_holds or literal_holds else None
+    array_receipt_current = edited_array_receipt_guard(receipt, array_current)
+    cpp_receipt_seal = json_bytes((cpp_records, receipt_arguments)) if objects else None
     final_graph_current()
+    array_receipt_current()
     published_receipt_hash = pilot.publish_receipt(directory, receipt, artifacts)
+    array_receipt_current()
     final_graph_current()
     graphs_current()
-    if graph_holds or literal_holds:
+    if objects:
         require(receipt['source_cpp'] is cpp_records and receipt['arguments'] is receipt_arguments
             and json_bytes((cpp_records, receipt_arguments)) == cpp_receipt_seal,
-            'published vector CPP receipt members changed')
+            'published source CPP receipt members changed')
     rp.edited_check_provider_holds(provider)
     require(all(digest(root / n) == expected for n, expected in initial.items())
             and all(digest(path) == value for path, value in provider['holds'].items())
@@ -1966,11 +2387,12 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     alias_current()
     graphs_current()
     require(receipt['compatibility_alias_projection'] is alias_audit, 'alias projection receipt replaced')
-    if graph_holds or literal_holds:
+    if objects:
         require(digest(directory / 'receipt.json') == published_receipt_hash,
-                'published vector receipt file changed after validation')
+                'published edited receipt file changed after validation')
+    array_receipt_current()
     write_changed(parent / (variant + '-current.json'), json_bytes({'path': str(directory.relative_to(root)),
-        'receipt_sha256': published_receipt_hash if graph_holds or literal_holds else digest(directory / 'receipt.json')}))
+        'receipt_sha256': published_receipt_hash if objects else digest(directory / 'receipt.json')}))
     print('edited source build PASS', directory.relative_to(root), receipt['selected_raw_records'], receipt['rom_sha1'], flush=True)
     return receipt
 

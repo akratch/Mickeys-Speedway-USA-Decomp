@@ -8,8 +8,6 @@
 
 struct Overlay17Chain;
 
-typedef struct O8P1294Owner O8P1294Owner;
-typedef struct O8P1294State O8P1294State;
 
 typedef struct O8Node {
     void *resource;
@@ -299,7 +297,6 @@ typedef struct Overlay8ScaleOutput {
     s16 outputIndex;
     u8 pad0C[0x40];
     Overlay8ScalePair *pairs;
-    s16 *outputs[];
 } Overlay8ScaleOutput;
 
 typedef struct Overlay8ScaleState {
@@ -394,7 +391,11 @@ struct O8P0058Owner {
     f32 xC;
     f32 y10;
     f32 z14;
-    u8 pad18[0x23];
+    u8 pad18[8];
+    f32 field20;
+    u8 pad24[4];
+    f32 scale28;
+    u8 pad2C[0x0F];
     s8 mode3B;
     u8 pad3C[0x28];
     O8P0058State *state64;
@@ -419,13 +420,36 @@ struct O8P0058State {
     f32 surface68;
     f32 surface6C;
     f32 value70;
-    u8 pad074[0x44];
+    u8 pad074[0x2E];
+    s16 fieldA2;
+    u8 pad0A4[4];
+    void *fieldA8;
+    void *fieldAC;
+    u8 pad0B0[8];
     void *resourceB8;
     u8 pad0BC[0x18];
     O8P0058Peer *peerD4;
-    u8 pad0D8[0x18];
+    u8 pad0D8[8];
+    f32 fieldE0;
+    f32 fieldE4;
+    u8 pad0E8[8];
     s16 angleF0;
-    u8 pad0F2[0x66];
+    u8 pad0F2[0x0A];
+    s16 fieldFC;
+    s16 fieldFE;
+    s16 field100;
+    s16 field102;
+    s16 field104;
+    s16 field106;
+    s16 field108;
+    u8 pad10A[0x2A];
+    void *field134;
+    void *field138;
+    u8 pad13C[8];
+    s16 field144;
+    s16 field146;
+    f32 field148;
+    u8 pad14C[0x0C];
     s16 gate158;
     u8 pad15A[0x10];
     s16 active16A;
@@ -438,13 +462,20 @@ struct O8P0058State {
     s8 override172;
     u8 pad173[9];
     f32 override17C;
-    u8 pad180[3];
+    u8 pad180[2];
+    u8 field182;
     u8 active183;
     u8 alternate184;
-    u8 pad185[7];
+    u8 field185;
+    u8 pad186[2];
+    f32 field188;
     u8 bounceActive18C;
     s8 disabled18D;
-    u8 pad18E[0x192];
+    u8 pad18E[4];
+    u8 field192;
+    u8 pad193[5];
+    u8 field198;
+    u8 pad199[0x187];
     u8 selectors320[4];
     u8 pad324[0x25];
     u8 lowering349;

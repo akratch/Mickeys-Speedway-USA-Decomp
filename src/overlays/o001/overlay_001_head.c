@@ -3,11 +3,8 @@
 
 /* ---- overlay1InitMotionScale ---- */
 
-typedef struct O1Point2 { f32 x; f32 y; } O1Point2;
 typedef struct O1Reference { u8 pad00[0xC]; f32 x; u8 pad10[4]; f32 y; } O1Reference;
 typedef struct O1MotionWorld { u8 pad00[0x37C]; s16 angle; u8 pad37E[0x1A]; f32 scale; f32 heading; } O1MotionWorld;
-extern O1Point2 *D_20C;
-extern O1Point2 *D_210;
 extern f32 sqrtf(f32 value);
 extern s32 overlay1PreviousIndex(s16 value);
 void overlay1InitMotionScale(void) {
@@ -15,33 +12,27 @@ void overlay1InitMotionScale(void) {
     f32 dy;
     f32 firstDistance;
     f32 secondDistance;
-    dx = D_20C->x - D_210->x;
-    dy = D_20C->y - D_210->y;
+    dx = gOverlay1PathStartSample_o001Reloc->x - gOverlay1PathEndSample_o001Reloc->x;
+    dy = gOverlay1PathStartSample_o001Reloc->z - gOverlay1PathEndSample_o001Reloc->z;
     firstDistance = sqrtf((dx * dx) + (dy * dy));
-    dx = D_20C->x - ((O1Reference *)D_1D9C)->x;
-    dy = D_20C->y - ((O1Reference *)D_1D9C)->y;
+    dx = gOverlay1PathStartSample_o001Reloc->x - ((O1Reference *)gOverlay1ActiveObject_o001Reloc)->x;
+    dy = gOverlay1PathStartSample_o001Reloc->z - ((O1Reference *)gOverlay1ActiveObject_o001Reloc)->y;
     secondDistance = sqrtf((dx * dx) + (dy * dy));
-    ((O1MotionWorld *)D_1DA0)->scale = secondDistance / firstDistance;
-    ((O1MotionWorld *)D_1DA0)->heading =
-        (f32)overlay1PreviousIndex(((O1MotionWorld *)D_1DA0)->angle) +
-        ((O1MotionWorld *)D_1DA0)->scale;
+    ((O1MotionWorld *)gOverlay1ActiveState_o001Reloc)->scale = secondDistance / firstDistance;
+    ((O1MotionWorld *)gOverlay1ActiveState_o001Reloc)->heading =
+        (f32)overlay1PreviousIndex(((O1MotionWorld *)gOverlay1ActiveState_o001Reloc)->angle) +
+        ((O1MotionWorld *)gOverlay1ActiveState_o001Reloc)->scale;
 }
 
 /* ---- overlay1InterpolatePath ---- */
 
 
-typedef struct O1ControlPoint { f32 x; f32 z; u8 pad08[8]; } O1ControlPoint;
-typedef struct O1ControlTable { u8 pad00[0x14]; O1ControlPoint points[1]; } O1ControlTable;
 typedef struct O1PathOffsetOwner { u8 pad00[0x398]; f32 pathOffset; } O1PathOffsetOwner;
 
-extern O1ControlTable *D_1D60;
-extern O1ControlTable *D_1D68;
-extern O1ControlTable *D_1D6C;
 /* Overlay 1's own `overlay1NextPointer` (module offset 0x28), reached through
  * the module's SYMBOL relocation record rather than an intra-module JUMP:
  * the shipped word stores immediate zero and `runlinkDownloadCode` supplies
  * the target, so the reference has to stay undefined in this object. */
-extern u8 *overlay1NextPointerReloc(u8 *pointer);
 extern f32 splinePos(f32 a, f32 b, f32 c, f32 d, f32 t);
 
 /* The last two words were one spill slot: `originalWhole` homed at sp+0x38
@@ -60,28 +51,28 @@ extern f32 splinePos(f32 a, f32 b, f32 c, f32 d, f32 t);
  * one slot and the frame to 0x70. */
 void overlay1InterpolatePath(f32 *outX, f32 *outZ, s32 path, f32 offset) {
     f32 position;
-    O1ControlTable *table3Base;
-    O1ControlPoint *point1;
-    O1ControlPoint *point0;
-    O1ControlPoint *point2;
-    O1ControlPoint *point3;
+    Overlay1PathRecord *table3Base;
+    Overlay1ControlPoint *point1;
+    Overlay1ControlPoint *point0;
+    Overlay1ControlPoint *point2;
+    Overlay1ControlPoint *point3;
     s32 originalWhole;
     s32 whole;
     s32 remaining;
 
-    position = ((O1PathOffsetOwner *)D_1DA0)->pathOffset + offset;
+    position = ((O1PathOffsetOwner *)gOverlay1ActiveState_o001Reloc)->pathOffset + offset;
     whole = (s32) position;
     originalWhole = whole;
-    point0 = &D_1D60->points[path];
-    point1 = &((O1ControlTable *)D_1D64)->points[path];
-    point2 = &D_1D68->points[path];
-    point3 = &D_1D6C->points[path];
-    table3Base = D_1D6C;
+    point0 = &gOverlay1PreviousPathRecord_o001Reloc->points[path];
+    point1 = &gOverlay1StartPathRecord_o001Reloc->points[path];
+    point2 = &gOverlay1EndPathRecord_o001Reloc->points[path];
+    point3 = &gOverlay1NextPathRecord_o001Reloc->points[path];
+    table3Base = gOverlay1NextPathRecord_o001Reloc;
     remaining = whole - 1;
 
     if (whole != 0) {
         do {
-            table3Base = (O1ControlTable *)overlay1NextPointerReloc((u8 *)table3Base);
+            table3Base = overlay1NextPointerReloc(table3Base);
             point0 = point1;
             point1 = point2;
             point2 = point3;
@@ -100,7 +91,6 @@ void overlay1InterpolatePath(f32 *outX, f32 *outZ, s32 path, f32 offset) {
 /* ---- overlay1ResolveMotionPoint ---- */
 
 typedef struct O1PathOwner { s16 angle; u8 pad02[0xA]; f32 x; f32 y; f32 z; } O1PathOwner;
-extern s32 D_0;
 extern f32 D_B4;
 extern f32 D_B8;
 extern s32 overlay1ActivateObject(void *owner);
@@ -119,7 +109,7 @@ void overlay1ResolveMotionPoint(O1PathOwner *owner, s32 path, f32 *outX,
         *outZ = 0.0f;
         return;
     }
-    if (D_0 == 1) {
+    if (gOverlay1Mode == 1) {
         overlay1InterpolatePath(outX, outZ, path, 1.0f);
         dx = *outX - owner->x;
         dz = *outZ - owner->z;
@@ -216,48 +206,13 @@ typedef struct Overlay1PackedRecord {
     } link;
 } Overlay1PackedRecord;
 
-typedef struct Overlay1Point {
-    s16 first;
-    s16 second;
-} Overlay1Point;
-
-typedef struct Overlay1Group {
-    Overlay1Point *points;
-    s32 count;
-    struct Overlay1Group *previous;
-    struct Overlay1Group *next;
-    s32 selector;
-    s32 field14;
-    s32 field18;
-} Overlay1Group;
-
-typedef struct Overlay1Metric {
-    f32 x;
-    f32 y;
-    f32 score;
-    s8 rank;
-    u8 pad0D[3];
-} Overlay1Metric;
-
-typedef struct Overlay1LargeRecord {
-    u8 pad00[0x14];
-    Overlay1Metric metrics[8];
-} Overlay1LargeRecord;
-
 typedef struct Overlay1MetricCursor {
     u8 pad00[0x14];
-    Overlay1Metric metric;
+    Overlay1ControlPoint metric;
 } Overlay1MetricCursor;
 
 extern void GetRomlistInfo(
     Overlay1PackedRecord **records, s32 *size, s32 resource);
-extern s32 D_1D7C;
-extern s32 D_1D80;
-extern s32 D_1D8C;
-extern s32 D_0;
-extern s32 D_1D90;
-extern s32 D_1DBC;
-extern s32 D_1D98;
 extern s32 D_1D98Read;
 extern u8 D_8007BEF8;
 extern u8 D_8007BEFC;
@@ -271,35 +226,14 @@ extern f32 D_C8;
 extern f32 D_CC;
 extern f32 D_D0;
 extern f32 D_D4;
-extern f32 D_1DAC;
-extern f32 D_1DB0;
-extern f32 D_1DB4;
-extern f32 D_1DB8;
 extern u8 D_0_Clear[];
-extern Overlay1Group *D_1BA0;
-extern Overlay1Point *D_1D70;
-extern void *D_1BA4;
 extern void mmFree(void *memory);
 extern void *mmAlloc(s32 size, s32 tag);
-extern void overlay1GetEntryIndex(Overlay1Group *group);
-extern void overlay2Enable(Overlay1Group *group);
-extern void *overlay1GetEntry(s32 value);
-extern Overlay1LargeRecord *D_1D58;
-extern Overlay1LargeRecord *D_1D58Read;
-extern Overlay1LargeRecord *D_1D5C;
 extern u8 *gOverlay1MissingLargeContext;
-extern f32 D_1DA8;
-extern u8 D_1DCC[];
 extern void _bzero(void *records, int size);
 extern void overlay1BuildPointRecord(
-    Overlay1LargeRecord *record, Overlay1PackedRecord *packed, s32 mode);
+    Overlay1PathRecord *record, Overlay1PackedRecord *packed, s32 mode);
 extern void SetLinkSlot(s32 value, s32 type, s32 severity);
-extern Overlay1LargeRecord *overlay1NextPointer(
-    Overlay1LargeRecord *record);
-extern Overlay1LargeRecord *overlay1NextPointer(
-    Overlay1LargeRecord *record);
-extern Overlay1LargeRecord *overlay1PreviousPointer(
-    Overlay1LargeRecord *record);
 extern f32 func_overlay_001_F0000F84_184D364(
     f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3,
     s32 scale);
@@ -310,13 +244,9 @@ extern f32 func_overlay_001_F0000F84_184D364(
  * on their physical line numbers. */
 
 extern s32 gO1Finishers;
-extern s32 G_o1_83e0;
-extern s32 G_o1_83e4;
 extern u8 gO1RankOrder[];
-extern s32 gOverlay1Data[];
-extern u8 D_1DC8[];
 void overlay1LoadBuildRecords(void) {
-    Overlay1LargeRecord *large;
+    Overlay1PathRecord *large;
     Overlay1PackedRecord *records;
     s32 size;
     Overlay1PackedRecord *record;
@@ -327,12 +257,12 @@ void overlay1LoadBuildRecords(void) {
     s32 j;
     s32 k;
     s32 value;
-    Overlay1LargeRecord *sourceA;
-    Overlay1LargeRecord *sourceB;
-    Overlay1LargeRecord *sourceC;
-    Overlay1Group *group;
-    Overlay1Group *link;
-    Overlay1Point *point;
+    Overlay1PathRecord *sourceA;
+    Overlay1PathRecord *sourceB;
+    Overlay1PathRecord *sourceC;
+    Overlay2Shape *group;
+    Overlay2Shape *link;
+    Overlay2Point *point;
     f32 score;
     f32 maximum;
     f32 minimum;
@@ -341,33 +271,33 @@ void overlay1LoadBuildRecords(void) {
     s32 candidate;
 
     GetRomlistInfo(&records, &size, 1);
-    D_1D7C = 0;
-    D_1D80 = 0;
-    D_1D8C = 0;
+    gOverlay1CollisionPointCount_o001Reloc = 0;
+    gOverlay1CollisionShapeCount_o001Reloc = 0;
+    gOverlay1PathRecordCount_o001Reloc = 0;
     gO1Finishers = 0;
-    D_1D90 = 0;
-    D_1DBC = 0;
-    D_1D98 = 0;
-    G_o1_83e0 = D_8007BEF8 - D_8007BEFC;
-    G_o1_83e4 = 3;
+    gOverlay1Reset1D90_o001Reloc = 0;
+    gOverlay1Reset1DBC_o001Reloc = 0;
+    gOverlay1RankLeader_o001Reloc = 0;
+    gOverlay1UnfinishedCount = D_8007BEF8 - D_8007BEFC;
+    gOverlay1Mode = 3;
     switch (D_8007BF04) {
     case 2:
-        D_1DAC = 1.0f;
-        D_1DB0 = 1.0f;
-        D_1DB4 = 1.25f;
-        D_1DB8 = 0.25f;
+        gOverlay1MinSpacing_o001Reloc = 1.0f;
+        gOverlay1BaseSpacing_o001Reloc = 1.0f;
+        gOverlay1MaxSpacing_o001Reloc = 1.25f;
+        gOverlay1SpacingGain_o001Reloc = 0.25f;
         break;
     case 1:
-        D_1DAC = 0.8f;
-        D_1DB0 = 0.98f;
-        D_1DB4 = 1.15f;
-        D_1DB8 = 0.5f;
+        gOverlay1MinSpacing_o001Reloc = 0.8f;
+        gOverlay1BaseSpacing_o001Reloc = 0.98f;
+        gOverlay1MaxSpacing_o001Reloc = 1.15f;
+        gOverlay1SpacingGain_o001Reloc = 0.5f;
         break;
     case 0:
-        D_1DAC = 0.65f;
-        D_1DB0 = 0.9f;
-        D_1DB4 = 1.1f;
-        D_1DB8 = 0.75f;
+        gOverlay1MinSpacing_o001Reloc = 0.65f;
+        gOverlay1BaseSpacing_o001Reloc = 0.9f;
+        gOverlay1MaxSpacing_o001Reloc = 1.1f;
+        gOverlay1SpacingGain_o001Reloc = 0.75f;
         break;
     }
     i = 6;
@@ -377,59 +307,59 @@ void overlay1LoadBuildRecords(void) {
 
     for (offset = 0, record = records; offset < size; offset += record->size, record = (Overlay1PackedRecord *)((u8 *)record + record->size)) {
         if (record->type == 0xC8) {
-            D_1D7C++;
-            highest = &D_1D80;
+            gOverlay1CollisionPointCount_o001Reloc++;
+            highest = &gOverlay1CollisionShapeCount_o001Reloc;
             candidate = record->group + 1;
             k = candidate;
-            if (*highest < k) D_1D80 = k;
+            if (*highest < k) gOverlay1CollisionShapeCount_o001Reloc = k;
         }
     }
 
-    if (D_1D80 == 0) {
+    if (gOverlay1CollisionShapeCount_o001Reloc == 0) {
         goto large;
     }
     {
-        if (D_1BA0 != NULL) {
-            mmFree(D_1BA0);
+        if (gOverlay1Entries_o001Reloc != NULL) {
+            mmFree(gOverlay1Entries_o001Reloc);
         }
-        if (D_1D70 != NULL) {
-            mmFree(D_1D70);
+        if (gOverlay1CollisionPoints_o001Reloc != NULL) {
+            mmFree(gOverlay1CollisionPoints_o001Reloc);
         }
-        D_1BA0 = mmAlloc(D_1D80 * sizeof(Overlay1Group), 0x85);
-        D_1D70 = mmAlloc(D_1D7C * sizeof(Overlay1Point), 0x85);
-        k = D_1D80;
+        gOverlay1Entries_o001Reloc = mmAlloc(gOverlay1CollisionShapeCount_o001Reloc * sizeof(Overlay2Shape), 0x85);
+        gOverlay1CollisionPoints_o001Reloc = mmAlloc(gOverlay1CollisionPointCount_o001Reloc * sizeof(Overlay2Point), 0x85);
+        k = gOverlay1CollisionShapeCount_o001Reloc;
         while (k--) {
-            D_1BA0[k].points = NULL;
-            D_1BA0[k].count = 0;
-            D_1BA0[k].previous = NULL;
-            D_1BA0[k].next = NULL;
-            D_1BA0[k].selector = 0;
-            D_1BA0[k].field14 = 0;
-            D_1BA0[k].field18 = 0;
+            gOverlay1Entries_o001Reloc[k].points = NULL;
+            gOverlay1Entries_o001Reloc[k].pointCount = 0;
+            gOverlay1Entries_o001Reloc[k].previous = NULL;
+            gOverlay1Entries_o001Reloc[k].next = NULL;
+            gOverlay1Entries_o001Reloc[k].flags = 0;
+            gOverlay1Entries_o001Reloc[k].nodes = NULL;
+            gOverlay1Entries_o001Reloc[k].lines = NULL;
         }
         for (offset = 0, entry = records; offset < size; offset += entry->size, entry = (Overlay1PackedRecord *)((u8 *)entry + entry->size)) {
             if (entry->type == 0xC8) {
-                D_1BA0[entry->group].count++;
+                gOverlay1Entries_o001Reloc[entry->group].pointCount++;
             }
         }
-        for (j = 0, k = 0; k < D_1D80; k++) {
-            D_1BA0[k].points = &D_1D70[j];
-            j += D_1BA0[k].count;
+        for (j = 0, k = 0; k < gOverlay1CollisionShapeCount_o001Reloc; k++) {
+            gOverlay1Entries_o001Reloc[k].points = &gOverlay1CollisionPoints_o001Reloc[j];
+            j += gOverlay1Entries_o001Reloc[k].pointCount;
         }
         for (offset = 0, entry = records; offset < size; offset += entry->size, entry = (Overlay1PackedRecord *)((u8 *)entry + entry->size)) {
             if (entry->type == 0xC8) {
-                group = &D_1BA0[entry->group];
+                group = &gOverlay1Entries_o001Reloc[entry->group];
                 point = &group->points[entry->slot];
-                point->first = entry->value4;
-                point->second = entry->value8;
+                point->x = entry->value4;
+                point->y = entry->value8;
             }
         }
         for (offset = 0, node = records; offset < size; offset += node->size, node = (Overlay1PackedRecord *)((u8 *)node + node->size)) {
             if (node->type == 0xC9) {
-                group = &D_1BA0[node->group];
-                group->selector = node->slot;
+                group = &gOverlay1Entries_o001Reloc[node->group];
+                group->flags = node->slot;
                 if (node->link.byte != 0) {
-                    link = &D_1BA0[node->link.byte];
+                    link = &gOverlay1Entries_o001Reloc[node->link.byte];
                     while (link->next != NULL) {
                         link = link->next;
                     }
@@ -442,50 +372,50 @@ void overlay1LoadBuildRecords(void) {
                 }
             }
         }
-        j = D_1D80 - 1;
-        group = &D_1BA0[1];
+        j = gOverlay1CollisionShapeCount_o001Reloc - 1;
+        group = &gOverlay1Entries_o001Reloc[1];
         while (j-- > 0) {
             if (group->previous == NULL) {
                 overlay2Enable(group);
             }
             group++;
         }
-        D_1BA4 = overlay1GetEntry(1);
+        gOverlay1CollisionShape_o001Reloc = overlay1GetEntry(1);
         return;
     }
 large:
     {
         for (offset = 0, record = records; offset < size; offset += record->size, record = (Overlay1PackedRecord *)((u8 *)record + record->size)) {
             if (record->type == 0xCA) {
-                highest = &D_1D8C;
+                highest = &gOverlay1PathRecordCount_o001Reloc;
                 candidate = record->link.index + 1;
                 k = candidate;
-                if (*highest < k) D_1D8C = k;
+                if (*highest < k) gOverlay1PathRecordCount_o001Reloc = k;
             }
         }
-        value = D_1D8C * sizeof(Overlay1LargeRecord);
+        value = gOverlay1PathRecordCount_o001Reloc * sizeof(Overlay1PathRecord);
         if (value != 0) {
-            D_1D58 = mmAlloc(value, 0x85);
-            _bzero(D_1D58, value);
+            gOverlay1PointRecords_o001Reloc = mmAlloc(value, 0x85);
+            _bzero(gOverlay1PointRecords_o001Reloc, value);
             for (offset = 0, record = records; offset < size; offset += record->size, record = (Overlay1PackedRecord *)((u8 *)record + record->size)) {
                 if (record->type == 0xCA) {
-                    overlay1BuildPointRecord(&D_1D58[record->link.index], record, 0);
+                    overlay1BuildPointRecord(&gOverlay1PointRecords_o001Reloc[record->link.index], record, 0);
                 }
             }
         } else {
-            D_1D58 = NULL;
+            gOverlay1PointRecords_o001Reloc = NULL;
         }
-        if (D_1D58 != NULL) {
-            G_o1_83e4 = 1;
+        if (gOverlay1PointRecords_o001Reloc != NULL) {
+            gOverlay1Mode = 1;
         } else {
-            G_o1_83e4 = 0;
-            SetLinkSlot(gOverlay1Data[0], 2, 2);
+            gOverlay1Mode = 0;
+            SetLinkSlot(gOverlay1BuildFailureSlot_o001Reloc, 2, 2);
             return;
         }
-        D_1D5C = &D_1D58[D_1D8C - 1];
+        gOverlay1LastPointRecord_o001Reloc = &gOverlay1PointRecords_o001Reloc[gOverlay1PathRecordCount_o001Reloc - 1];
         for (offset = 0, record = records; offset < size; offset += record->size, record = (Overlay1PackedRecord *)((u8 *)record + record->size)) {
             if (record->type == 0xCA) {
-                large = &D_1D58[record->link.index];
+                large = &gOverlay1PointRecords_o001Reloc[record->link.index];
                 maximum = 0.0f;
                 minimum = 3.4028235e38f; sourceA = overlay1NextPointer(large);
                 sourceB = overlay1NextPointer(sourceA);
@@ -493,12 +423,12 @@ large:
                 i = 8;
                 while (i--) {
                     score = func_overlay_001_F0000F84_184D364(
-                        sourceC->metrics[i].x, sourceC->metrics[i].y,
-                        large->metrics[i].x, large->metrics[i].y,
-                        sourceA->metrics[i].x, sourceA->metrics[i].y,
-                        sourceB->metrics[i].x, sourceB->metrics[i].y, 0x10);
-                    large->metrics[i].score = score;
-                    if (large->metrics[i].rank != 0) {
+                        sourceC->points[i].x, sourceC->points[i].z,
+                        large->points[i].x, large->points[i].z,
+                        sourceA->points[i].x, sourceA->points[i].z,
+                        sourceB->points[i].x, sourceB->points[i].z, 0x10);
+                    large->points[i].score = score;
+                    if (large->points[i].rank != 0) {
                         if (maximum < score) {
                             maximum = score;
                         }
@@ -511,10 +441,10 @@ large:
                     scale = 51.0f / (maximum - minimum);
                     i = 8;
                     while (i--) {
-                        if (large->metrics[i].rank != 0) {
-                            large->metrics[i].rank += (maximum - large->metrics[i].score) * scale;
+                        if (large->points[i].rank != 0) {
+                            large->points[i].rank += (maximum - large->points[i].score) * scale;
                             if (i == 3) {
-                                large->metrics[i].rank += 5;
+                                large->points[i].rank += 5;
                             }
                         }
                     }
@@ -522,15 +452,15 @@ large:
             }
         }
         scale = 0.0f;
-        sourceA = D_1D58;
-        i = D_1D8C;
+        sourceA = gOverlay1PointRecords_o001Reloc;
+        i = gOverlay1PathRecordCount_o001Reloc;
         while (i--) {
-            scale += sourceA->metrics[3].score;
+            scale += sourceA->points[3].score;
         }
-        D_1DA8 = scale / (f32)D_1D8C;
+        gOverlay1DistanceScale_o001Reloc = scale / (f32)gOverlay1PathRecordCount_o001Reloc;
         i = 5;
         while (i--) {
-            D_1DC8[i] = 0;
+            gOverlay1ModeVisits_o001Reloc[i] = 0;
         }
     }
 }
@@ -645,20 +575,20 @@ extern u8 func_overlay_001_F0000614_184C9F4(
     f32 x, f32 y, Overlay1ModeSource *source, s32 selector);
 
 void overlay1InitializeModeState(s32 value) {
-    ((Overlay1ModeState *)D_1DA0)->value = value;
-    ((Overlay1ModeState *)D_1DA0)->mode = 3;
+    ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->value = value;
+    ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->mode = 3;
     func_overlay_001_F0000BD4_184CFB4();
-    ((Overlay1ModeState *)D_1DA0)->pad381[0x31] =
-        (u8)((Overlay1ModeSource *)D_1D64)->value;
-    ((Overlay1ModeState *)D_1DA0)->mode =
+    ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->pad381[0x31] =
+        (u8)((Overlay1ModeSource *)gOverlay1StartPathRecord_o001Reloc)->value;
+    ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->mode =
         func_overlay_001_F0000614_184C9F4(
-            ((Overlay1ModeInput *)D_1D9C)->x,
-            ((Overlay1ModeInput *)D_1D9C)->y,
-            (Overlay1ModeSource *)D_1D64,
-            ((Overlay1ModeState *)D_1DA0)->selector);
-    ((Overlay1ModeState *)D_1DA0)->previousMode =
-        ((Overlay1ModeState *)D_1DA0)->mode;
-    ((Overlay1ModeState *)D_1DA0)->phase = 0;
+            ((Overlay1ModeInput *)gOverlay1ActiveObject_o001Reloc)->x,
+            ((Overlay1ModeInput *)gOverlay1ActiveObject_o001Reloc)->y,
+            (Overlay1ModeSource *)gOverlay1StartPathRecord_o001Reloc,
+            ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->selector);
+    ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->previousMode =
+        ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->mode;
+    ((Overlay1ModeState *)gOverlay1ActiveState_o001Reloc)->phase = 0;
 }
 
 /* ---- overlay1BuildObjectMappings ---- */
@@ -701,9 +631,6 @@ extern Overlay1BuildObject **func_80005750(s32 *count);
 extern void func_8001CB0C(Overlay1BuildObject *object);
 extern void overlay1BuildActivateReloc(Overlay1BuildObject *object);
 extern void overlay1InitializeModeState(s32 value);
-extern s32 gOverlay1BuildGate;
-extern u8 gOverlay1ObjectMappingTable[][10];
-extern void *gOverlay1BuildStateReloc;
 
 void overlay1BuildObjectMappings(volatile s32 unused) {
     s32 count;
@@ -715,7 +642,7 @@ void overlay1BuildObjectMappings(volatile s32 unused) {
     s32 inner;
 
     base = func_80005750(&count);
-    if (gOverlay1BuildGate != 0) {
+    if (gOverlay1Mode != 0) {
         remaining = count;
         while (remaining--) {
             object = base[remaining];
@@ -727,29 +654,29 @@ void overlay1BuildObjectMappings(volatile s32 unused) {
                 data->flags |= 0x20;
             }
             overlay1BuildActivateReloc(object);
-            ((Overlay1BuildState *)gOverlay1BuildStateReloc)->scale = 1.0f;
-            ((Overlay1BuildState *)gOverlay1BuildStateReloc)->byte381 = 0;
-            ((Overlay1BuildState *)gOverlay1BuildStateReloc)->byte382 = 0;
-            ((Overlay1BuildState *)gOverlay1BuildStateReloc)->byte383 = -1;
-            ((Overlay1BuildState *)gOverlay1BuildStateReloc)->byte384 = 0;
-            ((Overlay1BuildState *)gOverlay1BuildStateReloc)->word400 = 0;
-            *(s16 *)((u8 *)gOverlay1BuildStateReloc + 0x3BA) = 0xFF;
-            *(f32 *)((u8 *)gOverlay1BuildStateReloc + 0x3D0) = object->x;
-            *(f32 *)((u8 *)gOverlay1BuildStateReloc + 0x3D4) = object->y;
-            *(f32 *)((u8 *)gOverlay1BuildStateReloc + 0x3D8) = object->x;
-            *(f32 *)((u8 *)gOverlay1BuildStateReloc + 0x3DC) = object->y;
-            if (gOverlay1BuildGate == 1) {
+            ((Overlay1BuildState *)gOverlay1ActiveState_o001Reloc)->scale = 1.0f;
+            ((Overlay1BuildState *)gOverlay1ActiveState_o001Reloc)->byte381 = 0;
+            ((Overlay1BuildState *)gOverlay1ActiveState_o001Reloc)->byte382 = 0;
+            ((Overlay1BuildState *)gOverlay1ActiveState_o001Reloc)->byte383 = -1;
+            ((Overlay1BuildState *)gOverlay1ActiveState_o001Reloc)->byte384 = 0;
+            ((Overlay1BuildState *)gOverlay1ActiveState_o001Reloc)->word400 = 0;
+            *(s16 *)((u8 *)gOverlay1ActiveState_o001Reloc + 0x3BA) = 0xFF;
+            *(f32 *)((u8 *)gOverlay1ActiveState_o001Reloc + 0x3D0) = object->x;
+            *(f32 *)((u8 *)gOverlay1ActiveState_o001Reloc + 0x3D4) = object->y;
+            *(f32 *)((u8 *)gOverlay1ActiveState_o001Reloc + 0x3D8) = object->x;
+            *(f32 *)((u8 *)gOverlay1ActiveState_o001Reloc + 0x3DC) = object->y;
+            if (gOverlay1Mode == 1) {
                 overlay1InitializeModeState(0);
                 for (inner = 0; inner < 5; inner++) {
-                    ((s32 *)gOverlay1BuildStateReloc)[0x101 + inner] = 0;
+                    ((s32 *)gOverlay1ActiveState_o001Reloc)[0x101 + inner] = 0;
                 }
             }
             inner = count;
             while (inner--) {
                 data = base[remaining]->data;
                 innerData = base[inner]->data;
-                *((u8 *)gOverlay1BuildStateReloc + 0x3A8 + inner) =
-                    gOverlay1ObjectMappingTable[data->index][innerData->index];
+                *((u8 *)gOverlay1ActiveState_o001Reloc + 0x3A8 + inner) =
+                    gOverlay1ObjectMappingTable_o001Reloc[data->index][innerData->index];
             }
         }
     }
@@ -759,39 +686,29 @@ void overlay1BuildObjectMappings(volatile s32 unused) {
 /* ---- overlay1ReleaseRecords ---- */
 
 
-typedef struct Overlay1ReleaseRecord {
-    u8 pad00[0x14];
-    void *resource;
-    u8 pad18[4];
-} Overlay1ReleaseRecord;
-
-extern s32 gOverlay1ReleaseRecordCount;
-extern Overlay1ReleaseRecord *gOverlay1ReleaseRecords;
-extern void *gOverlay1ReleaseSecondary;
-extern void *gOverlay1ReleaseFinal;
 extern void mmFree(void *resource);
 
 /* DKR v77/v80 and JFG have generic teardown loops, but no exact donor. */
 void overlay1ReleaseRecords(void) {
     s32 remaining;
-    Overlay1ReleaseRecord *record;
+    Overlay2Shape *record;
 
-    if (gOverlay1ReleaseRecordCount != 0) {
-        remaining = gOverlay1ReleaseRecordCount - 1;
-        record = &gOverlay1ReleaseRecords[1];
+    if (gOverlay1CollisionShapeCount_o001Reloc != 0) {
+        remaining = gOverlay1CollisionShapeCount_o001Reloc - 1;
+        record = &gOverlay1Entries_o001Reloc[1];
         while (remaining-- > 0) {
-            if (record->resource != NULL) {
-                mmFree(record->resource);
+            if (record->nodes != NULL) {
+                mmFree(record->nodes);
             }
             record++;
         }
-        mmFree(gOverlay1ReleaseRecords);
-        mmFree(gOverlay1ReleaseSecondary);
-        gOverlay1ReleaseRecords = NULL;
-        gOverlay1ReleaseSecondary = NULL;
+        mmFree(gOverlay1Entries_o001Reloc);
+        mmFree(gOverlay1CollisionPoints_o001Reloc);
+        gOverlay1Entries_o001Reloc = NULL;
+        gOverlay1CollisionPoints_o001Reloc = NULL;
     }
-    if (gOverlay1ReleaseFinal != NULL) {
-        mmFree(gOverlay1ReleaseFinal);
+    if (gOverlay1PointRecords_o001Reloc != NULL) {
+        mmFree(gOverlay1PointRecords_o001Reloc);
     }
 }
 

@@ -400,8 +400,10 @@ source float literals in its existing text TU. Untouched original, raw and
 configured objects, the unique source RO map, and the normal post-promotion
 route prove the fixed-layout contribution and all effective runtime identities.
 The standalone raw-static view remains incomplete for its section-derived
-references; it is not claimed as a source-only or general-relayout proof. The
-retained 336-byte BSS region and union self-copy cleanup remain open.
+references. The proof covers fixed retail layout. O092 now declares the four
+84-byte camera records in BSS. The ordinary matching link and raw relocation
+proof derive the 336-byte header size and the ordered pair of local
+camera-record references. The union self-copy cleanup remains open.
 
 Internal parsed-surface fingerprints now hash complete payload bytes directly,
 retaining allocation geometry, symbols, ordered relocations and parsed indices.

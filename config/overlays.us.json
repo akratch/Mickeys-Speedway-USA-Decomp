@@ -25,7 +25,7 @@
   "matched_overlay_c_bytes": 468592,
   "nonmatching_overlay_c_bytes": 0,
   "data_rodata_bytes": 61312,
-  "owned_data_rodata_bytes": 55084,
+  "owned_data_rodata_bytes": 55488,
   "diagnostic_data_rodata_bytes": 224,
   "bss_bytes": 77680,
   "module_rom_bytes": 678912,
@@ -1080,12 +1080,66 @@
      "externalized": true
     },
     {
+     "offset": "0x0",
+     "end_offset": "0x6C",
+     "size": "0x6C",
+     "type": "c",
+     "section": ".data",
+     "source": "overlays/o001/overlay1BuildParameters",
+     "canonical": true
+    },
+    {
+     "offset": "0x7C",
+     "end_offset": "0xBC",
+     "size": "0x40",
+     "type": "c",
+     "section": ".data",
+     "source": "overlays/o001/overlay1PathModes",
+     "canonical": true
+    },
+    {
      "offset": "0xBC",
      "end_offset": "0x104",
      "size": "0x48",
      "type": "c",
      "section": ".data",
      "source": "overlays/o001/overlay1ActionModes",
+     "canonical": true
+    },
+    {
+     "offset": "0x1BC",
+     "end_offset": "0x1C4",
+     "size": "0x8",
+     "type": "c",
+     "section": ".rodata",
+     "source": "overlays/o001/overlay_001",
+     "canonical": true
+    },
+    {
+     "offset": "0x1CC",
+     "end_offset": "0x1E8",
+     "size": "0x1C",
+     "type": "c",
+     "section": ".rodata",
+     "source": "overlays/o001/overlay_001_head",
+     "canonical": true
+    },
+    {
+     "offset": "0x1E8",
+     "end_offset": "0x1EC",
+     "size": "0x4",
+     "type": "c",
+     "section": ".rodata",
+     "source": "overlays/o001/func_overlay_001_F0001D78_184E158",
+     "canonical": true
+    },
+    {
+     "offset": "0x1F4",
+     "end_offset": "0x1F8",
+     "size": "0x4",
+     "type": "c",
+     "section": ".rodata",
+     "source": "overlays/o001/func_overlay_001_F0003258_184F638",
      "canonical": true
     }
    ]
@@ -1221,7 +1275,27 @@
     "pilot_role": null,
     "exact_donor_match": null,
     "priority_rank": 86
-   }
+   },
+   "data_rodata_ownership": [
+    {
+     "offset": "0x0",
+     "end_offset": "0x10",
+     "size": "0x10",
+     "type": "c",
+     "section": ".data",
+     "source": "overlays/o002/overlay_002",
+     "canonical": true
+    },
+    {
+     "offset": "0x10",
+     "end_offset": "0xB0",
+     "size": "0xA0",
+     "type": "c",
+     "section": ".rodata",
+     "source": "overlays/o002/overlay_002",
+     "canonical": true
+    }
+   ]
   },
   {
    "overlay": 3,
@@ -2446,8 +2520,8 @@
     },
     {
      "offset": "0x390",
-     "end_offset": "0x3E4",
-     "size": "0x54",
+     "end_offset": "0x3E8",
+     "size": "0x58",
      "type": "c",
      "section": ".rodata",
      "source": "overlays/o009/overlay_009",
@@ -9558,9 +9632,9 @@
      "canonical": true
     },
     {
-     "offset": "0x390",
+     "offset": "0x388",
      "end_offset": "0x3A4",
-     "size": "0x14",
+     "size": "0x1C",
      "type": "c",
      "section": ".data",
      "source": "overlays/o057/overlay57UnlockLabels",

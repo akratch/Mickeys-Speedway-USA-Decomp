@@ -37,13 +37,15 @@ See [the capture lifetime contract](tools.md) for library use and receipt paths.
 
 ## Remaining evidence and source work
 
-The fixed R8 storage-binding adapter requires an existing local reference record
-that is currently unavailable. Production validation refuses without that record.
-The unit tests use a labelled synthetic fixture to test the validator; that
-fixture supplies no authority for a live game proof. Restore the authentic
-record, or independently establish and review replacement evidence before using
-that adapter. Its check is in
-[`resident_storage_bindings.py`](../tools/resident_storage_bindings.py).
+The fixed R8 storage-binding adapter in this release depended on an
+unavailable local reference record. Production validation refused without
+it. Synthetic fixtures covered the validator. The candidate-only route
+was later removed from current tooling.
+[Archived adapter](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/67d3b0bf22662d0bb9788537a63189ffb4a06f84/tools/resident_storage_bindings.py)
+
+The accepted O008 match follows the proof recorded at promotion. Its source
+contains none of the adapter's three candidate-only symbols.
+[O008 promotion record](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/commit/8c4f2c3cdc6e0fa8c1a3e04653f6bf9c5ba9c326)
 
 The full promotion census is not a release result here. Overlay data ownership,
 the general build graph and remaining source-quality work continue under the

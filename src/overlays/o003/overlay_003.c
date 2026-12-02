@@ -1,4 +1,10 @@
+#include "game/overlay_target_search.h"
+#include "overlays/overlay_001.h"
 #include "overlays/overlay_003.h"
+
+s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
+                                    Overlay2Shape *shape, Overlay2Hit *hit,
+                                    s32 previousIndex, u16 shapeIndex);
 
 /*
  * Overlay 3: AI target selection. One translation unit; FindClosestObject and
@@ -215,7 +221,7 @@ static Overlay3Object *overlay3SelectScoredObject(Overlay3Object *anchor, Overla
 
 void overlay3SelectTarget(
     f32 *outX, f32 *outZ, Overlay3State *state,
-    Overlay3Object *anchor, s32 updateRate) {
+    Overlay3Object *anchor, s32 updateRate, s32 unused) {
     Overlay3Object *selected;
 
     if (state->useWeightedSearch == 0) {

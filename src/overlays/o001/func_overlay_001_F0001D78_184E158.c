@@ -41,17 +41,6 @@ typedef struct Overlay1Owner {
     f32 z;
 } Overlay1Owner;
 
-typedef struct Overlay1Sample {
-    u8 pad00[0x10];
-} Overlay1Sample;
-
-typedef struct Overlay1PathRecord {
-    u8 pad00[0xE];
-    u16 flags;
-    u8 pad10[4];
-    Overlay1Sample samples[8];
-} Overlay1PathRecord;
-
 typedef struct Overlay1Result {
     u8 mode;
     u8 pad01[7];
@@ -85,25 +74,9 @@ extern void func_8003A55C(s32 value);
 extern void overlay7UpdateOwnerMode(void *owner, s32 previous);
 extern void overlay68StartTimer(void);
 extern void overlay7CommitSelection(s32 selection);
-extern s32 overlay1FindClosestSample(f32 x, f32 y, void *source, f32 weight);
 extern s32 overlay1TestDirection(void *direction, f32 x, f32 z);
-extern u8 *overlay1PreviousPointer(u8 *pointer);
-extern u8 *overlay1NextPointer(u8 *pointer);
 extern void overlay1InitMotionScale(void);
 
-extern s32 G_o1_83e0;
-extern s32 D_1D8C;
-extern s32 D_1D94;
-extern s8 D_1DC0[];
-extern u8 D_1DC8[];
-extern u8 D_1DD0[];
-extern Overlay1PathRecord *D_1D60;
-extern Overlay1PathRecord *D_1D68;
-extern Overlay1PathRecord *D_1D6C;
-extern void *D_0208;
-extern void *D_020C;
-extern void *D_0210;
-extern void *D_0214;
 extern s32 gO1Finishers;
 extern s32 D_800C9484;
 extern u8 D_8007BF0C;
@@ -111,9 +84,9 @@ extern u8 D_8007BEF8;
 extern u8 gO1RankOrder[];
 extern f32 gO1RankWeights[];
 
-#define STATE ((Overlay1MotionState *)D_1DA0)
-#define OWNER ((Overlay1Owner *)D_1D9C)
-#define PREV ((Overlay1PathRecord *)D_1D64)
+#define STATE ((Overlay1MotionState *)gOverlay1ActiveState_o001Reloc)
+#define OWNER ((Overlay1Owner *)gOverlay1ActiveObject_o001Reloc)
+#define PREV gOverlay1StartPathRecord_o001Reloc
 
 /* Matched 2026-10-07 (lane e-ovl2). Rewritten from the target listing in
  * the overlay's idiom (lane p-ovl8, 2026-10-02) after decoding the module's
@@ -130,7 +103,7 @@ extern f32 gO1RankWeights[];
  * (which ends the levelGetBlurEffect result's v0 range there).
  * What closed it, 62 -> 0: the current state is read through its pointer
  * at every use (STATE), never as a word. The earlier body read it as
- * `*(s32 *)&D_1DA0` in most regions to split its webs; through the word
+ * `*(s32 *)&gOverlay1ActiveState_o001Reloc` in most regions to split its webs; through the word
  * spelling ugen evaluates the scaled selector before the ring base in the
  * switched block, and only the pointer spelling loads the base first, so
  * the base's lui is the then-block's first word and as1 lifts it above the
@@ -157,30 +130,30 @@ void func_overlay_001_F0001D78_184E158(s32 index, Overlay1Level *level, s32 coun
     results = func_80028F54();
     list = func_80005750(&objectCount);
     if (!(STATE->flags & 1)) {
-        STATE->selector = overlay1FindClosestSample(OWNER->x, OWNER->z, D_1D64, STATE->weight);
+        STATE->selector = overlay1FindClosestSample(OWNER->x, OWNER->z, gOverlay1StartPathRecord_o001Reloc, STATE->weight);
         STATE->selectorCopy = STATE->selector;
     }
     if (!(STATE->flags & 8)) {
-        position = (f32)(STATE->modeIndex * D_1D8C) + STATE->offset;
+        position = (f32)(STATE->modeIndex * gOverlay1PathRecordCount_o001Reloc) + STATE->offset;
     }
     switched = 0;
     if (!(STATE->flags & 8)) {
-        if (overlay1TestDirection(D_1D68, OWNER->x, OWNER->z) != 0) {
+        if (overlay1TestDirection(gOverlay1EndPathRecord_o001Reloc, OWNER->x, OWNER->z) != 0) {
             switched = 1;
-            record = (Overlay1PathRecord *)overlay1NextPointer((u8 *)D_1D6C);
-            D_1D60 = PREV;
-            D_1D64 = D_1D68;
-            D_1D68 = D_1D6C;
-            D_1D6C = record;
-            STATE->path = D_1D68 - (Overlay1PathRecord *)gOverlay1Start.records;
-            if (PREV->flags == 0) {
+            record = overlay1NextPointer(gOverlay1NextPathRecord_o001Reloc);
+            gOverlay1PreviousPathRecord_o001Reloc = PREV;
+            gOverlay1StartPathRecord_o001Reloc = gOverlay1EndPathRecord_o001Reloc;
+            gOverlay1EndPathRecord_o001Reloc = gOverlay1NextPathRecord_o001Reloc;
+            gOverlay1NextPathRecord_o001Reloc = record;
+            STATE->path = gOverlay1EndPathRecord_o001Reloc - gOverlay1PointRecords_o001Reloc;
+            if (PREV->motionFlags == 0) {
                 if (STATE->changed) {
                     STATE->changed = 0;
                     STATE->modeIndex++;
                 } else if (STATE->modeIndex < level->laps) {
                     STATE->modeIndex++;
-                    D_1DC8[STATE->modeIndex]++;
-                    STATE->nextMode = D_1DD0[STATE->modeIndex];
+                    gOverlay1ModeVisits_o001Reloc[STATE->modeIndex]++;
+                    STATE->nextMode = gOverlay1PreviousModeVisits_o001Reloc[STATE->modeIndex];
                     if (STATE->modeIndex == level->laps) {
                         STATE->split[2] = (STATE->total / 3 - STATE->split[1] / 3 - STATE->split[0] / 3) * 3;
                     }
@@ -191,12 +164,12 @@ void func_overlay_001_F0001D78_184E158(s32 index, Overlay1Level *level, s32 coun
                         amSndPlay(0x1FC, NULL);
                     }
                     if (STATE->modeIndex > 0) {
-                        D_1DC0[STATE->index] = 1;
+                        gOverlay1LapCompleted_o001Reloc[STATE->index] = 1;
                     }
                     if (STATE->maxIndex < STATE->modeIndex) {
                         STATE->maxIndex = STATE->modeIndex;
                     }
-                    if (STATE->modeIndex == level->laps && G_o1_83e0 == 1 && !(STATE->flags & 1)) {
+                    if (STATE->modeIndex == level->laps && gOverlay1UnfinishedCount == 1 && !(STATE->flags & 1)) {
                         if (results->mode == 1) {
                             valid = 0;
                             table = func_800291C4();
@@ -227,21 +200,21 @@ void func_overlay_001_F0001D78_184E158(s32 index, Overlay1Level *level, s32 coun
                     }
                     if (STATE->modeIndex > 0) {
                         if (STATE->modeIndex + 1 == level->laps) {
-                            overlay7UpdateOwnerMode(D_1D9C, level->laps);
+                            overlay7UpdateOwnerMode(gOverlay1ActiveObject_o001Reloc, level->laps);
                         } else if (STATE->modeIndex == level->laps) {
-                            overlay7UpdateOwnerMode(D_1D9C, level->laps);
+                            overlay7UpdateOwnerMode(gOverlay1ActiveObject_o001Reloc, level->laps);
                             if (!(STATE->flags & 1)) {
-                                G_o1_83e0--;
+                                gOverlay1UnfinishedCount--;
                                 STATE->flags |= 0x11;
                             }
                             gO1Finishers++;
-                            if (D_8007BF0C != 0 && G_o1_83e0 == 1 && D_8007BEF8 == gO1Finishers + 1) {
+                            if (D_8007BF0C != 0 && gOverlay1UnfinishedCount == 1 && D_8007BEF8 == gO1Finishers + 1) {
                                 i = objectCount;
                                 while (i--) {
                                     ref = list[i];
                                     ref->state->flags |= 1;
                                 }
-                                G_o1_83e0 = 0;
+                                gOverlay1UnfinishedCount = 0;
                                 func_8003A55C(0x1B);
                             }
                             STATE->lastMode = STATE->nextMode;
@@ -253,7 +226,7 @@ void func_overlay_001_F0001D78_184E158(s32 index, Overlay1Level *level, s32 coun
                                 overlay68StartTimer();
                             }
                         } else {
-                            overlay7UpdateOwnerMode(D_1D9C, level->laps);
+                            overlay7UpdateOwnerMode(gOverlay1ActiveObject_o001Reloc, level->laps);
                         }
                         if (gO1Finishers >= count - 1) {
                             D_800C9484 = 1;
@@ -261,41 +234,41 @@ void func_overlay_001_F0001D78_184E158(s32 index, Overlay1Level *level, s32 coun
                     }
                 }
             }
-            STATE->mode3b2 = PREV->flags;
-        } else if (overlay1TestDirection(D_1D64, OWNER->x, OWNER->z) == 0) {
+            STATE->mode3b2 = PREV->motionFlags;
+        } else if (overlay1TestDirection(gOverlay1StartPathRecord_o001Reloc, OWNER->x, OWNER->z) == 0) {
             switched = 1;
-            record = (Overlay1PathRecord *)overlay1PreviousPointer((u8 *)D_1D60);
-            D_1D6C = D_1D68;
-            D_1D68 = PREV;
-            D_1D64 = D_1D60;
-            D_1D60 = record;
-            STATE->path = D_1D68 - (Overlay1PathRecord *)gOverlay1Start.records;
-            if (D_1D68->flags == 0 && STATE->lastMode == 0xFF && STATE->changed == 0) {
+            record = overlay1PreviousPointer(gOverlay1PreviousPathRecord_o001Reloc);
+            gOverlay1NextPathRecord_o001Reloc = gOverlay1EndPathRecord_o001Reloc;
+            gOverlay1EndPathRecord_o001Reloc = PREV;
+            gOverlay1StartPathRecord_o001Reloc = gOverlay1PreviousPathRecord_o001Reloc;
+            gOverlay1PreviousPathRecord_o001Reloc = record;
+            STATE->path = gOverlay1EndPathRecord_o001Reloc - gOverlay1PointRecords_o001Reloc;
+            if (gOverlay1EndPathRecord_o001Reloc->motionFlags == 0 && STATE->lastMode == 0xFF && STATE->changed == 0) {
                 STATE->changed = 1;
                 if (STATE->modeIndex != -1) {
                     STATE->modeIndex--;
                 }
             }
-            STATE->mode3b2 = D_1D68->flags;
+            STATE->mode3b2 = gOverlay1EndPathRecord_o001Reloc->motionFlags;
         }
 
         if (switched) {
-            D_0208 = &D_1D60->samples[STATE->selector];
-            D_020C = &PREV->samples[STATE->selector];
-            D_0210 = &D_1D68->samples[STATE->selector];
-            D_0214 = &D_1D6C->samples[STATE->selector];
+            gOverlay1PathPreviousSample_o001Reloc = &gOverlay1PreviousPathRecord_o001Reloc->points[STATE->selector];
+            gOverlay1PathStartSample_o001Reloc = &PREV->points[STATE->selector];
+            gOverlay1PathEndSample_o001Reloc = &gOverlay1EndPathRecord_o001Reloc->points[STATE->selector];
+            gOverlay1PathNextSample_o001Reloc = &gOverlay1NextPathRecord_o001Reloc->points[STATE->selector];
         }
         overlay1InitMotionScale();
     }
     if (!(STATE->flags & 8)) {
-        gO1RankWeights[index] = (f32)(STATE->modeIndex * D_1D8C) + STATE->offset;
+        gO1RankWeights[index] = (f32)(STATE->modeIndex * gOverlay1PathRecordCount_o001Reloc) + STATE->offset;
     } else {
         gO1RankWeights[index] = -666.0f;
     }
     gO1RankOrder[index] = STATE->index;
     if (!(STATE->flags & 8) && gO1RankWeights[index] < position) {
-        if (STATE->timer >= D_1D94) {
-            STATE->timer -= D_1D94;
+        if (STATE->timer >= gOverlay1TickRate_o001Reloc) {
+            STATE->timer -= gOverlay1TickRate_o001Reloc;
             return;
         }
         if (!(STATE->flags & 1)) {

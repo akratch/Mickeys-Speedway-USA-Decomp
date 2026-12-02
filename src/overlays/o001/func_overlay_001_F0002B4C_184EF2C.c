@@ -28,33 +28,10 @@ typedef struct O1RankObject {
     O1RankState *state;
 } O1RankObject;
 
-typedef struct O1RankPair {
-    f32 distance;
-    f32 angle;
-    s32 valid;
-} O1RankPair;
-
-extern s32 G_o1_83e0;
-extern s32 G_o1_83e4;
-extern f32 gO1RankTime;
 extern s32 D_800C947C;
 extern u8 gO1RankOrder[];
 extern f32 gO1RankWeights[];
 extern u8 D_8007BF04;
-extern s32 D_1D74;
-extern s32 D_1D78;
-extern s32 D_1D8C;
-extern s32 D_1D94;
-extern O1RankObject *D_1D98;
-extern O1RankState *D_1DA0_State;
-extern f32 D_1DAC;
-extern f32 D_1DB0;
-extern f32 D_1DB4;
-extern f32 D_1DB8;
-extern s8 D_1DC0[];
-extern u8 D_1DC8[];
-extern u8 D_1DD0[];
-extern O1RankPair D_1BA8[][6];
 
 extern void *levelGetLevel(void);
 extern O1RankObject **func_80005750(s32 *count);
@@ -94,8 +71,8 @@ void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
     s32 count;
     O1RankObject *object;
     O1RankObject *other;
-    O1RankPair *pair;
-    O1RankPair *reverse;
+    Overlay1PairMetric *pair;
+    Overlay1PairMetric *reverse;
     s32 i;
     s32 j;
     O1RankObject **list;
@@ -113,7 +90,7 @@ void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
 
     level = levelGetLevel();
     list = func_80005750(&count);
-    if (G_o1_83e4 == 3) {
+    if (gOverlay1Mode == 3) {
         func_overlay_001_F0002AA4_184EE84(elapsed);
     } else {
         func_overlay_001_F000296C_184ED4C(level, elapsed);
@@ -122,28 +99,28 @@ void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
     if (count == 0) {
         return;
     }
-    if (G_o1_83e4 == 0) {
+    if (gOverlay1Mode == 0) {
         return;
     }
-    D_1D94 = elapsed;
-    gO1RankTime = elapsed;
+    gOverlay1TickRate_o001Reloc = elapsed;
+    gOverlay1FrameTicks_o001Reloc = elapsed;
     if (D_800C947C != 0) {
-        D_1D78 = 1;
+        gOverlay1RankUpdateFlag_o001Reloc = 1;
     } else {
-        D_1D78 = 0;
+        gOverlay1RankUpdateFlag_o001Reloc = 0;
     }
     i = 5;
     while (i--) {
-        D_1DD0[i] = D_1DC8[i];
+        gOverlay1PreviousModeVisits_o001Reloc[i] = gOverlay1ModeVisits_o001Reloc[i];
     }
 
     i = count;
     while (i--) {
-        D_1DC0[i] = 0;
+        gOverlay1LapCompleted_o001Reloc[i] = 0;
         if (func_overlay_001_F00004B4_184C894(list[i]) == NULL) {
             return;
         }
-        switch (G_o1_83e4) {
+        switch (gOverlay1Mode) {
             case 0:
                 break;
             case 1:
@@ -158,8 +135,8 @@ void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
         }
     }
 
-    if (G_o1_83e4 == 1 && count >= 2) {
-        pair = &D_1BA8[0][0];
+    if (gOverlay1Mode == 1 && count >= 2) {
+        pair = gOverlay1PairMetrics_o001Reloc.entries;
         i = count * count;
         while (i--) {
             pair->valid = 0;
@@ -173,13 +150,13 @@ void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
             while (j--) {
                 other = list[j];
                 otherState = other->state;
-                pair = &D_1BA8[state->index][otherState->index];
-                reverse = &D_1BA8[otherState->index][state->index];
+                pair = &gOverlay1PairMetrics_o001Reloc.byPlayer[state->index][otherState->index];
+                reverse = &gOverlay1PairMetrics_o001Reloc.byPlayer[otherState->index][state->index];
                 if (i != j) {
                     if (pair->valid == 0) {
                         pair->distance = sqrtf((object->x - other->x) * (object->x - other->x) +
                                                (object->z - other->z) * (object->z - other->z));
-                        pair->angle = func_overlay_001_F00000E4_184C4C4(D_1DA0_State->offset, otherState->offset);
+                        pair->angle = func_overlay_001_F00000E4_184C4C4(((O1RankState *)gOverlay1ActiveState_o001Reloc)->offset, otherState->offset);
                         reverse->distance = pair->distance;
                         reverse->angle = -pair->angle;
                         pair->valid = 1;
@@ -215,45 +192,45 @@ void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
             other = list[gO1RankOrder[i]];
             otherState = other->state;
             if (!(otherState->flags & 1)) {
-                anchor = (f32)(otherState->lap * D_1D8C) + otherState->offset;
+                anchor = (f32)(otherState->lap * gOverlay1PathRecordCount_o001Reloc) + otherState->offset;
                 break;
             }
         }
 
-        step = D_1DB8 / (f32)D_1D8C;
+        step = gOverlay1SpacingGain_o001Reloc / (f32)gOverlay1PathRecordCount_o001Reloc;
         i = count;
         while (i--) {
             other = list[gO1RankOrder[i]];
             otherState = other->state;
             if (D_8007BF04 == 2) {
-                otherState->spacing = (gO1RankWeights[0] - gO1RankWeights[i]) * step + D_1DB0;
+                otherState->spacing = (gO1RankWeights[0] - gO1RankWeights[i]) * step + gOverlay1BaseSpacing_o001Reloc;
             } else {
-                otherState->spacing = (anchor - gO1RankWeights[i]) * step + D_1DB0;
+                otherState->spacing = (anchor - gO1RankWeights[i]) * step + gOverlay1BaseSpacing_o001Reloc;
             }
             otherState->rank = i;
             if (!(otherState->flags & 1) || (otherState->flags & 0x10)) {
                 otherState->spacing = 1.0f;
-            } else if (otherState->spacing < D_1DAC) {
-                otherState->spacing = D_1DAC;
-            } else if (D_1DB4 < otherState->spacing) {
-                otherState->spacing = D_1DB4;
+            } else if (otherState->spacing < gOverlay1MinSpacing_o001Reloc) {
+                otherState->spacing = gOverlay1MinSpacing_o001Reloc;
+            } else if (gOverlay1MaxSpacing_o001Reloc < otherState->spacing) {
+                otherState->spacing = gOverlay1MaxSpacing_o001Reloc;
             }
         }
 
         other = list[gO1RankOrder[0]];
         otherState = other->state;
-        if (D_1D74 != otherState->id) {
-            D_1D74 = otherState->id;
-            D_1D98 = other;
+        if (gOverlay1RankedObjectId_o001Reloc != otherState->id) {
+            gOverlay1RankedObjectId_o001Reloc = otherState->id;
+            gOverlay1RankLeader_o001Reloc = other;
         }
     }
 
-    if (G_o1_83e0 == 0) {
+    if (gOverlay1UnfinishedCount == 0) {
         func_800291D8(10);
     }
     i = count;
     while (i--) {
-        if (D_1DC0[i] != 0) {
+        if (gOverlay1LapCompleted_o001Reloc[i] != 0) {
             state = func_80005820(i)->state;
             if (state->rank != 0) {
                 prev = func_80005820(gO1RankOrder[state->rank - 1])->state;

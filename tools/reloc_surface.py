@@ -2919,15 +2919,6 @@ def _merge_explicit_storage_identities(imported, identities, ambiguous, evidence
     merge_owner_identities(imported, identities, ambiguous, evidence, SurfaceComparisonError)
 
 
-def _merge_independent_resident_bindings(imported, identities, ambiguous,
-                                         evidence, values_path,
-                                         redefine_aliases):
-    from storage_identity import merge_independent_resident_bindings
-    merge_independent_resident_bindings(
-        sys.modules[__name__], imported, identities, ambiguous, evidence,
-        values_path, redefine_aliases)
-
-
 def _overlay_data_rodata_rom_bytes(module, row_offset, row_end, rom):
     """Translate data_rodata-relative ownership offsets into ROM coordinates."""
     rom_row = module.get("rom", {})
@@ -4882,31 +4873,6 @@ def function_surface_comparison(symbol, candidate_object, target_elf_path,
             resident_runtime_records)
     evidence = ({} if include_diagnostics or reserved_storage_witnesses is not None
                 or explicit_overlay_storage_bindings or binary_storage_witnesses is not None else None)
-    resident_binding_module = None
-    resident_binding_receipt = None
-    resident_imported = {}
-    if (explicit_overlay_storage_bindings and overlay == 8
-            and target_symbol == "func_overlay_008_F0001294_185EFEC"
-            and candidate_symbol == "func_overlay_008_F0001294_185EFEC"
-            and row.get("source") == "overlays/o008/overlay_008"):
-        import resident_binding_surface as resident_binding_module
-        resident_binding_receipt = resident_binding_module.collect_candidate(
-            candidate_object, target_symbol, overlay,
-            "src/overlays/o008/overlay_008.c")
-        resident_imported = {
-            name: tuple(identity)
-            for name, identity in resident_binding_receipt["bindings"].items()
-        }
-        for name, identity in resident_imported.items():
-            _identity_witness(
-                evidence, name, "fixed-resident-storage-binding", identity,
-                independent=True, binding_key=next(
-                    key for key, (carrier, _identity, _width)
-                    in resident_binding_module.EXPECTED.items()
-                    if carrier == name),
-                capture_sha256=hashlib.sha256(json.dumps(
-                    resident_binding_receipt["reports"][name], sort_keys=True,
-                    separators=(",", ":")).encode()).hexdigest())
     candidate_symbols = candidate_elf.symbols()
     boundary_proof_names = {
         candidate_symbols[index][0]
@@ -4964,7 +4930,7 @@ def function_surface_comparison(symbol, candidate_object, target_elf_path,
                 target_records=target_records,
                 own_range=(target_start, target_start + target_size),
                 evidence=evidence,
-                explicit_foreign_names=set(imported) | set(resident_imported) | set(binary_imported) | bss_names,
+                explicit_foreign_names=set(imported) | set(binary_imported) | bss_names,
                 root=REPO,
                 explicit_storage_registry=explicit_storage_registry,
                 explicit_storage_registry_path=explicit_storage_registry_path,
@@ -4996,10 +4962,6 @@ def function_surface_comparison(symbol, candidate_object, target_elf_path,
     if reserved_storage_witnesses is not None:
         _merge_reserved_storage_identities(imported, identities, ambiguous_identities, evidence)
         ambiguous_overlay_data.difference_update(imported)
-    if resident_imported:
-        _merge_independent_resident_bindings(
-            resident_imported, identities, ambiguous_identities,
-            evidence, values_path, candidate_redefine_aliases)
     if binary_imported:
         _merge_explicit_storage_identities(binary_imported, identities, ambiguous_identities, evidence)
         ambiguous_overlay_data.difference_update(binary_imported)
@@ -5062,15 +5024,6 @@ def function_surface_comparison(symbol, candidate_object, target_elf_path,
         direct["recheck"]()
     if bss_proof:
         bss_proof["recheck"]()
-    if resident_binding_receipt is not None:
-        resident_binding_module.recheck_candidate(resident_binding_receipt)
-        result["fixed_resident_bindings"] = {
-            "status": "independent-physical-witnesses-rechecked",
-            "bindings": resident_binding_receipt["bindings"],
-            "candidate_sha256": resident_binding_receipt["candidate"]["sha256"],
-            "rechecked_keys": ["impact_gate", "color_gate", "gravity"],
-            "matching_credit": 0,
-        }
     if encoded is not None:
         try:
             encoded["current"]()

@@ -16,77 +16,26 @@
  * Flags: -O2 -mips2 -32, inherited from the measured src/main rule.
  */
 
-#include "game/font.h"
+#include "game/font_resources.h"
 #include "game/pi.h"
 #include "n_audio/mbi.h"
 
-typedef struct FontSpacingData {
-    u8 width;
-    u8 verticalExtent;
-    u8 characterWidth;
-    u8 height;
-    u32 romOffset;
-    s16 textureSize;
-    u16 format;
-    Gfx *displayList;
-    u32 unused10;
-} FontSpacingData;
-
-typedef struct FontGlyphData {
-    u8 font;
-    u8 character;
-    u16 allocationOffset;
-    u8 state;
-    u8 chainLength;
-    u16 textureOffset;
-    u16 textureOffset2;
-    u8 left;
-    u8 top;
-    u8 right;
-    u8 bottom;
-    u8 advance;
-} FontGlyphData;
-
-typedef struct FontTextureHeader {
-    u8 width;
-    u8 height;
-    u8 pad2[8];
-    u16 format;
-    Gfx *displayList[2];
-} FontTextureHeader;
-
-extern DialogueTextElement D_800D60E8[32];
-extern DialogueBoxBackground D_800D64E8[];
-extern s16 D_800D64F2;
-extern DialogueBoxBackground D_800D6510[];
 extern s32 D_8007D538;
 extern s32 D_8007D53C;
 extern s32 D_8007D540;
 extern s32 D_8007D544[];
 extern char D_8007D594[];
-extern u8 D_800D60E0;
-extern FontSpacingData *D_800D60E4;
-extern char *D_800D6640;
-extern u8 D_800D664D;
-extern u32 D_800D6638;
 extern Gfx D_8007D4C8[];
 extern Gfx D_8007D4E8[];
 extern Gfx D_8007D508[];
 extern Gfx D_8007D490[];
 extern Gfx D_7D528[];
-extern u8 *D_800D6628[];
-extern char *D_800D6644;
-extern char *D_800D6648;
-extern u8 D_800D664C;
 extern s8 D_8007D570[];
-extern FontGlyphData *D_800D663C;
 
 void *mmAlloc(s32 size, s32 tag);
 void viGetCurrentSize(u32 *width, u32 *height);
 void camSetScissor(Gfx **displayList);
 void texDPInit(Gfx **displayList);
-FontGlyphData *func_8004C690(u8 character);
-void func_8004D39C(char *input, char *output);
 u8 *func_8004D40C(s32 font, char *text, s32 maxWidth, u8 **lineStart,
                   s32 *outWidth);
 void func_8004C140(Gfx **displayList, s32 x1, s32 y1, s32 x2, s32 y2);
@@ -97,7 +46,6 @@ void fontPrintWindowXY(Gfx **displayList, s32 windowId, s32 xpos, s32 ypos,
                    char *text, s32 alignmentFlags);
 void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
                    char *text, s32 alignmentFlags);
-s32 fontStringWidth(char *text, s32 font, s32 convertString);
 void func_8004C5A4(char *input, char *output, s32 number);
 
 void fontSetWindow0(s32 width, s32 height) {
@@ -205,7 +153,7 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
         right = window->x2;
         bottom = window->y2;
 
-        if (D_800D64E8[0].x2 >= left && D_800D64F2 >= top &&
+        if (D_800D64E8[0].x2 >= left && D_800D64E8[0].y2 >= top &&
             right >= 0 && bottom >= 0) {
             if (left < 0) {
                 left = 0;
@@ -216,8 +164,8 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
             if (D_800D64E8[0].x2 < right) {
                 right = D_800D64E8[0].x2;
             }
-            if (D_800D64F2 < bottom) {
-                bottom = D_800D64F2;
+            if (D_800D64E8[0].y2 < bottom) {
+                bottom = D_800D64E8[0].y2;
             }
             {
             Gfx *packet = dList++;
@@ -334,7 +282,7 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
                             top = 0;
                         }
 
-                        fontCommands = font->displayList;
+                        fontCommands = font->displayList[0];
                         dList->words.w0 = fontCommands->words.w0;
                         dList->words.w1 = (u32)((u8 *)D_800D6638 + glyph->textureOffset);
                         dList++;
@@ -697,7 +645,7 @@ void fontWindowsDraw(Gfx **displayList, void *matrix, void *vertices) {
     DialogueBoxBackground *window;
     s32 i;
 
-    window = D_800D6510;
+    window = &D_800D64E8[1];
     i = 1;
     do {
         if (window->flags & 0x8000) {
@@ -954,7 +902,7 @@ FontGlyphData *func_8004C690(u8 character) {
     }
     return result;
 }
-void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
+void fontCreateDisplayList(FontSpacingData *texture, s32 unused) {
     Gfx *displayList;
     Gfx *state;
     s32 i;
@@ -970,13 +918,13 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 4:
                     gDPLoadTextureBlockS(displayList++, D_800D6638,
                                          G_IM_FMT_RGBA, G_IM_SIZ_16b,
-                                         texture->width, texture->height, 0,
+                                         texture->width, texture->verticalExtent, 0,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          8, 8, G_TX_NOLOD, G_TX_NOLOD);
                     gDPLoadMultiBlock_4bS(displayList++, D_800D6638, 0x100,
                                          1, G_IM_FMT_I, texture->width,
-                                         texture->height, 0,
+                                         texture->verticalExtent, 0,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -985,7 +933,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 2:
                     gDPLoadTextureBlockS(displayList++, D_800D6638,
                                          G_IM_FMT_RGBA, G_IM_SIZ_32b,
-                                         texture->width, texture->height, 0,
+                                         texture->width, texture->verticalExtent, 0,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -993,7 +941,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 3:
                     gDPLoadTextureBlockS(displayList++, D_800D6638,
                                          G_IM_FMT_RGBA, G_IM_SIZ_16b,
-                                         texture->width, texture->height, 0,
+                                         texture->width, texture->verticalExtent, 0,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -1001,7 +949,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 1:
                     gDPLoadTextureBlockS(displayList++, D_800D6638,
                                          G_IM_FMT_IA, G_IM_SIZ_8b,
-                                         texture->width, texture->height, 0,
+                                         texture->width, texture->verticalExtent, 0,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -1009,7 +957,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 0:
                     gDPLoadTextureBlock_4bS(displayList++, D_800D6638,
                                             G_IM_FMT_IA, texture->width,
-                                            texture->height, 0,
+                                            texture->verticalExtent, 0,
                                             G_TX_NOMIRROR | G_TX_WRAP,
                                             G_TX_NOMIRROR | G_TX_WRAP,
                                             8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -1017,7 +965,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 5:
                     gDPLoadTextureBlock_4bS(displayList++, D_800D6638,
                                             G_IM_FMT_I, texture->width,
-                                            texture->height, 0,
+                                            texture->verticalExtent, 0,
                                             G_TX_NOMIRROR | G_TX_WRAP,
                                             G_TX_NOMIRROR | G_TX_WRAP,
                                             8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -1025,7 +973,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 6:
                     gDPLoadTextureBlockS(displayList++, D_800D6638,
                                          G_IM_FMT_I, G_IM_SIZ_8b,
-                                         texture->width, texture->height, 0,
+                                         texture->width, texture->verticalExtent, 0,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          G_TX_NOMIRROR | G_TX_WRAP,
                                          8, 8, G_TX_NOLOD, G_TX_NOLOD);
@@ -1033,7 +981,7 @@ void fontCreateDisplayList(FontTextureHeader *texture, s32 unused) {
                 case 7:
                     gDPLoadTextureBlock_4bS(displayList++, D_800D6638,
                                             G_IM_FMT_I, texture->width,
-                                            texture->height, 0,
+                                            texture->verticalExtent, 0,
                                             G_TX_NOMIRROR | G_TX_WRAP,
                                             G_TX_NOMIRROR | G_TX_WRAP,
                                             8, 8, G_TX_NOLOD, G_TX_NOLOD);

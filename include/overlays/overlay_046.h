@@ -23,8 +23,6 @@ typedef struct Overlay46Descriptor {
     u8 alpha;
 } Overlay46Descriptor;
 
-extern s16 gOverlay46Ids[];
-
 extern s32 gOverlay46StorageValue0;
 
 extern s32 gOverlay46StorageValue4;
@@ -33,18 +31,7 @@ extern s32 gOverlay46StorageValue8;
 
 extern void *gOverlay46Value2C;
 
-extern void *gOverlay46Resource4C;
-
-extern void *gOverlay46Resource50;
-
 extern void *gOverlay46Group54;
-
-extern s32 gOverlay46Mode58;
-
-extern s32 gOverlay46Timer5C;
-
-extern Overlay46Resource *gOverlay46Resource184;
-
 
 extern void loadFrontEndList(s16 *assetGroup);
 
@@ -80,12 +67,6 @@ typedef struct Overlay46Counter {
     s32 value;
 } Overlay46Counter;
 
-extern u8 D_60[];
-
-extern u8 D_C0[];
-
-extern u8 D_120[];
-
 extern Overlay46Progress *gOverlay46Group54Render;
 
 extern Overlay46Counter *gOverlay46Group54Update;
@@ -115,9 +96,6 @@ extern void func_80037658(void);
 
 /* Cross-overlay and resident callees are reached through runtime relocation
  * records; the three overlay 44 and 99 entry points are named as placeholders. */
-
-extern void overlay99InitializeEntries(s32 mode, void *resource,
-                                               f32 scale, f32 value);
 
 extern s32 mathRnd(s32 minimum, s32 maximum);
 
@@ -154,7 +132,6 @@ extern void func_8004B0B8(s32 red, s32 green, s32 blue, s32 alpha,
                           s32 intensity);
 
 extern s32 func_overlay_046_F000069C_188EA94(void);
-
 
 #define O46_SHIFTL(value, shift, width) \
     (((u32)(value) & ((1U << (width)) - 1U)) << (shift))
@@ -219,7 +196,6 @@ typedef struct Overlay46ParticleConfig {
     s8 y;
 } Overlay46ParticleConfig;
 
-
 extern s32 gOverlay46StorageStateC;
 
 extern s32 gOverlay46StorageValue10;
@@ -229,7 +205,6 @@ extern s32 gOverlay46StorageValue14;
 extern s32 gOverlay46StorageValue18;
 
 extern Overlay46Particle gOverlay46Particles20[];
-
 
 extern Overlay46ParticleConfig gOverlay46Configs1C8[];
 
@@ -257,15 +232,9 @@ typedef struct Overlay46Particle_F0000874_188 {
     void *resource38;
 } Overlay46Particle_F0000874_188;
 
-
-
-
 extern Overlay46Particle_F0000874_188 D_20[];
 
 extern u8 D_2C[];
-
-extern s32 D_5C;
-
 
 /* Resident display-list, matrix and vertex cursors, reached through runtime
  * relocation records and passed by address. */
@@ -279,7 +248,6 @@ extern void *D_800D3148;
 extern void texDPInit(void *commands);
 
 extern void camStandardOrtho(void *commands, Mtx **matrices);
-
 
 extern void fontPrintXY(void *commands, s32 x, s32 y, void *text,
                           s32 size);
@@ -303,7 +271,6 @@ extern s16 gOverlay46Selection;
 
 extern void setupFrontEndList(s16 *objectGroup);
 
-
 extern u8 gOverlay46DisplayState[];
 
 extern Mtx *gOverlay46DisplayOutput;
@@ -317,7 +284,6 @@ extern void func_80022B94(void *state, Mtx **matrices);
 extern s32 overlay41IsUnitScale(s32 index);
 
 extern void frontDrawObj(s32 index);
-
 
 /* Generic submission wrapper only; no exact DKR donor. */
 
@@ -459,7 +425,6 @@ extern s16 D_2718;
 extern u8 D_230[];
 
 extern void amSndPlay(s32 soundId, void *handle);
-
 
 extern void camDoSprite(void *commands, void *matrices, void *vertices,
                           Overlay46DrawPoint *particle, void *resource,

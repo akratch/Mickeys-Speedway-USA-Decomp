@@ -1,4 +1,15 @@
 #include "overlays/overlay_046.h"
+#include "overlays/overlay_099_entries.h"
+
+extern s32 gOverlay46InitialMode_o046Reloc;
+extern s32 gOverlay46InitialTimer_o046Reloc;
+extern void *gOverlay46InitialResourceA_o046Reloc;
+extern void *gOverlay46InitialResourceB_o046Reloc;
+extern Overlay46Resource *gOverlay46InitialAuxiliaryResource_o046Reloc;
+extern s16 gOverlay46ParticleAssets_o046Reloc[];
+extern Overlay99Entry gOverlay46EntryTable0_o046Reloc[2];
+extern Overlay99Entry gOverlay46EntryTable1_o046Reloc[2];
+extern Overlay99Entry gOverlay46EntryTable2_o046Reloc[2];
 
 /* Module-private helpers (no ORT row): static, so their calls are JUMP
  * records. overlay46InitializeParticles also has no ORT row, but nothing in
@@ -13,13 +24,13 @@ void overlay46InitializeState(void) {
     Overlay46Descriptor descriptor;
     Overlay46Resource *resource;
 
-    loadFrontEndList(gOverlay46Ids);
+    loadFrontEndList(gOverlay46ParticleAssets_o046Reloc);
     gOverlay46Value2C = D_800D31C8[121];
-    gOverlay46Resource4C = func_80036DD0(2);
-    gOverlay46Resource50 = func_80036DD0(0);
+    gOverlay46InitialResourceA_o046Reloc = func_80036DD0(2);
+    gOverlay46InitialResourceB_o046Reloc = func_80036DD0(0);
     gOverlay46Group54 = overlay44CreateAnimationState(0, 0x7C, 0x41, 0, 0);
-    gOverlay46Mode58 = 1;
-    gOverlay46Timer5C = 100;
+    gOverlay46InitialMode_o046Reloc = 1;
+    gOverlay46InitialTimer_o046Reloc = 100;
     gOverlay46StorageValue0 = 0xFF;
     gOverlay46StorageValue4 = 0;
     gOverlay46StorageValue8 = 0;
@@ -33,7 +44,7 @@ void overlay46InitializeState(void) {
     descriptor.green = 0x40;
     descriptor.blue = 0;
     descriptor.alpha = 0;
-    if ((resource = gOverlay46Resource184 =
+    if ((resource = gOverlay46InitialAuxiliaryResource_o046Reloc =
              func_8000590C(&descriptor, 0)) != NULL) {
         resource->value3C = 0;
     }
@@ -59,38 +70,38 @@ void func_overlay_046_F0000120_188E518(s32 amount) {
     u8 *right;
     Overlay46Counter *counter;
 
-    switch (gOverlay46Mode58) {
+    switch (gOverlay46InitialMode_o046Reloc) {
     case 1:
-        if (gOverlay46Timer5C == 0) {
+        if (gOverlay46InitialTimer_o046Reloc == 0) {
             if (func_80037664() != 1) {
                 gOverlay46StorageValue0 = 0;
-                gOverlay46Mode58 = 2;
-                gOverlay46Timer5C = 100;
+                gOverlay46InitialMode_o046Reloc = 2;
+                gOverlay46InitialTimer_o046Reloc = 100;
                 gOverlay46StorageValue4 = 255;
                 func_80037414(1, 2.5f, 0.0f, 0, 0, 0, 0);
             }
         } else if (func_80037664() != 1) {
-            gOverlay46Timer5C -= amount;
-            if (gOverlay46Timer5C <= 0) {
-                gOverlay46Timer5C = 0;
-                overlay99InitializeEntries(2, D_60, 2.5f, -1.0f);
+            gOverlay46InitialTimer_o046Reloc -= amount;
+            if (gOverlay46InitialTimer_o046Reloc <= 0) {
+                gOverlay46InitialTimer_o046Reloc = 0;
+                overlay99InitializeEntries(2, gOverlay46EntryTable0_o046Reloc, 2.5f, -1.0f);
                 func_80000F94(mathRnd(0x203, 0x204) & 0xFFFF, 0);
             }
         }
         break;
     case 2:
-        if (gOverlay46Timer5C == 0) {
+        if (gOverlay46InitialTimer_o046Reloc == 0) {
             if (func_80037664() != 1) {
                 func_80037658();
                 gOverlay46StorageValue4 = 0;
-                gOverlay46Mode58 = 3;
-                gOverlay46Timer5C = 0;
+                gOverlay46InitialMode_o046Reloc = 3;
+                gOverlay46InitialTimer_o046Reloc = 0;
             }
         } else if (func_80037664() != 1) {
-            gOverlay46Timer5C -= amount;
-            if (gOverlay46Timer5C <= 0) {
-                gOverlay46Timer5C = 0;
-                overlay99InitializeEntries(2, D_C0, 2.5f, -1.0f);
+            gOverlay46InitialTimer_o046Reloc -= amount;
+            if (gOverlay46InitialTimer_o046Reloc <= 0) {
+                gOverlay46InitialTimer_o046Reloc = 0;
+                overlay99InitializeEntries(2, gOverlay46EntryTable1_o046Reloc, 2.5f, -1.0f);
                 func_80000F94(mathRnd(0x203, 0x204) & 0xFFFF, 0);
             }
         }
@@ -104,20 +115,20 @@ void func_overlay_046_F0000120_188E518(s32 amount) {
             gOverlay46StorageValue8 = 255;
         }
         if (counter->value >= 0x1E01) {
-            if (gOverlay46Timer5C == 0) {
-                overlay99InitializeEntries(2, D_120, 2.5f, -1.0f);
+            if (gOverlay46InitialTimer_o046Reloc == 0) {
+                overlay99InitializeEntries(2, gOverlay46EntryTable2_o046Reloc, 2.5f, -1.0f);
                 func_80000F94(mathRnd(0x203, 0x204) & 0xFFFF, 0);
-                gOverlay46Timer5C = 1;
+                gOverlay46InitialTimer_o046Reloc = 1;
             } else if (func_80037664() != 1) {
                 gOverlay46StorageValue8 = 0;
-                gOverlay46Mode58 = 4;
+                gOverlay46InitialMode_o046Reloc = 4;
                 func_overlay_046_F000069C_188EA94();
             }
         }
         break;
     case 4:
         if (func_overlay_046_F0000874_188EC6C(amount) == 0) {
-            gOverlay46Mode58 = 5;
+            gOverlay46InitialMode_o046Reloc = 5;
         }
         break;
     case 5:
@@ -148,20 +159,20 @@ void func_overlay_046_F0000120_188E518(s32 amount) {
         } else {
             func_80028D30(0);
         }
-        gOverlay46Mode58 = 6;
+        gOverlay46InitialMode_o046Reloc = 6;
         break;
     }
 
     if (gOverlay46StorageValue4 != 0) {
         O46_PRIM(gDisplayListHead++, gOverlay46StorageValue4, gOverlay46StorageValue4,
                  gOverlay46StorageValue4, 0xFF);
-        func_80036F08(&gDisplayListHead, gOverlay46Resource50, 0);
+        func_80036F08(&gDisplayListHead, gOverlay46InitialResourceB_o046Reloc, 0);
     }
 
     if (gOverlay46StorageValue0 != 0) {
         O46_PRIM(gDisplayListHeadB++, gOverlay46StorageValue0, gOverlay46StorageValue0,
                  gOverlay46StorageValue0, 0xFF);
-        func_80036F08(&gDisplayListHeadB, gOverlay46Resource4C, 0);
+        func_80036F08(&gDisplayListHeadB, gOverlay46InitialResourceA_o046Reloc, 0);
     }
 
     value = gOverlay46StorageValue8;
@@ -253,7 +264,7 @@ void overlay46InitializeParticles(void) {
     gOverlay46StorageValue10 = 0;
     gOverlay46StorageValue14 = 0;
     gOverlay46StorageValue18 = 0;
-    gOverlay46Timer5C = 0x3C;
+    gOverlay46InitialTimer_o046Reloc = 0x3C;
 }
 
 /* Pinned DKR v77/v80 and JFG skeleton scans found no close donor.
@@ -379,8 +390,8 @@ static s32 func_overlay_046_F0000874_188EC6C(s32 updateRate) {
                     gOverlay46StorageValue18 = 0xFE;
                 }
             } else {
-                D_5C -= updateRate;
-                if (D_5C <= 0) {
+                gOverlay46InitialTimer_o046Reloc -= updateRate;
+                if (gOverlay46InitialTimer_o046Reloc <= 0) {
                     gOverlay46StorageStateC = 4;
                 }
             }
@@ -485,20 +496,20 @@ void overlay46UpdateTransition(s32 updateRate) {
     camSetView(gOverlay46DisplayState, 0);
     func_80022B94(gOverlay46DisplayState, &gOverlay46DisplayOutput);
 
-    switch (gOverlay46Mode58) {
+    switch (gOverlay46InitialMode_o046Reloc) {
         case 1:
-            if (gOverlay46Timer5C > 0) {
-                gOverlay46Timer5C -= updateRate;
+            if (gOverlay46InitialTimer_o046Reloc > 0) {
+                gOverlay46InitialTimer_o046Reloc -= updateRate;
             }
             if (overlay41IsUnitScale(0) != 0) {
-                gOverlay46Mode58 = 6;
-                gOverlay46Timer5C = 270;
+                gOverlay46InitialMode_o046Reloc = 6;
+                gOverlay46InitialTimer_o046Reloc = 270;
             }
             break;
         case 6:
-            gOverlay46Timer5C -= updateRate;
-            if (gOverlay46Timer5C <= 0) {
-                gOverlay46Mode58 = 0;
+            gOverlay46InitialTimer_o046Reloc -= updateRate;
+            if (gOverlay46InitialTimer_o046Reloc <= 0) {
+                gOverlay46InitialMode_o046Reloc = 0;
                 func_80028D30(0);
             }
             finished = 1;

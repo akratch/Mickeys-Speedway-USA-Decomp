@@ -46,12 +46,35 @@ establish unreachability: data, ORT or assembly references may still enter it.
 | Cache range calls `void(void *, s32)`; cache-all `void(void)` | [os.h](../include/PR/os.h), cache-all declaration in [sched.c](../src/main/sched.c#L84), [PI provider](../src/main/pi.c), [runlink](../src/main/runlink.c) | CPU/RCP/PI visibility and executable-code publication. Ordering is observable; do not assume a no-op contract from coherent host memory. |
 | `void _bcopy(const void *, void *, int)`, `void _bzero(void *, int)`, `int _bcmp(const void *, const void *, int)` | [os_internal.h](../include/PR/os_internal.h#L116), ledger SDK identity | Shared source/destination/count shapes, no allocation transfer. The [block-memory audit](block-memory-contracts.md) establishes signed-count/zero/negative cases, overlap and access granularity. `_bcmp` returns boolean 0/1; its incoming scratch value cancels as common partial-load filler. Ordinary-RAM extent, address-view and synchronization preconditions remain explicit. |
 | `f32 Powerf(f32, s32)` | [charControl.c](../src/main/charControl.c#L259), [shadows.c](../src/main/shadows.c), [resolved arity note](NATURALNESS_LEDGER.md) | Integer exponent is authenticated by the existing correction; it must not become a floating exponent. Negative/overflow/FP-status semantics are not supplied by a mathematical name. |
+| `overlay3SelectTarget` and `overlay4FindSearchPosition` | [Shared search declarations](../include/game/overlay_target_search.h), [O001 forwarding calls](../src/overlays/o001/overlay_001_tail.c) | The first two arguments are writable `f32` outputs. The next two carry the active state and object. O003 receives the update rate and accepts a sixth word unused by the retail implementation. The active context lifetime is a separate contract. |
 | `void mtxf_transform_point(MtxF, f32, f32, f32, f32 *, f32 *, f32 *)`; `void mtxf_to_mtx(MtxF, Mtx *)` | [camera.c declarations](../src/main/camera.c#L271), [MtxF](../include/game/math.h), [Mtx](../include/n_audio/gbi.h#L999) | Call-site shapes and storage layouts. `MtxF` is 64 bytes of target `f32`; SDK `Mtx` is target s15.16 with separate integer/fraction halves. The [conversion contract](matrix-contracts.md#fixed-point-conversion) establishes current-rounding dependence, packed byte order, disjoint backing and target fault behavior. Point-transform and caller-wide domain/lifetime claims remain separate. |
 
 The scalar `sqrtf(f32)->f32` call shape is used throughout the source and backed
 by the stored SDK identity, but its result/exception behavior depends on the FP
 environment. Odd single FP registers or a hand-written frame are authorship
 evidence, not by themselves proof of a violated C ABI.
+
+### Collision partition storage
+
+O002 builds the collision partition and walks it using shared scratch in
+the loaded module. The builder and walker use the same split axis and
+boundary value. The walker also shares the most recently computed split
+point across recursive calls. A query with a hit buffer visits both sides
+of a split to find the closest hit. Without a hit buffer, the traversal
+can stop at the first hit. The source keeps the two traversal expressions
+distinct. Test crossing and same-side segments against both query modes,
+including a child that changes the shared split point during recursion.
+[Collision source](../src/overlays/o002/overlay_002.c) · [Partition and hit types](../include/overlays/collision_shape.h)
+
+The O001 caller `overlay1ResolvePathPoint` declares an eight-byte halfword
+array for the result. O002 writes a sixteen-byte `Overlay2Hit`, including
+`flags` at offset twelve. The retail caller passes stack offset `0x60` in
+a `0x78`-byte frame, which leaves room for that result. Its first read is
+the signed `x` field at offset zero. Give the native caller the full
+typed result and share the function declaration. A matching-source trial
+using that structure preserves relocation positions but grows the IDO
+frame to `0x80`, so the matching-source correction remains open.
+[O001 caller](../src/overlays/o001/overlay_001_end.c) · [O002 producer](../src/overlays/o002/overlay_002.c)
 
 ## Nonstandard entries and partial contracts
 
@@ -195,6 +218,28 @@ sprite-loader disagreement and other erased APIs remain open.
   [matrix contract](matrix-contracts.md) retains the trig pair's private
   preservation requirements. RNG state/order and other small math entries
   still need their own contracts.
+- **Procedural textures:** FX owns four entries in each of its two resident
+  buffer arrays. `fxCpuTextureRequired` subtracts one from the incoming
+  texture ID. Both initialization and per-frame updates then pass a
+  zero-based slot to the callback. The caller resolves the callback slot
+  through runlink before dispatch. O064 alternates the two buffers using a
+  function-local byte and keeps its initialization word across calls.
+  A native implementation needs to preserve those shared state transitions
+  and the four-slot contract. Exercise first use, repeated updates, and
+  dispatch after loader rebinding. [Resident caller](../src/main/fx.c) ·
+  [Callback table](../src/main/fxTextureCallbacks.c) · [O064](../src/overlays/o064/overlay_064.c)
+- **O092 camera state:** The resident object dispatcher supplies the object
+  and its init packet. The character controller supplies the actor, player
+  config, mutable camera state and signed update step. The update indexes four
+  persistent 84-byte records with the config's signed byte index. Callers
+  must provide an index from 0 through 3. The mode-zero path copies camera
+  state into the selected record. O001 resolves motion points. Mode 1 calls
+  O008 to update the cached camera record. The resident object-loader flag
+  `D_800C947C` advances the camera out of mode 3 when set.
+  Port checks should cover wrapped course ranges, mode transitions, and record
+  independence across players. The resident export declarations still need
+  to agree with the typed O092 definitions.
+  [Object dispatcher](../src/main/objects.c#L4703) · [Character controller](../src/main/charControl.c#L317) · [O092 types](../include/overlays/overlay_092.h) · [O092 update](../src/overlays/o092/overlay_092.c#L102)
 - **Track/shadows:** [track.c](../src/main/track.c#L439) and
   [shadows.c](../src/main/shadows.c#L130) provide partial local shapes
   for masks, query/output records and projection helpers. `trackMakePolylist`
@@ -239,15 +284,41 @@ sprite-loader disagreement and other erased APIs remain open.
   The [graphics arena contract](graphics-arena-contracts.md) distinguishes frame
   arenas from menu cells, the two partition orders, actual geometry records,
   post-write checks and the conditional normal-completion reuse sequence.
-- **Shared matrix cursor:** [frontUpdate](../src/main/menu.c) and overlay 11
-  capture a caller's `Mtx *` in the genuine C menu cell `D_800D3144` and copy it back. The
-  resident menu and audited views in 15 overlays now use `Mtx *`; former byte
-  array aliases pass the cell address to actual `Mtx **` parameters. Storage
-  remains a retained BSS gap without a C definition or new ownership claim.
-  Overlay 11's opaque export signature and overlay 101's pointer-to-`s32`
-  transport remain unresolved. Full function-type compatibility, capacity,
-  reset/free and asynchronous graphics lifetime, related overlay 18 views,
-  other command/vertex contracts and native readiness remain open.
+- **O042 motion blur:** The resident draw loop uses the enable flag to
+  build the blur list before submitting the scene and present it afterward.
+  O042 alternates two command buffers. Submitting a published blur list sets
+  the pending flag. The resident wait routine first waits for scene completion,
+  then waits on the blur queue when the pending flag is set and clears it.
+  A host renderer needs to preserve both completion points and the buffer
+  lifetimes they protect. Test disabled blur, a frame with no published blur
+  list, consecutive submissions, and teardown after completion.
+  [Draw loop](../src/main/main.c#L520) · [O042 submission](../src/overlays/o042/overlay_042.c#L197) · [Wait routine](../src/main/rcpFast3d.c#L215)
+- **Font state and glyph storage.** O010 initializes eight windows and
+  32 dialogue entries. Resident font code uses the same types and owns
+  the current font index, the resource pointer and the glyph cache pointers.
+  O010 reads four font records from asset `0x38`. Each record supplies
+  a byte offset and stride into asset `0x39`, which the initializer uses
+  to fill one spacing table for 256 character codes. The resource type
+  also carries two display-list pointers. Port checks should cover
+  record format and stride, spacing values and command-buffer lifetime.
+  [Initializer](../src/overlays/o010/overlay_010.c) · [Resident state](../src/main/font_state.c) · [Resource type](../include/game/font_resources.h)
+- **Shared front-end cursors.** The four pointer cells have one C definition
+  each. The US layout places them in a 16-byte BSS allocation.
+  `frontUpdate` stores the caller's cursors in these cells, uses them for
+  rendering, and copies them back. The fourth cell carries opaque triangle
+  storage. The shared header defines the cell types. Caller extents, the
+  backing allocations and graphics completion still need separate proof.
+  [Definitions](../src/main/menu_cursors.c) · [Shared declarations](../include/game/menu_cursors.h) · [US layout](../mickey.us.yaml#L1060)
+- **O062 sprite call.** The cursor change uses the shared declarations and
+  passes the address of `D_800D3148` explicitly. Stock IDO retained 111
+  ordered relocations. The ordinary module link produced the same 1,520
+  initialized bytes, 32-byte BSS extent and export bindings as the baseline.
+  The full ROM still needs verification. The caller declares the
+  third argument as `void *`. The provider takes `CameraVertex **`, uses
+  different segment and sprite-data types, and takes a `u8` alpha. A native
+  interface needs compatible declarations, verified vertex bounds and a
+  lifetime contract for its backing storage.
+  [O062 call and declarations](../src/overlays/o062/overlay_062.c#L136) · [Provider](../src/main/camera.c#L1485)
 - **Controller challenge exchange:** the [bounded source contract](controller-exchange-contract.md)
   records the shared byte-pointer/queue API, the 16-byte input/output loops,
   the separate 64-byte scratch requests and exact receive/start/copy ordering.
@@ -272,7 +343,7 @@ sprite-loader disagreement and other erased APIs remain open.
 | Packet / initial owned anchor | Deliverable and stopping boundary |
 |---|---|
 | Angle and FP ABI: `Arctanf`, then its trig pair | Normal return/clobber and conditional finite-table bounds are authenticated. Keep overlay29's genuine value/frame blocker separate from exceptional-input, FP-mode and fault behavior; no new cast/union sweep or host-libm replacement is justified. |
-| Matrix follow-up | The [matrix contract](matrix-contracts.md) establishes multiplication aliasing, private trig preservation and fixed conversion's format/rounding/fault boundary. Stack-matrix, overlay 56/98 and shared `Mtx *` cursor-view repairs are integrated. Remaining work is caller-wide numerical ranges, the retained cursor's storage definition, overlay 11's opaque export and overlay 101's pointer/integer transport, related overlay 18 views, complete thread/FP-context coverage, and graphics completion lifetime. |
+| Matrix follow-up | The [matrix contract](matrix-contracts.md) establishes multiplication aliasing, private trig preservation and fixed conversion's format/rounding/fault boundary. Stack-matrix, overlay 56/98 and shared `Mtx *` cursor-view repairs are integrated. Remaining work includes caller-wide numerical ranges, overlay 11's opaque export and overlay 101's pointer/integer transport, related overlay 18 views, complete thread/FP-context coverage, and graphics completion lifetime. |
 | Inflater follow-up | Core dialect, continuation and shared-state lifetime are audited in the [contract](inflater-contract.md). A conditional normal-completion lookahead bound is established; resolve fixed-handler incoming memory and measure per-record output/workspace/overlap limits privately, accounting for pending loads in the stored-block unroll. Establish byte-4 meaning from producer evidence; stop before decoder implementation. |
 | Animation resources and render ordering | The [animation contract](animation-contracts.md) establishes outer/private live-ins, clobbers, writable intervals, patch tags and the matrix-batch conversion boundary. Next join these contracts to actual constructor/resource counts, selector/update/render ordering, optional patch ownership and conversion-queue lifetime. Do not repeat private-entry mapping. |
 | Render resource anchor: `rainFastDraw` plus its sole inspected overlay15 call family | Recover exact pixel/position/color formats, count/bounds/clipping and stack FP words. Then schedule snow/lighting/output independently rather than porting twelve labels as one renderer. |
@@ -287,9 +358,6 @@ ownership after the coordinator reviews this map.
 
 Overlay 101 now uses the actual four-argument rectangle renderer contract
 with the shared rectangle type; existing counts and capacities are unchanged.
-The resident graphics cursors have four genuine four-byte C cells. Their
-physical allocation and current address transport are proved; this does not
-establish backing storage, GPU lifetime or all consumer views. The scalar
-identity consolidation in overlays 11, 46, 63 and 65 preserves existing C
-types, allocation and algorithms. Other ABI and resource contracts remain
-open.
+The scalar identity consolidation in overlays 11, 46, 63 and 65 preserves
+existing C types, allocation and algorithms. Other ABI and resource contracts
+remain open.

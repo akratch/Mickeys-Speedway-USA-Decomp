@@ -55,7 +55,7 @@ with the target function's authenticated relocation surface without rebuilding
 a second relocation decoder:
 
 ```sh
-tools/reloc_surface.py compare overlay7DispatchSelection \
+.venv/bin/python tools/reloc_surface.py compare overlay7DispatchSelection \
   --candidate-object build_non_matching/src/overlays/o007/overlay_007.c.o
 ```
 

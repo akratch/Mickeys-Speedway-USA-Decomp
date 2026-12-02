@@ -97,7 +97,6 @@ extern void runlinkDownloadCode(s32 mode);
 extern void fontUseFont(s32 arg0);
 extern s16 levelGetNumber(void);
 extern s32 o54CreateObject(void);
-extern s32 func_8003A5A0(s32 object);
 
 
 extern u8 gOverlay54ExternalResource[];

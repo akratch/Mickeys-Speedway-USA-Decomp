@@ -1,77 +1,15 @@
 #include "PR/ultratypes.h"
+#include "game/font_resources.h"
 #include "game/pi.h"
-
-typedef struct Overlay10Viewport {
-    s16 left;
-    s16 top;
-    s16 right;
-    s16 bottom;
-    s16 minX;
-    s16 minY;
-    s16 width;
-    s16 height;
-    u8 mode0;
-    u8 mode1;
-    u8 mode2;
-    u8 mode3;
-    u8 color0[4];
-    u8 color1[4];
-    u8 color2[2];
-    s16 value0;
-    s16 value1;
-    s16 value2;
-    void *pointer;
-} Overlay10Viewport;
-
-typedef struct Overlay10Descriptor {
-    u8 pad00;
-    u8 marker;
-    u8 pad02[2];
-    void *pointer;
-    u8 pad08[8];
-    u8 color0[4];
-    u8 color1[4];
-    u8 pad18[4];
-    s32 tail;
-} Overlay10Descriptor;
-
-typedef struct Overlay10Entry {
-    u8 marker;
-    u8 pad01;
-    s16 angle;
-    u8 state0;
-    u8 state1;
-    u8 pad06[10];
-} Overlay10Entry;
-
-typedef struct Overlay10Resource {
-    u8 pad00[4];
-    u8 *data;
-    s16 stride;
-    u8 pad0A[10];
-} Overlay10Resource;
 
 typedef struct Overlay10Loaded {
     u8 pad00[8];
     u8 value;
 } Overlay10Loaded;
 
-extern Overlay10Viewport D_800D64E8[8];
-extern Overlay10Descriptor D_800D60E8[32];
-extern u8 *D_800D6638;
-extern Overlay10Entry *D_800D663C;
-extern Overlay10Resource *D_800D60E4;
-extern Overlay10Loaded *D_800D6640;
-extern void *D_800D6644;
-extern void *D_800D6648;
-extern u8 *D_800D6628[4];
-extern u8 D_800D60E0;
-extern u8 D_800D664C;
-extern u8 D_800D664D;
 
 extern void viGetCurrentSize(s32 *width, s32 *height);
-extern void *mmAlloc();
-extern void fontCreateDisplayList();
+extern void *mmAlloc(s32 size, s32 tag);
 extern void overlay45ResetState(void);
 
 /* Pinned DKR v77/v80 and JFG scans contain no exact donor for this initializer.
@@ -92,70 +30,70 @@ void overlay10Initialize(void) {
     s32 width;
     s32 height;
     Overlay10Loaded *loaded;
-    Overlay10Resource *resource;
+    FontSpacingData *resource;
 
     viGetCurrentSize(&width, &height);
     for (i = 0; i < 8; i++) {
-        D_800D64E8[i].left = 0;
-        D_800D64E8[i].top = 0;
-        D_800D64E8[i].right = 0;
-        D_800D64E8[i].bottom = 0;
-        D_800D64E8[i].minX = width - 1;
-        D_800D64E8[i].minY = height - 1;
+        D_800D64E8[i].xpos = 0;
+        D_800D64E8[i].ypos = 0;
+        D_800D64E8[i].x1 = 0;
+        D_800D64E8[i].y1 = 0;
+        D_800D64E8[i].x2 = width - 1;
+        D_800D64E8[i].y2 = height - 1;
         D_800D64E8[i].width = width;
         D_800D64E8[i].height = height;
-        D_800D64E8[i].mode0 = 0;
-        D_800D64E8[i].mode1 = 0;
-        D_800D64E8[i].mode2 = 0;
-        D_800D64E8[i].mode3 = 0;
-        D_800D64E8[i].color0[0] = 0xFF;
-        D_800D64E8[i].color0[1] = 0xFF;
-        D_800D64E8[i].color0[2] = 0xFF;
-        D_800D64E8[i].color0[3] = 0;
-        D_800D64E8[i].color1[0] = 0xFF;
-        D_800D64E8[i].color1[1] = 0xFF;
-        D_800D64E8[i].color1[2] = 0xFF;
-        D_800D64E8[i].color1[3] = 0;
-        D_800D64E8[i].color2[0] = 0xFF;
-        D_800D64E8[i].color2[1] = 0;
-        D_800D64E8[i].value0 = 0;
-        D_800D64E8[i].value1 = 0;
-        D_800D64E8[i].value2 = 0;
-        D_800D64E8[i].pointer = 0;
+        D_800D64E8[i].backgroundColourR = 0;
+        D_800D64E8[i].backgroundColourG = 0;
+        D_800D64E8[i].backgroundColourB = 0;
+        D_800D64E8[i].backgroundColourA = 0;
+        D_800D64E8[i].textColourR = 0xFF;
+        D_800D64E8[i].textColourG = 0xFF;
+        D_800D64E8[i].textColourB = 0xFF;
+        D_800D64E8[i].textColourA = 0;
+        D_800D64E8[i].textBGColourR = 0xFF;
+        D_800D64E8[i].textBGColourG = 0xFF;
+        D_800D64E8[i].textBGColourB = 0xFF;
+        D_800D64E8[i].textBGColourA = 0;
+        D_800D64E8[i].opacity = 0xFF;
+        D_800D64E8[i].font = 0;
+        D_800D64E8[i].flags = 0;
+        D_800D64E8[i].textOffsetX = 0;
+        D_800D64E8[i].textOffsetY = 0;
+        D_800D64E8[i].textBox = 0;
     }
     for (i = 0; i < 32; i++) {
-        D_800D60E8[i].marker = 0xFF;
-        D_800D60E8[i].pointer = 0;
-        D_800D60E8[i].color0[0] = 0xFF;
-        D_800D60E8[i].color0[1] = 0xFF;
-        D_800D60E8[i].color0[2] = 0xFF;
-        D_800D60E8[i].color0[3] = 0;
-        D_800D60E8[i].color1[0] = 0xFF;
-        D_800D60E8[i].color1[1] = 0xFF;
-        D_800D60E8[i].color1[2] = 0xFF;
-        D_800D60E8[i].color1[3] = 0;
-        D_800D60E8[i].tail = 0;
+        D_800D60E8[i].number = 0xFF;
+        D_800D60E8[i].text = 0;
+        D_800D60E8[i].textColourR = 0xFF;
+        D_800D60E8[i].textColourG = 0xFF;
+        D_800D60E8[i].textColourB = 0xFF;
+        D_800D60E8[i].textColourA = 0;
+        D_800D60E8[i].textBGColourR = 0xFF;
+        D_800D60E8[i].textBGColourG = 0xFF;
+        D_800D60E8[i].textBGColourB = 0xFF;
+        D_800D60E8[i].textBGColourA = 0;
+        D_800D60E8[i].nextBox = 0;
     }
     D_800D6638 = mmAlloc(0x10010, 0x86);
     D_800D663C = mmAlloc(0x1000, 0x86);
     D_800D6638 += 0x10;
     j = 0;
     for (i = 0; i < 256; i++) {
-        D_800D663C[i].marker = 0xFF;
-        D_800D663C[i].state0 = 0;
-        D_800D663C[i].angle = j;
+        D_800D663C[i].font = 0xFF;
+        D_800D663C[i].state = 0;
+        D_800D663C[i].allocationOffset = j;
         j += 0x100;
-        D_800D663C[i].state1 = 0;
+        D_800D663C[i].chainLength = 0;
     }
-    D_800D60E4 = (Overlay10Resource *) piRomLoad(0x38);
+    D_800D60E4 = (FontSpacingData *) piRomLoad(0x38);
     D_800D6640 = mmAlloc(0x200, 0x86);
     D_800D6644 = mmAlloc(0x200, 0x86);
     D_800D6648 = mmAlloc(0x200, 0x86);
-    loaded = D_800D6640;
+    loaded = (Overlay10Loaded *)D_800D6640;
     for (i = 0, resource = D_800D60E4; i < 4; i++, resource++) {
         D_800D6628[i] = mmAlloc(0x400, 0x86);
         for (j = 0; j < 256; j++) {
-            piRomLoadSection(0x39, loaded, resource->data + j * resource->stride, 0x20);
+            piRomLoadSection(0x39, loaded, resource->romOffset + j * resource->textureSize, 0x20);
             D_800D6628[i][j] = loaded->value;
         }
         fontCreateDisplayList(resource, 1);

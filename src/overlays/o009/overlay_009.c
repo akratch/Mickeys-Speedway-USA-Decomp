@@ -15,9 +15,9 @@
 
 /* Unexported, so static (their calls are JUMP records). */
 static void func_overlay_009_F0000540_1866BB8(O9Angle *, void *, Overlay9ParameterState *, s32);
-static void func_overlay_009_F0000744_1866DBC(O9OutputRecord *, O9OutputControl *,
+static void func_overlay_009_F0000744_1866DBC(O9OutputRecord *, O9InputControl *,
                                               Overlay9ParameterState *, s32);
-static void func_overlay_009_F00009BC_1867034(s16 *, O9InputControl *, Overlay9ParameterState *);
+static void func_overlay_009_F00009BC_1867034(O9OutputRecord *, O9InputControl *, Overlay9ParameterState *);
 static void func_overlay_009_F0000CE4_186735C(O9IntegrateOutput *,
                                               O9IntegrateControl *, void *, f32);
 static void func_overlay_009_F0000F6C_18675E4(O9Point *, Overlay9ParameterState *, s32);
@@ -36,6 +36,8 @@ typedef struct O9Model {
     u8 pad00[0x1E];
     s8 flags[1];
 } O9Model;
+
+static s16 *sPacketCursor;
 
 Overlay9ParameterState gOverlay9ParameterState = {
     0.0f, 0.0f, 1.0f, 40.0f, 0.0f, 0.0f,
@@ -68,7 +70,7 @@ void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
     s32 remaining;
 
     state = M2C_FIELD(object, void **, 0x64);
-    gOverlay9PacketCursor = (s16 *)((u8 *)state + 0x1B8);
+    sPacketCursor = (s16 *)((u8 *)state + 0x1B8);
     M2C_FIELD(object, s32 *, 0x80) = 0;
     savedEntry = *M2C_FIELD(object, void ***, 0x68);
     controlReadJoypad(state, M2C_FIELD(state, s8 *, 0));
@@ -124,14 +126,14 @@ void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
 
     params->angle20 = (s16)(params->angle20 +
         (((s32)(3072.0f * params->magnitude) + 0x400) * steps));
-    *gOverlay9PacketCursor++ = 0x22;
-    *gOverlay9PacketCursor++ = params->angle20;
+    *sPacketCursor++ = 0x22;
+    *sPacketCursor++ = params->angle20;
     params->angle22 = (s16)(params->angle22 +
         (((s32)(3072.0f * (params->throttle - 1.0f)) + 0x400) * steps));
-    *gOverlay9PacketCursor++ = 0x24;
-    *gOverlay9PacketCursor++ = params->angle22;
+    *sPacketCursor++ = 0x24;
+    *sPacketCursor++ = params->angle22;
     params->angle2A = (s16)(params->angle2A + (steps << 8));
-    *gOverlay9PacketCursor++ = 0x2000;
+    *sPacketCursor++ = 0x2000;
 
     if ((M2C_FIELD(object, O9Model **, 0x40)
              ->flags[M2C_FIELD(object, u8 *, 0x93)] == 0) &&
@@ -225,13 +227,13 @@ static void func_overlay_009_F0000540_1866BB8(O9Angle *angle, void *unused,
     delta = motion->angle28;
     if (delta < -0x4000) delta = -0x8000 - delta;
     if (delta >= 0x4001) delta = 0x8000 - delta;
-    *D_0++ = 0xB;
-    *D_0++ = motion->angle28;
-    *D_0++ = 0xA;
-    *D_0++ = -delta;
+    *sPacketCursor++ = 0xB;
+    *sPacketCursor++ = motion->angle28;
+    *sPacketCursor++ = 0xA;
+    *sPacketCursor++ = -delta;
 }
 
-static void func_overlay_009_F0000744_1866DBC(O9OutputRecord *output, O9OutputControl *control,
+static void func_overlay_009_F0000744_1866DBC(O9OutputRecord *output, O9InputControl *control,
                                        Overlay9ParameterState *state, s32 updateCount) {
     f32 level;
     f32 amount;
@@ -279,7 +281,7 @@ static void func_overlay_009_F0000744_1866DBC(O9OutputRecord *output, O9OutputCo
     }
 }
 
-static void func_overlay_009_F00009BC_1867034(s16 *angleOut, O9InputControl *control,
+static void func_overlay_009_F00009BC_1867034(O9OutputRecord *output, O9InputControl *control,
                                        Overlay9ParameterState *state) {
     f32 target;
     f32 one = 1.0f;
@@ -320,7 +322,7 @@ static void func_overlay_009_F00009BC_1867034(s16 *angleOut, O9InputControl *con
         ((state->throttle * state->inputY * 365.0f) - state->turnRate) * 0.1f;
     control->angleStep = (s16)(s32)state->turnRate;
     control->angle += control->angleStep;
-    *angleOut = control->angle;
+    output->angle = control->angle;
 
     if (control->flags & 0x8000) {
         state->acceleration += 0.1f;
@@ -447,7 +449,7 @@ static void func_overlay_009_F0000F6C_18675E4(O9Point *point, Overlay9ParameterS
     }
     candidate = current;
     while (steps--) {
-        candidate += (result - candidate) * D_54;
+        candidate += (result - candidate) * 0.334f;
     }
     result += 40.0f - offset->position;
     if (candidate < result) candidate = result;
@@ -457,77 +459,13 @@ static void func_overlay_009_F0000F6C_18675E4(O9Point *point, Overlay9ParameterS
 static void overlay9Ignore(void *object, void *state, f32 steps) {
 }
 
-/* Workbench: allocation-mismatch, 282/282 instructions/frame -152, 20 masked (28 raw)
- * words; first code divergence +0xAC. Was 41, and 52 before that.
- * Three levers moved it, and each is a statement- or carrier-identity fact
- * rather than a declaration-order one -- the 344,946-evaluation declaration
- * search that preceded them could not reach any of the three.
- * 1. Computing `steps` before the D_388 block numbers its spill web below the
- *    D_388 cursor's, so the two GPR homes land at 0x34/0x38 the way the target
- *    has them (-8).  `i` stays at 0x30 on both sides, and as1 still schedules
- *    the conversion itself back down to its old rows, so only the homes move.
- * 2. Spelling the table index as `((u8)(rand & 3) * 4) + D_388[mode]` (-8).
- *    Measured on `cc -S`, ugen emits a commutative add's RIGHT operand subtree
- *    first and puts its result in `rs`; the target's `addu` has the `lbu` of
- *    D_388[mode] in `rs`, so D_388[mode] is the right operand.  The swap alone
- *    is +25 because it also drops the redundant `& 0xFF` node; by L52 an
- *    unsigned conversion is a node, and `(u8)` restores the temp count.
- * 3. Carrying the tilt target and its blend rate in `yawA`/`yawB`, which are
- *    dead by then, rather than in `targetTilt` and `blend` (-5).  That removes
- *    two FP webs from the colouring and puts `cross` on f16 and the D_70 rate
- *    on f2 exactly as the target has them.  `targetTilt` still has to be
- *    DECLARED -- dropping it moves every home below it and costs 15 words --
- *    so it now reserves a home and carries nothing, the same shape overlay 8's
- *    `motionTarget` has.  Carrying the speed target in it instead is
- *    byte-identical, so the object cannot say which of the two is the original.
- * Residual, 20 words, three classes.  Ten of them are one ugen ring fact: the
- * target spends three ring temps inside the table-index statement and lets the
- * scaled index take the fourth ring slot, while every spelling that emits the
- * memory read first (the operand order the target needs) either spends four
- * temps and colours the scaled index into a0, or spends three and then colours
- * the scaled index one ring slot early.  The two requirements have not been
- * satisfiable together in 18 forms of that statement; the deciding variable is
- * uopt's colour for the scaled-index web, not the operand order, which is now
- * right.  The other classes are 3 words of ring rotation at the second
- * `0x8000 - state->angle` call, downstream of the same offset, 3 words where
- * yawA wants FP pool colour f18 and gets f14, and 2 where the tilt constant
- * wants f12 and gets f14 -- both want a HIGHER colour, so the target has an
- * interfering FP web this body does not.  Opcodes, schedule, size, frame and
- * all 31 relocation offsets/types align.  Retain NON_MATCHING.
- *
- * 2026-09-11, lane f9-audit: 20 -> 6.  The "ugen ring fact" above was a
- * globalcolor fact read from the wrong side: the candidate spent a coloured
- * web on the scaled index (a temp, save 3.0, cost 0, always coloured) where
- * the target holds it in a ring temp.  No spelling that keeps `tableIndex` as
- * the element index can remove that web, because the shared `<< 2` between the
- * two reads is a uopt CSE temp.  Making the declared local carry the BYTE
- * offset -- `tableIndex = (... + D_388[mode]) * 4` and
- * `*(f32 *)((u8 *)D_300 + tableIndex)` -- moves the CSE onto the pre-scale
- * sum (coloured a0, as the target) and leaves the local itself as the ring
- * temp: 20 -> 8, with the `(u8)` node no longer needed.  Then the first angle
- * accumulator as `+=` is 8 -> 6 (it was flat at the old base; the ring phase
- * moved with the first edit), and the tilt target carried in `speedTarget`
- * rather than `yawA` puts the +-10 constant on f12.  What remains is two FP
- * colours, proved complete by force (p1 cross=c28, yawA piece=c29 gives
- * masked 0 at delta 0): both webs take the first free colour after c24..c26
- * and the target takes one higher, so the target has a c27 (f14) web that
- * interferes with both and this body does not.  In the target f14 carries
- * only the two loop rates (D_58, D_78); neither is live in the cross block
- * here, and hoisting `blend = D_78` above the calls is dead-store-eliminated
- * or +12 bytes.  The census is 915 p1 / 0 p2 records, so [L108] retires
- * definition/declaration/statement order for this procedure.  A second
- * round measured the obvious suppliers of that web (a state->tilt carrier,
- * the D_70 rate or the +-10 select defined before cross, a named post-loop
- * tilt read): every one changes the instruction count or moves the select's
- * blocks; the select in targetTilt before cross does reproduce both target
- * colours (28 words) and is the receipt for the mechanism, not the answer. */
 void func_overlay_009_F00010B4_186772C(O9MotionResult *out, O9MotionOwner *owner,
                                        f32 stepsFloat) {
     O9MotionState *state = owner->state;
     s32 mode = state->mode & 3;
     s32 steps;
     s32 i;
-    s32 tableIndex;
+    s32 tableOffset;
     s16 targetAngle;
     f32 baseX;
     f32 baseY;
@@ -548,12 +486,13 @@ void func_overlay_009_F00010B4_186772C(O9MotionResult *out, O9MotionOwner *owner
 
     camSetFOV(60.0f, 0);
     steps = (s32) stepsFloat;
-    if (state->flags & 8) D_388[mode]++;
-    D_388[mode] &= 3;
-    tableIndex = (((camGetMode() & 3) * 4) + D_388[mode]) * 4;
-    targetX = *(f32 *)((u8 *)D_300 + tableIndex) + (gOverlay9ParameterState.inputX * 75.0f);
-    targetY = *(f32 *)((u8 *)D_340 + tableIndex);
-    targetAngle = D_380[mode];
+    if (state->flags & 8) gOverlay9CameraCycles[mode]++;
+    gOverlay9CameraCycles[mode] &= 3;
+    /* IDO shares this byte offset between both camera table reads. */
+    tableOffset = (((camGetMode() & 3) * 4) + gOverlay9CameraCycles[mode]) * 4;
+    targetX = *(f32 *)((u8 *)gOverlay9CameraTargetX + tableOffset) + (gOverlay9ParameterState.inputX * 75.0f);
+    targetY = *(f32 *)((u8 *)gOverlay9CameraTargetY + tableOffset);
+    targetAngle = gOverlay9CameraAngles[mode];
     i = steps - 1;
 
     if (steps != 0) {

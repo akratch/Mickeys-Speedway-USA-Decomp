@@ -113,8 +113,6 @@ typedef struct Overlay1ModeObject {
     u8 mode;
 } Overlay1ModeObject;
 
-extern void *gOverlay1ModeSource;
-extern Overlay1ModeObject *gOverlay1ModeObject;
 /* Overlay 4 owns these distinct tagged views. The real callable contracts
  * do not unify the opaque source object's underlying layout/effective type. */
 struct Overlay4GroupObject;
@@ -124,12 +122,12 @@ extern void overlay4UpdateGroupSpacing(struct Overlay4ChainObject *source);
 
 /* DKR v77/v80 and JFG have no exact donor for this mode refresh wrapper. */
 void overlay1RefreshMode(s32 unused0, s32 unused1, s32 unused2) {
-    if (overlay4GroupCount(gOverlay1ModeSource) >= 3) {
-        gOverlay1ModeObject->mode = 2;
+    if (overlay4GroupCount(gOverlay1ActiveObject_o001Reloc) >= 3) {
+        ((Overlay1ModeObject *)gOverlay1ActiveState_o001Reloc)->mode = 2;
     } else {
-        gOverlay1ModeObject->mode = 1;
+        ((Overlay1ModeObject *)gOverlay1ActiveState_o001Reloc)->mode = 1;
     }
-    overlay4UpdateGroupSpacing(gOverlay1ModeSource);
+    overlay4UpdateGroupSpacing(gOverlay1ActiveObject_o001Reloc);
 }
 
 /* ---- overlay1CallGlobal ---- */
@@ -137,10 +135,9 @@ void overlay1RefreshMode(s32 unused0, s32 unused1, s32 unused2) {
 
 /* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 extern void overlay3UpdateTimedEntries();
-extern void *gOverlay1SubmitArg4;
 
 void overlay1CallGlobal(s32 unused0, s32 unused1, s32 unused2) {
-    overlay3UpdateTimedEntries(gOverlay1SubmitArg4);
+    overlay3UpdateTimedEntries(gOverlay1TickRate_o001Reloc);
 }
 
 /* ---- overlay1AdvanceObjectGauges ---- */

@@ -24,6 +24,17 @@ source/relocation/ROM acceptance rules apply.
   raw output, ordered relocation identities and linked ROM after migration.
   This does not establish host-width compatibility or malformed-input safety.
 
+### Pointer return spellings can change loop unrolling
+
+- **Symptom:** typing a table as string pointers can change the emitted body
+  of a lookup even when each branch still loads the same slot.
+- **Observation:** with the o32 game preset, direct pointer returns expanded
+  a multi-exit lookup. Converting each selected pointer through an unsigned
+  o32 word retained the original scalar loop and its ordered relocations.
+- **Limits:** this is evidence about the observed IDO loop. The conversion
+  depends on a word that can represent a target pointer. A native
+  implementation can return the pointer directly.
+
 ### A finite maximum float can still produce a range diagnostic
 
 - **Symptom:** the configured toolchain warns on a decimal spelling of the

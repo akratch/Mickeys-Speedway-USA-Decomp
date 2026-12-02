@@ -231,7 +231,7 @@ class AssignabilityFilterTests(unittest.TestCase):
                 lane_status.AssignmentContext, "build",
                 side_effect=RuntimeError("no base")), \
                 unittest.mock.patch("sys.stderr", new_callable=io.StringIO) as err:
-            self.assertEqual(triage.assignability(["a"]),
+            self.assertEqual(triage.assignability(["a"], use_cache=False),
                              {"a": "assignment-unknown"})
         self.assertIn("RuntimeError: no base", err.getvalue())
 

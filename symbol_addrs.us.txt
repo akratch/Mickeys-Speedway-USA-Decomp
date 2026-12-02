@@ -3021,8 +3021,8 @@ D_800C9464 = 0x800C9464; // tier-B ORT row 1715 plus mapped resident BSS, pointe
 
 // Tier B: ORT rows 1475 and 1476 and word accesses identify the two BSS fields.
 // The loader reserve following the C prefix still lacks a source owner.
-gOverlay1UnfinishedCount = 0xF00083E0; // segment:overlay_001 type:s32 size:0x4 tier-B ORT row 1475, shared count of unfinished racers
-gOverlay1Mode = 0xF00083E4; // segment:overlay_001 type:s32 size:0x4 tier-B ORT row 1476, shared mode selector
+gOverlay1UnfinishedCount = 0xF00083E0; // segment:overlay_001 type:s32 size:0x4 defined:true tier-B ORT row 1475, shared count of unfinished racers
+gOverlay1Mode = 0xF00083E4; // segment:overlay_001 type:s32 size:0x4 defined:true tier-B ORT row 1476, shared mode selector
 
 // Tier B: ORT1448 and the accepted resident refractOutputAssembler's two
 // address pairs identify this word-stream workspace inside module 33's real

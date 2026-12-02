@@ -171,6 +171,24 @@ class ResidentRebindSafetyTests(unittest.TestCase):
                     rs.resident_defined_names()
         self.assertIn("build/src/main/absent.c.o", str(caught.exception))
 
+    def test_census_refuses_an_overlay_address_in_an_auto_script(self):
+        # Splat assigns every user-declared symbol_addrs row that is not
+        # marked defined, including overlay storage that C now owns.  The
+        # assignment overrides the C definition, and the census would call the
+        # name resident, so no cross-module rename would be planned.
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            (repo / "mickey.us.ld").write_text("")
+            (repo / "undefined_syms_auto.us.txt").write_text(
+                "residentCell = 0x800D3128;\n"
+                "overlayCell = 0xF00083E4;\n")
+            with mock.patch.object(rs, "REPO", repo), \
+                    self.assertRaises(SystemExit) as caught:
+                rs.resident_defined_names()
+        self.assertIn("overlayCell", str(caught.exception))
+        self.assertIn("defined:true", str(caught.exception))
+        self.assertNotIn("residentCell", str(caught.exception))
+
     def test_generate_values_a_planned_rename_under_its_placeholder(self):
         # The object on disk still spells the bare name (built before its rule
         # existed); the value line must already carry the placeholder.

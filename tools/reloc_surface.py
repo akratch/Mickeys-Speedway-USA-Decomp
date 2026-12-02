@@ -693,9 +693,15 @@ def resident_defined_names(object_names=None):
         path = REPO / fname
         if path.is_file():
             for line in path.read_text().splitlines():
-                m = re.match(r"^\s*([A-Za-z_]\w*)\s*=", line)
-                if m:
-                    out.add(m.group(1))
+                m = re.match(r"^\s*([A-Za-z_]\w*)\s*=\s*(0x[0-9A-Fa-f]+)?", line)
+                if not m:
+                    continue
+                if m[2] and int(m[2], 16) >= SYNTHETIC_VMA:
+                    # The assignment would override the C definition.
+                    raise SystemExit(
+                        "%s assigns overlay storage %s; mark its symbol_addrs "
+                        "row defined:true and re-extract" % (fname, m[1]))
+                out.add(m[1])
     return out
 
 

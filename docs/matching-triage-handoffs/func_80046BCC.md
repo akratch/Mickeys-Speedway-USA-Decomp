@@ -295,7 +295,7 @@ that web's split gate, not a source variable. Read its record.
 
 Baseline reproduced at 16 masked, delta 0, first +0x2C, register-only.
 Three batches, 17 cells, none below 16; the source is unchanged.
-Report: [lastmile-web-membership.md](../lastmile-web-membership.md).
+Report: [lastmile-web-membership.md](../history/lastmile-web-membership.md).
 
 The procedure-11 records: `var_v0` is one symbol web (web 0, blocks 0 to
 33, nocs 9, totalsave 232, coloured s0) over both the loaded chain and

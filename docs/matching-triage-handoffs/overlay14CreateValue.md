@@ -362,7 +362,7 @@ field forces a load per read, so the candidate is the return path); and a
 declaration that gives the single slot web a home at 0x18 with the frame at
 0x28, which a separate declared chosen achieved (the idx0 form's frame is the
 target's) but the one-web form does not. The lane report is
-docs/lastmile-phantom-web.md.
+docs/history/lastmile-phantom-web.md.
 
 #### 2026-09-16, lane w1-b: 13 -> 2 on the frame home and a PRE split, six cycles
 

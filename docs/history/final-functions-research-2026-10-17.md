@@ -30,7 +30,7 @@ The assignment gate reports all three targets `active`. I inspected committed
 Git objects, not sibling working directories. Grok's latest two handoffs are
 on `lane/track-11980` at `74325a8d20e9b06e962c629bd3d0268224ee2144` and
 `lane/anim-close` at `ebeddd39a7241b125ff32ed9a033c7623c1b5bcf`.
-The canonical bodies still reproduce 10 and 70. `docs/NEXT_CAMPAIGN.md`
+The canonical bodies still reproduce 10 and 70. `docs/history/NEXT_CAMPAIGN.md`
 contains an older campaign snapshot and pre-existing local edits; it was
 preserved. Broadly merging either older lane would also pull unrelated
 historical differences; review target-scoped handoffs before integration.
@@ -292,7 +292,7 @@ scopes do not reuse scalar homes in the inspected CFE. These routes are
 closed on the tested anchor; none is evidence that a stock match is impossible.
 The next packet needs a concrete source mechanism that preserves the required
 owner generations while replacing a remaining compiler control. See the
-[collision handoff](matching-triage-handoffs/func_80054B3C.md).
+[collision handoff](../matching-triage-handoffs/func_80054B3C.md).
 
 The ray packet reproduced both forced controls and modeled the coupled
 allocation decisions. Its faithful replay accounts for the observed cost
@@ -301,7 +301,7 @@ the required complete assignment. The small abstract deletion solutions would
 remove conflicts whose source live ranges still overlap. This excludes those
 specific mechanisms, not every possible C spelling. No new source candidate
 was adopted; the stock residual remains ten words. See the
-[ray handoff](matching-triage-handoffs/func_80011980.md).
+[ray handoff](../matching-triage-handoffs/func_80011980.md).
 
 The interpreter packet confirmed the older assembler copy-retention mechanism
 and corrected the research-history attribution above. Its new controlled
@@ -311,7 +311,7 @@ the diagnostic allocation adjustment is not an untouched-compiler source
 solution. Other short handlers lose their desired structure at different
 compiler phases, so the assembler mechanism cannot explain them all. No new
 source candidate was adopted; the stock aligned residual remains 261. See the
-[interpreter handoff](matching-triage-handoffs/func_800517E0.md).
+[interpreter handoff](../matching-triage-handoffs/func_800517E0.md).
 
 The coordinator's isolated checkout passed the full ROM rebuild after
 regenerating its fresh overlay aliases. The result has the configured SHA-1

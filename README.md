@@ -94,6 +94,7 @@ gmake verify  # byte-compares it against the baserom SHA1
 |---|---|
 | `gmake verify` | the ROM rebuilds byte-identically |
 | `gmake cleanroom` | no ROM-derived content (also run by the git hooks and CI) |
+| `gmake check-tooling` | the tools' own tests |
 | `gmake check-docs` | derived numbers in the docs match the tree |
 | `gmake check-scoreboard` | the Progress block matches the tree |
 | `gmake audit-decoders` | the clean-room detectors aren't inventing words |
@@ -155,21 +156,22 @@ override in the root Makefile for resident code or `mk/overlays.mk` for overlay
 code, justified in the source file's header comment. Measured per-file flags are in
 [`docs/modules.md`](docs/modules.md) §6.1.
 
-## Roadmap
+## Status
 
-The US executable reconstruction is complete under the matching standard.
-The [final sprint plan](docs/FINAL_SPRINT.md) tracks overlay ownership, build
-independence, source review and release verification.
+The matching decompilation of the US release is complete: every executable
+byte is resolved and the ROM rebuilds byte-identically. Active development has
+stopped. Some work beyond matching is still open and is listed with its
+measurements in the [roadmap](docs/ROADMAP.md).
 
 | Work | State |
 |---|---|
-| US matched C and authenticated hand-written assembly | Complete; [assembly evidence](docs/VERIFIED_ASSEMBLY.md) |
-| Overlay translation units, shared declarations, initialized data and BSS ownership | In progress |
-| Generate runtime-linker tables from source objects and retire overlay build scaffolding | Generated metadata feeds the final link; source ownership and general relayout remain in progress |
-| Source cleanup and semantic naming | [Review queue](docs/cleanup-queue.md) remains open; changes must preserve matching |
-| JFG reference tooling and documentation | [Bounded handover](docs/runlink-handover.md) published. The general JFG builder remains open. |
-| Asset-format recovery and matching repacking | Pending |
-| PAL and JPN builds | [Measured separately](docs/REGIONAL_VERSIONS.md); build plumbing and matching remain pending |
+| US executable: matched C and authenticated hand-written assembly | Complete; [assembly evidence](docs/VERIFIED_ASSEMBLY.md) |
+| Overlay storage and reference ownership | Partial; the build still borrows some identities from the retail ROM |
+| Overlay build that survives source edits | 22 of 106 nonempty overlays |
+| Source cleanup and semantic naming | [Review queue](docs/cleanup-queue.md) open |
+| Asset formats and repacking | Not done |
+| PAL and JPN builds | Not started; [measured status](docs/REGIONAL_VERSIONS.md) |
+| Jet Force Gemini overlay tooling | [Bounded handover](docs/runlink-handover.md) published |
 
 Recovering typed storage and relocatable modules also prepares the source for
 future native-port work. Implementing that port is outside this repository's

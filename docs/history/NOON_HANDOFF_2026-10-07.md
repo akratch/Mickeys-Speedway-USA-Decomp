@@ -1,7 +1,7 @@
 # 2026-10-07 noon campaign handoff
 
 The owner set a noon Europe/Berlin stopping time. Resume from
-`campaign/unchain`, preserving the owner's unrelated `docs/NEXT_CAMPAIGN.md`
+`campaign/unchain`, preserving the owner's unrelated `docs/history/NEXT_CAMPAIGN.md`
 edit. Do not publish the entire campaign branch: its candidate and historical
 report commits are not the curated public release.
 

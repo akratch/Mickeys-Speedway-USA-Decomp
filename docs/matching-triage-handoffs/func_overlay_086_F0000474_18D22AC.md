@@ -8,7 +8,7 @@
 - first mismatch: none
 - summary: ROM-exact and promoted: 662 words, frame 0xA8 and all 38 relocation identities; the call before each of the two generated pointer loads the ROM holds in v0 is declared void, because a call's unused result web denies v0 to every web in the call's block.
 
-Matched by [lm-a](../lastmile-region-boundary.md).
+Matched by [lm-a](../history/lastmile-region-boundary.md).
 
 #### 2026-09-16, lane lm-a: matched on the void result of one call; promoted
 
@@ -16,7 +16,7 @@ Matched by [lm-a](../lastmile-region-boundary.md).
 to 662/0/0/0; frame and relocations unchanged; `gmake verify` prints the
 expected SHA1 from the C and `gmake promotion-proof` passes
 (`identity=static`, 38/38). Full account in
-[lastmile-region-boundary.md](../lastmile-region-boundary.md).
+[lastmile-region-boundary.md](../history/lastmile-region-boundary.md).
 
 - The records, not a lattice, named the blocker. The generated `+0x3E0`
   load (web 213 once inlined) has `v0` set in its `forbidden` mask and

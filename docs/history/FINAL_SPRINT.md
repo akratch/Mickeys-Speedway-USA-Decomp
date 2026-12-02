@@ -1,5 +1,8 @@
 # Final sprint for Mickey’s Speedway USA
 
+> Historical record. The sprint closed in December 2026 before meeting these
+> exit criteria. Open work is in the [roadmap](../ROADMAP.md).
+
 The US executable reconstruction has reached 100% under the matching standard.
 The final sprint must make the US build and its source understandable,
 reproducible and maintainable from a clean checkout. The main work is to
@@ -9,7 +12,7 @@ layout from those inputs.
 This plan treats US as the release target. PAL and JPN need separate matching
 campaigns. Native readiness means delivering the contracts needed to start a
 port. Implementing the port and finishing the general JFG builder are separate
-projects. [Regional status](REGIONAL_VERSIONS.md) · [Native boundaries](native-boundaries.md) · [JFG guide](runlink-handover.md)
+projects. [Regional status](../REGIONAL_VERSIONS.md) · [Native boundaries](../native-boundaries.md) · [JFG guide](../runlink-handover.md)
 
 ## Release baseline
 
@@ -36,7 +39,7 @@ come from the published release's recorded checks.
 The executable totals come from the release scoreboard. Overlay counts come
 from the atlas ownership rule, borrowing ledger, edited registry and declared
 Make rules. The review count is the union of names in the cleanup queue.
-[Scoreboard](../README.md#progress) · [Atlas](../config/overlays.us.json) · [Borrowing ledger](../config/runlink-residuals.us.json) · [Edited registry](../config/runlink-edited.us.json) · [Cleanup queue](cleanup-queue.md)
+[Scoreboard](../../README.md#progress) · [Atlas](../../config/overlays.us.json) · [Borrowing ledger](../../config/runlink-residuals.us.json) · [Edited registry](../../config/runlink-edited.us.json) · [Cleanup queue](../cleanup-queue.md)
 
 ## Work verified in the sprint lane
 
@@ -56,7 +59,7 @@ The scoped packer reproduced all 149 relocation records in order, resolving
 16 former placeholders from source. The second checkout rebuilt the US ROM
 with 3,542 borrowed records remaining. O009 still borrows its BSS header size
 and ten references into retained readonly data.
-[O009 source](../src/overlays/o009/overlay_009.c)
+[O009 source](../../src/overlays/o009/overlay_009.c)
 
 O001 owns the unfinished-racer count and mode selector in its BSS prefix.
 Eleven overlays use these definitions through the existing two ORT rows.
@@ -66,7 +69,7 @@ implementations reproduced the 693,360-byte retail region, and the full US
 ROM rebuilt byte for byte. The O001 activation and O009 update functions
 passed their individual promotion proofs. The rest of O001's BSS and its
 initialized gaps still need owners.
-[O001 source](../src/overlays/o001/overlay_001.c)
+[O001 source](../../src/overlays/o001/overlay_001.c)
 
 The O009 smoothing constant now comes from the compiler's literal pool.
 It adds four canonical initialized bytes and resolves two more relocation
@@ -83,7 +86,7 @@ the full US ROM byte for byte. The packer reports zero differences and
 3,128 borrowed records across the project. The atlas assigns 55,272 of 61,312
 initialized bytes to canonical C owners (90.15%). The 224 diagnostic bytes
 are excluded.
-[O002 source](../src/overlays/o002/overlay_002.c) · [O011 source](../src/overlays/o011/overlay_011.c)
+[O002 source](../../src/overlays/o002/overlay_002.c) · [O011 source](../../src/overlays/o011/overlay_011.c)
 
 The next checkpoint rebuilt the US ROM in the independent checkout and
 reduced borrowing to 2,879 records. O011 resolved 150 references to the handle
@@ -92,7 +95,7 @@ references to the timer, resources and entry tables. O058 resolved 35 transition
 references. The O046 callers and O099 provider now share the entry record and
 function declaration. O002 also uses an early return for degenerate lines,
 with the same instructions and relocations as before.
-[O046 source](../src/overlays/o046/overlay_046.c) · [O058 source](../src/overlays/o058/overlay_058.c)
+[O046 source](../../src/overlays/o046/overlay_046.c) · [O058 source](../../src/overlays/o058/overlay_058.c)
 
 The O008 and O011 follow-up rebuilt the US ROM with 2,861 borrowed records
 and zero packer differences. O008 shares one object and state type across
@@ -100,41 +103,41 @@ its update functions, and treats the variable-length pointer table as
 following its fixed header. The configured compiler reported no warnings
 for that translation unit. O011 resolved 18 references using the typed
 background triangles, action word and controller-axis reloads.
-[O008 source](../src/overlays/o008/overlay_008.c) · [O011 source](../src/overlays/o011/overlay_011.c)
+[O008 source](../../src/overlays/o008/overlay_008.c) · [O011 source](../../src/overlays/o011/overlay_011.c)
 
 O001 now declares the 64-entry value cache, four interpolation pointers,
 path cursor and 32-record path pool in C. The compiler emits 7,072 bytes of
 the 7,648-byte BSS allocation. The change clears 48 borrowed relocations.
 The combined build has 2,813 borrowed records and zero packer differences.
 It reproduces the US ROM byte for byte.
-[O001 storage](../src/overlays/o001/overlay_001.c) · [Residual ledger](../config/runlink-residuals.us.json)
+[O001 storage](../../src/overlays/o001/overlay_001.c) · [Residual ledger](../../config/runlink-residuals.us.json)
 
 O001 also owns the collision shape pointers, the six-by-six pair table,
 and both ends of its allocated path-record array. The same collision shape
 and entry declarations serve O001, O002, and O003. The compiler emits 448
 additional bytes of O001 storage and clears 38 borrowed relocation records.
 The combined build reproduces the US ROM with 2,775 borrowed records.
-[Shared collision types](../include/overlays/collision_shape.h)
+[Shared collision types](../../include/overlays/collision_shape.h)
 
 The independent path-record build also reproduces the US ROM. It adds the
 four path-record pointers and associated counts to the C allocation, and
 makes O001 and O086 use the same record and signed selected-index output.
 The combined checkpoint rebuilds the US ROM with 2,583 borrowed records.
-[Path record and callers](../include/overlays/overlay_001.h)
+[Path record and callers](../../include/overlays/overlay_001.h)
 
 The next independent build owns all 7,648 bytes of O001 BSS in C and 108
 additional initialized bytes. The initialized input contains the build
 failure slot, elapsed-frame value and object-class relation table. It
 preserves the US image and resolves 368 records. One alias still lets IDO
 emit the four reads of the active-state pointer in the original order.
-[O001 initialized data](../src/overlays/o001/overlay1BuildParameters.c)
+[O001 initialized data](../../src/overlays/o001/overlay1BuildParameters.c)
 
 The combined build reproduces the US ROM at 2,215 borrowed records. The
 independent build also emits O001's four path-mode records from C, with
 typed predicates, position writers and heading functions. The combined build
 reproduces the US ROM at 2,200 borrowed records. The table clears nine
 retained-data records and six placeholder uses.
-[Path mode table](../src/overlays/o001/overlay1PathModes.c)
+[Path mode table](../../src/overlays/o001/overlay1PathModes.c)
 
 Four more O001 read-only pools come directly from compiler output. The
 build trims only their proved trailing alignment and retains 44 initialized
@@ -149,7 +152,7 @@ O062 also reads the C-owned resource-cache array at element six and uses the
 shared C definitions for its three cursors. The held and newly pressed button
 arrays have a C owner. O062 and O063 preserve their text and relocation sites
 when reading the newly pressed mask through the shared declaration.
-[Language buffer](asset-loading.md#front-end-language-buffer) · [Array proof](runlink-toolkit.md#resident-pointer-array-element-reads)
+[Language buffer](../asset-loading.md#front-end-language-buffer) · [Array proof](../runlink-toolkit.md#resident-pointer-array-element-reads)
 
 O045 uses the shared font scratch allocation and real font, allocator,
 formatter and random-range identities. These replace ten placeholders across
@@ -160,7 +163,7 @@ BSS before rebinding. The packer derives all ten list-head `LOCAL` records
 in the shipped order. O045 still borrows the BSS header size because its
 matching recipe drops a duplicate compiler readonly pool. Its remaining
 imports and exports still need proof.
-[Residual ledger](../config/runlink-residuals.us.json) · [Font interfaces](native-boundaries.md#data-numerical-and-lifetime-assumptions-by-family)
+[Residual ledger](../../config/runlink-residuals.us.json) · [Font interfaces](../native-boundaries.md#data-numerical-and-lifetime-assumptions-by-family)
 
 O057 uses its own descriptor arrays, spawned-object list, selection state,
 sound handle, position reference, mode object, colour cycle and menu output.
@@ -176,7 +179,7 @@ clear 42 borrowed records. Five texture slots and their compiler alignment
 account for eight bytes now included in the unlock-label object. Four retained
 inputs account for 40 initialized bytes, so the BSS header remains borrowed.
 The edited layout and complete build proof remain open.
-[O057 source](../src/overlays/o057/overlay_057.c)
+[O057 source](../../src/overlays/o057/overlay_057.c)
 
 O101 now derives all 186 formerly borrowed local BSS records from the existing
 order, root and node arrays in the shipped order. Construction and release
@@ -199,19 +202,19 @@ objects produce 76,864 exact initialized bytes and preserve the 4,048-byte
 BSS allocation. In the scoped link, the production packer admits all nine
 objects through its normal input checks and derives the BSS size using the
 recorded linker subalignment. The edited layout remains open.
-[O101 source](../src/overlays/o101/overlay_101.c) · [Residual ledger](../config/runlink-residuals.us.json)
+[O101 source](../../src/overlays/o101/overlay_101.c) · [Residual ledger](../../config/runlink-residuals.us.json)
 
 O092 owns four 84-byte camera records. The resident caller uses the player
 index, and O092 copies 84 bytes into the selected record. The scoped link
 matches all 2,624 initialized bytes. The packer derives the 336-byte BSS
 header size and both camera-record relocations from this allocation. The lane
 has 28 borrowed BSS header sizes and 3,558 borrowed relocation records.
-[O092 source](../src/overlays/o092/overlay_092.c) · [Resident caller](../src/main/charControl.c)
+[O092 source](../../src/overlays/o092/overlay_092.c) · [Resident caller](../../src/main/charControl.c)
 
 O003, O013, O057, O071, O094 and O101 now supply their runtime RO origins from
 ordinary admitted C inputs. The packer and kit use those linker-map
 placements, leaving 16 borrowed RO origins.
-[Runlink toolkit](runlink-toolkit.md) · [Residual ledger](../config/runlink-residuals.us.json)
+[Runlink toolkit](../runlink-toolkit.md) · [Residual ledger](../../config/runlink-residuals.us.json)
 
 ## What counts as finished
 
@@ -241,7 +244,7 @@ placements, leaving 16 borrowed RO origins.
 
 Keep the existing matching standard for already-exact maintenance. Require the
 actual compiler output, complete allocation, ordered relocation identities and
-linked bytes before changing a status. [Matching standard](adr/0001-matching-standard.md) · [Instruction editing policy](adr/0002-no-post-compile-instruction-editing.md) · [Maintenance and source review](OVERLAY_STRUCTURE_SPRINT.md#structural-exit-criteria)
+linked bytes before changing a status. [Matching standard](../adr/0001-matching-standard.md) · [Instruction editing policy](../adr/0002-no-post-compile-instruction-editing.md) · [Maintenance and source review](../OVERLAY_STRUCTURE_SPRINT.md#structural-exit-criteria)
 
 ## Work order
 
@@ -265,10 +268,10 @@ linked bytes before changing a status. [Matching standard](adr/0001-matching-sta
   and call sites from a Mickey build. The full comparison still verifies
   the scores and calibration with a built JFG reference. Run both when
   verifying the release report.
-  [Graph checker](../tools/overlay_graph_match.py) · [Reference builds](references.md)
+  [Graph checker](../../tools/overlay_graph_match.py) · [Reference builds](../references.md)
 
 Exit when a second checkout can follow setup, run the public checks and find
-every prerequisite for the private proof. [Setup](../README.md#setup) · [October handoff](RELEASE_HANDOFF_2026-10-28.md#remaining-evidence-and-source-work) · [Build and proof tools](tools.md)
+every prerequisite for the private proof. [Setup](../../README.md#setup) · [October handoff](RELEASE_HANDOFF_2026-10-28.md#remaining-evidence-and-source-work) · [Build and proof tools](../tools.md)
 
 ### 2. Overlay storage and module ownership
 
@@ -288,7 +291,7 @@ references, four overlay calls and two references to the retained node-value
 table. O101 has four remaining `LOCAL` records. Two refer to the order counter
 and two carry the tagged clock-triangle address. Investigate the largest unowned
 initialized ranges in parallel.
-[Residual ledger](../config/runlink-residuals.us.json)
+[Residual ledger](../../config/runlink-residuals.us.json)
 
 Canonical C accounts for 55,488 of 61,312 initialized bytes. The remaining
 5,824 bytes span 36 modules.
@@ -313,7 +316,7 @@ which support building, round trips and rejection of malformed inputs.
 Use project-owned fixtures for tool tests. Update the atlas and borrowing
 ledger after each integration. Exit when every allocation, placement and
 origin has an evidenced source or resource owner.
-[Storage cases](OVERLAY_STRUCTURE_SPRINT.md) · [Asset contracts](asset-loading.md)
+[Storage cases](../OVERLAY_STRUCTURE_SPRINT.md) · [Asset contracts](../asset-loading.md)
 
 ### 3. Generate and link from the current graph
 
@@ -341,7 +344,7 @@ again and emitted 297 records. A conflicting outside O001 export address
 failed before publication. The surrounding modules still use the outside
 compatibility image. The complete source selection must cover the whole
 provider graph, including O001's outgoing calls.
-[Editable build example](runlink-toolkit.md#cross-overlay-function-imports) · [Static extent proof](../tools/static_extent_probe.py)
+[Editable build example](../runlink-toolkit.md#cross-overlay-function-imports) · [Static extent proof](../../tools/static_extent_probe.py)
 
 The edited build emits all 375 resident relocation records and 1,956 of
 2,004 export rows from current link inputs. A control overwrote the
@@ -384,13 +387,13 @@ state. The EEPROM load and save routines use 24 bytes at that address.
 O079 declares a 16-byte prefix, while other consumers use different
 views. Recover one shared type and allocation before proving the full
 linked layout and ordered records.
-[EEPROM load and save](../src/main/saves.c#L729)
-[Resident tables](runlink-toolkit.md#resident-relocation-and-export-tables)
+[EEPROM load and save](../../src/main/saves.c#L729)
+[Resident tables](../runlink-toolkit.md#resident-relocation-and-export-tables)
 
 Feed the ordinary final link with metadata generated from those inputs. Retire
 per-object aliases, forced passes, filters, wrappers and borrowed geometry once
 their replacements are proved. Audit the complete input closure, including the
-bootstrap. [Runlink toolkit](runlink-toolkit.md) · [Overlay build flow](CONTRIBUTING.md#overlay-build-flow)
+bootstrap. [Runlink toolkit](../runlink-toolkit.md) · [Overlay build flow](../CONTRIBUTING.md#overlay-build-flow)
 
 Exercise TEXT, DATA, readonly and BSS growth, moved exports, local and
 cross-overlay calls, DATA-site pointers, split-address pairs and resident-table
@@ -407,13 +410,13 @@ actual compiler constraint. Review each change for semantics, integer widths,
 type compatibility, pointer lifetime and scope. Use address labels when the
 evidence falls short of a semantic name. Give each deliberate retained form an
 evidence-backed explanation and check the surrounding functions for similar
-issues. [Source review queue](cleanup-queue.md) · [Retail behavior decision](adr/0019-preserve-retail-loop-defect.md)
+issues. [Source review queue](../cleanup-queue.md) · [Retail behavior decision](../adr/0019-preserve-retail-loop-defect.md)
 
 Audit existing C as well as the verified assembly. Cover numerical behavior,
 alignment, byte order, serialized pointer rebasing, extents, ownership,
 resource lifetimes, overlay unload and calls, interrupts, cache order, PI/DMA
 and RSP/RDP. Each contract identifies callers, providers, required behavior and
-tests for a future implementation. [Native boundaries](native-boundaries.md)
+tests for a future implementation. [Native boundaries](../native-boundaries.md)
 
 Keep README focused on setup, progress and where to start. Organize the
 project documentation by purpose, with current build, source map, ABI, resources and
@@ -425,7 +428,7 @@ resident and overlay code, trace the evidence and reproduce its checks.
 The JFG handover already explains the loader, Splat recovery hints and the
 module-79 edit. Revisit it once Mickey's general build is proved and state
 which parts transfer. Retain the limits of the JFG evidence and the project's
-contribution policy. [JFG guide](runlink-handover.md)
+contribution policy. [JFG guide](../runlink-handover.md)
 
 ### 5. Candidate freeze and publication
 
@@ -435,7 +438,7 @@ can run the same checks. Keep private ROM
 inputs and detailed binary receipts out of public history. Publish a short
 acceptance record with the source commit, digest, tested host, tool versions,
 command results, ownership totals and remaining limitations.
-[Landing procedure](CONTRIBUTING.md#publish-a-verified-release)
+[Landing procedure](../CONTRIBUTING.md#publish-a-verified-release)
 
 | Required proof | Acceptance |
 | --- | --- |
@@ -448,7 +451,7 @@ command results, ownership totals and remaining limitations.
 The earlier `22de4d6c2` release recorded 2,185 uncached proofs with zero failures
 and zero uncovered targets. Recompute coverage on the final tree. A failure
 reopens the specific packet and its dependent claims.
-[Structural checkpoint](OVERLAY_STRUCTURE_SPRINT.md#current-evidence) · [October release limits](RELEASE_HANDOFF_2026-10-28.md#remaining-evidence-and-source-work)
+[Structural checkpoint](../OVERLAY_STRUCTURE_SPRINT.md#current-evidence) · [October release limits](RELEASE_HANDOFF_2026-10-28.md#remaining-evidence-and-source-work)
 
 ## Public practice to match
 

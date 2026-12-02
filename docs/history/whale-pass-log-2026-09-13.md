@@ -6,7 +6,7 @@ the shard stopped growing. These are the `w3`–`w10` lanes, which took the
 function to and along the 187 plateau. Newest first.
 
 The shard is
-[`matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md`](matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md);
+[`matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md`](../matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md);
 earlier passes are in
 [`whale-pass-log-through-2026-09-12.md`](whale-pass-log-through-2026-09-12.md).
 How it was finished is [`whale-self-read.md`](whale-self-read.md); the map is

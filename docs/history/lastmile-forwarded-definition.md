@@ -21,8 +21,8 @@ Where the dispatch, a shard, or the brief was wrong, first.
   have one: `texLoadTexture` 9.3 KB (three lanes), o19 5.2 KB (three), o15
   6.8 KB (one, 54 attempts). Reading them first is what kept this lane off
   the o19 point-carrier and o15 adjacent-move families.
-- The dispatch names `docs/lastmile-block-budget-globals.md`; the file is
-  `docs/lastmile-block-budget.md`.
+- The dispatch names `docs/history/lastmile-block-budget-globals.md`; the file is
+  `docs/history/lastmile-block-budget.md`.
 - The o19 shard's standing line "prior declaration, lifetime, load-order,
   alias, loop-variable ... families remain closed" was false for the
   loop-variable axis: the bin counter's identity was the largest single

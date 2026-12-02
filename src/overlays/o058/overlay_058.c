@@ -889,7 +889,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                      * the draw loop initialise its cursors from `i * 4` (two
                      * reaching definitions, no constant folding); any other
                      * lone index lets uopt delete the reset.  See
-                     * docs/whale-role-carriers.md. */
+                     * docs/history/whale-role-carriers.md. */
                     i = 0;
                     letter1 = 0;
                     do {
@@ -1093,7 +1093,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
          * blocks 181-183, on its own line or the call's, and spelled
          * `i = i & 0`, the result is byte-identical; without it the
          * delay-slot reset dies and the guard reset is emitted (46).
-         * Measured on a two-loop mini TU first; docs/whale-self-read.md. */
+         * Measured on a two-loop mini TU first; docs/history/whale-self-read.md. */
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0)));
         i &= 0;
         fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x6E], 4);
@@ -2080,7 +2080,7 @@ static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
 
 /*
  * Matched by lane w1-b (2026-09-16) from the 21-word register-only plateau;
- * see docs/lastmile-block-budget-globals.md.  Three things had to hold at
+ * see docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
  * once, all of them block structure rather than colour:
  *
  *  1. Both packet appends in ONE uopt block, and `vertices = cursor` in that
@@ -2158,7 +2158,7 @@ static void overlay58DrawPointQuad(s32 x, s32 y, s32 z) {
 
 /*
  * Matched by lane w1-b (2026-09-16) from the 21-word register-only plateau;
- * see docs/lastmile-block-budget-globals.md.  Three things had to hold at
+ * see docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
  * once, all of them block structure rather than colour:
  *
  *  1. Both packet appends in ONE uopt block, and `vertices = cursor` in that

@@ -28,7 +28,7 @@ does not spend a phase discovering `7`.
 **Route size-mismatch work to Track B only.** A function whose ranking row
 has ``size_delta != 0`` is one to three instructions (or more) away from the
 target, and colour landscapes, L160 and the web-number laws operate at delta
-0: they neither emit nor delete an instruction (docs/NEXT_CAMPAIGN.md). A
+0: they neither emit nor delete an instruction (docs/history/NEXT_CAMPAIGN.md). A
 size-mismatch symbol in a lane not marked ``track=B`` is refused with the
 reason ``size-mismatch-needs-track-b``, and every symbol's note carries its
 delta group (``delta-0``, ``small-delta`` for |delta| <= 12, ``big-delta``).
@@ -53,8 +53,8 @@ def check_doc_paths(paths: list[str]) -> list[str]:
     """Refuse a brief that cites a document which does not exist.
 
     Three lanes in one campaign were sent to
-    `docs/lastmile-block-budget-globals.md`; the file is
-    `docs/lastmile-block-budget.md`. The name was copied out of a lane report
+    `docs/history/lastmile-block-budget-globals.md`; the file is
+    `docs/history/lastmile-block-budget.md`. The name was copied out of a lane report
     and never opened. A brief that names a missing file spends the lane's
     first minutes proving the coordinator wrong, and teaches it to distrust
     the rest of the brief -- which is the part that matters.

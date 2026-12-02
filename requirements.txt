@@ -1,5 +1,5 @@
 # Splitting the ROM (gmake setup / gmake extract).
-# docs/splat-upgrade.md records the parity evaluation for 0.50.0.
+# docs/history/splat-upgrade.md records the parity evaluation for 0.50.0.
 splat64[mips]==0.50.0
 spimdisasm==1.42.4
 

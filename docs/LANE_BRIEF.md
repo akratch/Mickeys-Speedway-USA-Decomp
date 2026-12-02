@@ -70,7 +70,7 @@ creation order", "the emission-order blocker", "ring release order". It reads
 what OUR source makes the compiler do; the target side still comes from
 `residual_map.py`.
 
-`docs/WHALE.md` is the standing plan for `func_overlay_058_F000138C_18B0574`,
+`docs/history/WHALE.md` is the standing plan for `func_overlay_058_F000138C_18B0574`,
 the tree's largest unmatched function. Read it before any pass on that symbol:
 it carries what the 187 residual is made of, which axes are closed with
 evidence, and the one that is not. **The allocator makes 395 recorded decisions
@@ -1070,7 +1070,7 @@ shadow -- the dispatch order for Track B.
   `--listing` adds the probe's disassembly, `--function` narrows it.
 - **`finalize_plateau.py --record-only --allow-dirty PATH...`** refreshes the
   shard header and the source marker without committing while the named dirt
-  (exact paths, `dir/` prefixes or globs: the owner's `docs/NEXT_CAMPAIGN.md`,
+  (exact paths, `dir/` prefixes or globs: the owner's `docs/history/NEXT_CAMPAIGN.md`,
   untracked `slotprobe3.*`) sits in the tree. Dirt nobody named still refuses
   before anything is written, and the plain refusal now says which flags to use.
 - **`tools/gates.sh`** retries `check-promotion-proofs` once when it stops on

@@ -238,7 +238,7 @@ ido-static-recomp cloned @9c242adc; generated build/5.3/uopt.c SHA matches the p
 
 ## Durable allocator receipts
 
-Use [`allocator-trace-receipts.md`](allocator-trace-receipts.md) for new Tier-2
+Use [`allocator-trace-receipts.md`](../allocator-trace-receipts.md) for new Tier-2
 captures. `tools/allocator_trace_receipt.py --map-only` maps a symbol to its
 run-local optimizer procedure from the named `Uent` records in uopt's exact
 captured Ucode input and the complete `procindex` table. The full command then

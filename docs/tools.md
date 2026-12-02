@@ -3,7 +3,7 @@
 This is reference documentation for the tools added in the `lane/tooling`
 work (see `docs/acceleration-survey.md` sections 3-4 and 10 for the survey
 that motivated them). For how to *use* each tool day-to-day, see
-`skills/tools/permuter.md` and `skills/tools/objdiff.md` -- this file covers
+`docs/tool-notes/permuter.md` and `docs/tool-notes/objdiff.md` -- this file covers
 setup, what's committed vs. gitignored, and why each piece is shaped the way
 it is.
 

@@ -87,7 +87,7 @@ Stopping evidence: zero source attempts; the authorized donor mechanism supplies
 no new implementation. This is the assignment's early-exhaustion stop, not a
 five-attempt stall. The prior TU lattice is not repeated: since its recorded
 `func_8004ACC4` audit at `4be95a3d`, this TU differs only in EOF handoff comments.
-See [the anchor donor audit](func_80049E4C.md) for the full delta and batch disposition.
+See the anchor donor audit for the full delta and batch disposition.
 
 Ignored evidence is retained in `build/tu-fx-audit/` and `build/wb/`: source and
 full-TU object, gate receipts, summaries, diagnoses and relocation tuples.

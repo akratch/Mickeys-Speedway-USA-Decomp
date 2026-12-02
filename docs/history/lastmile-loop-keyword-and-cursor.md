@@ -165,8 +165,8 @@ probes one at a time against that form. Do not add a seventh.
 
 ## Where the dispatch, a shard, or the brief was wrong
 
-- The dispatch named `docs/lastmile-block-budget-globals.md`; the file is
-  `docs/lastmile-block-budget.md`. It said `overlay58FinalizePackedStatus`
+- The dispatch named `docs/history/lastmile-block-budget-globals.md`; the file is
+  `docs/history/lastmile-block-budget.md`. It said `overlay58FinalizePackedStatus`
   had no shard; it has a 5 KB one with three lanes' history, which is why
   the probe form was not re-swept.
 - The dispatch's o013 sibling bet is refuted by the substitution diff

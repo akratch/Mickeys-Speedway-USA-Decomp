@@ -3,7 +3,7 @@
 One entry per lesson that changed how the campaign is run. Newest first.
 Each entry: what was observed, what it cost, what changed because of it
 (tool, gate, rule, or prompt). Numbers are the values at the time; recompute
-before reusing them. See `docs/epoch14-plan.md` for the plan these feed.
+before reusing them. See `docs/history/epoch14-plan.md` for the plan these feed.
 
 ## 2026-09-10
 

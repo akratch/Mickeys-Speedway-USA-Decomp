@@ -34,8 +34,8 @@ reuse, multi-path definitions, block scopes, declaration order and split
 weights.
 
 The detail, with every ruled-out cell family, is in the shards:
-[interpreter](matching-triage-handoffs/func_800517E0.md) and
-[collision](matching-triage-handoffs/func_80054B3C.md), in their 2026-10-21
+[interpreter](../matching-triage-handoffs/func_800517E0.md) and
+[collision](../matching-triage-handoffs/func_80054B3C.md), in their 2026-10-21
 sections.
 
 ## How the campaign ran

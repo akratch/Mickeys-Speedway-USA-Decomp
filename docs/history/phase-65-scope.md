@@ -2,7 +2,7 @@
 
 Measured on this tree by `tools/triage.py --target-pct 65` and
 `gmake check-scoreboard`. These figures replace the 2026-09-23 arithmetic
-in `docs/NEXT_CAMPAIGN.md`.
+in `docs/history/NEXT_CAMPAIGN.md`.
 
 ```
 resolved 590,948 / 944,340 = 62.58%

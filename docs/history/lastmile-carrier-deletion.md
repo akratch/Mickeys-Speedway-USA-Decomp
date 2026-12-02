@@ -101,8 +101,8 @@ tie is the named next step, with the shard carrying the receipts.
 
 ## Where the dispatch, the brief or a shard was wrong
 
-- The dispatch names `docs/lastmile-block-budget-globals.md`; the tree has
-  `docs/lastmile-block-budget.md`.
+- The dispatch names `docs/history/lastmile-block-budget-globals.md`; the tree has
+  `docs/history/lastmile-block-budget.md`.
 - The dispatch's four-cycle cap on the calibration target was exceeded (six)
   because each cycle closed a bucket; the brief's "spend where it closes"
   wins. It matched.

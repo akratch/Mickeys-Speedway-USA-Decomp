@@ -151,7 +151,7 @@ M2C_UNK overlay7CommitSelection(M2C_UNK);                       /* extern */
 
 /* Matched 2026-09-16 (lane lm-a), 662/662 words at frame 0xA8, unforced.
  * The fact the score does not show, measured on the allocator's own records
- * (docs/lastmile-region-boundary.md; the shard has the seven passes before):
+ * (docs/history/lastmile-region-boundary.md; the shard has the seven passes before):
  * a call's unused result is a v0 web that occupies the call's whole basic
  * block, so a pointer loaded after the call in that block is denied v0 (L101
  * is block-granular).  `func_8005AD64` is the last call before both the

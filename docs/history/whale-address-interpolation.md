@@ -1,7 +1,7 @@
 # Whale address interpolation: lane wv-c, 2026-09-13
 
 Target: `func_overlay_058_F000138C_18B0574`, overlay 58, owned text offset
-0x138C, 14,456 bytes. The [per-function handoff](matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md)
+0x138C, 14,456 bytes. The [per-function handoff](../matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md)
 retains the campaign history; [the previous lane](whale-address-lifetime.md)
 supplies the address-cache endpoints.
 

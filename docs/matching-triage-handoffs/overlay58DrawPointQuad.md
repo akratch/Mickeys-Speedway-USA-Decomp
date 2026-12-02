@@ -142,7 +142,7 @@ Next hypothesis: a source in which the display-list pointer is not a declared
 local at all, or is declared so that its symbol web has no occurrence in any
 block that xPlus reaches, together with a block boundary between the second
 append's stores and the 0xFF stores that does not also split the two appends.
-Read docs/lastmile-phantom-web.md before spending a cycle.
+Read docs/history/lastmile-phantom-web.md before spending a cycle.
 
 #### 2026-09-16, lane w1-b: matched and promoted (0/104 words, delta 0, frame 0x18)
 
@@ -152,7 +152,7 @@ on the instrumented uopt's block sets and the aligned score:
 
 - uopt closes a straight-line block after twenty loads of LOCAL variables;
   global loads are free (calibrated on overlay34CreateRecord, lane report
-  docs/lastmile-block-budget-globals.md). The appends hold four such loads,
+  docs/history/lastmile-block-budget-globals.md). The appends hold four such loads,
   so the boundary the ROM has between the appends and the colour stores is a
   zero-cost region opener, and so is the one after the last colour store.
 - With both appends in one block the shared `dl++` expression web has one

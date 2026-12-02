@@ -92,10 +92,10 @@ WINDOWS_ABSOLUTE_RE = re.compile(r"^[A-Za-z]:[\\/]")
 MANIFEST_FORBIDDEN_EXACT = {
     "AG" + "ENTS.md",
     "CLA" + "UDE.md",
-    "docs/LOCAL_DECOMP_AGENT.md",
-    "docs/breakthrough-campaign.md",
+    "docs/history/LOCAL_DECOMP_AGENT.md",
+    "docs/history/breakthrough-campaign.md",
     "docs/campaigns.md",
-    "docs/epoch14-plan.md",
+    "docs/history/epoch14-plan.md",
     "tools/codex_lane.sh",
     "tools/crew.py",
     "tools/integration_base.py",

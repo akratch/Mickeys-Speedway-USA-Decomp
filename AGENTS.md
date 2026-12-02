@@ -1,13 +1,13 @@
 # Mickey's Speedway USA decomp: agent operating policy
 
-This repository is an active matching-decomp campaign. Decisions governing
-how it's worked are recorded in `docs/adr/` (start at `docs/adr/README.md`);
+The US matching campaign in this repository is complete; open work is listed
+in `docs/ROADMAP.md`. Decisions governing how it's worked are recorded in `docs/adr/` (start at `docs/adr/README.md`);
 this file is the operating summary. Where this file and an ADR disagree, the
 ADR is authoritative: file a new ADR to change policy, don't just edit this
 file out from under it.
 
 Read `docs/CONTRIBUTING.md` and `docs/CLEANROOM.md` before changing
-canonical source. `docs/LOCAL_DECOMP_AGENT.md` is historical: the local
+canonical source. `docs/history/LOCAL_DECOMP_AGENT.md` is historical: the local
 `n64dllm-v1` lane was evaluated and retired (0 improvements across 5
 targets; see `docs/adr/0009-model-routing-and-agent-operation.md`). Don't
 route matching work to it.
@@ -15,14 +15,14 @@ route matching work to it.
 ## Private and public repositories
 
 This checkout is the canonical repository. Its `origin` is
-`akratch/Mickeys-Speedway-USA`, and it is **public**. `campaign/unchain` is the
+`akratch/Mickeys-Speedway-USA-Decomp`, and it is **public**. `campaign/unchain` is the
 integration branch; `master` is what ships. There is no mirror -- an earlier
 one existed and has been retired and deleted -- so there is no "publish later"
 step: a push here publishes immediately, and the content rules below are the
 whole of the protection.
 
-- Never force-push `origin`. Never push to `upstream`, which is Rare's public
-  Jet Force Gemini repository and not ours.
+- Never force-push `origin`. Never push to `upstream`, which is the
+  Mickey's Speedway USA decomp this project was forked from and not ours.
 - Nothing ROM-derived is ever committed: no asm, no instruction text, no
   hexdumps, no machine-word arrays, no base64 of ROM bytes, no baseroms, no
   extracted assets, no compiler binaries. The clean-room gates enforce this,

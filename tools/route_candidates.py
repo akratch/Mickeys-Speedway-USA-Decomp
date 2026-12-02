@@ -10,7 +10,7 @@ Inputs:
                                 relocation-masked differing words, size delta,
                                 category)
 
-Routes (docs/epoch15-plan.md, docs/adr/0016):
+Routes (docs/history/epoch15-plan.md, docs/adr/0016):
   sweep        permuter sweep: overlay text-differs with out=0 and at most
                `--sweep-words` in-range words; resident rows within the same
                masked-word bound and |size delta| <= 64

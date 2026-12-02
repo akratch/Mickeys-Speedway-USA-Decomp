@@ -33,7 +33,7 @@ independent lane_status authorization gate. Legacy prose is advisory.
 instructions) and `big-delta`. They are different work. Colour landscapes,
 L160 and the web laws act at delta 0 and cannot emit or delete an instruction;
 a size-mismatch function needs Track B's insertion-pair method
-(docs/NEXT_CAMPAIGN.md), and `dispatch_check.py` refuses to give one to a lane
+(docs/history/NEXT_CAMPAIGN.md), and `dispatch_check.py` refuses to give one to a lane
 not marked `track=B`. A route whose bytes are mostly small-delta is a Track B
 plan, whatever its word count says.
 

@@ -14,7 +14,7 @@ was the one commit in the lane without its trailer.
 ``--record-only`` refreshes the shard header and the source marker and never
 commits. With it, ``--allow-dirty PATH...`` names dirt the command may leave
 alone (exact repository-relative paths, ``dir/`` prefixes or shell globs): an
-owner's unrelated ``docs/NEXT_CAMPAIGN.md`` edit or untracked probe files no
+owner's unrelated ``docs/history/NEXT_CAMPAIGN.md`` edit or untracked probe files no
 longer block a record. Dirt nobody named still refuses, before anything is
 written, and a commit is never made around tolerated dirt.
 """

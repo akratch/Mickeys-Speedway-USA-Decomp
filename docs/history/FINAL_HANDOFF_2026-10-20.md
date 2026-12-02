@@ -112,7 +112,7 @@ operation disappears while retaining the two owners and required copy.
 
 ## Earlier findings that the next investigator should retain
 
-The detailed [interpreter shard](matching-triage-handoffs/func_800517E0.md)
+The detailed [interpreter shard](../matching-triage-handoffs/func_800517E0.md)
 contains the experiments and their limitations. The most useful distinctions
 are these:
 
@@ -143,7 +143,7 @@ are these:
   lacks its prerequisite: the actual owner is already a real variable with
   a live defining store. Do not repeat that mechanism without new evidence.
 
-The [collision shard](matching-triage-handoffs/func_80054B3C.md) records a
+The [collision shard](../matching-triage-handoffs/func_80054B3C.md) records a
 different, unresolved storage-origin problem. Canonical seventeen remains
 best. An alternative reserve model reaches 72 differing words, but still has
 69 stack differences, three floating-point naming differences, the wrong
@@ -164,7 +164,7 @@ A nine-float overlapping storage diagnostic realizes the proposed offsets
 but fails cadence, traffic and allocation. No new collision source cell was
 qualified in the final pass.
 
-The [ray match](matching-triage-handoffs/func_80011980.md) is closed. Its
+The [ray match](../matching-triage-handoffs/func_80011980.md) is closed. Its
 defined inert source forms have semantic disclosure and a cleanup obligation;
 cleanup must preserve owned bytes, relocations, real linked identity and full
 ROM identity. Do not reopen it as an unmatched target.
@@ -184,7 +184,7 @@ forwarding before replacement, actual narrowing-selector order, mutable-helper
 observation and translation/evaluation identity. No behavior-changing compiler
 patch, production tracing profile or parser was silently introduced. Native
 observers and game-derived evidence remain private. The generic findings also
-belong in Mickey's [IDO learnings](ido-learnings.md).
+belong in Mickey's [IDO learnings](../ido-learnings.md).
 
 The workbench full suite passed 3,219 tests on the initial documentation
 snapshot; final prose was covered by 93 focused documentation/law/guide tests,
@@ -286,5 +286,5 @@ No generated alias change was committed.
 
 The final pass changed documentation and scheduling evidence only. No new full
 ROM proof is claimed for these unchanged source files. The owner's unrelated
-`docs/NEXT_CAMPAIGN.md` edit and untracked `slotprobe3.B`, `slotprobe3.G` and
+`docs/history/NEXT_CAMPAIGN.md` edit and untracked `slotprobe3.B`, `slotprobe3.G` and
 `slotprobe3.T` are preserved. No push or master integration was performed.

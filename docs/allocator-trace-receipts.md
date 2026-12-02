@@ -302,5 +302,5 @@ mechanism, metrics, and next lever in a handoff.
 
 The trace setup and the distinction between uopt globalcolor and ugen
 temporary allocation are described in
-[`breakthrough-campaign.md`](breakthrough-campaign.md) and the workbench's
+[`breakthrough-campaign.md`](history/breakthrough-campaign.md) and the workbench's
 `docs/compiler-instrumentation.md`.

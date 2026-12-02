@@ -25,8 +25,8 @@ hand analysis had "proven" walled (`docs/matching-triage.md`).
 | NON_MATCHING, overlay | 285 fns / 299 KB (33% of the program) | **permuter sweep** (`tools/permute_sweep.sh`) | never searched by a sound scratch: the 2026-08-25 farm ran before all three fidelity fixes. These bodies' original "matches" were post-compile register-field swaps (`docs/acceleration-survey.md`), i.e. `perm_*` territory. |
 | NON_MATCHING, resident | 86 fns / 53 KB | permuter sweep, then trace levers | same; the resident subset is where the headline function count moves. |
 | bare GLOBAL_ASM, overlay | 164 fns / 110 KB | Codex "shape" lanes → permuter | luna proved it reaches opcode/frame-exact and then stalls on allocation; the stall is permuter input, not a plateau. |
-| bare GLOBAL_ASM, resident | 95 fns / 102 KB (track 24 K, anim 18 K, fx 14 K, charControl 10 K, shadows 9 K) | Codex shape lanes → permuter; donors first | same pipeline; JFG/SDK donors are the cheap subset and are largely wrung out (`docs/jfg-final-wringout-2026-08-27.md`). |
-| permuter-stuck (`P!`), measured by the sweep | unknown until the sweep reports | Opus/Fable trace levers (`docs/breakthrough-campaign.md`), ≤1 attempt each | only with a downward-trending score or a trace-named lever. |
+| bare GLOBAL_ASM, resident | 95 fns / 102 KB (track 24 K, anim 18 K, fx 14 K, charControl 10 K, shadows 9 K) | Codex shape lanes → permuter; donors first | same pipeline; JFG/SDK donors are the cheap subset and are largely wrung out (`docs/history/jfg-final-wringout-2026-08-27.md`). |
+| permuter-stuck (`P!`), measured by the sweep | unknown until the sweep reports | Opus/Fable trace levers (`docs/history/breakthrough-campaign.md`), ≤1 attempt each | only with a downward-trending score or a trace-named lever. |
 | flat-from-the-start (`W` candidates) | unknown until the sweep reports | **deferred**; decides whether the g0-scheduler provenance build is funded | the instrumentation decision is made on this list's size, not on the current handful. |
 
 ## Phases

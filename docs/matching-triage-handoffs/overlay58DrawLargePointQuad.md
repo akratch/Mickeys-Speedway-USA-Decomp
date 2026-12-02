@@ -117,7 +117,7 @@ on the instrumented uopt's block sets and the aligned score:
 
 - uopt closes a straight-line block after twenty loads of LOCAL variables;
   global loads are free (calibrated on overlay34CreateRecord, lane report
-  docs/lastmile-block-budget-globals.md). The appends hold four such loads,
+  docs/history/lastmile-block-budget-globals.md). The appends hold four such loads,
   so the boundary the ROM has between the appends and the colour stores is a
   zero-cost region opener, and so is the one after the last colour store.
 - With both appends in one block the shared `dl++` expression web has one

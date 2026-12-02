@@ -17,7 +17,7 @@ positions are preserved; no executable bytes are promoted.
 
 Target identity is `func_overlay_058_F000138C_18B0574`, overlay 58, text
 starting at offset 0x138C. See the [interpolation report](whale-address-interpolation.md)
-and [per-function shard](matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md)
+and [per-function shard](../matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md)
 for the inherited positions and campaign history.
 
 ## The source repair

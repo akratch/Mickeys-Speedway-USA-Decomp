@@ -31,7 +31,7 @@ ever having run on any of it (see ADR 0010).
 ## Decision
 
 - The local `n64dllm-v1` lane is **retired** from the matching workflow.
-  `docs/LOCAL_DECOMP_AGENT.md` is kept as historical documentation of what
+  `docs/history/LOCAL_DECOMP_AGENT.md` is kept as historical documentation of what
   was tried and why it didn't work, not as an active operating contract.
 - Matching work is routed to frontier models with compiler feedback in the
   loop (compile, compare, iterate), not to a local specialist.
@@ -53,7 +53,7 @@ ever having run on any of it (see ADR 0010).
 
 - `AGENTS.md`'s local-model sections (the boundary rules, the
   `n64dllm-v1`-specific dispatch language) are removed; one sentence points
-  at `docs/LOCAL_DECOMP_AGENT.md` as historical record.
+  at `docs/history/LOCAL_DECOMP_AGENT.md` as historical record.
 - `AGENTS.md`'s "four-slot runtime," "saturate every collaboration slot,"
   and "never impose a smaller ceiling" language is replaced by the lane
   model: as many workers as there is independent work, each in its own

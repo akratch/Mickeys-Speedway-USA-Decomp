@@ -69,7 +69,7 @@ The earlier source-tree check at JFG revisions
 source. That finding does not disqualify a future exact class-2 reference match.
 The accepted shadows neighbours already use that route. The remaining shorter
 revisions have no qualifying exact reference match; see the bounded retail and
-compressed-code searches in [raw-asm-census.md](raw-asm-census.md).
+compressed-code searches in [raw-asm-census.md](../raw-asm-census.md).
 
 The two matrix candidates are outside this raw-owner census: `func_8002AA50`
 owns 296 bytes and `func_8002B040` owns 136, with its eight alignment bytes
@@ -94,13 +94,13 @@ source packet is assigned; none of these rows is an exact-match promise.
 
 | Candidate | Bytes | Constraint the next successful source must satisfy |
 | --- | ---: | --- |
-| [func_8001B798](matching-triage-handoffs/func_8001B798.md) | 700 | Emit the normal before x while retaining the existing expression owners, frame and allocation; the measured anonymous-value fixes add an allocation-visible range. |
-| [func_80011980](matching-triage-handoffs/func_80011980.md) | 860 | Combine the late face definition with the required graph membership; priority changes alone cannot postpone the measured allocator traversal. |
-| [overlay 45 draw](matching-triage-handoffs/func_overlay_045_F0001158_188D5B0.md) | 2696 | Preserve the useful cut/product controls while resolving the remaining expression-priority constraint; prove every relocation against the corrected overlay-owned setup identity. |
-| [func_80054B3C](matching-triage-handoffs/func_80054B3C.md) | 1480 | Keep coordinate homes and double-definition cadence while giving the four addresses the required overlapping lifetimes and ordering, without duplicate point blockers. |
-| [func_80053868](matching-triage-handoffs/func_80053868.md) | 4820 | Preserve the proved head/min range together with the improved pair-loop layout; the current best candidates solve different parts of that graph. |
-| [overlay 64 texture generation](matching-triage-handoffs/func_overlay_064_F0000000_18C3B28.md) | 1680 | Retain the measured anonymous argument exclusions without the extra conditional branch, and resolve address/index ordering while preserving unrolling. |
-| [func_800517E0](matching-triage-handoffs/func_800517E0.md) | 7232 | Combine the proved return-liveness copy retention with target-shaped shared address ranges; a signature change alone is byte-identical and does not establish the original return type. |
+| [func_8001B798](../matching-triage-handoffs/func_8001B798.md) | 700 | Emit the normal before x while retaining the existing expression owners, frame and allocation; the measured anonymous-value fixes add an allocation-visible range. |
+| [func_80011980](../matching-triage-handoffs/func_80011980.md) | 860 | Combine the late face definition with the required graph membership; priority changes alone cannot postpone the measured allocator traversal. |
+| [overlay 45 draw](../matching-triage-handoffs/func_overlay_045_F0001158_188D5B0.md) | 2696 | Preserve the useful cut/product controls while resolving the remaining expression-priority constraint; prove every relocation against the corrected overlay-owned setup identity. |
+| [func_80054B3C](../matching-triage-handoffs/func_80054B3C.md) | 1480 | Keep coordinate homes and double-definition cadence while giving the four addresses the required overlapping lifetimes and ordering, without duplicate point blockers. |
+| func_80053868 | 4820 | Preserve the proved head/min range together with the improved pair-loop layout; the current best candidates solve different parts of that graph. |
+| [overlay 64 texture generation](../matching-triage-handoffs/func_overlay_064_F0000000_18C3B28.md) | 1680 | Retain the measured anonymous argument exclusions without the extra conditional branch, and resolve address/index ordering while preserving unrolling. |
+| [func_800517E0](../matching-triage-handoffs/func_800517E0.md) | 7232 | Combine the proved return-liveness copy retention with target-shaped shared address ranges; a signature change alone is byte-identical and does not establish the original return type. |
 
 The path to completion had two separate acceptance tracks: match these seven
 C owners with untouched compiler output and exact linked-range/relocation

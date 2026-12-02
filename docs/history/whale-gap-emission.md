@@ -33,7 +33,7 @@ calls from the emission sequence.
 
 This is the same early-initialization/induction constraint already recorded
 under “The displacement is a fold constraint” in the
-[per-symbol handoff](matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md).
+[per-symbol handoff](../matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md).
 That record separately tested constant propagation and induction-initial-value
 analysis. Later independent-induction controls repaired the early region and
 lost address reuse at the transition. The gap was therefore already being

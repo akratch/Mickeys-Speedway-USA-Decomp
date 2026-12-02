@@ -1,5 +1,8 @@
 # Campaigns toward 100%
 
+> Historical record of the matching campaigns, which are complete. See the
+> [roadmap](ROADMAP.md) for open work.
+
 This project has three distinct completion states. They must not be collapsed
 into one percentage:
 
@@ -17,7 +20,7 @@ that code was originally hand-written.
 
 The bounded post-research checks which separate the raw m2c, known-source,
 same-ROM similarity, model-routing, and expert-escalation queues are recorded
-in [the 2026-08-27 campaign check ledger](campaign-check-ledger-2026-08-27.md).
+in [the 2026-08-27 campaign check ledger](history/campaign-check-ledger-2026-08-27.md).
 
 **Note on scope and standard.** Byte and percentage figures below predate
 `docs/adr/0001-matching-standard.md` and `docs/adr/0002-no-post-compile-instruction-editing.md`.
@@ -259,7 +262,7 @@ analysis had called walled. The epoch therefore routes work by tool:
 NON_MATCHING queue (never sound-searched before: the 2026-08-25 farm predates
 the flag/objcopy/stack-diff fixes), Codex lanes produce frame-exact shapes
 for the bare pool as permuter input, and expensive models touch only the
-sweep's measured permuter-stuck list. `docs/epoch14-plan.md` carries the
+sweep's measured permuter-stuck list. `docs/history/epoch14-plan.md` carries the
 pools, phases, standing rules and exit criteria; lessons feed the workbench
 backlog with a spike per phase boundary.
 
@@ -276,5 +279,5 @@ claims.
 The fidelity-proven sweep becomes a standing pass over every guarded
 candidate, including old plateaus, while expensive models are narrowed to one
 attempt on a workbench-named lever at the smallest frame-exact residuals.
-`docs/epoch15-plan.md` records the remeasured resident/overlay census, routing,
+`docs/history/epoch15-plan.md` records the remeasured resident/overlay census, routing,
 machine cap, three waves, and exit criteria.

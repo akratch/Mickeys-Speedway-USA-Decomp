@@ -1,5 +1,8 @@
 # Next wave after wave X (2026-10-02)
 
+> Historical record. The project has since reached 100% matching. See the
+> [roadmap](../ROADMAP.md).
+
 This file is the single next-wave handoff. It replaces the wave-7 handoff.
 Every byte total below was recomputed from the integrated tree when this
 file was written. Recompute before quoting.

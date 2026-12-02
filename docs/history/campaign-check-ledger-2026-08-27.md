@@ -340,7 +340,7 @@ but must not be merged because its empty guards violate the matching workflow;
 the clean-room-safe result and next lever are recorded here and in the updated
 resident/triage notes instead.
 
-This ledger commit changes `docs/campaign-check-ledger-2026-08-27.md`, links it
+This ledger commit changes `docs/history/campaign-check-ledger-2026-08-27.md`, links it
 from `docs/campaigns.md`, and corrects `func_80012574`'s stale measurements in
 `docs/resident.md` and `docs/matching-triage.md`. The accompanying turn handoff
 records the final commit hash and policy-check commands.

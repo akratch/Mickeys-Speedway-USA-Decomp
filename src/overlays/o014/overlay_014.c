@@ -831,7 +831,7 @@ static void func_overlay_014_F00013F4_1870CCC(Gfx **context) {
  * and the index reload. The base web had v0 forbidden with no v0-coloured web
  * in its blocks: the only v0 values there were the unused results of the two
  * dispatch calls before the loop head (a call's result is a v0 web that
- * occupies the call's block; docs/lastmile-region-boundary.md). The calls
+ * occupies the call's block; docs/history/lastmile-region-boundary.md). The calls
  * whose results this body never reads now use the genuine void font-state
  * providers. Text draws and next-line queries use their actual cursor/text
  * contracts; the spacing query uses the word-valued height API.

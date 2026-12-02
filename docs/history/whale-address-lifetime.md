@@ -1,7 +1,7 @@
 # Whale address-lifetime experiment: lane wv-b, 2026-09-13
 
 Target: `func_overlay_058_F000138C_18B0574` in overlay 58. The
-[per-function handoff](matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md)
+[per-function handoff](../matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md)
 retains the earlier attempts and the current guarded-source metrics.
 
 **Positive diagnostic: one naturally coloured address web at `numintf=39`.**

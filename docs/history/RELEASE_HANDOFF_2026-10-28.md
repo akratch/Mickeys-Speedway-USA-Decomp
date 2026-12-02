@@ -33,7 +33,7 @@ does not establish that all overlay storage and identities are source-owned.
 Direct SIGKILL, interpreter crashes and shutdown can still leave private files.
 Confirm that their writers have stopped before removing them. Cleanup never
 scans other runs or deletes directories based on age or a guessed owner PID.
-See [the capture lifetime contract](tools.md) for library use and receipt paths.
+See [the capture lifetime contract](../tools.md) for library use and receipt paths.
 
 ## Remaining evidence and source work
 
@@ -54,7 +54,7 @@ remain outside this release.
 
 ## What to share with JFG
 
-The revised [JFG handover](runlink-handover.md) leads with gentarkin's goal:
+The revised [JFG handover](../runlink-handover.md) leads with gentarkin's goal:
 lookup tables and ROM positions derived from current build inputs, with modules
 added or removed through declarations. It links to JFG's existing loader,
 explains where `reloc_addrs` helps extraction, and separates that recovery step

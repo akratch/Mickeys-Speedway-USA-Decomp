@@ -6,7 +6,7 @@ the shard stopped growing. These are the passes that took it from 733 through
 the 227 and 187 plateaus. Newest first.
 
 The shard is
-[`matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md`](matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md);
+[`matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md`](../matching-triage-handoffs/func_overlay_058_F000138C_18B0574.md);
 the 2026-09-13 passes are in
 [`whale-pass-log-2026-09-13.md`](whale-pass-log-2026-09-13.md).
 How it was finished is [`whale-self-read.md`](whale-self-read.md); the map is

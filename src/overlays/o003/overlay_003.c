@@ -168,7 +168,7 @@ static Overlay3Object *overlay3FindClosestObject(Overlay3Object *anchor, Overlay
 
 /*
  * Matched 2026-09-16 (lane lm-a), 118/118 words at frame 0x80, unforced.
- * Two facts, both measured (docs/lastmile-region-boundary.md):
+ * Two facts, both measured (docs/history/lastmile-region-boundary.md):
  *   - the loop subscripts `objects[index]` and lets strength reduction own
  *     the walking cursor (L160). With a declared cursor the helper result
  *     was one web coloured v0 unopposed; generated, uopt keeps the call

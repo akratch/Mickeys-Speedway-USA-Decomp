@@ -334,7 +334,7 @@ The whole remaining gap reconciles exactly:
   and GLOBAL_ASM remaining 9,908.
 
 The fresh ranking has complete context evidence for all 62 identities, no
-unresolved or stale rows. See [the complete ranked inventory](nm-ranking.md)
+unresolved or stale rows. See [the complete ranked inventory](../nm-ranking.md)
 and `config/nonmatching-ranking.us.json`, rather than a second stale copy.
 A score is a diagnostic, never match credit; positional counts exaggerate a
 one-instruction length shift. Atlas `matched: true` means C ownership and must
@@ -351,7 +351,7 @@ be read together with `nonmatching`, not treated as proof by itself.
 - **`b2cfa80bc`: `func_80010B4C`, 2,712 bytes**, all 678 words and nine
   relocation records exact, frame `0x148`, linked range and full ROM exact.
   It started at 167 differences. `a1356f56e` records the reusable learning.
-  [The closure shard](matching-triage-handoffs/func_80010B4C.md) has the history.
+  [The closure shard](../matching-triage-handoffs/func_80010B4C.md) has the history.
 
 The track closure is useful precisely because this was not a seven-word
 permutation exercise. The decisive mechanisms were:
@@ -616,7 +616,7 @@ Remote Grok workers must regenerate evidence from their own authorized ROM.
 ## Pasteable Grok kickoff
 
 > Continue Mickey's Speedway USA toward complete executable resolution from
-> the latest `campaign/unchain`. Read `docs/GROK_HANDOFF_2026-10-04.md`, then
+> the latest `campaign/unchain`. Read `docs/history/GROK_HANDOFF_2026-10-04.md`, then
 > AGENTS, CONTRIBUTING, CLEANROOM and the applicable ADRs. First confirm the
 > baseline/proofs and reconcile committed lane claims: the snapshot's ready
 > route contains only matrix code and is not a good priority recommendation.

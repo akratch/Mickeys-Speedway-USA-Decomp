@@ -36,8 +36,13 @@ extraction. Run the complete release checks after setup and extraction.
 ## Publish a verified release
 
 Use the canonical `origin` remote and an integrated, reviewed commit.
-Finish the release checks in the sprint plan before running the landing script
-from a clean worktree with the project tools and ROM installed.
+Run these from a clean checkout with the project tools and ROM installed
+before running the landing script:
+
+```sh
+tools/gates.sh --promotion
+gmake check-runlink-tables check-runlink-kit check-editable-layout
+```
 
 ```sh
 tools/land.sh --release-ref <verified-commit>
@@ -46,7 +51,6 @@ tools/land.sh --release-ref <verified-commit>
 The script compares the merged tree with the pinned release, regenerates the
 overlay aliases and reruns the ROM, clean-room, documentation and scoreboard
 checks before pushing `master`. Each result belongs to the checked commit.
-[Release checks](FINAL_SPRINT.md#5-candidate-freeze-and-publication)
 
 ## Decisions
 

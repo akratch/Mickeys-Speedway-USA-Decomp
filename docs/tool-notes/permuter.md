@@ -45,7 +45,7 @@ groups.
 survive into the scratch.** `import.py` re-prints the translation unit from
 its own parse -- braces moved, statements re-split one per line -- and
 `as1`'s scheduler tie-break reads physical source line numbers
-([L59](../../docs/ido-learnings.md)), so any statement fold that is load
+([L59](../ido-learnings.md)), so any statement fold that is load
 bearing is undone before the first candidate is generated. Measured on
 `func_overlay_071_F0000870_18CA390`, 2026-09-10: the tree's source scores 11
 relocation-masked words and the permuter reported `base score = 420`, the

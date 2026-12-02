@@ -3,7 +3,7 @@
 `func_overlay_058_F000138C_18B0574`, 14,456 bytes, was the largest
 unmatched function in the tree. Ten bounded lanes took it **187 → 0 masked
 words at delta zero**, unforced, and lane wv-y promoted it. This file is
-kept as the record of how; the standing plan is `docs/WHALE.md` and the
+kept as the record of how; the standing plan is `docs/history/WHALE.md` and the
 lane reports it links.
 
 ## State
@@ -80,7 +80,7 @@ the closed axes and the banked instruments.
 `func_overlay_058_F000138C_18B0574`, 14,456 bytes, the largest unmatched
 function in the tree. Nine bounded lanes have taken it **187 → 6 masked
 words at delta zero**, unforced. This file is the resumption point; the
-standing plan is `docs/WHALE.md` and the lane reports it links.
+standing plan is `docs/history/WHALE.md` and the lane reports it links.
 
 ## State
 

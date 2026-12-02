@@ -66,5 +66,5 @@ words, and the workbench identifies a source-level lever.
 - Expensive-model capacity is concentrated on small, diagnosed residuals;
   frame-divergent, broad structural, and allocation-only candidates return to
   TU shaping or the batch sweep.
-- `docs/epoch15-plan.md` supplies the initial waves and machine limits. This
+- `docs/history/epoch15-plan.md` supplies the initial waves and machine limits. This
   ADR supplies the durable policy after that campaign ends.

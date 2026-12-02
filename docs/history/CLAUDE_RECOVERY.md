@@ -1,7 +1,7 @@
 # Claude recovery and continuation plan, 2026-10-03
 
 This audit starts at integration commit `d39cc6e60`. The existing uncommitted
-`docs/NEXT_CAMPAIGN.md` update in the primary checkout is preserved separately.
+`docs/history/NEXT_CAMPAIGN.md` update in the primary checkout is preserved separately.
 Committed lane objects were inspected through Git; other workers' worktrees,
 indexes, processes, and uncommitted artifacts were not inspected (ADR 0011).
 Recovery of those artifacts requires an ownership handoff, not a fleet-wide

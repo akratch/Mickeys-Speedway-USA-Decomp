@@ -20,7 +20,7 @@ func_overlay_014_F000013C_186FA14 --json` exited zero with `base-only/ready`,
 no active owners and no structured prior plateau. No reopen override was used.
 The source wrapper was pinned to `5978c746d766c4b2f70e9e4f7f40e2bfe9833978`
 and the included candidate to `308dbdd683bbf5d769ca50e1593a465eb9dfe83a`.
-Earlier negative receipts remain in `docs/o014-entry-condition-audit.md`.
+Earlier negative receipts remain in `docs/history/o014-entry-condition-audit.md`.
 
 The authenticated full-TU stock baseline and actual preprocessed self-context
 from that packet were retained unchanged. The owned range remains 120 words;

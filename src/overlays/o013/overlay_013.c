@@ -156,7 +156,7 @@ Overlay13Record *overlay13CreateRecord(
  * (`velocityX = record->z; velocityY = record->velocityY;`), which uopt
  * deletes after they have numbered the velocities' webs ahead of gravity's
  * and ordered the hoisted loads z-then-velocityY. See
- * docs/lastmile-forwarding-kill.md. */
+ * docs/history/lastmile-forwarding-kill.md. */
 void overlay13UpdateRecord(Overlay13Record *record, s32 ticks) {
     f32 radius;
     f32 gravity;

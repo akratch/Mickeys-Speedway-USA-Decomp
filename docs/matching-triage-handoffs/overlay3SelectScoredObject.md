@@ -8,7 +8,7 @@
 - first mismatch: none
 - summary: ROM-exact and promoted: 118 words, frame 0x80 and all 5 relocation identities; the loop subscripts the helper's array by index so strength reduction owns the cursor, and one unused pointer declaration keeps the frame.
 
-Matched by [lm-a](../lastmile-region-boundary.md).
+Matched by [lm-a](../history/lastmile-region-boundary.md).
 
 #### 2026-09-16, lane lm-a: matched on the generated cursor (L160); promoted
 

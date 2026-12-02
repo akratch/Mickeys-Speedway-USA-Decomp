@@ -241,7 +241,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   coordinate recurrence directly as base plus index times stride, then let
   indexed array access generate the cursor too. Retain any independent index
   needed by the existing control flow. In the
-  [menu source controls](whale-source-colours.md#lane-wv-n-2026-09-14), generating
+  [menu source controls](history/whale-source-colours.md#lane-wv-n-2026-09-14), generating
   the coordinate repaired colours; removing the compensating explicit pointer
   then restored load ordering. Check both steps separately: an explicit pointer
   and a named-array subscript can schedule differently. This applies only when
@@ -292,7 +292,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
 - A downstream scheduling diff can originate in an upstream register choice.
   Diagnose and replay the producing phase before attempting statement-order
   churn; forcing a target color is causal diagnosis only and is never a
-  promotable build step. Evidence: `docs/breakthrough-campaign.md` Phase 2.
+  promotable build step. Evidence: `docs/history/breakthrough-campaign.md` Phase 2.
 - Per-TU flags stay local. One exact function can establish a candidate flag
   group, but changing a shared group requires evidence and an impact review
   across every consumer. Evidence: ADR 0007 and `docs/flag-sweep.md`.
@@ -457,7 +457,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   promotable. Evidence: the controlled baseline and revised-shape forces in
   [the animation command handoff](matching-triage-handoffs/func_800517E0.md)
   and the contrasting positive net constant price in
-  [the collision-update handoff](matching-triage-handoffs/func_80053868.md).
+  the collision-update handoff.
 
 - A declared local reserves a frame home whether or not it is register
   coloured, and the declared block is laid out at the TOP of the local region
@@ -1316,7 +1316,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   the second value in the preheader too leave it uninitialised on the skip path
   and cost instructions. Recognise the pattern from a one-word branch-target
   residual on a guarded scan. Evidence:
-  [the particle pool scan](matching-triage-handoffs/func_8003E8D8.md).
+  the particle pool scan.
 
 - Mentioning a value earlier in source earns it an earlier colour only if the
   earlier mention survives. A comma expression or any other dead first mention
@@ -1326,7 +1326,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   therefore not general: confirm on the unit in hand that the reserving
   construct survives, because both outcomes have now been measured. Evidence:
   [the model-release loop](matching-triage-handoffs/levelFreeAll.md) and
-  [the CPU dump helper](matching-triage-handoffs/func_80045BBC.md).
+  the CPU dump helper.
 
 - Ring order inside one expression is the order of the surviving definitions,
   which means an expression with three operands offers only as many ring
@@ -2234,7 +2234,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   first temporary draw. Use a cycle to nominate a hypothesis, not to infer a
   shared cause or a reachable-word bound. A pool-colour change can still
   affect downstream FIFO membership, so that interaction must be measured
-  separately. See the [entry-cycle control](whale-entry-phase.md).
+  separately. See the [entry-cycle control](history/whale-entry-phase.md).
 
 - **The `ugen` temporary ring is a FIFO free list.** An anonymous temporary
   pops the head of its free list and returns to the tail when released. A
@@ -2771,7 +2771,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   Raw declaration fields, chosen spill displacements and register-home pseudo
   operations are not final machine stack offsets. Preserve stock/OFF/ON full-TU
   fidelity and prove later UGEN conversion separately before claiming a final
-  home. See the [controlled reservation packet](o014-reservation-causal-packet.md).
+  home. See the [controlled reservation packet](history/o014-reservation-causal-packet.md).
 
 - **A direct memory retest can remove a named web while adding temporary
   draws.** In the
@@ -2818,7 +2818,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   When a reset is already an independent ready instruction but executes
   before a call's delay slot, inspect its order among the zero-height
   argument definitions. In the controlled
-  [reset-slot experiment](whale-gap-emission.md#the-reset-reaches-the-slot-lane-wv-i),
+  [reset-slot experiment](history/whale-gap-emission.md#the-reset-reaches-the-slot-lane-wv-i),
   a discarded comma assignment in the last argument is emitted before the
   register arguments. Making that argument's value depend on the assignment,
   as in `255 - (index = 0)`, retains the reset after those definitions even
@@ -2846,7 +2846,7 @@ See [actual string prefixes and compiler-owned tables](ido-data-layout.md#real-r
   temporary draw order; an argument relocation moves with its instruction.
   This is a measured source-order lever, not a universal scheduling promise
   or authority to move global/volatile assignments across calls. See the
-  [portrait-slot control](whale-address-reuse.md#the-banked-three-word-repair).
+  [portrait-slot control](history/whale-address-reuse.md#the-banked-three-word-repair).
 
 - **uopt closes a straight-line block when `varrefs` reaches twenty, counted
   on cfe `Ulod` of locals, not on uopt CSE.** Symptom: a long field-init

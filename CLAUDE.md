@@ -129,10 +129,9 @@ has pointed git at `.githooks/`:
 - **pre-push** scans every commit tree leaving the machine, so a commit made
   before the hooks existed, or in another clone, still cannot ship.
 - **CI** re-runs both on push and PR, plus `check-scoreboard --check-partial`
-  (`scoreboard.yml`).
+  (`scoreboard.yml`) and `check-docs` (`docs.yml`).
 
-Everything else is manual; nothing but the clean-room sweep is wired into a
-hook or CI:
+Everything else is manual:
 
 | Command | What it checks | Needs a build |
 |---|---|---|

@@ -1,0 +1,25 @@
+name: docs
+
+on: [push, pull_request]
+
+# `gmake check-docs` re-derives the mechanically checkable numbers and
+# references in the tracked docs.  It needs no ROM and no MIPS toolchain; the
+# checks that would need extracted asm or the reference builds say so and skip.
+jobs:
+  check-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Several checks resolve recorded commit pins against history.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: install pinned dependencies
+        run: make setup-tools
+
+      - name: check-docs
+        run: make check-docs

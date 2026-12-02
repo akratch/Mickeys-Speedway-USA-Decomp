@@ -108,7 +108,8 @@ gmake verify  # byte-compares it against the baserom SHA1
 including which are enforced and which need a build. `check-scoreboard` needs a
 linked ELF, which needs a baserom, so CI runs
 [`scoreboard.yml`](.github/workflows/scoreboard.yml)'s `--check-partial`
-instead: the non-ELF-derived figures and the block's own arithmetic.
+instead: the non-ELF-derived figures and the block's own arithmetic. CI also
+runs `check-docs`.
 
 ## Decompiling
 

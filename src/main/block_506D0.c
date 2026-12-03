@@ -6,7 +6,7 @@ extern f32 D_80083F60;
 /* PROVENANCE: adapted from Jet Force Gemini's public libultra decomp,
  * libultra/src/gu/perspective.c:guPerspectiveF; Mickey's angle helpers,
  * constants, and linked bytes remain authoritative. */
-/* The declared-local list is load-bearing here, not decoration. Its length
+/* The declared-local list is part of the match here. Its length
  * sizes the 0x38 frame and its order fixes each home at frame_top - 4k, so
  * `sine` lands at sp+0x20 and `angle` at sp+0x1C only when they are the sixth
  * and seventh declarations. `i` is the survivor of the SGI original's scale

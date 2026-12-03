@@ -290,7 +290,7 @@ extern void diRcpTrace(Gfx *, char *, s32);
 /* The checkpoint hook always receives a string and a number that read as a
  * file name and a source line, which is what a macro built on __FILE__ and
  * __LINE__ leaves behind. The do-while wrapper is the usual form for such a
- * macro and it is load-bearing: its region boundary is what the main loop's
+ * macro and it is required: its region boundary is what the main loop's
  * register allocation depends on. */
 #define MAIN_DL_CHECKPOINT(dl, file, line) \
     do { \

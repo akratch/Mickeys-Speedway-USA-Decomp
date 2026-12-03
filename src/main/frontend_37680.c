@@ -91,7 +91,7 @@ void resetColourCycle(ColourCycle *cycle) {
  * PR #37 (d45123d1c528955d5e12ddad805076267a690d76). Mickey's table layout
  * and compiler output remain authoritative.
  *
- * Two spellings are load-bearing. Indexing `table->frames[cycle->unk0]`
+ * Two spellings are required. Indexing `table->frames[cycle->unk0]`
  * through the typed struct (not a byte-offset cast) lets uopt forward the
  * frame index in a register across the loop while still re-reading unk4 at
  * the loop bottom, which is the target's shape. And `table` is declared

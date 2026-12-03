@@ -85,7 +85,7 @@ extern s8 D_800D3190[];
 extern s8 D_800D3194[];
 /*
  * Two of the menu updates store these resident bytes as s8 and two as u8,
- * and the store's width type is load-bearing: a u8 store of a constant the
+ * and the store's width type matters: a u8 store of a constant the
  * function already holds rematerializes it, an s8 store reuses the register.
  * One object, two views.
  */

@@ -679,7 +679,7 @@ extern void *LOCAL_BSS_1BA4;
 extern void *LOCAL_BSS_1D9C;
 
 /* Every declared local takes a home in declaration order (the target's
- * ladder), so a new local must replace a free one. Load-bearing shapes: the
+ * ladder), so a new local must replace a free one. Required shapes: the
  * empty `if` around the action predicate and func_800299E8 (reloads at the
  * join), the speed-limit blends as `(work = speedLimit) + ...`, the slope
  * factor read as a tuning-head field (the product evaluates first), and the

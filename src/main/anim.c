@@ -2963,7 +2963,7 @@ void func_800557F8(HitCopyState *first, HitCopyState *second, f32 unused) {
     source->previous.z = source->current.z;
     func_overlay_022_F0000D30_1878E38(second, 1);
 }
-/* Declaration order is load-bearing: uopt homes declared locals at descending
+/* Declaration order matters: uopt homes declared locals at descending
  * stack offsets in declaration order, and only firstVehicle (sp+0x48, the
  * call-crossing spill) and firstSource (sp+0x3C) surface in the object, so
  * firstVehicle must be the second declaration and firstSource the fifth

@@ -85,11 +85,9 @@ nonmatchings/
 /target.owner.relocs.txt
 /.tmp-atlas/
 
-# Codex lane runner state
+# Local agent state
 .codex/
 .codex-*
-.lane-extract.log
-.lane-prebuild.log
 .metadata_never_index
 
 # Instrumented uopt listing output (cc -S / CDX_LOG scratch); never tracked.

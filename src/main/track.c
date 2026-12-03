@@ -757,7 +757,7 @@ void trackSkySet(s32 skyDome) {
 }
 /*
  * PROVENANCE: adapted from Jet Force Gemini's public `src/track.c`, function
- * `func_80012BAC_137AC`, with the load-bearing local padding documented by
+ * `func_80012BAC_137AC`, with the required local padding documented by
  * Diddy Kong Racing's public `src/tracks.c` version. Mickey proves the revised
  * level-data offsets, command bindings, and vertex/triangle layouts; the
  * donor's placeholder name is not imported.
@@ -2922,7 +2922,7 @@ extern s32 func_80011980(TrackRayPoint *start, TrackRayPoint *end,
 extern s32 func_80011CDC(TrackVec3f *origin, TrackVec3f *direction, f32 radius,
                          TrackRayHit *hit);
 
-/* Declaration order is load-bearing: homes descend from the frame top, so
+/* Declaration order matters: homes descend from the frame top, so
  * sphereHit/retryCount take the two cells above `scratch` and
  * overflowFlags/hitFlag the two lowest. */
 s32 func_80010900(TrackVec3f *arg0, TrackVec3f *arg1, f32 arg2, s32 arg3,

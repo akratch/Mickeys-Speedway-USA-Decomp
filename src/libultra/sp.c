@@ -10,7 +10,7 @@
  * were measured on: at -O2 IDO folds the `addiu sp,sp,-8 / addiu sp,sp,8` frame
  * away entirely and the .text comes out the wrong size, and -mips2 is needed for
  * the same branch-likely reason as src/libultra/string.c. The `register` on the
- * local is load-bearing too -- without it -O1 spills the status word to the
+ * local is required too -- without it -O1 spills the status word to the
  * stack, which the ROM does not do (4 differing words, zero with it).
  *
  * PROVENANCE: the body is N64 SDK libultra source as published in public

@@ -800,7 +800,7 @@ def normalize_words_by_stage(text):
     # the same file recording 65 was fully exempt of nothing, every digest
     # counting at once -- 65 SHA-256s is 520 uniformly-distributed words, an
     # instant false positive on a documentation file whose only sin was
-    # growing.  The exemption is load-bearing (it is worth 5 distinct high
+    # growing.  The exemption matters (it is worth 5 distinct high
     # bytes on docs/modules.md alone), so the discontinuity sat directly under
     # the tightest margin in the tree.
     #

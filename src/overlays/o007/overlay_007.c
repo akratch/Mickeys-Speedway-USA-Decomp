@@ -110,7 +110,7 @@ Overlay7Entry *overlay7AcquireEntry(Overlay7Owner *owner, u16 value, u8 type) {
             gOverlay7ActiveTail = result;
         } else {
             gOverlay7ActiveHead = entry;
-            /* Load-bearing, and it compiles to nothing. uopt copy-propagates
+            /* Required, although it compiles to nothing. uopt copy-propagates
              * `result` into every use of `entry` after `entry = result`, which
              * is why the three tail stores read $v0 here and $s0 in the ROM.
              * Redefining `result` on ONE arm makes the two disagree at the

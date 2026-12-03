@@ -66,8 +66,7 @@ void overlay63Initialize(void)
 }
 
 /*
- * Matched (2026-10-02). The draw-context calls take the
- * context address as a pointer, the particle cursor starts at the end of
+ * The draw-context calls take the context address as a pointer, the particle cursor starts at the end of
  * gO63Particles (not at the fade word's address), the two packets use the
  * GBI macros, the loop is `count = 19; while (count--)`, the particle
  * position stores run x, y, z-plane, height, and the position reset is a
@@ -367,7 +366,7 @@ typedef char O63SeedArraySize[(sizeof(overlay63ParticleSeeds) == 126) ? 1 : -1];
 
 /* Actual word/character state, with conservative mutable definitions.
  * Text correspondence is Tier C; original separate declarations remain Tier D.
- * This is source storage, not closure of the old imported pointer views. */
+ * This is source storage, not a recovery of the imported pointer views. */
 
 s32 overlay63TransitionEnabled = 0;
 s32 overlay63InputTimer = 0;

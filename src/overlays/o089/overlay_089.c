@@ -21,7 +21,7 @@ static void overlay89UpdateEffect(const Overlay89Object *transform,
     f32 trigA1;
     f32 trigB1;
     f32 scaleValue;
-    volatile f32 scaleArg; /* load-bearing: without it the whole module differs (measured) */
+    volatile f32 scaleArg; /* required: without it the whole module differs */
 
     if (effect->primaryHandle == 0) {
         return;
@@ -194,8 +194,7 @@ void overlay89InitializeEffect(Overlay89Object *object,
 }
 
 /* DKR v77/v80 and JFG contain no exact donor for this state updater. */
-/* Matched 2026-09-23. Four source facts, each read off the
- * instrumented allocator records against a forced-zero object first:
+/* Four source facts decide the allocation:
  *   - The loop is `if (count--) { randomScale = ...; do { } while (count--); }`
  *     with `count` assigned inside the particleCount test, so the load is one
  *     CSE'd temp copied into s0 and the guard keeps the target's dead copy.

@@ -8,7 +8,7 @@
  * DEVIATION FROM THE REFERENCE: the init call at text offset 0x78 retains
  * Mickey's current tier-D placeholder `func_8006A5A0`. Its target corresponds
  * to Perfect Dark's `osGbpakInit`, but the target TU is not itself a
- * known-object match and therefore does not yet justify adopting that name.
+ * known-object match and therefore does not justify adopting that name.
  *
  * PROVENANCE: adapted from Perfect Dark's
  * `src/lib/ultra/io/gbpakselectbank.c`, a permitted published decomp source

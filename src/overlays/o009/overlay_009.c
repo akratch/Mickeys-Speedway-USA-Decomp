@@ -47,11 +47,11 @@ Overlay9ParameterState gOverlay9ParameterState = {
 
 /* PROVENANCE: Mickey-derived from the assigned overlay assembly range; no donor body was imported.
  *
- * Matched 2026-10-02, 120 words to 0. The parameter block is reached through
+ * The parameter block is reached through
  * a pointer local, so every field access is an indirect one with its own
  * high half: stores through the packet cursor then force the angle reloads,
- * the angle stores force the cursor reloads, and no address web forms
- * (checklist item 10). The mode test is a two-case switch, which numbers
+ * the angle stores force the cursor reloads, and no address web forms.
+ * The mode test is a two-case switch, which numbers
  * the selector ahead of the cursor's address and gives them v1 and t0. The
  * step conversion is written at both calls, the model flag and the entry's
  * item are array subscripts, and the locals are declared in home order. */
@@ -196,13 +196,12 @@ void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
 
 /* PROVENANCE: Mickey-derived from the assigned overlay assembly range; no donor body was imported.
  *
- * Matched 2026-10-01. The three thresholds are float literals, not globals:
+ * The three thresholds are float literals, not globals:
  * their runtime records are LOCAL against this module's rodata base at
  * +0xC/+0x10/+0x14, which is this function's slice of the TU's own literal
  * pool. Written as literals they are constant webs like the two sixteens, so
  * all five hoisted values colour in one descending run, which is the shipped
- * saved-FPR order the load-versus-literal closures called unreachable. The
- * loop is the plain `while (steps--)`. */
+ * saved-FPR order. The loop is the plain `while (steps--)`. */
 static void func_overlay_009_F0000540_1866BB8(O9Angle *angle, void *unused,
                                        Overlay9ParameterState *motion, s32 steps) {
     s32 delta;
@@ -359,14 +358,12 @@ static void func_overlay_009_F00009BC_1867034(O9OutputRecord *output, O9InputCon
     }
 }
 
-/* Matched 2026-09-10. The residual was a single displaced
- * stack home: the target puts `angle` at sp+0x2A, the candidate had it at
- * sp+0x32. The home offset is a linear readout of the declaration index --
- * measured across nine positions it is 78 - 4*index with nothing else moving --
- * so `angle` had to be the tenth declared cell, not the eighth. Hoisting
- * `distance` out of the `if` body into the declaration block (position 8) and
- * declaring `angle` last supplies the two missing cells at an unchanged frame
- * of 0x50, and the 0.65f pool addend follows. */
+/* The target puts `angle` at sp+0x2A. The home offset is a linear readout
+ * of the declaration index -- across nine positions it is 78 - 4*index with
+ * nothing else moving -- so `angle` is the tenth declared cell. `distance` is
+ * declared in the declaration block (position 8) rather than in the `if`
+ * body, and `angle` is declared last; that supplies the two cells at the
+ * 0x50 frame, and the 0.65f pool addend follows. */
 static void func_overlay_009_F0000CE4_186735C(O9IntegrateOutput *out, O9IntegrateControl *control,
                                        void *unused, f32 step) {
     f32 xVelocity;

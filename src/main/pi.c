@@ -3,8 +3,8 @@
  *
  * PROVENANCE -- the TU identity and names are adapted from Jet Force Gemini's
  * public decompilation, src/pi.c. Mickey's seven-function order and PI/DMA
- * call graph establish the correspondence. Adapted C bodies are identified in
- * docs/modules.md; all remaining functions stay as Mickey GLOBAL_ASM.
+ * call graph establish the correspondence. Every function is C; bodies
+ * adapted from JFG carry a point-of-use PROVENANCE note.
  */
 
 #include "PR/ultratypes.h"

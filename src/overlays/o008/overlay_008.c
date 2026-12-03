@@ -39,9 +39,8 @@ Overlay8TuningRecord *overlay8GetIndexed(const void *object) {
     return result;
 }
 
-/* Matched 2026-10-02.  The four selector reads are a plain for loop that the
- * default -O2 unroller expands as shipped (the TU no longer carries
- * -Wo,-loopunroll,0); the clamp bounds and the bounce thresholds are
+/* The four selector reads are a plain for loop that the default -O2
+ * unroller expands as shipped (the TU has no -Wo,-loopunroll,0); the clamp bounds and the bounce thresholds are
  * literals; the surface walk is `while (index--)`; the present flag is read
  * from its global in the test, not through a carrier; the mode dispatch is a
  * switch with the call arm second; the mode setter's last argument is a
@@ -419,15 +418,14 @@ void func_overlay_008_F0000F1C_185EC74(Overlay8ActivationOwner *owner,
     overlay7DispatchSelection(owner, 0x17);
 }
 
-/* Matched 2026-09-23, 165/165 words at frame 0x18, unforced.
- * The empty `if (unused)` closes the unused-a0 home and the
- * flags-before-countdown order in case 2 closes the t6/t7/t8 ring phase
- *. The rollover default 120 is the else arm of the control
+/* The empty `if (unused)` gives the unused a0 its home, and the
+ * flags-before-countdown order in case 2 sets the t6/t7/t8 ring phase.
+ * The rollover default 120 is the else arm of the control
  * test, not an initialiser: the shipped b is the control arm's jump over that
  * else, which ugen emits and as1 then empties by hoisting its 120 above the
  * test, and the clamp itself has no else. The sample is assigned straight to
  * the count, so the only copy is the mfc1 result's, which as1 folds into v1.
- * An inner else arm copying a separate sample kept the two in interfering
+ * An inner else arm copying a separate sample keeps the two in interfering
  * webs instead (count v0, sample v1, and a surviving move). */
 f32 func_overlay_008_F0001000_185ED58(void *unused, O8PhaseState *state, f32 input) {
     s32 nextCountdown;
@@ -533,42 +531,39 @@ extern s32 mathDiffAngle(s32 current, s32 target);
 /* Scalar parameters use the shared record's fields. Indexed samples stay
  * within its one response array, including the shared-role endpoints. */
 
-/* Matched 2026-10-02 and promoted: 1259 words, the 0xB0 frame,
- * 137 relocations.  The last three words were the update count's first read
- * (v0 for v1): the count is `index` (the one symbol web coloured v1 here),
- * and the dead store `update = 0.0f` after the conversion is what keeps it
- * one -- it redefines the conversion's operand, so uopt cannot forward
- * `(s32) update` into the two uses as a one-block temporary that takes v0
- * first, and the trunc is written straight into index's register; the store
- * itself is removed as redundant (delta 0).  Every spelling that kept the
- * operand intact (five positions, ten carriers, kills of the result,
- * cast round-trips, literal types, regions) left the temporary in place.
- * What moved it from 636 (2026-10-01): the pool floats are literals at each
- * use, one pool entry per use as shipped; state fields are read directly
- * rather than through a shared value carrier; scale is multiplied by D_8 in
- * place; the pre-loop factor is its own symbol, so the loop's scale outranks
- * the cached state->unk4 web; and integer carriers are shared the way the
- * shipped registers share them (noted on the declarations).
- * 275 to 78: the stick test is a plain compare; the turn
- * limit, the yaw step and the drift step take the carriers the shipped
- * registers imply; the curve sum adds the base first.
- * 78 to 16 (2026-10-02): the tuning block is a struct read by
+/* 1259 words, the 0xB0 frame, 137 relocations.
+ * The update count's first read is v1, not v0: the count is `index` (the one
+ * symbol web coloured v1 here), and the dead store `update = 0.0f` after the
+ * conversion keeps it one. The store redefines the conversion's operand, so
+ * uopt cannot forward `(s32) update` into the two uses as a one-block
+ * temporary that takes v0 first, and the truncation is written straight into
+ * index's register; the store itself is removed as redundant. Spellings that
+ * keep the operand intact (other positions, carriers, kills of the result,
+ * cast round-trips, literal types, regions) leave the temporary in place.
+ * The pool floats are literals at each use, one pool entry per use as
+ * shipped; state fields are read directly rather than through a shared value
+ * carrier; scale is multiplied by D_8 in place; the pre-loop factor is its
+ * own symbol, so the loop's scale outranks the cached state->unk4 web; and
+ * integer carriers are shared the way the shipped registers share them
+ * (noted on the declarations).
+ * The stick test is a plain compare; the turn limit, the yaw step and the
+ * drift step take the carriers the shipped registers imply; the curve sum
+ * adds the base first.
+ * The tuning block is a struct read by
  * field (0x40 is the last element of the 0x20 array), so the pre-loop factor
  * is value * 0.5f * tuning->slopeFactor with the product on the left; the
  * owner->unk80 updates are |=; the selector default is assigned in both arms;
  * effectMask is or-ed before D_4 is set; the frame counter is a plain
- * (x + 1) & 0xF after the turn amount (the u8 cast was standing in for the
- * draw the turn conversion spends); the spin-out negation reads unk100
+ * (x + 1) & 0xF after the turn amount; the spin-out negation reads unk100
  * directly; unkFC is updated before the drift step; the brake result
  * borrows angle's symbol and its test reads the input bit directly.
- * 16 to 7 (2026-10-02): no driftDirection local, state->unk100 is
+ * There is no driftDirection local; state->unk100 is
  * read at each use; the stick is not copied into a carrier before the clamp
  * (steeringTarget = state->unk428, first test on the field), so uopt keeps
  * the copy and the later clamp tests read it; the spin-arming tests read the
  * stick directly; the wobble term rides angleStep; modeFlags is s16; the
  * 1.6 clamp is one source line.
- * 7 to 3 (2026-10-02), both from the decision records: the
- * pre-loop factor test reads the field (that is the shipped c.eq.s operand
+ * The pre-loop factor test reads the field (that is the shipped c.eq.s operand
  * order) and the field's load web outranks the factor's only when the
  * factor web spans six blocks, so its clamp and its use each sit in a
  * do-while(0) region (nocs 3, save 4/3 under the load's 3/2) and region 2
@@ -1067,14 +1062,14 @@ block_74:
     }
 }
 
-/* Matched 2026-10-01 (was 11/183).  Three edits, needed together:
+/* Three source forms, needed together:
  *   the two pool floats are literals at their uses, with no magnitudeScale
  *   carrier, which puts the 1.0f materialisation ahead of the 0.01f load;
  *   spread is computed before record.value2 is stored;
  *   the record emitter is declared as returning a value, so the dead copy of
  *   the old emission count is not offered v0 and takes v1 (L101).
  * The unused float keeps the ninth four-byte auto above the record, which
- * the home ladder needs (declaration order, 2026-09-12). */
+ * the home ladder needs (declaration order). */
 static void func_overlay_008_F0002640_1860398(
     O8P2640Anchor *anchor, O8P2640Config *config, s32 orientation,
     s32 randomLow, s32 randomHigh, f32 distanceX, f32 unusedStackFloat,
@@ -1467,7 +1462,7 @@ void overlay8ScaleOutputs(void *unused, Overlay8ScaleState *state,
     }
 }
 
-/* Matched 2026-10-08.  The float constants are this function's
+/* The float constants are this function's
  * own literal pool, one entry per use; the effect call is
  * overlay7DispatchSelection with two arguments; `limit` is read plainly; the
  * approach loop is `while (index--)` on one physical line (as1 orders the
@@ -1480,7 +1475,7 @@ void overlay8ScaleOutputs(void *unused, Overlay8ScaleState *state,
  * second name from its second pair on (the shipped second address build), and
  * each pair is its own block.
  *
- * The last 14 words were the first pair's one-block address web taking v0.
+ * The first pair's one-block address web must not take v0.
  * The angle112 copy goes through `sample` (dead after the terrain loop) in
  * the first pair's block: that symbol web is coloured v0 early, interferes
  * with the address web and pushes it to v1.  The masked RHS makes ugen
@@ -1829,7 +1824,7 @@ f32 func_overlay_008_F00034A0_18611F8(O8P34A0Owner *owner,
     return result;
 }
 
-/* Matched 2026-10-08.  The tables are real data symbols (D_2188,
+/* The tables are real data symbols (D_2188,
  * D_21C8, D_2208, D_2220) and the float constants are this function's own
  * literal pool, one entry per use.  One float local carries the phase, the
  * velocity reduction, the blend constant, the +-10 height target and the
@@ -1843,7 +1838,7 @@ f32 func_overlay_008_F00034A0_18611F8(O8P34A0Owner *owner,
  * loop 2 so its first test value is made at loop 2's exit (v1, as shipped).
  * The table row is `randomMode << 2`, written inline at both table reads,
  * with the D_2208 angle read after them and no mask on the mode entry.
- * The last three words were the approach loop's call block: with the
+ * In the approach loop's call block, with the
  * `while` and the call on one physical line, as1's line tie-break (L59)
  * orders the two float saves ahead of the argument reload, which then
  * fills the jal delay slot as shipped. */
@@ -2126,7 +2121,7 @@ void overlay8UpdateMotionOutput(Overlay8MotionAnchor *anchor,
     gOverlay8Buffer++;
 }
 
-/* Matched 2026-10-01.  The surface normal is read through a pointer taken
+/* The surface normal is read through a pointer taken
  * at entry and handed to the surface query: the indirect reads keep the first
  * horizontal product a register web ahead of the second, as shipped, where
  * direct member reads let uopt forward it into the call and emit the second

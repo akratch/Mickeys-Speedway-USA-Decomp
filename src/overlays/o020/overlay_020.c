@@ -127,7 +127,7 @@ void overlay20UpdateObjectResource(Overlay20Object *object,
 
 
 /*
- * Rewritten from the listing. The vertex index `i = col & 7`, the two index
+ * The vertex index `i = col & 7`, the two index
  * locals `next` (index + 9, the second triangle's middle vertex, kept as the
  * shipped copy) and `far` (index + 10) are computed between v0 and v1, so
  * ugen emits them ahead of v1's division as shipped. Spelling far from
@@ -137,8 +137,8 @@ void overlay20UpdateObjectResource(Overlay20Object *object,
  * so its save ties far's and wins on web number (s4/s5 as shipped).
  * Stand-in (flagged): the dead `i++` after tri[1].vi0 is a redefinition of
  * i in the use block; without it copy propagation forwards next and far into
- * their stores and the function is 16 bytes short. A natural statement that
- * redefines i there has not been found (2026-10-09).
+ * their stores and the function is 16 bytes short. No natural statement
+ * that redefines i there is known.
  */
 Overlay20InitGrid *func_overlay_020_F000038C_1876964(Overlay20InitGrid *grid) {
     Overlay20InitVertex *vertex;
@@ -359,8 +359,7 @@ void overlay20DrawResource(Overlay20Gfx **gfxP, Overlay20Object *object) {
 
 
 /*
- * Matched (2026-10-02) by rewriting from the listing: one
- * index both scans the entry list and counts the vertices down (a separate
+ * One index both scans the entry list and counts the vertices down (a separate
  * scan index leaves a dead `i = 0` web that takes t2 out of the temp ring),
  * the inner loop has its own index, maxX/maxY re-read the grid origin, the
  * vertex buffer is fetched before the vertex count, and the overlap array is
@@ -531,16 +530,16 @@ void overlay20CreateEntry(Overlay20Owner *owner, Overlay20EntryConfig *config) {
  * Racing's published src/weather.c::lensflare_override_remove. Mickey's owner
  * offset, arrays, marker cleanup, relocations, and target bytes remain
  * authoritative. */
-/* Matched 2026-10-01. The count is read from its global at every use and
- * decremented in place, and the search and the compaction index the one entry
- * array. The earlier candidate copied the count into the parameter, carried
- * the decremented bound in a local and named the compaction array separately;
- * that left a count web holding the first colour across the compaction loop,
- * so its limit could not take it. The search stays bottom-tested: the `for`
- * spelling schedules two words differently. The marker walk still reuses the
- * parameter as its cursor; a separate cursor local costs nine words. The
- * parameter is the owner object the resident caller passes, so it is a byte
- * pointer rather than an s32; the code is the same (2026-10-22). */
+/* The count is read from its global at every use and decremented in place,
+ * and the search and the compaction index the one entry array. Copying the
+ * count into the parameter, carrying the decremented bound in a local or
+ * naming the compaction array separately leaves a count web holding the
+ * first colour across the compaction loop, so its limit cannot take it. The
+ * search is bottom-tested: the `for` spelling schedules two words
+ * differently. The marker walk reuses the parameter as its cursor; a
+ * separate cursor local differs in nine words. The parameter is the owner
+ * object the resident caller passes, so it is a byte pointer rather than an
+ * s32; the code is the same either way. */
 void overlay20RemoveEntry(u8 *owner) {
     void *entry;
     s32 i;

@@ -1180,16 +1180,15 @@ void overlay101DrawElement(Gfx **displayList, Overlay101BoundsNode_DrawElement *
     ((unsigned int)(((unsigned int)(v) >> (s)) & ((0x01 << (w)) - 1)))
 
 /*
- * An earlier pass decoded the callees and wrote
- * the body with the SDK GBI macros, the y origin tested from its own local
- * and copied after the clip tests, and the bounds call's result consumed by
- * x (times zero: the call then delivers v0 into the clip block, so bottom
- * takes v0 and left s3, checklist item 38). 2026-10-08 closed the
- * last 60 words: the display list read before the stride, an empty test of
- * y at the right clamp (y outranks node for s4), the row mask carried by
- * originY from right after rows (it outranks sourceX and drawWidth), the
- * scaling statements in the target's order, and each edge copied from its
- * origin and then grown, which gives the sums the target's operand order.
+ * The body uses the SDK GBI macros, the y origin is tested from its own local
+ * and copied after the clip tests, and the bounds call's result is consumed
+ * by x (times zero: the call then delivers v0 into the clip block, so bottom
+ * takes v0 and left s3). The display list is read before the stride, an
+ * empty test of y at the right clamp makes y outrank node for s4, the row
+ * mask is carried by originY from right after rows (it outranks sourceX and
+ * drawWidth), the scaling statements are in the target's order, and each
+ * edge is copied from its origin and then grown, which gives the sums the
+ * target's operand order.
  */
 void func_overlay_101_F0002510_18DDD30(Gfx **dList, Overlay101ClipNode *node,
                                        Overlay101TextureElement *element) {
@@ -1298,34 +1297,28 @@ void func_overlay_101_F0002510_18DDD30(Gfx **dList, Overlay101ClipNode *node,
 #undef _SHIFTR
 
 /*
- * Overlay 101 text +0x29A4..+0x2C3C, matched 2026-09-11.
- *
- * How the last 36 words came out, because two of the three edits look like
- * noise and are not:
+ * Overlay 101 text +0x29A4..+0x2C3C. Three facts decide the code, and two of
+ * them look like noise:
  *
  * 1. `(element->color & 0xFF) | 0xFFFFFF00` -- the mask is a no-op on a `u8`
  *    and folds away at zero byte cost, but cfe still emits it, so ugen
  *    allocates a THIRD expression temporary at that statement instead of two.
- *    ugen hands out caller-saved temporaries from a FIFO free list, and this
- *    candidate was running exactly one place behind the shipped code from the
- *    `0xFB000000` constant onwards: the whole 30-word register-naming residual
- *    was one missing allocation in that list, not a colour and not a web the
- *    allocator refused.  Consuming one extra temporary here puts the list back
- *    in phase, and the residual falls 36 -> 4.
+ *    ugen hands out caller-saved temporaries from a FIFO free list; without
+ *    the extra allocation the list runs one place behind the shipped code
+ *    from the `0xFB000000` constant onwards. Consuming one extra temporary
+ *    here keeps the list in phase.
  * 2. Building the final command's `w0` constant before its `w1` constant fixes
- *    which of the two gets the earlier temporary (4 -> 2), and
+ *    which of the two gets the earlier temporary, and
  * 3. folding that pair onto one physical line retires as1's `lineno` tie so the
- *    two stores keep the shipped order anyway (2 -> 0). [L59]
+ *    two stores keep the shipped order anyway. [L59]
  *
- * The earlier 62 -> 43 -> 36 work is unchanged and still load-bearing: the
- * rotation test sits after the third command build, which is where the target
- * has it and which frees the 0xFFFFFF00 constant onto a1, and the
+ * The rotation test sits after the third command build, which is where the
+ * target has it and which frees the 0xFFFFFF00 constant onto a1, and the
  * nested-assignment carriers at the second and fourth commands restore the
  * temporary ring that move rotates.  `right` and `bottom` are declared and
  * unused on purpose -- they reserve the two stack homes the shipped frame has
  * between `syncCommand` and `command` [L121]. `primColorCommand` and
- * `syncCommand` are those two carriers, named for their packets (the
- * permuter's `new_var` and `new_var2`, 2026-10-09).
+ * `syncCommand` are those two carriers, named for their packets.
  */
 void overlay101DrawTransformed(Overlay101Gfx **displayList, void *matrix,
                                void *vertices, Overlay101DrawNode_DrawTransformed *node,
@@ -1452,21 +1445,18 @@ void overlay101BuildIntensityColors(s32 intensity, s32 alpha, u32 *full,
     }
 }
 
-/* The two `if (1)` blocks are uopt region boundaries, and each is load-bearing
- * for the shipped bytes rather than decoration. Only a control-flow construct
- * opens a region: a bare compound statement measures byte-identical to no
- * block at all. The first one renumbers every geometry web -- it is what puts
- * x, x + width, x + 1 and y + height in a0..a3 and lets a2 carry y + 1 once x
- * is dead -- and takes the candidate from 38 differing words to 10. The second
- * is a join point between the two `trailingColor` reads, which is what stops
+/* The two `if (1)` blocks are uopt region boundaries, and each is required
+ * for the shipped bytes. Only a control-flow construct opens a region: a bare
+ * compound statement compiles the same as no block at all. The first one
+ * renumbers every geometry web -- it is what puts x, x + width, x + 1 and
+ * y + height in a0..a3 and lets a2 carry y + 1 once x is dead. The second is
+ * a join point between the two `trailingColor` reads, which is what stops
  * uopt from folding them into one load; that is why trailingColor needs no
  * `volatile` while leadingColor, whose two reads have no join between them,
- * still does. Falsified with each measured: all sixteen commutative operand
- * orders of the four geometry sums are byte-inert, 1,888 statement orders and
- * 297 region spans reach 10 but no lower without the second boundary, and
- * dropping leadingColor's `volatile` folds its pair and costs an instruction.
- * The converse (trailingColor `volatile` too, second block deleted) keeps size
- * and registers but schedules two colour loads late: 4 words. */
+ * still does. The operand order of the four geometry sums does not matter,
+ * and dropping leadingColor's `volatile` folds its pair and costs an
+ * instruction. The converse (trailingColor `volatile` too, second block
+ * deleted) keeps size and registers but schedules two colour loads late. */
 void overlay101BuildBorder(Overlay101Gfx **displayList, s32 x, s32 y,
                            s32 width, s32 height, s32 intensity, s32 alpha,
                            s32 swapColors) {
@@ -1524,14 +1514,11 @@ void overlay101BuildBorder(Overlay101Gfx **displayList, s32 x, s32 y,
 
 /* Pinned DKR v77/v80 and JFG scans classify overlay 101 as no donor.
  *
- * Matched 2026-10-01 by discarding the inherited shape rather than tuning it.
- * The old candidate kept the colours, the dimensions and the records in one
- * padded work struct, forced the per-record colour reloads with `volatile`,
- * carried `right` and `bottom` in declared locals and steered uopt with two
- * `if (1)` regions. What the listing asks for is plainer on every point:
+ * The colours, the dimensions and the records are plain locals, with no
+ * padded work struct, no `volatile` and no `if (1)` regions:
  *   - `out = records` is assigned before the BuildIntensityColors call, so
  *     the pointer's value reaches the record stores across a call. uopt then
- *     still folds every store address to a frame offset but no longer proves
+ *     still folds every store address to a frame offset but does not prove
  *     the stores miss the four address-taken colours, so each record reloads
  *     its colour with no qualifier, and the last record goes through the
  *     pointer's own register. Assigning it after the call folds the first
@@ -1704,16 +1691,11 @@ void overlay101DrawPanel(Overlay101Gfx **displayList, Overlay101Panel *panel) {
         macroCommand->words.w1 = 0;                                               \
     }
 
-/* Exact C: all 238 instruction words, the -152 frame, relocations, and linked
- * overlay range match after bounded permutation. DKR/JFG are donor-negative.
+/* 238 words, the -152 frame. DKR/JFG are donor-negative.
  *
- * 2026-10-09: the permuter left the middle of the body as one
- * 1,553-character line of expanded packet macros, and a `new_var` copy of the
- * seconds angle. The copy was inert and is gone; the line is split with the
- * O101_* macros. One physical-line fact survives the split: `item = 2` must
- * share the line of the `do`. as1 breaks the tie between the hoisted alpha
- * 255 and the item 2 by source line, and on its own earlier line the 2 is
- * loaded first (2 words). */
+ * The packets are the O101_* macros. `item = 2` must share the line of the
+ * `do`: as1 breaks the tie between the hoisted alpha 255 and the item 2 by
+ * source line, and on its own earlier line the 2 is loaded first (2 words). */
 void overlay101DrawClock(Overlay101Gfx **displayList, Mtx **matrices, Overlay101Vertex **vertexCursor, s32 originX, s32 originY)
 {
   Overlay101ClockPoint *source;
@@ -2064,84 +2046,32 @@ void func_overlay_101_F0003A58_18DF278(void) {
 /* ---- func_overlay_101_F000512C_18E094C (+0x512C) ---- */
 
 
-/* Four source-shape levers took this family from 296/298 masked words to
- * 130/136. None costs an instruction.
+/* This builder family stores every element through the array subscript of
+ * its counter global; no local holds an element address or an element index.
+ * L131: the subscript written on both sides of a call is ONE IR name, so it
+ * is one range and both occurrences take the caller-saved colour the shipped
+ * code uses, while the counter read becomes its own range on the
+ * callee-saved register. The pre-call read lands in a ring temporary, which
+ * a local can never be (L130: a local is a symbol, and a symbol is never a
+ * ring temporary). The counter bump sits at the end of its group, because
+ * the stores read the counter rather than a captured address.
  * L59 -- every per-element assignment group is ONE physical line. as1 minimises
  *   (start_time, -aftercycles, -latency, addr, lineno, list position); with a
- *   group's stores on separate lines `lineno` is the deciding key and orders them
- *   in source order, while the ROM emits that group reversed. Folding the group
- *   retires the key, the raw list order supplies the reversal, and the prologue
- *   goes byte-exact. Worth 26 words and 3 of the 25 insertion sites on its own.
- * L100/L115 -- `index` carries the panel-order counter o101OrderCounter and the text-row
- *   counter o101TextNodeCount. That is what puts `index` in the ROM's callee-saved home with
- *   the ROM's save placement; one shared counter gives that home to the node
- *   counter instead and rotates the ugen ring for the rest of the function.
- * L115/L101 -- the two node blocks read their counter global DIRECTLY in the
- *   pointer expression, on BOTH sides of the call, and the `slot` local is gone.
- *   This CORRECTS what this comment used to say. It recorded "dropping `slot`
- *   for a direct counter read anywhere" as regressive, and each half alone does
- *   regress -- pre-call only and post-call only are both far worse. Doing both
- *   halves together is not: it reads 197 against 211. The pre-call direct read
- *   turns the pre-call counter from a globalcolor web into a ugen ring temp,
- *   which is what the ROM has, and because both definitions of the node pointer
- *   are then the same expression the pointer keeps the ROM's callee-saved home
- *   instead of splitting. The bump must sit immediately after the recomputed
- *   pointer; behind any store it makes uopt re-read the counter.
- * The byte-length local is `u8`, not `s32`. Worth 197 to 130, the largest single
- *   lever on the function, and it is semantically exact rather than lucky: both
- *   uses already truncate to eight bits -- the node field is `u8` and the opacity
- *   expression masks with 0xFF -- so the declaration only tells the compiler what
- *   the code already guarantees, and the mask becomes redundant. A 360-cell
- *   lattice over the callee's declared return type, the local's type, the store
- *   cast and the opacity mask puts every floor cell at LOCAL `u8`, with the
- *   return type indifferent across all six spellings. The naming bucket falls
- *   169 to 36 on this edit: the pre-edit residual splits into ten windows whose
- *   sizes repeat 14 then 7 once per text row, a per-iteration ring-consumption
- *   difference, and after it what is left is one clean ring shift.
- * Exhausted, with what was varied. The counter-bump STORE: 659 constrained
- *   permutations of the whole post-call block -- the bump, the three node stores
- *   and the two root stores under their two real dependences -- across four bump
- *   spellings, all flat. The block order was re-measured at the post-u8 plateau
- *   and the adopted form is still the floor, so it is not a stale result.
- * The no-op paragraph that used to close this comment is answered below, and it
- *   was right that L127 does not reach the residual -- the lever wanted is the
- *   opposite one. */
-/* 130 -> 99 -> 0. An earlier pass took this family to 99 by deleting every local
- * that held an element address or an element index and spelling each store
- * through the array subscript of the counter global itself (L131: the subscript
- * written on both sides of a call is ONE IR name, so it is one range and both
- * occurrences take the caller-saved colour the shipped code uses, while the
- * counter read becomes its own range on the callee-saved register and the
- * pre-call read lands in a ring temporary -- L130, a local is a symbol and a
- * symbol is never a ring temporary). The counter bump moves to the end of its
- * group as part of that edit, because the stores then read the counter instead
- * of a captured address. Every statement order was re-climbed afterwards, since
- * a statement-order optimum belongs to the shape and not to the function (L146).
- *
- * The last 99 were the four text rows, and they were ONE COUNT. ugen drew
- * sixteen integer ring temporaries per row where the shipped code draws fifteen,
- * so the phase ran one position ahead and fell one further behind per row --
- * row 1 ours t6 against t5, then t4, t3, t2. The instrumented ugen's
- * DKWB-FREELIST records name every draw with its source line, and the extra one
- * was the second of two masks: with the length local declared `u8`, reading it
- * already emits a mask of the call result, so `(u32)(length & 0xFF)` masks
- * twice and ugen draws a ring temporary for each, after which as1's peephole
- * folds the pair into the single `andi` the object shows. The draw is spent but
- * the instruction is gone, which is why no register census could see the cause,
- * and why 155 L127 no-op cells measured on this family were all flat -- a no-op
- * CONSUMES a ring temporary and this residual needed one FEWER. Deleting the
- * redundant mask is semantically exact, since a `u8` is already inside 0xFF,
- * and it spends fifteen draws per row: every register in the text rows lands,
- * the first mismatch moves four words later, and what is left is schedule alone.
- *
- * That schedule was one statement move. `.kind = 4` belongs between `.color3`
- * and `.text`, which is where the four 2,100-byte builders in this overlay
- * already had it; on the two-mask shape the same move read 103, so it is L146
- * twice over. Walking the kind store across the macro on the one-mask shape
- * reads 20, 5, 4, 3, 2, 0, 28, 27, 123 from just after `.opacity` back to its
- * old place -- a single clean optimum at 0. Size delta 0, frame 0x38, and the
- * identical two edits close all three 1,520-byte siblings.
- * 2026-09-12. */
+ *   group's stores on separate lines `lineno` is the deciding key and orders
+ *   them in source order, while the ROM emits each group reversed. Folding a
+ *   group retires the key and the raw list order supplies the reversal.
+ * The byte-length local is `u8`, not `s32`. Both uses already truncate to
+ *   eight bits (the node field is `u8` and the opacity is a byte), so the
+ *   declaration states what the code already guarantees. The callee's
+ *   declared return type does not change the code. Reading the `u8`
+ *   local already masks the call result, so the opacity expression has no
+ *   second `& 0xFF`: ugen draws a ring temporary for each mask even though
+ *   as1's peephole folds the pair into one instruction, and the extra draw
+ *   puts each text row one ring position further out of phase. A no-op
+ *   statement (L127) cannot fix that, because it consumes a temporary.
+ * L146 -- statement orders are specific to this shape. `.kind = 4` sits
+ *   between `.color3` and `.text` in each text row, as in the four 2,100-byte
+ *   builders in this overlay. Frame 0x38. */
 void func_overlay_101_F000512C_18E094C(void) {
     s32 index;
     u8 length;
@@ -2195,63 +2125,26 @@ void func_overlay_101_F000512C_18E094C(void) {
 
 
 /* Mickey-local structural sibling: func_overlay_101_F00063F8_18E1C18. */
-/* Two source-shape levers took this from 263 masked words to 222; the frame,
- * the size and the whole callee-saved ladder were already exact.
- *
- * L59 -- the four non-macro assignment groups are ONE physical line each. as1
+/* L59 -- the four non-macro assignment groups are ONE physical line each. as1
  *   minimises (start_time, -aftercycles, -latency, addr, lineno, ready-list
  *   position); with a group's stores on separate lines `lineno` decides and
  *   emits them in source order, while the ROM emits each group reversed.
  *   Folding retires the key and the raw ready-list order supplies the reversal.
- *   Worth 27 words on its own: 263 to 236, structural 57 to 28, and the first
- *   thirty-three instructions go byte-exact.
- * L110/L115 -- the FIRST node group reads the pool counter inline,
- *   `node32 = &D_340[D_1CC].m1`, and only the post-call half names the index
- *   local. The ROM puts that pre-call read in a scratch register and the
- *   post-call one in the counter's callee-saved home; giving both the same
- *   local forces one web across both and mis-colours the pre-call half.
- *   Worth a further 13 words, and it is specific to the first group: the same
- *   change inside the image macro regresses to 297 and inside the text macro
- *   to 364.
  *
- * Refuted here, each measured against the folded 236 baseline. The
- *   call-spanning edit that closed the missing sixth web on the F78F4
- *   quadruplet -- storing handle, previousType and previous through the
- *   pre-call pointer -- is a REGRESSION on this function (305 for all three
- *   moved, 242 for handle alone, 248 for the other two), because this
- *   function's ladder already homes nine slots and there is no web to win.
- *   The L100 counter partition likewise does not pay: splitting the node and
- *   text counters reads 346, the F63F8 shape (owner+text in one local, node in
- *   another) 383, one local for all three 283, and giving the owner counter
- *   its own local 236, against 236 for the incumbent.
- * Measured inert: the x/y store order in the first node group once the pool
- *   read is inline.
- * Remaining: size, frame and the s0..s8 slot map are all exact; 178 of the 222
- *   are register naming and, by L114, almost all of it is ugen ring phase
- *   rather than colour -- the instrumented uopt shows every remaining split
- *   web preferring a caller-saved colour, so no missing web is left to win. */
-/* Matched 2026-09-12, 222 -> 29 -> 0, with the lever that
- * closed the four 2,100-byte builders in this overlay: DELETE EVERY LOCAL THAT
- * HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX and spell each store through the
- * array subscript of the counter global itself.
+ * L145 -- no local holds an element address or an element index; each store
+ *   is spelled through the array subscript of the counter global itself. A
+ *   uopt live range is formed per IR name (L131), so `D_340[D_1CC].m1`
+ *   written on both sides of a call is ONE range spanning the call and both
+ *   occurrences take the caller-saved colour the shipped code uses; the
+ *   counter load becomes its own range covering every element and takes the
+ *   callee-saved register; and the pre-call counter read lands in a ring
+ *   temporary rather than a coloured symbol, which is the free ring draw of
+ *   L129. A local reaches none of the three, because a local is a symbol and
+ *   a symbol is never a ring temporary (L130).
  *
- * A uopt live range is formed per IR name (L131), so `D_340[D_1CC].m1` written on
- * both sides of a call is ONE range spanning the call and both occurrences take
- * the caller-saved colour the shipped code uses; the counter load becomes its
- * own range covering every element and takes the callee-saved register the
- * index local used to hold; and the pre-call counter read lands in a ring
- * temporary rather than a coloured symbol, which is the free ring draw of L129.
- * A local reaches none of the three, because a local is a symbol and a symbol is
- * never a ring temporary (L130). That single edit is worth 222 -> 29 here.
- *
- * The counter bump moves to the end of each group as part of the edit: without
- * the pointer local the stores read the counter rather than a captured address,
- * so the bump can no longer sit early. That is semantics, not schedule.
- *
- * The last 29 were statement order, re-climbed from scratch because a
- * statement-order optimum is never portable across a shape change -- the four
- * one-line groups and the two macros, hill-climbed under the read-before-write
- * dependences with each call held as a barrier. A second round is flat. */
+ * The counter bump sits at the end of each group: the stores read the
+ * counter rather than a captured address, so the bump cannot sit early.
+ * Statement orders are specific to this shape (L146). */
 void func_overlay_101_F000571C_18E0F3C(void) {
     s32 length;
     void *handle;
@@ -2320,84 +2213,32 @@ void func_overlay_101_F000571C_18E0F3C(void) {
 /* ---- func_overlay_101_F0005E08_18E1628 (+0x5E08) ---- */
 
 
-/* Four source-shape levers took this family from 296/298 masked words to
- * 130/136. None costs an instruction.
+/* This builder family stores every element through the array subscript of
+ * its counter global; no local holds an element address or an element index.
+ * L131: the subscript written on both sides of a call is ONE IR name, so it
+ * is one range and both occurrences take the caller-saved colour the shipped
+ * code uses, while the counter read becomes its own range on the
+ * callee-saved register. The pre-call read lands in a ring temporary, which
+ * a local can never be (L130: a local is a symbol, and a symbol is never a
+ * ring temporary). The counter bump sits at the end of its group, because
+ * the stores read the counter rather than a captured address.
  * L59 -- every per-element assignment group is ONE physical line. as1 minimises
  *   (start_time, -aftercycles, -latency, addr, lineno, list position); with a
- *   group's stores on separate lines `lineno` is the deciding key and orders them
- *   in source order, while the ROM emits that group reversed. Folding the group
- *   retires the key, the raw list order supplies the reversal, and the prologue
- *   goes byte-exact. Worth 26 words and 3 of the 25 insertion sites on its own.
- * L100/L115 -- `index` carries the panel-order counter o101OrderCounter and the text-row
- *   counter o101TextNodeCount. That is what puts `index` in the ROM's callee-saved home with
- *   the ROM's save placement; one shared counter gives that home to the node
- *   counter instead and rotates the ugen ring for the rest of the function.
- * L115/L101 -- the two node blocks read their counter global DIRECTLY in the
- *   pointer expression, on BOTH sides of the call, and the `slot` local is gone.
- *   This CORRECTS what this comment used to say. It recorded "dropping `slot`
- *   for a direct counter read anywhere" as regressive, and each half alone does
- *   regress -- pre-call only and post-call only are both far worse. Doing both
- *   halves together is not: it reads 197 against 211. The pre-call direct read
- *   turns the pre-call counter from a globalcolor web into a ugen ring temp,
- *   which is what the ROM has, and because both definitions of the node pointer
- *   are then the same expression the pointer keeps the ROM's callee-saved home
- *   instead of splitting. The bump must sit immediately after the recomputed
- *   pointer; behind any store it makes uopt re-read the counter.
- * The byte-length local is `u8`, not `s32`. Worth 197 to 130, the largest single
- *   lever on the function, and it is semantically exact rather than lucky: both
- *   uses already truncate to eight bits -- the node field is `u8` and the opacity
- *   expression masks with 0xFF -- so the declaration only tells the compiler what
- *   the code already guarantees, and the mask becomes redundant. A 360-cell
- *   lattice over the callee's declared return type, the local's type, the store
- *   cast and the opacity mask puts every floor cell at LOCAL `u8`, with the
- *   return type indifferent across all six spellings. The naming bucket falls
- *   169 to 36 on this edit: the pre-edit residual splits into ten windows whose
- *   sizes repeat 14 then 7 once per text row, a per-iteration ring-consumption
- *   difference, and after it what is left is one clean ring shift.
- * Exhausted, with what was varied. The counter-bump STORE: 659 constrained
- *   permutations of the whole post-call block -- the bump, the three node stores
- *   and the two root stores under their two real dependences -- across four bump
- *   spellings, all flat. The block order was re-measured at the post-u8 plateau
- *   and the adopted form is still the floor, so it is not a stale result.
- * The no-op paragraph that used to close this comment is answered below, and it
- *   was right that L127 does not reach the residual -- the lever wanted is the
- *   opposite one. */
-/* 130 -> 99 -> 0. An earlier pass took this family to 99 by deleting every local
- * that held an element address or an element index and spelling each store
- * through the array subscript of the counter global itself (L131: the subscript
- * written on both sides of a call is ONE IR name, so it is one range and both
- * occurrences take the caller-saved colour the shipped code uses, while the
- * counter read becomes its own range on the callee-saved register and the
- * pre-call read lands in a ring temporary -- L130, a local is a symbol and a
- * symbol is never a ring temporary). The counter bump moves to the end of its
- * group as part of that edit, because the stores then read the counter instead
- * of a captured address. Every statement order was re-climbed afterwards, since
- * a statement-order optimum belongs to the shape and not to the function (L146).
- *
- * The last 99 were the four text rows, and they were ONE COUNT. ugen drew
- * sixteen integer ring temporaries per row where the shipped code draws fifteen,
- * so the phase ran one position ahead and fell one further behind per row --
- * row 1 ours t6 against t5, then t4, t3, t2. The instrumented ugen's
- * DKWB-FREELIST records name every draw with its source line, and the extra one
- * was the second of two masks: with the length local declared `u8`, reading it
- * already emits a mask of the call result, so `(u32)(length & 0xFF)` masks
- * twice and ugen draws a ring temporary for each, after which as1's peephole
- * folds the pair into the single `andi` the object shows. The draw is spent but
- * the instruction is gone, which is why no register census could see the cause,
- * and why 155 L127 no-op cells measured on this family were all flat -- a no-op
- * CONSUMES a ring temporary and this residual needed one FEWER. Deleting the
- * redundant mask is semantically exact, since a `u8` is already inside 0xFF,
- * and it spends fifteen draws per row: every register in the text rows lands,
- * the first mismatch moves four words later, and what is left is schedule alone.
- *
- * That schedule was one statement move. `.kind = 4` belongs between `.color3`
- * and `.text`, which is where the four 2,100-byte builders in this overlay
- * already had it; on the two-mask shape the same move read 103, so it is L146
- * twice over. Walking the kind store across the macro on the one-mask shape
- * reads 20, 5, 4, 3, 2, 0, 28, 27, 123 from just after `.opacity` back to its
- * old place -- a single clean optimum at 0. Size delta 0, frame 0x38, and the
- * identical two edits close all three 1,520-byte siblings.
- * 2026-09-12. */
+ *   group's stores on separate lines `lineno` is the deciding key and orders
+ *   them in source order, while the ROM emits each group reversed. Folding a
+ *   group retires the key and the raw list order supplies the reversal.
+ * The byte-length local is `u8`, not `s32`. Both uses already truncate to
+ *   eight bits (the node field is `u8` and the opacity is a byte), so the
+ *   declaration states what the code already guarantees. The callee's
+ *   declared return type does not change the code. Reading the `u8`
+ *   local already masks the call result, so the opacity expression has no
+ *   second `& 0xFF`: ugen draws a ring temporary for each mask even though
+ *   as1's peephole folds the pair into one instruction, and the extra draw
+ *   puts each text row one ring position further out of phase. A no-op
+ *   statement (L127) cannot fix that, because it consumes a temporary.
+ * L146 -- statement orders are specific to this shape. `.kind = 4` sits
+ *   between `.color3` and `.text` in each text row, as in the four 2,100-byte
+ *   builders in this overlay. Frame 0x38. */
 void func_overlay_101_F0005E08_18E1628(void) {
     s32 index;
     u8 length;
@@ -2449,102 +2290,36 @@ void func_overlay_101_F0005E08_18E1628(void) {
 /* ---- func_overlay_101_F00063F8_18E1C18 (+0x63F8) ---- */
 
 
-/* Three source-shape levers took this function from 296 masked words to 203.
+/* This builder family stores every element through the array subscript of
+ * its counter global; no local holds an element address or an element index.
+ * L131: the subscript written on both sides of a call is ONE IR name, so it
+ * is one range and both occurrences take the caller-saved colour the shipped
+ * code uses, while the counter read becomes its own range on the
+ * callee-saved register. The pre-call read lands in a ring temporary, which
+ * a local can never be (L130: a local is a symbol, and a symbol is never a
+ * ring temporary). The counter bump sits at the end of its group, because
+ * the stores read the counter rather than a captured address.
  * L59 -- every per-element assignment group is ONE physical line. as1 minimises
  *   (start_time, -aftercycles, -latency, addr, lineno, list position); with a
- *   group's stores on separate lines `lineno` is the deciding key and orders them
- *   in source order, while the ROM emits that group reversed. Folding the group
- *   retires the key, the raw list order supplies the reversal, and the prologue
- *   goes byte-exact.
- * L100/L115 -- the counter locals are partitioned, not shared. `index` carries the
- *   panel-order counter o101OrderCounter and the text-row counter o101TextNodeCount. That is what puts
- *   `index` in the ROM's callee-saved home with the ROM's save placement.
- * L115/L101 -- the two node blocks read their counter global directly in the
- *   pointer expression, on BOTH sides of the call, and the `slot` local is gone.
- *   This is the same mechanism the F78F4 quadruplet needed and it does two
- *   different things here at once. The pre-call counter read stops being a
- *   globalcolor web and becomes a ugen ring temp, which is what the ROM has --
- *   `lw t5,0(s3)`, `sll t6,t5,0x5`, `addu s0,s4,t6` go byte-exact and the first
- *   mismatch moves from +0x8C to +0x9C -- and because both definitions of the
- *   node pointer are now the same symbol expression, the pointer keeps the ROM's
- *   callee-saved s0 instead of splitting into two caller-saved webs. The
- *   post-call counter then takes the ROM's a1. Worth 213 to 203 and the naming
- *   bucket 167 to 104. Doing only half of it is worse than either: pre-call only
- *   reads 215 because the node pointer splits, post-call only reads 314.
- * The counter bump must stay in front of every store. `D_1CC = D_1CC + 1`
- *   immediately after the pointer expression reuses the load; placed behind any
- *   store it makes uopt re-read the counter, at one extra load per block.
- * L114, corrected for this procedure, and it is per procedure. Do NOT classify a
- *   naming row by register bank here. This procedure's own p1cost rows decode as
- *   c2 v1, c4 a1, c5 a2, c6 a3, c7 t0, c8 t1, c9 t2, c10 t3, c11 t4, c12 t5,
- *   c13 unnamed, c14-c22 s0-s8, and globalcolor really does assign three t-bank
- *   colours in this compilation (two webs to c7 t0, one to c8 t1) alongside 22
- *   webs it declines to ugen. So "t-bank means ring phase" is false here. What
- *   makes the lever above work is narrower and measured: t5, the register the
- *   pre-call counter needs, is NOT among the colours globalcolor assigns, so
- *   that value has to reach the ring, and the direct counter read is what puts
- *   it there. A later pass must re-decode the table from its own procedure's
- *   records rather than inherit this one.
- * Measured inert: declaration order, `register`, the local's type, statement
- *   order inside the text-row macro, and dropping the now-unused `slot`
- *   declaration (L99).
- * Measured regressive: splitting the counter per block or per call side, and
- *   moving the opacity store later.
- * The byte-length local is `u8`, not `s32`, and the callee is declared `s32`
- *   rather than `s8`. Worth 203 to 136, the largest single lever on the
- *   function, and semantically exact rather than lucky: both uses already
- *   truncate to eight bits -- the node field is `u8` and the opacity expression
- *   masks with 0xFF -- so the declaration only states what the code already
- *   guarantees. A 360-cell lattice over the callee's return type, the local's
- *   type, the store cast and the opacity mask puts every floor cell at LOCAL
- *   `u8`, with the return type indifferent across all six spellings.
- * The counter-bump STORE, which this comment used to name as the next lever, is
- *   exhausted. 659 constrained permutations of the whole post-call block -- the
- *   bump, the three node stores and the two root stores under their two real
- *   dependences -- across four bump spellings, all flat, measured on the
- *   identical F000512C sibling. The reading that the axis is not statement
- *   order holds, now over the whole block rather than six statements. The block
- *   order was re-measured after the type lever and the adopted form is still
- *   the floor, so it is not a stale plateau.
- * The no-op paragraph that used to close this comment is answered below, and it
- *   was right that L127 does not reach the residual -- the lever wanted is the
- *   opposite one. */
-/* 130 -> 99 -> 0. An earlier pass took this family to 99 by deleting every local
- * that held an element address or an element index and spelling each store
- * through the array subscript of the counter global itself (L131: the subscript
- * written on both sides of a call is ONE IR name, so it is one range and both
- * occurrences take the caller-saved colour the shipped code uses, while the
- * counter read becomes its own range on the callee-saved register and the
- * pre-call read lands in a ring temporary -- L130, a local is a symbol and a
- * symbol is never a ring temporary). The counter bump moves to the end of its
- * group as part of that edit, because the stores then read the counter instead
- * of a captured address. Every statement order was re-climbed afterwards, since
- * a statement-order optimum belongs to the shape and not to the function (L146).
- *
- * The last 99 were the four text rows, and they were ONE COUNT. ugen drew
- * sixteen integer ring temporaries per row where the shipped code draws fifteen,
- * so the phase ran one position ahead and fell one further behind per row --
- * row 1 ours t6 against t5, then t4, t3, t2. The instrumented ugen's
- * DKWB-FREELIST records name every draw with its source line, and the extra one
- * was the second of two masks: with the length local declared `u8`, reading it
- * already emits a mask of the call result, so `(u32)(length & 0xFF)` masks
- * twice and ugen draws a ring temporary for each, after which as1's peephole
- * folds the pair into the single `andi` the object shows. The draw is spent but
- * the instruction is gone, which is why no register census could see the cause,
- * and why 155 L127 no-op cells measured on this family were all flat -- a no-op
- * CONSUMES a ring temporary and this residual needed one FEWER. Deleting the
- * redundant mask is semantically exact, since a `u8` is already inside 0xFF,
- * and it spends fifteen draws per row: every register in the text rows lands,
- * the first mismatch moves four words later, and what is left is schedule alone.
- *
- * That schedule was one statement move. `.kind = 4` belongs between `.color3`
- * and `.text`, which is where the four 2,100-byte builders in this overlay
- * already had it; on the two-mask shape the same move read 103, so it is L146
- * twice over. Walking the kind store across the macro on the one-mask shape
- * reads 20, 5, 4, 3, 2, 0, 28, 27, 123 from just after `.opacity` back to its
- * old place -- a single clean optimum at 0. Size delta 0, frame 0x38, and the
- * identical two edits close all three 1,520-byte siblings.
- * 2026-09-12. */
+ *   group's stores on separate lines `lineno` is the deciding key and orders
+ *   them in source order, while the ROM emits each group reversed. Folding a
+ *   group retires the key and the raw list order supplies the reversal.
+ * The byte-length local is `u8`, not `s32`. Both uses already truncate to
+ *   eight bits (the node field is `u8` and the opacity is a byte), so the
+ *   declaration states what the code already guarantees. The callee is
+ *   declared `s32` rather than `s8`; its return type does not change the code. Reading the `u8`
+ *   local already masks the call result, so the opacity expression has no
+ *   second `& 0xFF`: ugen draws a ring temporary for each mask even though
+ *   as1's peephole folds the pair into one instruction, and the extra draw
+ *   puts each text row one ring position further out of phase. A no-op
+ *   statement (L127) cannot fix that, because it consumes a temporary.
+ * L146 -- statement orders are specific to this shape. `.kind = 4` sits
+ *   between `.color3` and `.text` in each text row, as in the four 2,100-byte
+ *   builders in this overlay. Frame 0x38.
+ * L114 is per procedure. In this procedure globalcolor assigns three t-bank
+ *   colours (two webs to t0, one to t1) but not t5, the register the
+ *   pre-call counter needs, so that value has to come from the ring; the
+ *   direct counter read is what puts it there. */
 void func_overlay_101_F00063F8_18E1C18(void) {
     s32 index;
     u8 length;
@@ -2603,51 +2378,34 @@ void func_overlay_101_F00063F8_18E1C18(void) {
 /* The tail call is a SYMBOL relocation record, not a JUMP one: the shipped
  * word carries the 0xF0000000 addend rather than offset >> 2, so it must go
  * through the generated surface name even though the callee is defined in
- * this same overlay. Naming the in-module definition scores 0 masked words
- * and still builds a different ROM, by exactly this one word. */
+ * this same overlay. Naming the in-module definition gives the same masked
+ * words but builds a different ROM, by exactly this one word. */
 
 /*
  * Mickey-local reconstruction from this overlay's extracted function and
  * the typed node builders immediately before and after it. The pinned DKR
  * v77/v80 and JFG overlay scans report no donor for overlay 101.
  *
- * 613 masked words -> 0, 2026-09-12, on three edits and no
- * new identity. The shape is the one that closed the rest of this overlay's
- * builder family, and the previous handoff's structural reading -- an
- * exchanged saved-register pair plus a scratch ring one slot behind from
- * +0x88 -- was a consequence of the carrier, not a separate problem.
+ * L145. No local holds an element address or an element index; each store
+ *   is spelled through the array subscript of the counter global itself. A
+ *   uopt live range is formed per IR name (L131), so the subscript written on
+ *   both sides of a call is ONE range spanning the call and both occurrences
+ *   take the caller-saved colour the shipped code uses; the counter read
+ *   becomes its own range and takes the callee-saved register; and the
+ *   pre-call read lands in a ring temporary, which a local can never be
+ *   (L130, a local is a symbol). The builder blocks are written through their
+ *   macros, so every group is one physical line and as1's `lineno` tie-break
+ *   is retired (L59, L132).
+ * L146. Statement orders are specific to this shape. The first sprite node
+ *   stores x before y, and the group header stores `mode` first, ahead of the
+ *   geometry stores; a later `mode` mis-schedules groups 2, 4 and 5.
  *
- * L145. DELETE EVERY LOCAL THAT HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX
- *   and spell each store through the array subscript of the counter global
- *   itself. `index`, `orderIndex`, `node20`, `node24` and `node32` are all
- *   gone. A uopt live range is formed per IR name (L131), so the subscript
- *   written on both sides of a call is ONE range spanning the call and both
- *   occurrences take the caller-saved colour the shipped code uses; the
- *   counter read becomes its own range and takes the callee-saved register
- *   the index local held; and the pre-call read lands in a ring temporary,
- *   which a local can never be (L130, a local is a symbol). Worth 613 -> 13
- *   at size delta 0 on its own. The four builder blocks that were written out
- *   longhand are folded back into their macros as part of it, so every group
- *   is one physical line again and as1's `lineno` tie-break is retired (L59,
- *   L132); on the local-carrier shape that same folding measured 623, ten
- *   words WORSE, which is L146 exactly -- an order or a layout measured
- *   before a shape change says nothing after it.
- * L146, twice more, and both directions were already written down here as
- *   settled. The first sprite node wants x BEFORE y: the comment this one
- *   replaces recorded the opposite, measured on the carrier shape, and it was
- *   right there and wrong here. 13 -> 9. The group header wants `mode` FIRST,
- *   ahead of the geometry stores, where it used to sit seventh; sweeping it
- *   across the header reads 0, 0, 6, 7, 9, 9, 9, 16, 21, 26, 31, 31 from
- *   first to last, and only groups 2, 4 and 5 were mis-scheduled at the old
- *   position. 9 -> 0.
- *
- * Tier B identities are unchanged from the reconstruction: the runtime table
- * resolves ten sprite loads to texLoadSprite, four screen loads to
- * func_80036DD0, seven local calls to overlay101ByteLength and the tail call
- * to overlay101Reset; ROM-exact overlay101Cleanup and overlay101DrawSlots
- * witness the order records, the order list and count, and the two resource
- * arrays with their counters. 963 of 963 words byte-exact, frame 0x50,
- * 110 of 110 relocations aligned.
+ * Tier B identities: the runtime table resolves ten sprite loads to
+ * texLoadSprite, four screen loads to func_80036DD0, seven local calls to
+ * overlay101ByteLength and the tail call to overlay101Reset; ROM-exact
+ * overlay101Cleanup and overlay101DrawSlots witness the order records, the
+ * order list and count, and the two resource arrays with their counters.
+ * 963 words, frame 0x50, 110 relocations.
  */
 void func_overlay_101_F00069E8_18E2208(void) {
     register s32 commonY;
@@ -2783,40 +2541,33 @@ void func_overlay_101_F00069E8_18E2208(void) {
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
-/* Matched by deleting every local that held an element address or an element
- * index, and spelling all six store groups -- the chain node, the eight image
- * nodes and the three text rows -- through the array subscript of the counter
- * global itself.
+/* No local holds an element address or an element index. All six store
+ * groups -- the chain node, the eight image nodes and the three text rows --
+ * are spelled through the array subscript of the counter global itself.
  *
  * A uopt live range is formed per IR name (L131), so `&D_340[D_1CC].m1` written
  * on both sides of a call is ONE range whose hull spans the call, and a
  * pointer or index LOCAL is a symbol, which is coloured from the procedure's
- * table or given a stack home and is never a ring temporary.  That is what
- * held the earlier shapes apart from the shipped code in two ways at once.
- * Writing `D_340[D_1CC].m1.field` instead gives, per element:
+ * table or given a stack home and is never a ring temporary.
+ * Writing `D_340[D_1CC].m1.field` gives, per element:
  *   - one range for the address expression, pre-call and post-call, so both
  *     occurrences take the one caller-saved colour the shipped code uses;
- *   - one range for the counter load, spanning all three rows, which is what
- *     takes the callee-saved register the earlier shapes gave to the address;
+ *   - one range for the counter load, spanning all three rows, which takes
+ *     the callee-saved register;
  *   - and the pre-call read of the counter lands in a ring temporary instead
- *     of a coloured symbol, which is the ring draw (L129) the index-local
- *     shapes were missing -- they ran a FIFO position behind from the head of
- *     the text region onward.
- * Measured on this function: index locals everywhere 179, one row reverted to
- * the direct read 155, all rows direct but the post-call stores still through
- * a shared index local 165, no locals at all 98.
+ *     of a coloured symbol, which is the ring draw (L129) the shipped code
+ *     makes. With index locals the ring runs one FIFO position behind from
+ *     the head of the text region onward.
  *
- * The remaining 98 were two statement orders, both of which had to be
- * re-climbed because a statement-order optimum is not portable across a shape
- * change (L59: each group is one physical line, so as1's `lineno` tie is
- * retired and the raw ready-list order supplies the reversal):
- *   - the image node's post-call group wants the handle store FIRST, ahead of
- *     the two old-link reads: 98 -> 26.  The earlier 630-order exhaustion was
- *     an optimum of the pointer-local shape and does not survive this one.
- *   - the second root header's nine geometry stores want width, height, mode,
- *     x, colour, colour, y, then the two values: 26 -> 0.
+ * Two statement orders are specific to this shape (L146; L59: each group is
+ * one physical line, so as1's `lineno` tie is retired and the raw ready-list
+ * order supplies the reversal):
+ *   - the image node's post-call group stores the handle FIRST, ahead of
+ *     the two old-link reads;
+ *   - the second root header's nine geometry stores are width, height, mode,
+ *     x, colour, colour, y, then the two values.
  *
- * All four siblings in this cluster take the identical edit at 0 words. */
+ * All four siblings in this cluster share this shape. */
 void func_overlay_101_F00078F4_18E3114(void) {
     void *handle;
     s32 length;
@@ -2902,40 +2653,33 @@ void func_overlay_101_F00078F4_18E3114(void) {
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
-/* Matched by deleting every local that held an element address or an element
- * index, and spelling all six store groups -- the chain node, the eight image
- * nodes and the three text rows -- through the array subscript of the counter
- * global itself.
+/* No local holds an element address or an element index. All six store
+ * groups -- the chain node, the eight image nodes and the three text rows --
+ * are spelled through the array subscript of the counter global itself.
  *
  * A uopt live range is formed per IR name (L131), so `&D_340[D_1CC].m1` written
  * on both sides of a call is ONE range whose hull spans the call, and a
  * pointer or index LOCAL is a symbol, which is coloured from the procedure's
- * table or given a stack home and is never a ring temporary.  That is what
- * held the earlier shapes apart from the shipped code in two ways at once.
- * Writing `D_340[D_1CC].m1.field` instead gives, per element:
+ * table or given a stack home and is never a ring temporary.
+ * Writing `D_340[D_1CC].m1.field` gives, per element:
  *   - one range for the address expression, pre-call and post-call, so both
  *     occurrences take the one caller-saved colour the shipped code uses;
- *   - one range for the counter load, spanning all three rows, which is what
- *     takes the callee-saved register the earlier shapes gave to the address;
+ *   - one range for the counter load, spanning all three rows, which takes
+ *     the callee-saved register;
  *   - and the pre-call read of the counter lands in a ring temporary instead
- *     of a coloured symbol, which is the ring draw (L129) the index-local
- *     shapes were missing -- they ran a FIFO position behind from the head of
- *     the text region onward.
- * Measured on this function: index locals everywhere 179, one row reverted to
- * the direct read 155, all rows direct but the post-call stores still through
- * a shared index local 165, no locals at all 98.
+ *     of a coloured symbol, which is the ring draw (L129) the shipped code
+ *     makes. With index locals the ring runs one FIFO position behind from
+ *     the head of the text region onward.
  *
- * The remaining 98 were two statement orders, both of which had to be
- * re-climbed because a statement-order optimum is not portable across a shape
- * change (L59: each group is one physical line, so as1's `lineno` tie is
- * retired and the raw ready-list order supplies the reversal):
- *   - the image node's post-call group wants the handle store FIRST, ahead of
- *     the two old-link reads: 98 -> 26.  The earlier 630-order exhaustion was
- *     an optimum of the pointer-local shape and does not survive this one.
- *   - the second root header's nine geometry stores want width, height, mode,
- *     x, colour, colour, y, then the two values: 26 -> 0.
+ * Two statement orders are specific to this shape (L146; L59: each group is
+ * one physical line, so as1's `lineno` tie is retired and the raw ready-list
+ * order supplies the reversal):
+ *   - the image node's post-call group stores the handle FIRST, ahead of
+ *     the two old-link reads;
+ *   - the second root header's nine geometry stores are width, height, mode,
+ *     x, colour, colour, y, then the two values.
  *
- * All four siblings in this cluster take the identical edit at 0 words. */
+ * All four siblings in this cluster share this shape. */
 void func_overlay_101_F0008128_18E3948(void) {
     void *handle;
     s32 length;
@@ -3021,40 +2765,33 @@ void func_overlay_101_F0008128_18E3948(void) {
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
-/* Matched by deleting every local that held an element address or an element
- * index, and spelling all six store groups -- the chain node, the eight image
- * nodes and the three text rows -- through the array subscript of the counter
- * global itself.
+/* No local holds an element address or an element index. All six store
+ * groups -- the chain node, the eight image nodes and the three text rows --
+ * are spelled through the array subscript of the counter global itself.
  *
  * A uopt live range is formed per IR name (L131), so `&D_340[D_1CC].m1` written
  * on both sides of a call is ONE range whose hull spans the call, and a
  * pointer or index LOCAL is a symbol, which is coloured from the procedure's
- * table or given a stack home and is never a ring temporary.  That is what
- * held the earlier shapes apart from the shipped code in two ways at once.
- * Writing `D_340[D_1CC].m1.field` instead gives, per element:
+ * table or given a stack home and is never a ring temporary.
+ * Writing `D_340[D_1CC].m1.field` gives, per element:
  *   - one range for the address expression, pre-call and post-call, so both
  *     occurrences take the one caller-saved colour the shipped code uses;
- *   - one range for the counter load, spanning all three rows, which is what
- *     takes the callee-saved register the earlier shapes gave to the address;
+ *   - one range for the counter load, spanning all three rows, which takes
+ *     the callee-saved register;
  *   - and the pre-call read of the counter lands in a ring temporary instead
- *     of a coloured symbol, which is the ring draw (L129) the index-local
- *     shapes were missing -- they ran a FIFO position behind from the head of
- *     the text region onward.
- * Measured on this function: index locals everywhere 179, one row reverted to
- * the direct read 155, all rows direct but the post-call stores still through
- * a shared index local 165, no locals at all 98.
+ *     of a coloured symbol, which is the ring draw (L129) the shipped code
+ *     makes. With index locals the ring runs one FIFO position behind from
+ *     the head of the text region onward.
  *
- * The remaining 98 were two statement orders, both of which had to be
- * re-climbed because a statement-order optimum is not portable across a shape
- * change (L59: each group is one physical line, so as1's `lineno` tie is
- * retired and the raw ready-list order supplies the reversal):
- *   - the image node's post-call group wants the handle store FIRST, ahead of
- *     the two old-link reads: 98 -> 26.  The earlier 630-order exhaustion was
- *     an optimum of the pointer-local shape and does not survive this one.
- *   - the second root header's nine geometry stores want width, height, mode,
- *     x, colour, colour, y, then the two values: 26 -> 0.
+ * Two statement orders are specific to this shape (L146; L59: each group is
+ * one physical line, so as1's `lineno` tie is retired and the raw ready-list
+ * order supplies the reversal):
+ *   - the image node's post-call group stores the handle FIRST, ahead of
+ *     the two old-link reads;
+ *   - the second root header's nine geometry stores are width, height, mode,
+ *     x, colour, colour, y, then the two values.
  *
- * All four siblings in this cluster take the identical edit at 0 words. */
+ * All four siblings in this cluster share this shape. */
 void func_overlay_101_F000895C_18E417C(void) {
     void *handle;
     s32 length;
@@ -3140,40 +2877,33 @@ void func_overlay_101_F000895C_18E417C(void) {
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C
  * TU; this consumer uses that owner for the root and node pools. */
-/* Matched by deleting every local that held an element address or an element
- * index, and spelling all six store groups -- the chain node, the eight image
- * nodes and the three text rows -- through the array subscript of the counter
- * global itself.
+/* No local holds an element address or an element index. All six store
+ * groups -- the chain node, the eight image nodes and the three text rows --
+ * are spelled through the array subscript of the counter global itself.
  *
  * A uopt live range is formed per IR name (L131), so `&D_340[D_1CC].m1` written
  * on both sides of a call is ONE range whose hull spans the call, and a
  * pointer or index LOCAL is a symbol, which is coloured from the procedure's
- * table or given a stack home and is never a ring temporary.  That is what
- * held the earlier shapes apart from the shipped code in two ways at once.
- * Writing `D_340[D_1CC].m1.field` instead gives, per element:
+ * table or given a stack home and is never a ring temporary.
+ * Writing `D_340[D_1CC].m1.field` gives, per element:
  *   - one range for the address expression, pre-call and post-call, so both
  *     occurrences take the one caller-saved colour the shipped code uses;
- *   - one range for the counter load, spanning all three rows, which is what
- *     takes the callee-saved register the earlier shapes gave to the address;
+ *   - one range for the counter load, spanning all three rows, which takes
+ *     the callee-saved register;
  *   - and the pre-call read of the counter lands in a ring temporary instead
- *     of a coloured symbol, which is the ring draw (L129) the index-local
- *     shapes were missing -- they ran a FIFO position behind from the head of
- *     the text region onward.
- * Measured on this function: index locals everywhere 179, one row reverted to
- * the direct read 155, all rows direct but the post-call stores still through
- * a shared index local 165, no locals at all 98.
+ *     of a coloured symbol, which is the ring draw (L129) the shipped code
+ *     makes. With index locals the ring runs one FIFO position behind from
+ *     the head of the text region onward.
  *
- * The remaining 98 were two statement orders, both of which had to be
- * re-climbed because a statement-order optimum is not portable across a shape
- * change (L59: each group is one physical line, so as1's `lineno` tie is
- * retired and the raw ready-list order supplies the reversal):
- *   - the image node's post-call group wants the handle store FIRST, ahead of
- *     the two old-link reads: 98 -> 26.  The earlier 630-order exhaustion was
- *     an optimum of the pointer-local shape and does not survive this one.
- *   - the second root header's nine geometry stores want width, height, mode,
- *     x, colour, colour, y, then the two values: 26 -> 0.
+ * Two statement orders are specific to this shape (L146; L59: each group is
+ * one physical line, so as1's `lineno` tie is retired and the raw ready-list
+ * order supplies the reversal):
+ *   - the image node's post-call group stores the handle FIRST, ahead of
+ *     the two old-link reads;
+ *   - the second root header's nine geometry stores are width, height, mode,
+ *     x, colour, colour, y, then the two values.
  *
- * All four siblings in this cluster take the identical edit at 0 words. */
+ * All four siblings in this cluster share this shape. */
 void func_overlay_101_F0009190_18E49B0(void) {
     void *handle;
     s32 length;
@@ -3264,16 +2994,13 @@ void func_overlay_101_F0009190_18E49B0(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02, from 136 masked words (130 on D) at
- * delta 0, by discarding the inherited shape after decoding the relocation
- * table and writing the body in the matched tail builders' form: one symbol
- * per object (the A/B alias pairs were each one address), one-name counter
- * subscripts with each creator result stored straight into its node, the
- * calls at their real arities (the "dim colour in a2" and the four-argument
- * closing call were the leftover a1-a3 of a one-argument overlay101Reset),
- * and the opacity read back from the stored length. The four presentation
- * builders are one function with different constants. The last two orders
- * were the second root header's data, childType, child and the node-24
+/* The body has the tail builders' form, decoded from the relocation table:
+ * one symbol per object, one-name counter subscripts with each creator result
+ * stored straight into its node, the calls at their real arities, and the
+ * opacity read back from the stored length. overlay101Reset takes one
+ * argument; the a1-a3 values at that call are left over from earlier calls.
+ * The four presentation builders are one function with different constants.
+ * The second root header stores data, childType, child, and node 24 stores
  * childType before child. */
 void overlay101BuildPresentationA(void) {
     D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel10; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
@@ -3300,16 +3027,13 @@ void overlay101BuildPresentationA(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02, from 136 masked words (130 on D) at
- * delta 0, by discarding the inherited shape after decoding the relocation
- * table and writing the body in the matched tail builders' form: one symbol
- * per object (the A/B alias pairs were each one address), one-name counter
- * subscripts with each creator result stored straight into its node, the
- * calls at their real arities (the "dim colour in a2" and the four-argument
- * closing call were the leftover a1-a3 of a one-argument overlay101Reset),
- * and the opacity read back from the stored length. The four presentation
- * builders are one function with different constants. The last two orders
- * were the second root header's data, childType, child and the node-24
+/* The body has the tail builders' form, decoded from the relocation table:
+ * one symbol per object, one-name counter subscripts with each creator result
+ * stored straight into its node, the calls at their real arities, and the
+ * opacity read back from the stored length. overlay101Reset takes one
+ * argument; the a1-a3 values at that call are left over from earlier calls.
+ * The four presentation builders are one function with different constants.
+ * The second root header stores data, childType, child, and node 24 stores
  * childType before child. */
 void overlay101BuildPresentationB(void) {
     D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel11; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
@@ -3336,16 +3060,13 @@ void overlay101BuildPresentationB(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02, from 136 masked words (130 on D) at
- * delta 0, by discarding the inherited shape after decoding the relocation
- * table and writing the body in the matched tail builders' form: one symbol
- * per object (the A/B alias pairs were each one address), one-name counter
- * subscripts with each creator result stored straight into its node, the
- * calls at their real arities (the "dim colour in a2" and the four-argument
- * closing call were the leftover a1-a3 of a one-argument overlay101Reset),
- * and the opacity read back from the stored length. The four presentation
- * builders are one function with different constants. The last two orders
- * were the second root header's data, childType, child and the node-24
+/* The body has the tail builders' form, decoded from the relocation table:
+ * one symbol per object, one-name counter subscripts with each creator result
+ * stored straight into its node, the calls at their real arities, and the
+ * opacity read back from the stored length. overlay101Reset takes one
+ * argument; the a1-a3 values at that call are left over from earlier calls.
+ * The four presentation builders are one function with different constants.
+ * The second root header stores data, childType, child, and node 24 stores
  * childType before child. */
 void overlay101BuildPresentationC(void) {
     D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel12; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
@@ -3372,16 +3093,13 @@ void overlay101BuildPresentationC(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02, from 136 masked words (130 on D) at
- * delta 0, by discarding the inherited shape after decoding the relocation
- * table and writing the body in the matched tail builders' form: one symbol
- * per object (the A/B alias pairs were each one address), one-name counter
- * subscripts with each creator result stored straight into its node, the
- * calls at their real arities (the "dim colour in a2" and the four-argument
- * closing call were the leftover a1-a3 of a one-argument overlay101Reset),
- * and the opacity read back from the stored length. The four presentation
- * builders are one function with different constants. The last two orders
- * were the second root header's data, childType, child and the node-24
+/* The body has the tail builders' form, decoded from the relocation table:
+ * one symbol per object, one-name counter subscripts with each creator result
+ * stored straight into its node, the calls at their real arities, and the
+ * opacity read back from the stored length. overlay101Reset takes one
+ * argument; the a1-a3 values at that call are left over from earlier calls.
+ * The four presentation builders are one function with different constants.
+ * The second root header stores data, childType, child, and node 24 stores
  * childType before child. */
 void overlay101BuildPresentationD(void) {
     D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel13; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
@@ -3406,14 +3124,13 @@ void overlay101BuildPresentationD(void) {
  * count's leftover register, not an argument. The finalizer is a
  * same-module SYMBOL record, so it is a placeholder too. */
 
-/* Matched 2026-10-02, 53 -> 0 at delta 0, by copying the
- * matched sibling overlay101TailAB4C's shape: the creator called with its
- * real two arguments and the function taking only `base` (53 -> 8; the old
- * third argument and the dead second parameter were the leftover a2), the
- * root header stored kind, width2E, height30 (8 -> 2), and no handle or
- * length local: the creator result is stored straight into the node and the
- * opacity reads the stored length back (2 -> 0, the frame 0x40 -> 0x38, since
- * each declared local had held a frame cell above the base + 0xA2 spill). */
+/* This has the shape of its sibling func_overlay_101_F000AB4C_18E636C: the
+ * creator is called with its real two arguments, and the function takes
+ * only `base` (the a2 value at the call is left over). The root header
+ * stores kind, width2E, height30. There is no handle or length local: the
+ * creator result is stored straight into the node and the opacity reads the
+ * stored length back. Each declared local would hold a frame cell above the
+ * base + 0xA2 spill; without them the frame is 0x38. */
 void overlay101TailA6BC(s32 base) {
     D_0.kind = 4; D_0.width2E = 0x140; D_0.height30 = 0xF0; D_0.asset34 = o101WindowLabel14; D_0.color32 = 0xFF; D_0.color33 = 0xFF; D_0.value26 = 0; D_0.value28 = 0; D_0.value2A = 0; D_0.value2C = 0; D_0.chainType = 0; D_0.chain = NULL; gOverlay101Order[o101OrderCounter].m2 = &D_0.chainType; o101OrderCounter = o101OrderCounter + 1;
 
@@ -3440,13 +3157,11 @@ void overlay101TailA6BC(s32 base) {
  * SYMBOL target in the relocation table), and it takes two arguments: the
  * third register the shipped calls carry is a leftover, not an argument. */
 
-/* Matched 2026-10-02, 499 -> 0 at delta 0. Over the
- * one-name counter-subscript shape of earlier passes (L145/L131), three
- * edits: the creator called with its real two arguments (499 -> 100, the
- * old three-argument image was a leftover a2), value14 = 0.0f on all three
- * sprite nodes as ONE pool web with only the scales split by spelling
- * (L103; 100 -> 13), and the line order kind before width2E in the root
- * header and value14 before value18 in nodes 2 and 3 (13 -> 0). */
+/* One-name counter subscripts (L145/L131). The creator is called with its
+ * real two arguments (the a2 value at the call is left over). value14 = 0.0f
+ * on all three sprite nodes is ONE pool web, with only the scales split by
+ * spelling (L103). The root header stores kind before width2E, and nodes 2
+ * and 3 store value14 before value18. */
 void func_overlay_101_F000AB4C_18E636C(void) {
     void *handle;
     u8 length;
@@ -3490,28 +3205,19 @@ void func_overlay_101_F000AB4C_18E636C(void) {
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C TU;
  * this consumer uses that owner for the root and node pools. */
-/* 158 -> 0, 2026-09-12, on the lever that closed the rest of
- * this overlay's builder family, and the residual was never four separate
- * problems -- it was one carrier.
- * L145 -- DELETE EVERY LOCAL THAT HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX.
- *   `index`, `node32` and `node24` are gone and every store is spelled through
- *   the array subscript of the counter global itself. A uopt live range is
- *   formed per IR name (L131), so the subscript written on both sides of the
- *   call is ONE range spanning it, and both occurrences take the caller-saved
- *   colour the shipped code uses; the counter read becomes its own range on the
- *   callee-saved register the index local used to hold; and the pre-call read
- *   lands in a ring temporary, which a local can never be (L130). The bump
- *   moves to the end of its group, since the stores now read the counter
- *   rather than a captured address. 158 -> 2 at size delta 0.
- * L146 -- every field order this file carried was an optimum of the carrier
- *   shape and none of them survives it. All four text rows take the declared
- *   field order now, one physical line each, including the two that had been
- *   expanded one statement per line and the one that carried a scrambled
- *   colour order; the two root headers likewise. The only order that is not
- *   the declared one is in the sprite node, where color13 precedes value18,
- *   and that single swap is the last 2 words. A dependence-respecting climb
- *   over all four groups with the call held as a barrier reaches 0 and a
- *   second round is flat. */
+/* L145 -- no local holds an element address or an element index; every store
+ *   is spelled through the array subscript of the counter global itself. A
+ *   uopt live range is formed per IR name (L131), so the subscript written on
+ *   both sides of the call is ONE range spanning it, and both occurrences take
+ *   the caller-saved colour the shipped code uses; the counter read becomes
+ *   its own range on the callee-saved register; and the pre-call read lands
+ *   in a ring temporary, which a local can never be (L130). The bump sits at
+ *   the end of its group, since the stores read the counter rather than a
+ *   captured address.
+ * L146 -- statement orders are specific to this shape. All four text rows and
+ *   both root headers take the declared field order, one physical line each.
+ *   The one order that differs from the declaration is in the sprite node,
+ *   where color13 precedes value18 (2 words otherwise). */
 void func_overlay_101_F000B544_18E6D64(void) {
     s32 length;
     void *handle;
@@ -3540,31 +3246,22 @@ void func_overlay_101_F000B544_18E6D64(void) {
 /* The three creator calls and finalizer are packet-local opaque identities. */
 
 /* Exact typed owner for overlay 101 +0xBA34..+0xC144. */
-/* 393 -> 0, 2026-09-12, on three edits and in that order. The
- * residual read as a prologue problem -- first mismatch at +0 with a frame
- * 0x10 too large -- and it was two carriers and one constant.
- * L145, but PARTIALLY, and the boundary is the point. Delete the locals that
- *   held an element address or an element index and spell those stores through
- *   the array subscript of the counter global itself, so that the subscript
- *   written on both sides of a call is ONE IR name (L131) and the pre-call read
- *   lands in a ring temporary a local can never be (L130). That works for the
- *   sprite nodes and the text rows, whose counter has ONE name. It does NOT
- *   work for the three root headers: this reconstruction models the shipped
- *   relocation identity by giving the order counter two names, Call0 and Call1,
- *   so the pre-call and post-call subscripts are different expressions, L131
- *   cannot fuse them, and going direct there costs instructions -- whole-body
- *   direct measures 444 at delta +8 against 393. Mixed, it is 333 at delta 0.
+/* Two carrier choices and one constant decide the frame and the first stores.
+ * L145, PARTIALLY, and the boundary matters. The sprite nodes and the text rows
+ *   spell their stores through the array subscript of the counter global
+ *   itself, so the subscript written on both sides of a call is ONE IR name
+ *   (L131) and the pre-call read lands in a ring temporary a local can never
+ *   be (L130). Their counter has ONE name. The three root headers do not: this
+ *   reconstruction models the shipped relocation identity by giving the order
+ *   counter two names (gO101TailBA34OrderCountCall0 for the first header,
+ *   o101OrderCounter for the others), so the headers keep the `orderIndex`
+ *   local; spelling them through the counter directly adds 8 bytes.
  *   THE TEST IS WHETHER BOTH SIDES OF THE CALL CAN BE SPELLED THE SAME.
- * L144 -- `register volatile f32 scale` was the second carrier and the larger
- *   one. volatile pins a home and re-loads it at every use: the frame census
- *   showed our +0x40 slot taking five loads where the target takes one, plus a
- *   whole extra slot. The shipped code has no carrier at all -- the multiplier
- *   is the `(f32)(s32)1` literal written in place, exactly as in the rest of
- *   this overlay's builders. 304 -> 263 at delta 0, and the first divergence
- *   moves from +0 to +0x144, which is the frame going exact.
- * L146 -- then re-climb, because every order measured before those two edits is
- *   void. The climb moves one statement: kind ahead of width2E in the first
- *   root header. 4 -> 0. Two further rounds are flat. */
+ * L144 -- there is no `scale` carrier. A `register volatile f32` local pins a
+ *   home and re-loads it at every use, adding loads and a whole extra frame
+ *   slot. The multiplier is the `(f32)(s32)1` literal written in place, as in
+ *   the rest of this overlay's builders, which makes the frame exact.
+ * L146 -- the first root header stores kind ahead of width2E. */
 void func_overlay_101_F000BA34_18E7254(s32 variant) {
     void *handle;
     s32 length;
@@ -3602,33 +3299,19 @@ void func_overlay_101_F000BA34_18E7254(s32 variant) {
 #define D_0 D_0.m15
 
 /* Mickey-local reconstruction; pinned DKR v77/v80 and JFG scans are negative. */
-/* 246 -> 209 -> 178 -> 0. The last step, 2026-09-12, is L145 and
- * it also voids the three levers this comment used to record.
- * L145 -- DELETE EVERY LOCAL THAT HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX,
- *   `node32`, `node24`, `nodeIndex`, `orderIndex` and the `orderCount` pointer
- *   alike, and spell every store through the array subscript of the counter
- *   global itself. A uopt live range is formed per IR name (L131), so the
- *   subscript written on both sides of the call is ONE range spanning it and
- *   both occurrences take the caller-saved colour the shipped code uses; the
- *   counter read becomes its own range on the callee-saved register the index
- *   local used to hold; and the pre-call read lands in a ring temporary, which
- *   a local can never be, because a local is a symbol (L130). The counter bump
- *   moves to the end of its group as a consequence, since the stores now read
- *   the counter rather than a captured address. 178 -> 36 at size delta 0.
- * L146 -- every order recorded before that edit is void, and all three of the
- *   ones this comment used to carry were. The text row wanted its text store
- *   just after the opacity store, ahead of mode, from 17,481 constrained tail
- *   orders; on this shape it wants `mode` first and `text` second, which is
- *   the single swap that takes 36 -> 0. The second root header wanted height48
- *   before value4A from 18,996 head orders; on this shape the declared field
- *   order is the floor and the climb moves nothing. The extra physical line
- *   inside rows 1..4 is likewise gone: every group is one line again.
- * A four-group dependence-respecting climb -- the text row, both root headers
- * and the sprite node, with the call held as a barrier -- reaches 0 and a
- * second round is flat.
- * The promotion blocker this comment used to name, the o101OrderCounter
- * relocation identity, is resolved by the ROM: 361 of 361 words byte-exact and
- * gmake verify unchanged. */
+/* L145 -- no local holds an element address or an element index (no node,
+ *   order-index or order-count pointer locals); every store is spelled
+ *   through the array subscript of the counter global itself. A uopt live
+ *   range is formed per IR name (L131), so the subscript written on both
+ *   sides of the call is ONE range spanning it and both occurrences take the
+ *   caller-saved colour the shipped code uses; the counter read becomes its
+ *   own range on the callee-saved register; and the pre-call read lands in a
+ *   ring temporary, which a local can never be, because a local is a symbol
+ *   (L130). The counter bump sits at the end of its group, since the stores
+ *   read the counter rather than a captured address.
+ * L146 -- statement orders are specific to this shape. The text row stores
+ *   `mode` first and `text` second, the second root header takes the
+ *   declared field order, and every group is one physical line. */
 void func_overlay_101_F000C144_18E7964(void) {
     void *handle;
     s32 length;
@@ -3656,16 +3339,14 @@ void func_overlay_101_F000C144_18E7964(void) {
 /* ---- overlay101TailC6E8 (+0xC6E8) ---- */
 #define D_0 D_0.m16
 
-/* Matched 2026-10-02, 106 -> 0 at delta 0, by rewriting the
- * inherited shape in the matched siblings' (overlay101TailAB4C/A6BC) form
- * after decoding the relocation table: the selector is the queue's first
- * byte (one symbol, not two), the queue shift is a plain indexed for loop
- * whose own guard is the second count test, every node row is a one-name
- * counter subscript with the creator result stored straight into the node,
- * and the sprite creators take two arguments (the a2/a3 the shipped calls
- * carry are the root and order-count addresses left over). The first
- * candidate in this shape scored 274 at +8; dropping the redundant inner
- * count test closed it to 0. */
+/* This has the form of its siblings func_overlay_101_F000AB4C_18E636C and
+ * overlay101TailA6BC, decoded from the relocation table: the selector is the
+ * queue's first byte (one symbol), the queue shift is a plain indexed for
+ * loop whose own guard is the second count test, every node row is a
+ * one-name counter subscript with the creator result stored straight into
+ * the node, and the sprite creators take two arguments (the a2/a3 the
+ * shipped calls carry are the root and order-count addresses left over).
+ * There is no separate inner count test; it adds 8 bytes. */
 void func_overlay_101_F000C6E8_18E7F08(void) {
     u8 selector;
     s32 i;

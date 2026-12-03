@@ -3,30 +3,20 @@
 extern unsigned char o73TriangleCommandWord[];
 
 /* DKR v77/v80 and JFG contain no exact donor for this initializer. */
-/* Historical pre-promotion checkpoint, not the current match verdict: V0
- * at 90/100 raw and 92/100 runtime-relocation-normalized words, with exact
- * 100-word extent and frame 0x8. The first mismatch is +0x40; all eight
- * codegen residual words are one reciprocal a2/a3 allocation swap at
- * +0x40/+0x50/+0x80/+0x84/+0x94/+0x9C/+0xA8/+0xB0. All 119 flag-lattice
- * configurations were attempted: 53 compiled, thirteen O2/MIPS-II rows tied
- * with V0, and none was exact. A fidelity-clean procedure-0 trace shows the
- * loop/resource-index web selecting a2 while a3 has the same zero cost. The
- * diagnostic force to a3 clears every normalized site and cascades the paired
- * web back to a2, proving the cause but never a promotable result. Naturally
- * initializing the shared index before the preserve-state branch regressed to
- * 55/100 raw and normalized words and shifted the first LOCAL pair, so no
- * strict gain authorized a scoped form or batch. The 122-stock-build cap is
- * exhausted. Runtime table 2 resolves D_80 through LOCAL base
- * +0xEB0/addend +0x80 (module +0xF30), while D_0/D_4/D_8 use LOCAL base
- * +0xF80 and addends 0/+4/+8. The 16 zero-immediate calls labelled with this
- * module-zero symbol in overlay_073.s are outgoing SYMBOL relocations, not
- * callers. ORT 1248 exports +0; resident relocation 90 at
- * func_8000AA38+0x42C is the sole inbound. Fresh relocation-surface comparison
- * reports target/candidate 8/8, offset/type 8/8, identity 8/8, and all eight
- * resolved. Owned +0x0..+0x190 has no target padding; the next owner starts
- * at +0x190. Ordinary full-TU/link
- * equality was fallback-only at that checkpoint. Canonical C is now matched;
- * the multiply-by-zero state store remains in docs/cleanup-queue.md. */
+/* 100 words, frame 0x8. The loop/resource-index web `i` costs the same in
+ * a2 and a3, and the target has it in a3 with its paired web in a2; plain
+ * spellings give the opposite choice at eight sites. Initializing the index
+ * before the preserve-state branch also moves the first LOCAL pair. The
+ * multiply-by-zero state store is the unnatural form this function keeps;
+ * it is listed in docs/cleanup-queue.md.
+ *
+ * Runtime table 2 resolves D_80 through LOCAL base +0xEB0/addend +0x80
+ * (module +0xF30), while D_0/D_4/D_8 use LOCAL base +0xF80 and addends
+ * 0/+4/+8. The 16 zero-immediate calls that a disassembly labels with this
+ * module-zero symbol are outgoing SYMBOL relocations, not callers. ORT 1248
+ * exports +0; resident relocation 90 at func_8000AA38+0x42C is the sole
+ * inbound. Owned +0x0..+0x190 has no target padding; the next owner starts
+ * at +0x190. */
 void func_overlay_073_F0000000_18CAAC0(Overlay73Object *object, Overlay73Header *header, s32 preserveState)
 {
   s32 i;
@@ -80,7 +70,7 @@ void func_overlay_073_F0000000_18CAAC0(Overlay73Object *object, Overlay73Header 
 }
 
 
-/* Overlay 73 updater. Matched 2026-10-09: the case 4 query keeps
+/* Overlay 73 updater. The case 4 query keeps
  * one count, `if ((hitCount = query(...)) != 0)`, replaces it by mathRnd's
  * pick and decrements it in place before indexing. The count's two live
  * pieces (the mathRnd argument and the join) are what narrow the call result
@@ -407,10 +397,10 @@ common:
  * func_overlay_071_F0000870_18CA390, whose shape this function copies.  No
  * function body was imported.
  *
- * Matched 2026-10-02 as a sibling copy of that overlay 71 renderer: every
- * command is its packet macro, and the vertex bank is a subscript into an
- * array of ten-byte vertices, `vertices[vertexBank * 6]`, so the address is
- * the index times six times the element size -- the shipped 3*2 then 5*2
+ * As in that overlay 71 renderer, every command is its packet macro. The
+ * vertex bank is a subscript into an array of ten-byte vertices,
+ * `vertices[vertexBank * 6]`, so the address is the index times six times
+ * the element size -- the shipped 3*2 then 5*2
  * multiply chain, which a single `* 60` byte offset folds into 15*4.  The
  * unused `pad` between `vertices` and `state` lands the 0x30 frame and the
  * vertices spill at +0x2C.

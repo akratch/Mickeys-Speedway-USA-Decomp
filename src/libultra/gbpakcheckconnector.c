@@ -7,7 +7,7 @@
  *
  * DEVIATION FROM THE REFERENCE: the power and read/write calls retain Mickey's
  * current tier-D placeholders `func_8006AC60` and `func_8006B020`. The target
- * TUs are not themselves known-object matches, so their SDK names are not yet
+ * TUs are not themselves known-object matches, so their SDK names are not
  * adopted here.
  *
  * PROVENANCE: adapted from the official libultra body published in the

@@ -10,8 +10,7 @@ static Overlay79Object *overlay79FindNearby(Overlay79Vector *point,
  * of +0x14E0 with a zero addend and a scaled `object->mode`), and the sixteen
  * words after it are the constant pool the module's code loads with LOCAL
  * records whose base is +0x1500 and whose addends run +0x4..+0x2C.  Tier A for
- * the split and for the addends; the byte values are unchanged from the
- * previously adopted image, so the module's data bytes are identical.
+ * the split and for the addends; the byte values are the ROM's.
  *
  * Words 1 to 11 of the pool are this function's float literals in order of
  * first use; the compiled object's own pool is bound back onto them by the
@@ -65,8 +64,7 @@ void func_overlay_079_F0000000_18CCFA0(Overlay79Object *object,
 }
 
 /*
- * Matched 2026-10-01 by rewriting the inherited shape rather than its
- * allocation.  The edits, in the order they were found:
+ * The source shape decides this function's allocation:
  *
  *   - the eleven float constants are literals at each use, not reads of a
  *     data array: uopt hoists them as constant webs and the integration
@@ -497,60 +495,26 @@ void overlay79SetLink(Overlay79TimerObject *object, Overlay79LinkConfig *entry) 
     state[1] = entry->link;
 }
 
-/* Bounded reproof (2026-08-29): configured -O2 -mips2 -32 C remains exactly
- * 123 instructions / 492 bytes with frame 0x48, 111/123 raw and runtime-
- * normalized words, 12 register-field differences, and first mismatch +0xC8.
- * Its executable-text SHA-256 is d8b80e23d14ea9c2. All 119 flag identities
- * were attempted; seven O2/MIPS-II rows tie V0 and none is exact. A fidelity-
- * clean proc-0 globalcolor trace identifies separate v1/v0 linked-state webs.
- * A distinct linked-state local and branch-local linked-state scopes both
- * regress to frame 0x50 and 30 differences; a distinct next-node carrier
- * regresses to frame 0x50 and 43 differences. No strict gain authorized a
- * combination or generic batch. Earlier source-faithful lifetime/access forms
- * likewise remained at 12 or regressed.
+/* 123 words, frame 0x48.
  *
- * A follow-on trace-led pass spent 20 stock configured builds (two V0 proofs
- * and 18 new representation, ABI, expression, scoped-constant, and declaration-
- * order forms) plus one fidelity-clean instrumented ugen capture. The trace
- * attributes the tail to a one-slot temp-FIFO phase: the candidate allocates
- * t1/t2 for the flags update and t3 for the alternate emit, while the target
- * requires t2/t3 and t4. The linked-state loads remain an independent v1/v0
- * global-color outcome. Every new form was byte-flat at 12 differences or
- * regressed to 14-42; the scoped emit-id local was exact-sized but regressed
- * to 33. No JFG function supplies a body, ABI, or allocator mechanism here.
- *
- * A resumed bounded pass (2026-08-30) proved the missing temp-FIFO mechanism.
- * Preserving the u8 width explicitly as `(value & 0xFF) | 4` consumes one
- * backend temp while the redundant mask emits no instruction. The retained C
- * remains exactly 123 words / 492 bytes with frame 0x48 and first mismatch
- * +0xC8, improves to 119/123 raw and runtime-normalized words, and reproduces
- * the complete integer temp lane. An opaque `void *` state slot and a zero-
- * offset typed state-slot wrapper were independently byte-flat on top of that
- * gain. The sole executable residual is now the four-site v1/v0 linked-state
- * pool web; no source-faithful coalescing form was found within the narrow
- * follow-up cap.
+ * `(value & 0xFF) | 4` keeps the u8 width explicit. The redundant mask emits
+ * no instruction but consumes one backend temporary, which shifts the
+ * temp-FIFO phase so the flags update takes t2/t3 and the alternate emit
+ * t4, as shipped. The linked-state loads are a separate v1/v0 global-colour
+ * outcome: the empty `if (1)` between the `field3C` store and the emit call
+ * is required, because without it the linked-state load after the call
+ * takes v1 instead of v0 at both sites (4 words). Storing through
+ * `node->next->state` directly instead of reusing `spawned` costs 26 words.
+ * A distinct linked-state local, branch-local linked-state scopes or a
+ * distinct next-node carrier each grow the frame to 0x50.
  *
  * The owned +0x1290..+0x147C range has no target padding. IDO's four trailing
  * alignment bytes are outside the function and production trims only them.
- * The C object emits all 15 shipped runtime tuples. Fresh ordinary preflight
- * proves every offset/type but resolves only one candidate identity and fails
- * closed on the other 14. A prior identity-canonical diagnostic comparison
- * proves all 15 identities/addends; it is evidence, not promotion machinery.
- * The assembled target has 13 static records because the runtime table adds the
- * already-zero flags pair. The committed filter/rebind metadata remains
- * diagnostic and is not production POSTPROCESS, so linked C proof is absent.
- * ORT 1297 and resident relocation 139 establish func_8000AEEC+0x43C as the
- * sole inbound; no cross-overlay inbound exists. Pinned DKR v77/v80 and JFG
- * scans are negative. Preserve the fallback and resume only with a newly
- * proved natural v0/v1 linked-state coalescing form; do not repeat the flag
- * lattice, temp-FIFO lever, state-slot type forms, or a generic batch.
- *
- * Naturalness pass (2026-10-08): the empty `if (object->position.y)`
- * and the `if (1)` that opened the else arm were byte-inert and are gone. The
- * empty `if (1)` between the `field3C` store and the emit call is load-bearing:
- * without it the linked-state load after the call takes v1 instead of v0 at
- * both sites (4 words), and storing through `node->next->state` directly
- * instead of reusing `spawned` costs 26 words. */
+ * The C object emits all 15 shipped runtime tuples; the assembled target has
+ * 13 static records because the runtime table adds the already-zero flags
+ * pair. ORT 1297 and resident relocation 139 establish func_8000AEEC+0x43C
+ * as the sole inbound; no cross-overlay inbound exists. DKR v77/v80 and JFG
+ * have no donor for this function. */
 void func_overlay_079_F0001290_18CE230(Overlay79SpawnerObject *object, s32 unused1)
 {
   Overlay79Node *node;

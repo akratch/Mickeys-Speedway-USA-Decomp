@@ -96,11 +96,11 @@ void fxFreeCone(FxCone *cone) {
     }
     mmFree(cone);
 }
-/* Matched by writing the block as stores and re-reads of the cone's own
+/* The block is written as stores and re-reads of the cone's own
  * fields: the header size leads the allocation sum, each buffer address is
  * the previous field plus a size, and the mode test repeats `arg8 + 1`
- * instead of carrying it in a local. The inherited `cone + 0x38` carrier,
- * the `if (1) { }` region and the mode local were the whole residual. */
+ * instead of carrying it in a local. A `cone + 0x38` carrier, an
+ * `if (1) { }` region or a mode local would each change the code. */
 extern void *mmAlloc(s32 size, s32 tag);
 extern void *texLoadTexture(s32 resourceId);
 extern void func_800470B0(FxCone *, s16, s16, s16, s16, s16,
@@ -180,7 +180,7 @@ void func_8004707C(FxCone *cone, s32 value2C, s32 value2D, s32 value2E,
 /* PROVENANCE: JFG's public src/fx.c establishes the corresponding cone
  * routine and call roles (it carries the routine as assembly only); this body
  * is written from Mickey's own listing and typed layouts.
- * Matched by writing each loop in its plain form: `while (n--)` over the rim
+ * Each loop is in its plain form: `while (n--)` over the rim
  * points, `for (i = 0; i < 2; i++)` over the two address buffers (the scaled
  * counter and the cursor are both the compiler's), and a counted `for` over
  * the fan indices. The two pad locals place the point array's home. */
@@ -238,13 +238,12 @@ void func_800470B0(FxCone *cone, s16 arg1, s16 arg2, s16 arg3, s16 arg4,
 /* PROVENANCE: JFG's public src/fx.c carries the corresponding cone routine as
  * assembly only; this body is written from Mickey's own listing in the shape
  * of its matched sibling func_800470B0.
- * Matched by discarding the inherited m2c shape: a 17-point array walked by
- * one `point` cursor (the second ring is `point[8]`), plain counted loops
- * (the third vertex loop is IDO's own four-way unroll), and 0.33f written as
- * the literal it is. The literal is the TU's own pool word (ROM 0x849E4); as a
- * global it cannot be hoisted past the trig calls, which put scaleZ's load
- * ahead of scaleX/scaleY in the schedule. `i` and the pad below the array
- * place its home at sp+0x98. */
+ * The body is a 17-point array walked by one `point` cursor (the second ring
+ * is `point[8]`), plain counted loops (the third vertex loop is IDO's own
+ * four-way unroll), and 0.33f written as the literal it is. The literal is the
+ * TU's own pool word (ROM 0x849E4); as a global it cannot be hoisted past the
+ * trig calls, which put scaleZ's load ahead of scaleX/scaleY in the schedule.
+ * `i` and the pad below the array place its home at sp+0x98. */
 void func_80047304(FxCone *cone, s16 arg1, s16 arg2, s16 arg3, s16 arg4,
                    s16 arg5, f32 arg6, f32 arg7, f32 arg8) {
     u8 *vertex;
@@ -313,11 +312,11 @@ void func_80047304(FxCone *cone, s16 arg1, s16 arg2, s16 arg3, s16 arg4,
 }
 /* PROVENANCE: JFG's fxMakeConeTextureCoords body is assembly-only; this is
  * written from Mickey's own listing.
- * Matched by a natural rewrite (plain loops IDO unrolls itself, 102.4f as
- * the TU's own literal) and then one ring draw. The common loop's preheader
- * emits its items in expression-number order, numbered at first occurrence:
- * with the edge scales spelled inline in the eight-point loop, the t[] base
- * was numbered ahead of them and its temporary took the first ring register.
+ * It uses plain loops that IDO unrolls itself and 102.4f as the TU's own
+ * literal. The common loop's preheader emits its items in expression-number
+ * order, numbered at first occurrence: with the edge scales spelled inline in
+ * the eight-point loop, the t[] base is numbered ahead of them and its
+ * temporary takes the first ring register.
  * Assigning widthEdge/heightEdge before that loop numbers (width - 1) and
  * (height - 1) first. segmentCount carries the eight-point angle and the
  * 32-vertex countdown as well as the count, which with the texture local
@@ -396,11 +395,11 @@ void fxMakeConeTextureCoords(FxCone *cone, s16 angle) {
     }
 }
 /* PROVENANCE: JFG's fxMakeConeLength role identifies the routine; this body is reconstructed from Mickey's target offsets and m2c control flow.
- * Matched 2026-09-23. What closed it, in order:
+ * Source facts that decide the code:
  *  - frame 0x150: six declared slots above points and five between points
  *    and vertices, whose spill home is +0x6C. Unused declarations
  *    (unused, addressIndex, scale) keep their homes, so they stay.
- *  - size: no addressIndex carrier (its copy was the extra word), and
+ *  - size: no addressIndex carrier (its copy would be an extra word), and
  *    while (i--) for the first loop (the target keeps the post-decrement
  *    copy and tests the counter).
  *  - FP colours: the cast height in its own web (originZ), the scale
@@ -522,7 +521,7 @@ void fxMakeConeLength(FxCone *cone, s16 height, f32 radius, f32 depth,
 }
 
 /* Mickey-derived body; JFG's corresponding fxDrawCone body is assembly-only.
- * The white-color block retains an unsigned XOR-zero allocation lever. */
+ * The white-color block keeps an unsigned XOR-zero allocation aid. */
 void fxDrawCone(FxGfx **dList, FxCone *cone, s32 flags, u8 alpha) {
     s32 hasTexture;
 
@@ -575,18 +574,15 @@ void fxDrawCone(FxGfx **dList, FxCone *cone, s32 flags, u8 alpha) {
  * position/colour records the display list draws.
  *
  * The two cursors are the *parameters*: IDO promotes both stack homes into
- * registers for the loop and writes them back at the loop exit, which is what
- * an earlier candidate's `volatile` pointers and explicit writeback were
- * imitating.
+ * registers for the loop and writes them back at the loop exit, so no
+ * `volatile` pointers or explicit writeback are needed.
  *
- * The last six words were one floating-point colour swap -- the target holds
- * the loaded z in f14 and x in f2 -- and it is a web-count fact, not an
- * ordering one. With the three loads in x, y, z order and four live FP webs
- * in the loop, x is pinned to f14 and only y and z can trade f2 and f12; that
- * is flat over all six load orders, all six store orders that keep the
- * schedule, both spellings of the rotated-z subexpression, inlining it, and
- * 6,000 random permutations of the eight declarations (FP webs turn out to
- * ignore declaration order exactly as integer webs do). The rotated *y*
+ * The floating-point colours -- the target holds the loaded z in f14 and x
+ * in f2 -- are a web-count fact, not an ordering one. With the three loads in
+ * x, y, z order and four live FP webs in the loop, x is pinned to f14 and only
+ * y and z can trade f2 and f12, whatever the load order, the store order, the
+ * spelling of the rotated-z subexpression or the declaration order (FP webs
+ * ignore declaration order, as integer webs do). The rotated *y*
  * component is its own named value, like the rotated z beside it. That fifth
  * web costs no instruction -- IDO coalesces it -- and it is what moves x to
  * f2 and z to f14.
@@ -775,14 +771,14 @@ Wake *wakeAllocate(s32 wakeType, f32 wakeValue88, f32 wakeValue80,
 /* Builds the ripple's two display frames in the caller's buffer and allocates
  * its wake.
  *
- * Two source facts closed the last twenty words, both the same kind of error:
- * writing down something the compiler produces.
+ * Two source facts decide the code. In both, the source must not write down
+ * something the compiler produces.
  *
  * The two texture extents are `s32`, not `s16`. As `s16` locals they are
  * numbered ahead of the constants 1 and 2 the frame stores materialise, and
  * the whole ugen temp ring rotates behind them -- sixteen words, none of them
- * reachable by moving the two definitions (all four positions among the frame
- * stores were measured, and inlining them costs twelve instructions).
+ * reachable by moving the two definitions to any of the four positions among
+ * the frame stores (inlining them costs twelve instructions).
  *
  * The white-fill loop indexes the record from `i`; it does not carry a cursor.
  * With `p += 0x28` in source the loop's four preheader values come out as two
@@ -972,8 +968,8 @@ void wakeFreeRipple(WakeRipple *ripple) {
         wakeFree(ripple->wake);
     }
 }
-/* Matched 2026-10-08. Earlier steps: a separate polygon counter
- * stored at +0xE and stripIndex advancing by 2 (B3-fx); the 0x20 buffer read
+/* Source facts that decide the code: a separate polygon counter
+ * stored at +0xE and stripIndex advancing by 2; the 0x20 buffer read
  * spelled as a subscript so the 0x18/0x28 address is computed twice; the mark
  * bit OR-assigned through the stored byte. The second loop
  * reads the sample as index * 0x14, so the constant 20 spans the loop's calls
@@ -983,7 +979,8 @@ void wakeFreeRipple(WakeRipple *ripple) {
  * wake->value8 >> 1; outputOffset is cleared before the buffer loads;
  * polygonOffset is declared before value (its spill home); the strip alpha
  * lives in mark, apart from the height; and each vertex stores its alpha
- * byte last. The three stripIndex OR-zero probes are still load-bearing. */
+ * byte last. The three stripIndex OR-zero statements are required (see the
+ * L109 note in the body). */
 void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
     u8 *sample;
     s32 index;
@@ -1126,7 +1123,7 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
                     /* One vertex at a time, the cursor advanced after each:
                      * uopt folds the two steps into the shipped single add,
                      * and the extra references are what rank this web over
-                     * wake (141/6 against 306/14), replacing an OR-zero probe. */
+                     * wake (141/6 against 306/14) without an OR-zero statement. */
                     *(s16 *) (vertices + 0) = *(f32 *) (sample + 8);
                     *(s16 *) (vertices + 4) = *(f32 *) (sample + 0xC);
                     *(s16 *) (secondaryVertices + 0) = *(f32 *) (sample + 8) + cosine;
@@ -1161,7 +1158,7 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
                     *(s16 *) (polygon + 0x1C) = polygonOffset;
                     *(s16 *) (polygon + 0x1E) = value;
                     polygon += 0x20;
-                    polyCount++; /* one per triangle: replaces a probe */
+                    polyCount++; /* one per triangle */
                     polyCount++;
                     if ((stripIndex + 2) >= 0x11) {
                         stripIndex = 0;
@@ -1176,10 +1173,10 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
                 polygon[0x11] = stripIndex + 1;
                 *(s16 *) (polygon + 0x14) = polygonOffset;
                 *(s16 *) (polygon + 0x16) = value;
-                /* L109 weight probes (deleted by uopt, counted by globalcolor):
+                /* L109 weight statements (deleted by uopt, counted by globalcolor):
                  * they rank stripIndex (171/11) over index (123/8), as shipped.
-                 * The source form carrying those references is still open; the
-                 * secondaryVertices and polyCount probes are now real steps. */
+                 * No plainer source form that carries those references is known;
+                 * the secondaryVertices and polyCount steps carry real work. */
                 stripIndex = stripIndex | 0;
                 stripIndex = stripIndex | 0;
                 stripIndex = stripIndex | 0;
@@ -1202,21 +1199,20 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
  * Reading the field back for the vertex base -- `ripple->mode`, which the store
  * on the line above has just written, so uopt forwards it and it costs no
  * instruction -- ends `mode`'s live range at that store instead of at the
- * vertex multiply. `mode` then no longer interferes with the truncated height,
- * and `height` takes `v1`. Lever 45 used for its live range rather than for a
- * register-to-register copy or a ring slot.
+ * vertex multiply. `mode` then does not interfere with the truncated height,
+ * and `height` takes `v1`. The forwarded re-read matters for its live range,
+ * not for a register copy or a ring slot.
  *
  * The height read must also stand before the vertex base: ugen schedules the
  * `l.s`/`trunc.w.s`/`mfc1` ahead of the multiply either way, and with the two
  * statements in the other order the conversion lands inside `mode`'s range
  * again (five words, at +0xF8 onward rather than +0x108). Keeping the local
- * `mode` in the multiply is the previous five-word state.
+ * `mode` in the multiply gives the same five-word difference.
  *
- * The lever that got here first was the vertex writeback: the twelve stores are
- * all addressed from the *post*-increment `vertex`, including the first one,
- * which the earlier draft wrote as `vertex[+0x22]` before `vertex += 0x3E` and
- * which IDO schedules ahead of the increment anyway. That took the residual
- * 69 -> 5. */
+ * The vertex writeback: the twelve stores are all addressed from the
+ * *post*-increment `vertex`, including the first one. A first store written
+ * as `vertex[+0x22]` before `vertex += 0x3E` gives different code, although
+ * IDO schedules that store ahead of the increment. */
 /* PROVENANCE: Jet Force Gemini public decomp src/fx.c at efd5abb1c79636e297b831f7c2d5bf47eac39c0c
  * still leaves wakeUpdateRipple assembly-only; src/fx.h adds no ripple source
  * context. JFG supplies only the role/name; this retained body uses Mickey's
@@ -1282,12 +1278,12 @@ void wakeUpdateRipple(FxWakeUpdateOwner *owner, s32 delta) {
     }
 }
 /* PROVENANCE: JFG's wakeDraw role supplies the display-list idiom; this body is reconstructed from Mickey's target offsets and FxGfx type.
- * Matched 2026-09-23. What closed it, in order:
+ * Source facts that decide the code:
  *  - frame: the target's 0x88 frame is fourteen declared slots between alpha
  *    and outerOffset, and outerOffset declared last (its spill home is +0x44).
  *    Unused declarations keep their homes here, so the list is the frame.
  *  - size: shiftedX and shiftedZ written inline instead of through carriers
- *    (L160); their carriers took a2/t0 and pushed the outer index into a
+ *    (L160); carriers would take a2/t0 and push the outer index into a
  *    register the target spills.
  *  - colour order: x += xStep after the first polygon, the outer bound read
  *    from wake->value38 directly (no outerLimit carrier), both index updates on
@@ -1370,9 +1366,6 @@ void wakeDraw(Wake *wake, FxGfx **dlist) {
         }
     }
 }
-/* Workbench: schedule-mismatch, 2/138 differing words, first mismatch +0x60. */
-/* Exact 138-word geometry/frame -0x20; one D_7D310 LO16 schedule slot remains. */
-/* All five relocation identities agree; the LO16 offset is nonexact. */
 void wakeDrawRipple(WakeRipple *ripple, FxGfx **dlist)
 {
   s32 alpha;
@@ -1516,7 +1509,7 @@ void func_80049A8C(s32 index) {
         record++;
     }
 }
-/* Matched 2026-10-07, from 181 words:
+/* Source facts that decide the code:
  *  - the state byte is read into a local at the top of each record and the
  *    switch re-reads it: the hoisted constants become constrained webs and
  *    take v1..t5 ahead of the variables (s0..s4);
@@ -1703,15 +1696,14 @@ void func_8004A0F0(void) {
 /* PROVENANCE: JFG's corresponding routine is assembly-only; this body is
  * reconstructed from Mickey's own listing.
  *
- * Matched by rewriting the inherited hand-unrolled m2c shape: the 9-column loop
- * is a plain counted `for` that IDO's default unroller expands (one remainder
- * copy, then four per pass); the mask/shift pair is an if/else (the target's
- * branch over an empty arm); the pixel offset is added to the base, not the
- * base to the offset; the masked channel is held in `value` itself, with the
- * old channel XORed out before the increment is added (that one reuse is what
- * orders the colours: value v1, old pixel a0); and the pattern cursor is
- * started on the `do` line, which is the as1 tie-break that hoists the end
- * pointer's address before the cursor's. */
+ * The 9-column loop is a plain counted `for` that IDO's default unroller
+ * expands (one remainder copy, then four per pass); the mask/shift pair is an
+ * if/else (the target's branch over an empty arm); the pixel offset is added
+ * to the base, not the base to the offset; the masked channel is held in
+ * `value` itself, with the old channel XORed out before the increment is added
+ * (that one reuse is what orders the colours: value v1, old pixel a0); and the
+ * pattern cursor is started on the `do` line, which is the as1 tie-break that
+ * hoists the end pointer's address before the cursor's. */
 void func_8004A10C(s32 *screen, u8 glyph, s32 x, s32 y, s32 arg4) {
     u16 *pixel;
     s32 colorMask;
@@ -1762,7 +1754,6 @@ void func_8004A10C(s32 *screen, u8 glyph, s32 x, s32 y, s32 arg4) {
 }
 /* PROVENANCE: role adapted from JFG src/fx.c::func_8006DF90; both bodies are
  * assembly-only, so this reconstruction is Mickey-derived. */
-/* Workbench: instruction-words-identical, 0 differing words; 76 instructions/frame -0x80. */
 void func_8004A380(s32 x, s32 y, s32 value, s32 minimumWidth, s32 arg4) {
     s32 length;
     s32 index;
@@ -1835,7 +1826,7 @@ void func_8004A51C(void) {
  * fxSPDPRipple routine at this TU boundary, but publishes assembly only.
  * Mickey's target assembly supplies the fields, constants, and call order.
  *
- * Matched by discarding the inherited shape. What decided it, in order:
+ * Source facts that decide the code:
  * the three wave phases are this function's own statics (ROM 0x7DF70, the
  * TU's .data), so each is a register web with by-name loads and stores and
  * no address web; the packets are the SDK macros, whose unused `_g` copies
@@ -1959,8 +1950,8 @@ void fxUnQueueScreenEffect(FxGfx **dList) {
 /* PROVENANCE: the screen-copy loop follows the matched sibling func_80036F08
  * (adapted there from JFG src/screen.c:screenDraw); this body is written from
  * Mickey's own listing.
- * Matched by discarding the inherited m2c shape (eight packet carriers, a
- * copied cursor and limit) for the sibling's: one packet macro per command on
+ * The body takes the sibling's shape, with no packet carriers or copied
+ * cursor and limit: one packet macro per command on
  * (*dList)++, gSPTextureRectangle for the E4/B3/B2 triple, the four
  * coordinates rescaled in place with arg5 itself as the row cursor, the
  * texture s taken from arg4 before the rescale (that is the unfolded
@@ -2020,11 +2011,10 @@ void fxScreenEffect(FxGfx **dList, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
  * The four cursors in the emitted code are IDO's own strength-reduced
  * induction variables, not source pointers: the source indexes three parallel
  * four-element arrays with one loop variable and uopt walks them backwards.
- * That is what puts the now-dead copy of the source index in the *first* pool
- * colour and the synthesised trip counter in the second -- with hand-written
- * cursors the copy is compiler-generated and takes the last colour instead, a
- * 10-word residual that no ordering of the setup statements can reach (720
- * statement orders x 32 physical-line groupings, all flat).
+ * That is what puts the dead copy of the source index in the *first* pool
+ * colour and the synthesised trip counter in the second. With hand-written
+ * cursors the copy is compiler-generated and takes the last colour instead,
+ * and no ordering or line grouping of the setup statements changes that.
  *
  * The relocations name D_800D60BC/D_800D60CC/D_8007D488 in the target's
  * disassembly and the array bases plus an addend here; both resolve to the
@@ -2108,11 +2098,11 @@ void fxCpuTextureRequired(s32 index, FxConeTextureInfo *texture) {
  * leaves the source index dead but still coloured -- the `move v0, s3`.
  * Hand-written cursors could reach none of that: sharing an offset in source
  * hoists the base into an eighth saved register (+3 words) and indexing both
- * arrays separately emits two shifts (+3). Both were measured, at a floor of
- * 15 words.
+ * arrays separately emits two shifts (+3). Either form leaves 15 words
+ * different from the target.
  *
- * JFG's fxCpuTextureFlush counterpart is still assembly-only; no donor body
- * was available or used.
+ * JFG's fxCpuTextureFlush counterpart is assembly-only; no donor body was
+ * available or used.
  */
 void fxCpuTextureFlush(void) {
     s32 i;

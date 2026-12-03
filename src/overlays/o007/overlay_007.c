@@ -53,21 +53,20 @@ static void overlay7ReleaseEntry(Overlay7Entry *entry) {
     }
 }
 
-/* Matched 2026-09-12. Sixteen words to zero, two edits in the
- * tail, both named below at the point of use.
+/* Two source forms in the tail decide the match; both are named below at
+ * the point of use.
  *
- * 1. The `result = entry;` self-copy in the else arm. It is the whole of the
- *    ten register words: uopt propagates `result` into every use of `entry`
- *    after the copy, so the ActiveHead store, the `entry->next = 0` store and
- *    the final ActiveTail store all read $v0 where the ROM reads $s0.
+ * 1. The `result = entry;` self-copy in the else arm. Without it uopt
+ *    propagates `result` into every use of `entry` after the copy, so the
+ *    ActiveHead store, the `entry->next = 0` store and the final ActiveTail
+ *    store all read v0 where the ROM reads s0.
  * 2. `return entry;` inside the guard with a bare `return 0;` after it,
- *    instead of `else { entry = 0; } return entry;`. That is what puts the
- *    `move $v0, $zero` in the branch-likely's delay slot and leaves the dead
- *    copy the ROM carries at the join; the shared-exit form sets $s0 there
- *    instead and needs two more instructions to get back to $v0.
+ *    instead of `else { entry = 0; } return entry;`. That puts the zeroing
+ *    of v0 in the branch-likely's delay slot and leaves the dead copy the ROM
+ *    carries at the join; the shared-exit form sets s0 there instead and
+ *    needs two more instructions to get back to v0.
  *
- * Neither edit works alone: the reshape on its own is 22 words (recorded by the
- * 2026-09-04 probe as 74/96) and the self-copy on its own is 6.
+ * Neither form matches alone.
  */
 Overlay7Entry *overlay7AcquireEntry(Overlay7Owner *owner, u16 value, u8 type) {
     Overlay7Entry *entry;
@@ -167,7 +166,7 @@ static void overlay7AppendEntry(void *owner, u16 value, u8 type) {
     }
 }
 
-/* Matched 2026-10-01 by rewriting the shape rather than the allocation:
+/* The shape decides the allocation:
  * - the per-object decay factor is the float literal 0.995f from this TU's
  *   own .rodata (a LOCAL relocation, not a resident global), so uopt hoists
  *   the load itself and no local carries it;
@@ -356,25 +355,12 @@ void func_overlay_007_F0000324_185C1AC(void *displayList, s32 elapsed) {
     }
 }
 
-/* Bounded reproof 2026-08-29: the identity-correct masked spelling is 128/131
- * raw and 129/131 after runtime relocation normalization, with exact 0x20C
- * size, 0x20 frame, and first substantive mismatch +0x44. The two residual
- * sites at +0x44/+0x64 are one t4-versus-target-t3 flags carrier; the raw
- * +0xA4 switch-table LO16 addend normalizes away. Runtime metadata proves all
- * 23 text plus seven table offsets, types, and identities, including mathRnd
- * at +0x124/+0x1BC. Clean unmasked V0 regressed to 121/131. All 119 flag rows
- * were nonexact; a proc-0 trace found every uopt pool assignment exact and the
- * temp FIFO diverging only at slot 4. Two natural scalar/scope forms regressed
- * to 112/131 and shifted a relocation. ORT 1471 and all six callers are
- * authenticated. The TU's +0x934..+0x950 rodata ownership clears module
- * growth; the function owns +0x894..+0xAA0 with no padding. The fallback
- * remains canonical; retry only after a new natural temp-FIFO phase/reuse
- * spelling, not more flags, explicit carriers, or a generic batch. */
-/* Matching reproof 2026-09-08: extracting the unsigned flags sign bit through
- * the right shift below restores the target temp-FIFO phase. Untouched IDO
- * output owns all 0x20C bytes with the exact 0x20 frame and all 23 text plus
- * seven switch-table runtime relocations. The linked owned range and full ROM
- * are byte-identical. */
+/* The flags sign bit is extracted with the shift pair below, on the unsigned
+ * global. A masked test leaves every uopt pool assignment the same but puts
+ * the flags carrier in t4 where the target has t3: the temp FIFO diverges at
+ * slot 4. The function is 0x20C bytes at overlay +0x894..+0xAA0 with a 0x20
+ * frame, 23 text relocations and seven switch-table relocations; the TU owns
+ * rodata +0x934..+0x950. */
 void overlay7DispatchModes(Overlay7ModeOwner *first, Overlay7ModeOwner *second) {
     Overlay7ModeState *firstState;
     Overlay7ModeState *secondState;
@@ -427,15 +413,13 @@ void overlay7DispatchModes(Overlay7ModeOwner *first, Overlay7ModeOwner *second) 
     }
 }
 
-/* Matched 2026-10-02, 81 -> 0 masked words. All 81 were
- * register naming: every web in the check loop sat one colour too high
- * because its top web, the loaded entry value, was denied v0 (the
- * allocator's records show v0 in its forbidden mask). What decides it is
- * where the row pointer is formed. Inside any `if` that guards the loop,
- * the denial happens; one statement after the index call, it does not.
- * The row form `table[index]` also emits the table reload before the
- * shift, which is the target's ring order. `base + index * 4` in the same
- * place was off by one temp and stopped at 27. */
+/* Where the row pointer is formed decides the check loop's colours. Formed
+ * inside an `if` that guards the loop, its top web, the loaded entry value,
+ * is denied v0 (v0 is in its forbidden mask), and every web in the loop sits
+ * one colour too high. Formed one statement after the index call, as here,
+ * it is not denied. The row form `table[index]` also emits the table reload
+ * before the shift, which is the target's ring order; `base + index * 4` in
+ * the same place is off by one temp. */
 void overlay7UpdateOwnerMode(Overlay7CheckOwner *owner, s32 previous) {
     Overlay7CheckState *state;
     s32 failed;
@@ -495,16 +479,14 @@ void overlay7UpdateOwnerMode(Overlay7CheckOwner *owner, s32 previous) {
     }
 }
 
-/* Matched 2026-09-09. The flags test is the same idiom overlay7DispatchModes
- * uses above: `(flags << 22) >> 31` on the unsigned global, not a mask and a
- * signed compare. Both spellings give ugen `lw $14,sym; and $15,$14,1023;
- * sll $24,...`, and as1 folds the redundant `and` either way -- but with the
- * masked spelling it folds it forward, renaming the load's destination to $15
- * (`lui t6; lw t7,0(t6)`), and with the shift-pair spelling it folds it
- * backward onto the shift, leaving the load on its own register
- * (`lui t6; lw t6,0(t6)`). That one temp was the whole two-word residual; the
- * previous plateau's "temp-FIFO phase" reading was right about the symptom and
- * wrong about the owner -- uopt's numbering never moved. */
+/* The flags test is the same idiom overlay7DispatchModes uses above:
+ * `(flags << 22) >> 31` on the unsigned global, not a mask and a signed
+ * compare. Both spellings give ugen a load, a redundant mask and a shift,
+ * and as1 folds the mask either way. With the masked spelling it folds it
+ * forward and renames the load's destination register (t7 where the address
+ * is in t6); with the shift-pair spelling it folds it backward onto the
+ * shift and the load reuses the address register t6, as in the target.
+ * The difference is in as1, not in uopt's temp numbering. */
 void overlay7DispatchSelection(Overlay7DispatchOwner *owner, s32 selection) {
     Overlay7DispatchState *state;
     u16 *override;

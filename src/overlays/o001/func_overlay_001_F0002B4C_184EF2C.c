@@ -47,25 +47,22 @@ extern void func_overlay_001_F000293C_184ED1C(s32 index, void *level, s32 count)
 extern void func_overlay_001_F000296C_184ED4C(void *level, s32 elapsed);
 extern void func_overlay_001_F0002AA4_184EE84(s32 elapsed);
 
-/* 2026-10-02 o-ovl7: rewritten from the target listing in the overlay's
- * `while (i--)` loop shape (every loop's `or v0,s7` copy is the post-decrement
- * value), with the relocation identities read per site: the resident rank
- * order and weight tables, the per-object pair table, the mode byte, and the
- * resident callees (levelGetLevel, func_80005750, func_8005830C, sqrtf,
- * func_800291D8, func_80005820). 433 to 186 masked words, size -16 to 0,
- * frame 0xB0 exact.
- * 2026-10-02 p-ovl8: 186 to 6 by giving each region its own locals (L131
- * and checklist 14): the pair loop alone uses `object`; the anchor, rank and
+/* Written in the overlay's `while (i--)` loop shape (each loop's register
+ * copy of the counter is the post-decrement value), with the relocation
+ * identities read per site: the resident rank order and weight tables, the
+ * per-object pair table, the mode byte, and the resident callees
+ * (levelGetLevel, func_80005750, func_8005830C, sqrtf, func_800291D8,
+ * func_80005820). The frame is 0xB0.
+ * Each region has its own locals (L131): the pair loop alone uses `object`; the anchor, rank and
  * leader regions read their object into `other` and its state into
  * `otherState` (the leader too, held in s4 like the pair loop's); the sort
  * reads `swap` before the compare; the bottom loop's previous-rank state is
  * its own `prev` (a0) and its split index its own `k`, with `dz` inlined so
- * the local count (and the +0x54 spill cell) is unchanged.
- * 2026-10-02 w6-o001b: matched by deleting the separate `sum = 0` and
- * writing `for (sum = 0, k = 0; ...)`. That keeps the zero with the
- * induction init, so as1 fills the func_80005820 delay slot with the
- * argument copy. The reversed comma is 2 words. `-Wo,-loopunroll,0` was
- * not load-bearing (still 6 words) and is gone. */
+ * the local count (and the +0x54 spill cell) matches.
+ * The zero of `sum` is in the loop header, `for (sum = 0, k = 0; ...)`, not a
+ * separate statement. That keeps it with the induction init, so as1 fills the
+ * func_80005820 delay slot with the argument copy. The reversed comma
+ * differs in two words. */
 void func_overlay_001_F0002B4C_184EF2C(s32 elapsed) {
     void *level;
     s32 count;

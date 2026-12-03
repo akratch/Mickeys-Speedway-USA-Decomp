@@ -64,11 +64,11 @@ void func_overlay_035_F0000000_1881CE0(s32 modelId, s32 value1, s32 value2,
     }
 }
 
-/* Matched by spelling every model access as D_800792E8 (DKR style) so
- * uopt CSEs the loop-condition reloads, testing the heap through the current
- * model, walking gOverlay35ModelTable directly (its address web then outranks
- * 0x9F000 for s3), post-decrement copy loops (the target's dead count copy),
- * and reading the walkers back through the stored colorData fields.
+/* Every model access is spelled D_800792E8 (DKR style) so uopt CSEs the
+ * loop-condition reloads. The heap is tested through the current model,
+ * gOverlay35ModelTable is walked directly (its address web then outranks
+ * 0x9F000 for s3), the copy loops post-decrement (the target's dead count
+ * copy), and the walkers are read back through the stored colorData fields.
  * The unreferenced pad keeps mdl's home at sp+0x38 (L99).
  * PROVENANCE: adapted from Diddy Kong Racing, src/tracks.c (generate_track). */
 static void func_overlay_035_F00001E0_1881EC0(s32 modelId) {
@@ -332,7 +332,7 @@ static void func_overlay_035_F0000770_1882450(O35GridSource *source,
 }
 
 /*
- * Matched (2026-10-02) on DKR's track_init_collision shape.
+ * Written in the shape of DKR's track_init_collision.
  * The second pass reads its plane index as `idx = plane * 4` in one
  * expression. The span reads, the normalisation in both passes and the
  * first pass's second and third vertex reads go through do-while(0)

@@ -11,7 +11,7 @@
  *
  * PROVENANCE: names and layout follow the N64 SDK header as published in
  * public decomp trees (JFG's `include/PR/os_message.h`), a permitted source
- * under docs/CLEANROOM.md; see docs/modules.md section 1.3.
+ * under docs/CLEANROOM.md; see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/ultratypes.h"

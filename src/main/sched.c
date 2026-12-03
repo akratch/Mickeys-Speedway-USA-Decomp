@@ -4,8 +4,8 @@
  * PROVENANCE -- the TU identity and descriptive names are adapted from Jet
  * Force Gemini's public decompilation, src/sched.c. Mickey has the same
  * ordered 21-function scheduler call graph, including the three pre-existing
- * accessor/string anchors. Adapted C bodies are identified in docs/modules.md;
- * all remaining functions stay as Mickey GLOBAL_ASM.
+ * accessor/string anchors. Every function is C; bodies adapted from JFG
+ * carry a point-of-use PROVENANCE note.
  */
 
 #include "PR/ultratypes.h"
@@ -291,7 +291,7 @@ char *osScGetTaskType(s32 taskID) {
 }
 void func_80030608(OSScTask *task) {
 }
-/* Matched 2026-10-01.  The edits that closed it:
+/* The source forms the match needs:
  *  - the nested cursor and its start are pointers, like the print cursor.
  *    All three range tests compare a u32 cast against the literal and all
  *    three rebases are pointer adds, so the literal is two constants of two
@@ -689,7 +689,7 @@ void __scHandleRSP(OSSched *sc) {
             do {
             } while (0);
         }
-        /* Inert allocation aid retained by exact C; tracked in
+        /* No-op test; IDO's register allocation depends on it. Listed in
          * docs/cleanup-queue.md. */
         if ((task->flags & 7) != 3) {
         }

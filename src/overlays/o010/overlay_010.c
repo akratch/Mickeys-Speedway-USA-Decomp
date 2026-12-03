@@ -12,15 +12,11 @@ extern void viGetCurrentSize(s32 *width, s32 *height);
 extern void *mmAlloc(s32 size, s32 tag);
 extern void overlay45ResetState(void);
 
-/* Pinned DKR v77/v80 and JFG scans contain no exact donor for this initializer.
- * Matched 2026-10-01 by writing every loop as a plain subscript loop.  The
- * 37-word plateau walked declared pointers with stores through [-1], copied
- * width and height into two more locals so the stores could not alias them,
- * read the entry table through a volatile pointer, and needed the unroller
- * switched off for the file.  With `array[i]` stores uopt knows the targets
- * are the static arrays, hoists width and height without copies, builds the
- * end-pointer tests itself and declines to unroll, so the per-file flag is
- * gone.  `j` is both the angle accumulator of the entry loop and the inner
+/* DKR v77/v80 and JFG contain no exact donor for this initializer.
+ * Every loop is a plain subscript loop.  With `array[i]` stores uopt knows
+ * the targets are the static arrays, hoists width and height without copies,
+ * builds the end-pointer tests itself and declines to unroll, so the file
+ * needs no unroll flag.  `j` is both the angle accumulator of the entry loop and the inner
  * index of the load loop, which is why the angle takes a saved register.  The
  * resource cursor is initialised and stepped in the last loop's own header;
  * initialised on the line above, its load is scheduled three words early. */

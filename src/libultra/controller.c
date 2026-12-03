@@ -6,7 +6,7 @@
  * section are byte-identical to Jet Force Gemini's built
  * `libultra/src/io/controller.c.o` after relocation.
  *
- * Flags: -O1 -mips2 -32, the corridor default (docs/modules.md section 6.1).
+ * Flags: -O1 -mips2 -32 (docs/modules.md, "Measured flags").
  *
  * DEVIATION FROM THE REFERENCE: the SDK source defines its 0x90-byte BSS in
  * this TU. Mickey's BSS remains an anonymous gap, so those objects are
@@ -16,7 +16,7 @@
  *
  * PROVENANCE: the body is N64 SDK libultra source as published in public
  * decomp trees (JFG's among them), a permitted source under
- * docs/CLEANROOM.md; see docs/modules.md section 1.3.
+ * docs/CLEANROOM.md; see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/os_internal.h"

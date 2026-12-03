@@ -4,19 +4,13 @@
 #include "ultra64.h"
 
 /*
- * Overlay 85: shared module header. The Epoch 5 DKR v77/v80 donor search
- * was negative for both functions; JFG has no exact donor either.
+ * Overlay 85: shared module header. Neither function has a donor in DKR
+ * (v77 or v80) or JFG.
  *
- * overlay85Configure.c and overlay85Update.c each carried their own private
- * "Overlay85Trigger" typedef with the same field layout under different
- * field names (active/strength here vs enabled/scale in Update's copy);
- * that duplication collapses into the one definition below. The two files
- * also both spelled a type "Overlay85State" for two genuinely different
- * real structures -- Configure's large per-effect state block (this file's
- * Overlay85State, unchanged) and a small per-object status byte Update
- * reaches through Object::state. The latter is renamed Overlay85ObjectState
- * here to resolve the name collision; its field layout and offsets are
- * unchanged from Update's original private typedef.
+ * Overlay85State is overlay85Configure's large per-effect state block.
+ * Overlay85ObjectState is a different structure: the small per-object status
+ * byte overlay85Update reaches through Object::state. Both functions use the
+ * one Overlay85Trigger layout.
  */
 
 typedef struct Overlay85Resource {

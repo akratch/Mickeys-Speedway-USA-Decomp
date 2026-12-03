@@ -9,7 +9,7 @@
  *
  * PROVENANCE: the body is N64 SDK libultra source as published in public
  * decomp trees (JFG's among them), a permitted source under docs/CLEANROOM.md;
- * see docs/modules.md section 1.3.
+ * see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/os_internal.h"

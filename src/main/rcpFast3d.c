@@ -253,8 +253,7 @@ void func_8002EBD4(u32 value) {
 /*
  * Draws the sky gradient: eight bands per screen, split for two players. A
  * band either fills flat or steps its colour every two lines toward the next
- * entry's. Written from the listing on 2026-10-02 and matched
- * the same day by three edits: the gradient step packs its
+ * entry's. Three source forms decide the match: the gradient step packs its
  * colour inline twice in the fill-colour packet, while the flat band names
  * it in an s32 local (so uopt saves the packed value only in the loop); the
  * step loop sits in an `if (1)` region, which puts its first test in a block
@@ -570,11 +569,11 @@ void func_8002F618(RcpCommand **dlistPtr, RcpTextureNode *nodes, s32 xPos,
  * table select. Mickey's texture fetch helper, its DMA command and its prim
  * colour reset differ from DKR. Mickey's target decides those.
  *
- * Matched 2026-10-02 from an earlier 155-word body by:
+ * The source forms the match needs:
  * - the double mask on the table index, which spends the ring draw the
- *   target spends before the masked index (155 -> 39);
+ *   target spends before the masked index;
  * - each packet's cursor and two stores on one source line, as a macro
- *   expansion would be, which gives as1 the target's store order (39 -> 20);
+ *   expansion would be, which gives as1 the target's store order;
  * - an indexed node loop with a three-argument helper call, so the node
  *   cursor is uopt's own induction temporary and is saved in a temporary
  *   cell after the four hoisted scalars, not on a declared home;

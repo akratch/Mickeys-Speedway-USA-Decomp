@@ -9,8 +9,8 @@ void overlay92Init(Overlay92Object *object, Overlay92InitData *init) {
     object->x = state->z; object->y = state->y; object->z = state->x;
 }
 
-/* Matched by writing the scan as a plain `for` over the object range with an
- * early `continue`: the loop test is then strength-reduced by the compiler,
+/* The scan is a plain `for` over the object range with an early
+ * `continue`: the loop test is then strength-reduced by the compiler,
  * which is where the scaled index, the cursor and the per-arm bound come from.
  * No cursor, scaled index or limit is declared. The racer's course position
  * and the entry's start are named locals read before the valid flag is

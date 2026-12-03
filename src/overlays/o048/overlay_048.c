@@ -267,7 +267,7 @@ s16 *gOverlay48Script;
 s16 gOverlay48ResourceIndex;
 s16 gOverlay48Finished;
 
-/* Matched 2026-10-02. One loop over the five entries with the entry pointer
+/* One loop over the five entries with the entry pointer
  * walking beside the index: IDO runs the remainder iteration first (entry 0,
  * constant addresses) and unrolls the other four, and because the index is
  * the secondary variable it stays a run-time 1 for the seed address. */

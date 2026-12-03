@@ -1,95 +1,50 @@
 #include "overlays/overlay_064.h"
 
 /*
- * Rewritten from the listing (2026-10-02): every loop is
- * `while (n--)` (the target's dead copy of the old counter after each test),
- * one counter for the outer and single loops and a second for the inner ones,
- * a u8 local for the buffer select, innerWidth (now temp) as a variable so the counter is
- * built from it, and the clamp limit written back into `distance` so it is
- * computed before the call and saved in that local's own cell. 382 masked at
- * delta 0 against 401. Open: the frame is 0x78 against 0x70 (five compiler
- * temporaries against four), and the target keeps width in ra and the
- * counter in t5. 380 -> 372: both smoothing loops hold their
- * sum in lo rather than value, so value's web no longer spans them.
- * 372 -> 371: the first sum in the target's add order with in++
- * after the first clamp, not a natural placement; an in++ after the
- * loads' block stops uopt's loop-carried load webs (2026-10-08).
- * The second smoothing sum through pointer expressions rather than negative
- * subscripts: masked unchanged (371 at 0), aligned residual 297 -> 283, out
- * now takes a2 as shipped (2026-10-14). 371 -> 369: the
- * product as `lo *= value >> 4`, which gives the shipped multiply operand order.
- * 369 -> 355 (2026-10-14): the pixel rows walk through dst (a byte row base;
- * the even rows store at dst + (distance << 1) + (j << 1), so j is the only
- * induction variable), the texel is read twice so the hi clamp compares hi,
- * and the second smoothing loop steps three pointers as shipped.
- * 355 -> 270 (2026-10-14, third pass): pixels walks the rows and dst is the
- * row base copied at each row top, the even-row address is assigned to pixels
- * before the texel; `value = lo` after the product stops uopt forwarding
- * value + 0x34 into the hi clamp; innerHeight is written as height - 6 and
- * its local becomes the smoothing loops' counter k (270 -> 264); the entry select reads the
- * byte through a signed char view, which makes it a different code-motion
- * item from the toggle's read, so the select load is no longer re-inserted
- * at both loop exits and the frame is 0x70 as shipped.
- * 264 -> 256 (2026-10-15, sixth pass): carriers read from the target's
- * registers. The first loops' distance magnitude is held in value (v1 there,
- * as in the pixel loops), so distance carries only the clamp limit and the
- * even-row offset (a3 in all three). The smoothing sums are held in the
- * width - 6 local (renamed temp), not lo, so the sum takes v0 and the
- * below pointer v1 as shipped; lo no longer spans the smoothing loops.
- * 252 -> 203 (2026-10-15, seventh pass): a region-by-region local rename
- * scan (each local's occurrences in one loop renamed to every other declared
- * local of its class that the loop does not use, behaviour checked by a host
- * harness, best adopted, rescanned): the second smoothing sum in j, the even
- * rows' lo in i, the first smoothing loop's counter in j and its sum in lo,
- * the copy loop and the first noise loop counting with k.
- * 203 -> 191: the first smoothing sum built in two statements, the first
- * three terms and then the fourth with the shift (a permuter cell's
- * redundant double mask on in[width - 1] at 168 showed one extra scratch
- * draw there; this is the natural spelling nearest it).
- * 191 -> 190: the noise value as *out + mathRnd(...), the shipped add order.
- * 190 -> 175: one counter k for both noise loops, assigned width - 6 once
- * before the branch (the target keeps one counter there), then a rescan:
- * the five-row smoothing loop counts with lo, its sum is held in distance,
- * the copy loop counts with distance. temp is now unused; deleting its
- * declaration moves the frame offsets and costs 17 words (192).
- * 175 -> 129 (2026-10-15, twelfth pass): the select byte and the
- * initialised flag are function-scope statics (the TU's 16-byte .data,
- * select at 0 and the flag at 4, the layout overlay64State.c gives them now).
- * uopt promotes a file-scope or extern scalar into a register across the
- * function and re-inserts its load at both noise-loop exits; it does not
- * promote a function static, so the entry test and `^= 1` read it plainly
- * and the toggle is exact (185, with no cast view). Then the first smoothing
- * sum as one expression shifted in place, centre texel first and the row
- * below's centre last (129), the second sum left to right and its in++
- * after the first clamp.
- * 129 -> 65 (thirteenth pass): k counts every outer loop (noise, both
- * smoothing passes, the copy, the rows), so the post-decrement temporary
- * no longer meets distance and takes a3; both smoothing sums are held in i
- * (v0); the pixel products are lo in both row kinds; the texel's high
- * nibble is named (temp), which takes the register ahead of lo; the first
- * smoothing pass counts its columns with temp too. select is still unused.
- * 65 -> 6: k declared first (its home is the first local slot, as shipped);
- * both smoothing passes store and then step in; the second sum takes the
- * two side texels before the centre; the even rows step in after the
- * product.
- * 6 -> 4: the row stride is read through a copy, `i = width` before the
- * row loop and `dst + (i << 1)` after the even rows. uopt numbers an
- * expression when it is first hashed: reading (codeimage, source order)
- * first, then the unroller's new copies, then copy propagation. `width << 1`
- * written directly is numbered at reading, between the even loop's `j + 1`
- * (its own increment) and the unroller's `j + 2`, and spilltemps serves
- * slots in that order, so it took 0x1C. Reached by propagating the copy, it
- * is numbered after `j + 2` and shares 0x18 with `width >> 1` as shipped.
- * 4 -> 5 (2026-10-16): pass 1 counts with j, both pixel loops assign lo
- * before the nibble, and the copy loop counts with temp. That last change
- * keeps the nibble live across an n-- test, so the shared while (n--)
- * temporary takes a3. k |= 0 at the top of the row loop is deleted by as1
- * and puts k back in t5 and width back in ra. The five words are the copy
- * counter, which is that same nibble web.
- * Putting the copy loop back on k (2026-10-16) returns that counter to t5
- * and drops web 42 off a3. A nibble use in the odd while test, an empty
- * if on temp, and a named pass-2 pointer all do that: the nibble's save
- * falls from 300 to about 119 once its span grows; web 42 remains at 181.
+ * The source shape decides the registers and the 0x70 frame:
+ *
+ * - Every outer loop is `while (n--)`; the target keeps a dead copy of the
+ *   old counter after each test. One counter, k, counts all of them (both
+ *   noise loops, both smoothing passes, the copy and the rows), so the
+ *   post-decrement temporary does not meet `distance` and takes a3. k is
+ *   declared first because its home is the first local slot. j counts the
+ *   inner loops. `select` is never used; its declaration holds a frame cell.
+ * - The buffer select byte and the initialised flag are function-scope
+ *   statics (the TU's 16-byte .data, select at 0 and the flag at 4). uopt
+ *   promotes a file-scope or extern scalar into a register across the
+ *   function and re-inserts its load at both noise-loop exits. It does not
+ *   promote a function static, so the entry test and the `^= 1` read it
+ *   plainly.
+ * - The noise loops: k is assigned width - 6 once before the branch. The
+ *   distance magnitude is held in `value`, so `distance` carries only the
+ *   clamp limit and the even-row offset (a3 in all three loops). The clamp
+ *   limit is written into `distance` before the call, so it is computed
+ *   first and saved in that local's own cell. The noise value is
+ *   `*out + mathRnd(...)`, the shipped add order.
+ * - The smoothing sums are held in i (v0). The first is one expression
+ *   shifted in place, centre texel first and the row below's centre last.
+ *   The second reads through pointer expressions rather than negative
+ *   subscripts, which puts `out` in a2, and takes the two side texels
+ *   before the centre. Both passes store and then step `in`.
+ * - The pixel rows: `pixels` walks the rows and `dst` is the row base copied
+ *   at each row top. The even rows store at dst + (distance << 1) + (j << 1),
+ *   so j is the only induction variable, and step `in` after the product.
+ *   The texel's high nibble is named (temp), which takes its register ahead
+ *   of lo; both row kinds assign lo before the nibble and keep the product
+ *   in lo. `value = lo` after the product stops uopt forwarding
+ *   value + 0x34 into the hi clamp.
+ * - The row stride is read through a copy: `i = width` before the row loop
+ *   and `dst + (i << 1)` after the even rows. uopt numbers an expression
+ *   when it is first hashed: reading (codeimage, source order) first, then
+ *   the unroller's new copies, then copy propagation. `width << 1` written
+ *   directly is numbered at reading, between the even loop's `j + 1` and the
+ *   unroller's `j + 2`, and spilltemps serves slots in that order, so it
+ *   takes 0x1C. Reached by propagating the copy, it is numbered after
+ *   `j + 2` and shares 0x18 with `width >> 1` as shipped.
+ * - `k |= 0` at the top of the row loop is deleted by as1 and puts k in t5
+ *   and width in ra. `lo |= temp * 0` is a use of the nibble that lengthens
+ *   its web, which lowers its save estimate and keeps the nibble out of a3.
+ *
  * ADR 0017: k |= 0 and lo |= temp * 0 are initialized integer identities,
  * retained for exact allocation; cleaner forms remain in docs/cleanup-queue.md.
  */

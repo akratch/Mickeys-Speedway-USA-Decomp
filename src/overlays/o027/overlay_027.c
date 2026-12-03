@@ -65,11 +65,10 @@ void overlay27Init(O27Object *object, Overlay27InitData *init) {
     state->scaleTarget = 96.0f; state->fadeFloat = 0.0f; state->source = init->target;
 }
 
-/* Matched 2026-10-01. The 1/255 scale is written as a literal at each use, so
- * uopt hoists it and reloads it after each call from its own pool entry; the
- * earlier candidate carried it in a declared float, which took an argument
- * register and hid that web. The intensity and fade fields are read directly
- * where the earlier candidate copied them into shared scalars, which keeps
+/* The 1/255 scale is written as a literal at each use, so uopt hoists it
+ * and reloads it after each call from its own pool entry; a declared float
+ * takes an argument register and hides that web. The intensity and fade
+ * fields are read directly, not copied into shared scalars, which keeps
  * each reload on the field's own web. The source state and the volume are two
  * locals rather than one union, which lands the frame homes. */
 void func_overlay_027_F0000064_187BA3C(O27Object *object, s32 updateRate) {
@@ -277,7 +276,7 @@ void func_overlay_027_F0000064_187BA3C(O27Object *object, s32 updateRate) {
     }
 }
 
-/* Matched 2026-10-05. Each display-list word is its own pointer temporary:
+/* Each display-list word is its own pointer temporary:
  * a shared command local leaves both vertex addresses one register too low.
  * Those temporaries are the frame. camGetPtr's first halfword is the angle
  * this routine negates; the child scale and the closing submit are the
@@ -375,8 +374,7 @@ void func_overlay_027_F0000624_187BFFC(O27Command **commands, void *mtx,
 }
 
 /* DKR v77/v80 and JFG contain no exact donor for this table transform. */
-/* Matched 2026-09-16. The last 19 words were the leaf's p2 web
- * numbering: the countdown's post-decrement temp must be numbered ahead of the
+/* The leaf's p2 web numbering decides the allocation: the countdown's post-decrement temp must be numbered ahead of the
  * loop's index expressions, which a `while (remaining--)` condition does (it is
  * created before the body) and a `do ... while (remaining--)` cannot. uopt peels
  * the constant-true first test, so the shape is the same do-while with 9. */

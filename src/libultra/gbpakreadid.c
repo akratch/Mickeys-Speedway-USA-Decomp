@@ -8,7 +8,7 @@
  *
  * DEVIATION FROM THE REFERENCE: the power and read/write calls retain Mickey's
  * current tier-D placeholders `func_8006AC60` and `func_8006B020`. Their TUs
- * have not yet earned the corresponding SDK names.
+ * have not earned the corresponding SDK names.
  *
  * PROVENANCE: adapted from the official libultra body published in the
  * Banjo-Kazooie decomp at `lib/ultralib/src/io/gbpakreadid.c`, selecting its

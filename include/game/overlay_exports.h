@@ -2,7 +2,8 @@
 #define GAME_OVERLAY_EXPORTS_H
 
 /*
- * The overlay exports resident code calls (docs/overlays.md section 5.1).
+ * The overlay exports resident code calls (docs/overlays.md, "Resident calls
+ * into overlays").
  *
  * Resident C calls each one by name. The build then renames every such
  * undefined reference to TrapDanglingJump in the compiled resident object
@@ -33,7 +34,7 @@
  * only with the evidence that the original made the call that way. One does:
  * func_overlay_029_F00010C4_187E374. The other 116 tagged declarations were
  * reconciled against the definitions' argument-register use, all
- * byte-identical (docs/overlays.md section 5.1).
+ * byte-identical (docs/overlays.md, "Resident calls into overlays").
  */
 
 #include "PR/ultratypes.h"

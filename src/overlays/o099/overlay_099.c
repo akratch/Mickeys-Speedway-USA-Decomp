@@ -92,8 +92,7 @@ f32 overlay99ProjectVector(f32 x, f32 y, f32 z, f32 dx, f32 dy) {
 /* 65536 / 360 as the shipped pool spells it, four decimals. */
 #define G_ANGLE_UNITS_PER_DEGREE 182.0444f
 
-/* Matched 2026-10-02, 190 words to 0, written from the listing. The
- * parameter t is reused for the side distance and one local carries both the
+/* The parameter t is reused for the side distance and one local carries both the
  * along fraction and the edge wave: those two reuses are what order the six
  * saved float registers. The plane terms are plain locals (the middle ones
  * stay in memory on their own, no volatile), the segment ends are re-read
@@ -199,7 +198,7 @@ void overlay99BuildHeightGrid(f32 scale, void *unused, s32 widthMinusOne,
      * which is one instruction the target does not have; this empty test is
      * the only thing that stops the store. It is inert -- the second parameter
      * is dead in the target too -- and is recorded in docs/cleanup-queue.md.
-     * Its position is load-bearing: before the null test or at the segment
+     * Its position matters: before the null test or at the segment
      * loop the store comes back, and after the height grid is sized it also
      * exchanges the point/value pool colours. */
     if (unused != 0) {

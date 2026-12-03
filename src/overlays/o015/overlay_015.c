@@ -64,7 +64,7 @@ void overlay15ReleaseResource(void) {
 extern Overlay15Star *gOverlay15StarsWord;
 
 /*
- * Matched 2026-10-02. One index drives both loops. The palette loop is the
+ * One index drives both loops. The palette loop is the
  * compiler's own four-way unrolling of `for (i = 0; i < 0x100; i++)`, and the
  * `i + 1` it needs there is the same expression the star loop's `i++`
  * computes, so the two share a register across both loops. The stars pointer
@@ -135,12 +135,12 @@ typedef struct Overlay15StarPointerView {
 } Overlay15StarPointerView;
 
 /*
- * Matched 2026-10-01. The field is reached through a pointer taken at the top
+ * The field is reached through a pointer taken at the top
  * of the function. In the entry block uopt keeps that pointer as the base of
  * the three movement stores; in the block behind the stars test it forwards
  * the address into each bound read instead, so the nine reads are direct and
- * as1 shares one high half per aligned pair. Nine separate bound scalars cost
- * four extra high halves, and naming the struct's members directly makes
+ * as1 shares one high half per aligned pair. Nine separate bound scalars add
+ * four high halves, and naming the struct's members directly makes
  * every read go through one base register.
  */
 void overlay15MoveStars(f32 movementX, f32 movementY, f32 movementZ,
@@ -168,15 +168,15 @@ void overlay15MoveStars(f32 movementX, f32 movementY, f32 movementZ,
 }
 
 /*
- * Matched 2026-09-16. Two edits closed the last nine words:
+ * Two source forms place the loop's constants and entry block:
  * the fade scale is the float literal 255.0f / 292.0f (255 over the visible
  * depth range 300 - 8) assigned to a local, not a data global -- the shipped
  * value sits in this unit's own literal pool (data_rodata +0x40, the last
  * word of gOverlay15InitializedData), and as a pool constant uopt hoists it
  * into the loop preheader below the synthesised zero-trip guard and colours
  * it after the two depth constants (single use, numbered last); and the two
- * setup-command stores share one physical line (L59), which is what let as1
- * order the entry block once the fade load had left it. The pool the compiler
+ * setup-command stores share one physical line (L59), which lets as1
+ * order the entry block once the fade load is out of it. The pool the compiler
  * emits for the literal is externalized back onto the retained data word in
  * mk/overlays.mk. See matching-complete:docs/matching-triage-handoffs/overlay15DrawScreenStars.md.
  */
@@ -232,7 +232,7 @@ void overlay15ReleaseResource10(void) {
     }
 }
 
-/* Matched 2026-10-01. The rain field's bounds are the static struct's own, and
+/* The rain field's bounds are the static struct's own, and
  * the loop is a for over the global count whose init clause sets the index and
  * both cursors; setup written to the globals is read back, as in the target.
  * Five unused s32 pads land the frame. The colour block starts at
@@ -304,12 +304,12 @@ void overlay15InitStars(s32 count, s32 xRange, s32 yRange, s32 zRange,
 }
 
 /*
- * Mickey-local reconstruction; pinned DKR v77/v80 and JFG scans are negative.
- * Matched 2026-10-01 on the form that closed overlay15MoveStars: the rain
+ * Mickey-local reconstruction; DKR v77/v80 and JFG have no donor.
+ * The same form as overlay15MoveStars: the rain
  * field is reached through a pointer taken at entry, and because every use
  * sits behind the camera call uopt forwards the address into each access, so
- * all of them are direct and as1 shares one high half per aligned pair. That
- * removes the seven extra high halves of the scalar-symbol candidate. The
+ * all of them are direct and as1 shares one high half per aligned pair.
+ * Scalar symbols would add seven high halves. The
  * pointer is declared last, which leaves deltaZ's spill home where the target
  * has it, and the three position products are in x, y, z order.
  */
@@ -368,8 +368,8 @@ void overlay15ClearValue7C(void) {
     gOverlay15Value7C = 0;
 }
 
-/* Mickey-local reconstruction; the pinned DKR v77/v80 and JFG scans are negative. */
-/* Matched 2026-10-01 on the overlay15MoveStars form: the rain field is a static
+/* Mickey-local reconstruction; DKR v77/v80 and JFG have no donor. */
+/* The overlay15MoveStars form: the rain field is a static
  * struct reached through a pointer local, so the colour and offset reads are
  * direct and share high halves. */
 void overlay15DrawRain(void *framebuffer, s32 width, s32 height,

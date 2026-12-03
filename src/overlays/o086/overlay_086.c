@@ -37,7 +37,7 @@ void overlay86ScaledVectorPosition(Overlay86Object *object,
 void overlay86BuildTransform(Overlay86Object *object,
                              Overlay86Object *transform) {
     s32 index;
-    volatile Overlay86Vec3f target; /* load-bearing: without it the body is 4 words short */
+    volatile Overlay86Vec3f target; /* required: without it the body is 4 words short */
     Overlay86Vec3f vector;
     Overlay86Current *current;
     s16 angle;
@@ -149,8 +149,7 @@ M2C_UNK func_8005ABA8(void *, M2C_UNK, f32);        /* extern */
 void func_8005AD64(void *, M2C_UNK, s32, f32);   /* extern */
 M2C_UNK overlay7CommitSelection(M2C_UNK);                       /* extern */
 
-/* Matched 2026-09-16, 662/662 words at frame 0xA8, unforced.
- * The fact the score does not show, measured on the allocator's own records
+/* 662 words, frame 0xA8.  From the allocator's own records
  * (matching-complete:docs/history/lastmile-region-boundary.md):
  * a call's unused result is a v0 web that occupies the call's whole basic
  * block, so a pointer loaded after the call in that block is denied v0 (L101
@@ -161,7 +160,7 @@ M2C_UNK overlay7CommitSelection(M2C_UNK);                       /* extern */
  * byte-identical alternative.  Both accesses are written as the expression
  * itself rather than through the declared `result` carrier (L145), which
  * keeps `result` a head-only web on a0 by argument affinity.
- * Also load-bearing: the one-argument `amSndStopXYZ` calls (the ROM cannot
+ * Also required: the one-argument `amSndStopXYZ` calls (the ROM cannot
  * distinguish them from two-argument calls whose a1 already holds the
  * pointer, and the arity frees a1 for the command pointer), the split advance
  * `*cursor++ = 0xC; cursor += 5;`, the payload stores in memory order, and the

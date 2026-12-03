@@ -18,7 +18,7 @@
  * PROVENANCE: names, layouts, constants and macros follow the N64 SDK internal
  * header as published in public decomp trees (JFG's
  * `include/PRinternal/controller.h`), a permitted source under
- * docs/CLEANROOM.md; see docs/modules.md section 1.3.
+ * docs/CLEANROOM.md; see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/ultratypes.h"

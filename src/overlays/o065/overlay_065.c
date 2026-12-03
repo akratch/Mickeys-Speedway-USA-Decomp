@@ -66,9 +66,9 @@ extern void func_overlay_065_F0000C38_18C4EA0(Gfx **, Mtx **, s32);
 #define O65_BUFFER_TABLE D_2980
 
 /*
- * Matched (2026-10-02). The four vertex writes are one counted loop over
- * the transformed points (uopt unrolls it, which is what made the vertex
- * block a depth-2 region and put radius and the point base in saved
+ * The four vertex writes are one counted loop over the transformed points
+ * (uopt unrolls it, which makes the vertex block a depth-2 region and puts
+ * radius and the point base in saved
  * registers); the batch flush and tail use the packet macros above; the
  * working set is one local per role with no carrier copies of constants.
  */

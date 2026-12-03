@@ -277,13 +277,13 @@ void func_80045CAC(void) {
 }
 /* PROVENANCE: JFG src/diCpu.c::func_80066EB0_67AB0 (efd5abb) supplies
  * counterpart context only; that body remains incomplete NON_EQUIVALENT.
- * This candidate is reconstructed from Mickey's own controller target.
+ * This body is reconstructed from Mickey's own controller target.
  * The page-count branch and post-decrement row test preserve the observed
  * control flow. The redraw flag is dead while it holds the pool base; the
  * row/column storage is reused for the later digit display and page label.
  * Their shared storage recovers the frame without inventing stack padding.
- * Matched 2026-10-07: u16 joyGetPressed, the editor stepping
- * the printed-value home, redraw set after the decrement clamp, the slot
+ * The match needs u16 joyGetPressed, the editor stepping the
+ * printed-value home, redraw set after the decrement clamp, the slot
  * step index first, and the counter reached through an opaque zero
  * subscript. */
 void func_80045D34(s32 epcInfo) {
@@ -587,13 +587,12 @@ void diCpuTraceTick(s32 ticks) {
  * macro), and JFG include/structs.h::epcInfo for the field layout; Mickey's
  * own target supplies the control flow, globals and ABI.
  *
- * Matched (was 51 masked words, all one ring phase) by typing the saved
- * integer registers as the 64-bit fields they are and narrowing each one at
- * its use: every narrowed read draws a register pair and emits one load, which
- * is the draw the u32-array shape never spent.  With that in place the three
- * argument hoists into `value` came out again (tick counter, cause-table
- * lookup, mmAlloc colour tag are passed directly), and the level result has
- * its own local. */
+ * The saved integer registers are typed as the 64-bit fields they are and
+ * narrowed at each use: every narrowed read draws a register pair and emits
+ * one load, which keeps the scratch ring in the target's phase; a u32-array
+ * shape does not spend that draw.  The tick counter, cause-table lookup and
+ * mmAlloc colour tag are passed directly rather than hoisted into `value`,
+ * and the level result has its own local. */
 void render_epc_lock_up_display(MickeyEpcInfo *info) {
     u32 moduleIndex;
     u32 moduleOffset;
@@ -724,7 +723,7 @@ void func_80046AA8(s32 x, s32 y, u16 *glyph) {
         glyph++;
     }
 }
-/* Matched on the natural shape: one u8 character and a u8 previous
+/* The natural shape matches: one u8 character and a u8 previous
  * character, the parameters used in place, and a while loop whose test and
  * body both read *text, so the loaded byte is a compiler temporary rather
  * than a declared local that doubles as the working copy. */

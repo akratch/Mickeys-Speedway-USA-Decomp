@@ -15,12 +15,11 @@ void overlay96Register(void *volume) {
     }
 }
 
-/* Matched 2026-09-17, 25 -> 0 masked words at delta 0,
- * frameless, six relocations, unforced. L160: delete the walking entry
- * pointer and subscript gO96EntriesReloc[index] in a while so IDO generates
- * the cursor. Lever 45: repeating the count global buys the retained base
- * and the count-1 copy. Declaration census (lever 46) is the sibling's
- * single index local. */
+/* Frameless, six relocations. There is no walking entry pointer: the loop
+ * subscripts gO96EntriesReloc[index] in a while so IDO generates the cursor
+ * (L160). Reading the count global at each use gives the retained base and
+ * the count-1 copy. The only declared local is the index, as in the
+ * sibling. */
 void overlay96Unregister(void *volume) {
     s32 index;
 

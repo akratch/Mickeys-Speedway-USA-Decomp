@@ -1,10 +1,12 @@
 /*
  * Resident lights -- ROM 0x19310-0x1AE60 (VRAM 0x80018710).
  *
- * The boundary and function comparison map are documented in
- * docs/modules.md section 3.4. The preceding four-function shadows TU uses
- * odd single-precision FP registers (section 6.2);
- * none of the functions in this TU uses an odd FP register.
+ * The unit is described in docs/resident.md, "Shadows and lights"; the
+ * boundary evidence and function comparison map are in
+ * matching-complete:docs/resident.md, section 3.5. The preceding
+ * four-function shadows TU uses odd single-precision FP registers
+ * (docs/modules.md, "Odd floating-point registers"); none of the functions in
+ * this TU uses an odd FP register.
  *
  * PROVENANCE -- comparison names, declarations and future starting bodies
  * for this TU come from Jet Force Gemini's public decomp, src/lights.c and
@@ -563,7 +565,7 @@ void lightUpdateLights(s32 updateRate) {
     }
 }
 /*
- * Matched on the natural shape: the light parameter is used directly (no
+ * The natural shape matches: the light parameter is used directly (no
  * aliasing state local), the segment header is a block local, the intensity
  * float is assigned from the byte just stored, and the radius is a typed
  * field so the bounds add keeps its source operand order.
@@ -746,8 +748,7 @@ void lightUpdateObjects(void) {
  * layouts supply this source reconstruction.
  */
 /*
- * Matched 2026-10-07 by a natural rewrite of the inherited
- * first draft: typed parameters, one switch with a single `distance`
+ * The natural shape matches: typed parameters, one switch with a single `distance`
  * accumulated per case and reused for its square root, one variable for the
  * candidate intensity and the closing delta (they share s1 in the target),
  * the slot fill in shift/scaleStep/endValue order, and the first-slot
@@ -916,11 +917,10 @@ f32 lightDirectionCalc(f32 x, f32 y, f32 z, f32 directionX, f32 directionY, f32 
 }
 /* PROVENANCE: JFG public decomp src/lights.c names this routine lightObject; that entry is still assembly, so Mickey's fields, globals, and calls are authoritative below.
  *
- * Matched 2026-10-02 (earlier passes).
  * lightData is assigned before the scale test and again after it (uopt sinks
  * the dead first definition into the scaled branch). The scale is read from
- * description->scale0 at both uses, with no local: as a local it swapped the
- * c.eq.s and mul.s operand order. The factor is computed first in the scaled
+ * description->scale0 at both uses, with no local: as a local it swaps the
+ * compare and multiply operand order. The factor is computed first in the scaled
  * block, so its D_8007C85C draw follows the two test draws. The scaled bytes
  * are written back through lightData and blue16 is computed from the two
  * stored fields, then packed10 from blue16: uopt forwards each stored value,

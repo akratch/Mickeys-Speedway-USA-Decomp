@@ -18,14 +18,11 @@ void overlay4InitializeObjectMotion(Overlay4InitObject *object,
 }
 
 /*
- * Exact configured C from the bounded standing sweep and full-TU promotion.
- * The discovered context restores func_8005ABA8's integer status return.
+ * func_8005ABA8 is declared with its integer status return.
  * Its target implementation explicitly returns that status in the ABI result
  * register; the overlay 79 caller also consumes it. This caller ignores it.
  * Keeping the correct declaration resolves the selector register allocation.
- * The spawn packet precedes the final three pointer locals as discovered.
- * Function geometry, all runtime relocation identities, the complete overlay,
- * and the rebuilt ROM are checked by the canonical promotion proof.
+ * The spawn packet is declared before the final three pointer locals.
  * PROVENANCE: Mickey-only source, target metadata, and bounded permuter output.
  */
 void overlay4UpdateObjectMotion(Overlay4MotionObject *object, s32 updateRate)

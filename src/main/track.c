@@ -1072,11 +1072,11 @@ void trackAddTextureScroll(s32 arg0, s32 arg1, s32 arg2) {
  * nested segment/batch/vertex loops; Jet Force Gemini's assembly-only
  * trackUpdateTextureScroll supplies TU-position and role context only. */
 /*
- * Matched by reusing the packed command word as the texture index once both
- * scroll deltas have been shifted out of it (so the deltas stay in the outer
- * loop instead of being propagated into the triangle loop), shifting each
- * delta left and then right in place, reading the segment count after the
- * mask selection, and forming the triangle cursor before its count.
+ * The packed command word is reused as the texture index once both scroll
+ * deltas have been shifted out of it (so the deltas stay in the outer loop
+ * instead of being propagated into the triangle loop). Each delta is shifted
+ * left and then right in place, the segment count is read after the mask
+ * selection, and the triangle cursor is formed before its count.
  */
 void trackUpdateTextureScroll(void) {
     u32 *command;
@@ -1331,9 +1331,9 @@ void trackLightMove(TrackFloatRecord *arg0, f32 arg1, f32 arg2, f32 arg3) {
  * lighting count at `TrackSegment +0x20`, source record, and dirty-mask
  * fields are established by the resident accesses above.
  *
- * Matched by reusing lightCount as the dirty-mask group counter (one web, so
- * the reassignment keeps its copy), reading the dirty flag and the middle
- * colour byte without declared carriers, and defining the mask after the two
+ * lightCount is reused as the dirty-mask group counter (one web, so the
+ * reassignment keeps its copy), the dirty flag and the middle colour byte are
+ * read without declared carriers, and the mask is defined after the two
  * cursors so the leaf's web order follows the target's.
  */
 void func_8000D820(void) {
@@ -1477,10 +1477,10 @@ extern void func_8000A39C(s32 first, s32 last);
 extern TrackRouteObject *func_800056F0(s32 index);
 
 /* Mickey m2c restores the inclusive reverse object range and signed count ABI.
- * Matched (Track B) by subscripting indices[] in both loops so strength
- * reduction builds the cursors, scanning with while (mapIndex--), doubling
- * objectRadius in place, pre-decrementing lastIndex in the lookup call, and
- * three unreferenced locals that give the 0x190 frame its home layout. */
+ * Both loops subscript indices[] so strength reduction builds the cursors.
+ * The scan is while (mapIndex--), objectRadius is doubled in place, lastIndex
+ * is pre-decremented in the lookup call, and three unreferenced locals give
+ * the 0x190 frame its home layout. */
 s32 func_8000DB34(s32 count, u8 *indices, TrackRouteResult *results) {
     s32 heapCount;
     s32 mapIndex;
@@ -1549,11 +1549,10 @@ s32 func_8000DB34(s32 count, u8 *indices, TrackRouteResult *results) {
     }
     return resultCount;
 }
-/* Exact 118-word C: reusing the dead recordIndex carrier for the later sort
- * passes closes the 24-site allocator bijection while preserving the 0x28
- * frame and both R_MIPS_26 call identities. The complete flag lattice was
- * nonexact and one codegen-faithful allocator trace selected this lifetime
- * merge; the reference skeleton scan found no credible donor. */
+/* The later sort passes reuse the dead recordIndex carrier. That lifetime
+ * merge gives the target's register allocation and keeps the 0x28 frame and
+ * both R_MIPS_26 call identities; no flag set gives it without the merge, and
+ * no reference decomp has a donor body. */
 s32 func_8000DDE4(s32 key, s32 recordCount, TrackKeyRecord *records,
                   TrackKeyRecord **matches) {
     s32 recordIndex;
@@ -1611,9 +1610,8 @@ s32 func_8000DDE4(s32 key, s32 recordCount, TrackKeyRecord *records,
 }
 /* PROVENANCE: JFG's public track.c supplies the resident track draw-loop
  * organization; Mickey's segment and display-list accesses are authoritative. */
-/* Matched 2026-10-02 by rewriting from the listing: a plain
- * while loop (its inverted entry test is the bgtz/blezl pair), batch counts
- * read from the segment at each use, D_800C9520++ packet macros, the
+/* A plain while loop (its inverted entry test is the bgtz/blezl pair), batch
+ * counts read from the segment at each use, D_800C9520++ packet macros, the
  * texture default as an else arm, the env value masked once into a local,
  * the polygon word opcode-first, the shadow instance re-read through the
  * object, and eight locals between itemIndex and segment for the homes. */
@@ -1850,16 +1848,15 @@ void func_8000E5EC(s32 updateRate, s32 arg1) {
  * declarations reconstruct this display-list pipeline; no external function
  * body is adapted. The raw offsets retain fields absent from the local types.
  */
-/* Matched 2026-10-07 (314 at +8 -> 0): the byte walks are
- * `index = visibleCount; while (index--)` over `segmentIds[index]` (uopt makes
- * the cursor and keeps the post-decrement copy), the forward walks are
- * `for (index = 0; index < selectedCount;) object = selectedObjects[index++]`,
- * the 0x8E shadow walk sits inside the D_80079260 test, the reflection draws'
- * (func_overlay_012_F0000910_186DB90, overlay98RenderReflections) display-list
- * argument is uncast, and `selectedCount - 1` is written at each
- * reverse walk (uopt's spilled common subexpression, not a declared local).
- * No `child` or `segment` carrier; one unused s32 above segmentIds sizes the
- * frame. */
+/* The byte walks are `index = visibleCount; while (index--)` over
+ * `segmentIds[index]` (uopt makes the cursor and keeps the post-decrement
+ * copy), the forward walks are `for (index = 0; index < selectedCount;) object
+ * = selectedObjects[index++]`, the 0x8E shadow walk sits inside the D_80079260
+ * test, the reflection draws' (func_overlay_012_F0000910_186DB90,
+ * overlay98RenderReflections) display-list argument is uncast, and
+ * `selectedCount - 1` is written at each reverse walk (uopt's spilled common
+ * subexpression, not a declared local). No `child` or `segment` carrier; one
+ * unused s32 above segmentIds sizes the frame. */
 extern void func_8000F198(s32 segment, s32 record, s32 mode);
 
 #define E920_U8(base, offset) (*(u8 *) ((u8 *) (base) + (offset)))
@@ -2071,17 +2068,16 @@ void func_8000E920(s32 arg0, s32 arg1) {
 /* Three warning strings no shipped instruction references. They follow the
  * fourteen file-name strings in the TU's .rodata, ahead of its literal pool;
  * the last two name the JFG-era trackPolyHeight and trackGetHeights. splat
- * once migrated them into func_8000E920's listing with that function's own
- * twelve strings; the function is C now, so C defines them. */
+ * attaches them to func_8000E920 with that function's own twelve strings;
+ * that function is C, so this file defines them. */
 const char D_80081620[] = "WARNING: visible blocks exceeded 100\n";
 const char D_80081648[] = "trackPolyHeight: Overflow!!!\n";
 const char D_80081668[] = "trackGetHeights: Height list overflow\n";
 /* PROVENANCE -- JFG's public track.c supplies the surrounding display-list
  * routine and texture vocabulary, while this Mickey body follows its own
  * fields, call sites, and assembly-only command schedule. */
-/* Matched 2026-10-02 by rewriting from the listing in the
- * shape of the matched sibling func_8000DFBC: a while (batchCount--) loop
- * over the segment's batches, the texture default as an else arm, the env
+/* Written in the shape of the sibling func_8000DFBC: a while (batchCount--)
+ * loop over the segment's batches, the texture default as an else arm, the env
  * value masked once into a local, D_800C9520++ packet macros, the 0x4000
  * case first in the switch (case bodies are laid out in source order), a
  * one-argument texDisableModes call, and s32 flags and masks (a u32 flags word
@@ -2324,7 +2320,7 @@ void func_8000FA2C(s32 *result, s32 arg1) {
     func_8000F82C(0, 0, D_800792E8->segmentCount - 1);
     *result = D_800C9564;
 }
-/* matched */
+/* line kept so later functions stay on their measured lines */
 /*
  * PROVENANCE: Diddy Kong Racing's public `src/tracks.c`,
  * `get_level_segment_index_from_position`, supplies the segment scan and
@@ -2405,7 +2401,7 @@ block_14:
 done:
     return result;
 }
-/* matched: fallback removed */
+/* line kept so later functions stay on their measured lines */
 /* line kept so later functions stay on their measured lines */
 /* line kept so later functions stay on their measured lines */
 /*
@@ -2674,12 +2670,12 @@ typedef struct TrackAlphaObject {
 } TrackAlphaObject;
 
 /*
- * Matched 2026-10-07 (natural rewrite): a typed object, the per-kind alpha switch with
- * the state pointer read once only in case 1, s32 truncating casts, the fade
- * scale as the literal 0.3f, and one counted loop over D_800C9578[i] with
- * named plane components. Register-exact through variable reuse: one s32
- * holds the kind and then the distance limit (v1), the fade scale overwrites
- * range (f12), and the fade remainder lives in the plane loop's dist (f16).
+ * A typed object, the per-kind alpha switch with the state pointer read once
+ * only in case 1, s32 truncating casts, the fade scale as the literal 0.3f,
+ * and one counted loop over D_800C9578[i] with named plane components.
+ * Variable reuse gives the registers: one s32 holds the kind and then the
+ * distance limit (v1), the fade scale overwrites range (f12), and the fade
+ * remainder lives in the plane loop's dist (f16).
  */
 #define object ((TrackAlphaObject *) objectArg)
 s32 func_800103D4(void *objectArg) {
@@ -2786,15 +2782,15 @@ typedef struct TrackRayNode {
 } TrackRayNode;
 
 /*
- * Natural rewrite, 2026-10-07: one counted node loop, a plane-component local
- * per edge read, the edge index incremented at the loop tail, and the node
- * word reused as the edge index (that reuse keeps the entry copy and the
- * unfolded index * 2 start); the first plane index read through the edge
- * variable numbers its web ahead of the plane pointer; i = 0 as its own
- * statement and i++ at the loop tail schedule the prologue and loop top.
- * Matched 2026-10-07: the redundant `& 0xFFFF` on the u16 edge at the first
- * plane index spends the one ring draw the target spends there (as1 folds
- * the mask away), which puts the edge-loop index temps on t6/t7 as shipped.
+ * One counted node loop, a plane-component local per edge read, the edge
+ * index incremented at the loop tail, and the node word reused as the edge
+ * index (that reuse keeps the entry copy and the unfolded index * 2 start);
+ * the first plane index read through the edge variable numbers its web ahead
+ * of the plane pointer; i = 0 as its own statement and i++ at the loop tail
+ * schedule the prologue and loop top.
+ * The redundant `& 0xFFFF` on the u16 edge at the first plane index spends
+ * the one ring draw the target spends there (as1 folds the mask away), which
+ * puts the edge-loop index temps on t6/t7 as shipped.
  */
 s32 func_80010654(TrackRayPoint *start, TrackRayPoint *end,
                   TrackPlane *result, f32 *maximum) {
@@ -3202,7 +3198,7 @@ s32 func_80010B4C(s32 count, f32 *start, f32 *end, f32 *radius,
 
 /*
  * PROVENANCE: Mickey's collision-response fields, calls and bytes are authority.
- * The newly matched Mickey func_8001EC44 in charControl.c supplies the shared
+ * Mickey's func_8001EC44 in charControl.c supplies the shared
  * cross-product and projected-point carrier organization; no external body is
  * adapted. TrackRayPoint is the caller's existing three-float scalar view.
  */
@@ -3332,7 +3328,7 @@ void func_800115E4(s32 mode, TrackRayPoint *pos, TrackRayPoint *vel,
     record->value38 = plane->flags;
     record->value3C = plane->material;
 }
-/* Matched ray query; reviewed source shaping is disclosed below. */
+/* Ray query; its source shaping is disclosed below. */
 /*
  * PROVENANCE: Mickey's m2c collision-query draft and resident node/plane
  * offsets reconstruct this ray query; no external function body is adapted.
@@ -3525,11 +3521,11 @@ typedef struct TrackClipOutput {
 
 /* PROVENANCE: JFG's public track.c supplies the ray/edge collision role;
  * this body uses Mickey's resident edge records and output layout. */
-/* Matched 2026-10-07 (329 at +20 -> 0): the record
- * direction's y and z read from the record rather than held in locals (two
- * frame cells), the material flag a struct field (base-first add), the sum of
- * squares and the distance with the z term first, and one zero-cost block in
- * the loop so the counter outranks the D_800792E8 address web. */
+/* The record direction's y and z are read from the record rather than held in
+ * locals (two frame cells), the material flag is a struct field (base-first
+ * add), the sum of squares and the distance with the z term first, and one
+ * zero-cost block in the loop so the counter outranks the D_800792E8 address
+ * web. */
 extern s32 func_80012234(TrackVec3f *point, TrackVec3f *direction,
                          TrackVec3f *origin, TrackVec3f *planeDirection,
                          f32 radius, f32 *minimum, f32 *maximum);
@@ -3650,12 +3646,13 @@ s32 func_80011CDC(TrackVec3f *origin, TrackVec3f *direction, f32 radius,
 /*
  * PROVENANCE: Mickey's m2c FP dataflow and the resident vector layout
  * reconstruct this plane-intersection query; no external function body is adapted.
- * Matched 2026-09-23 (Track B): the three sums written left-associated and
- * the cross products in textbook a[j]*b[k] - a[k]*b[j] order (size +12 -> 0),
- * normalLength declared first so it takes the frame's top home, the dot
- * product assigned straight into absoluteDot and negated in place (a separate
- * scalar carrier gave the stack radius a bb-local web that outranked it for
- * $f2), and the plane dot carried by directionDot, which it later reuses.
+ * The three sums are written left-associated and the cross products in
+ * textbook a[j]*b[k] - a[k]*b[j] order (other orders change the size),
+ * normalLength is declared first so it takes the frame's top home, the dot
+ * product is assigned straight into absoluteDot and negated in place (a
+ * separate scalar carrier gives the stack radius a bb-local web that outranks
+ * it for $f2), and the plane dot is carried by directionDot, which it later
+ * reuses.
  */
 s32 func_80012234(TrackVec3f *point, TrackVec3f *direction,
                   TrackVec3f *origin, TrackVec3f *planeDirection,
@@ -3771,12 +3768,12 @@ s32 func_80012574(TrackVec3f *origin, TrackVec3f *direction, TrackVec3f *center,
  * writes reconstruct this routine; no external function body is adapted.
  */
 /*
- * Matched with the face and vertex-base cursors formed once per node from
- * index locals read in D_800C9D30/D_800C9D34 order, the corner flag tested
+ * The face and vertex-base cursors are formed once per node from index
+ * locals read in D_800C9D30/D_800C9D34 order, the corner flag is tested
  * through node->faces again (it is reloaded after the output stores), the
- * output record addressed as count + base, and two unreferenced s32 locals
- * declared ahead of the node pointer so its home lands at +0x34 of the 0x40
- * frame.
+ * output record is addressed as count + base, and two unreferenced s32 locals
+ * are declared ahead of the node pointer so its home lands at +0x34 of the
+ * 0x40 frame.
  */
 void func_80012658(s32 flags) {
     s32 pad0;
@@ -3844,80 +3841,45 @@ void func_80012658(s32 flags) {
  * declarations reconstruct this query; no external function body is adapted.
  * Raw offsets retain the compact segment and polygon records.
  */
-/* 339 masked words at size +8 (499 at -40, 2026-10-07):
- * rewritten from the listing. Declarations in the target's frame order (every
- * declared local takes a cell; the homes of segments, bestPlane, entryTimes,
- * best, the three vectors, nearClip/farClip, hitCount, hit, batchIndex,
- * xzMasks, bestFlags, yMasks and the u8 yMask/bestTexture all sit at the
- * target's distance from the frame top), D_800792E8 read by name (no `track`
- * carrier), farClip reused as the best distance, the batch read as
- * segment->batches[batchIndex] at each use, the y test held in a u8 local,
- * named fields for the hit plane and separate ones for each edge plane, one
- * condition for the batch skip, the texture flag as a struct field, the edge
- * plane read in place and the coordinate swaps through temporaryXZ. Left:
- * bestTexture takes s8 where the target keeps it only in its home (three
- * words), the frame 0x20 large (seven more declared scalars than the target's
- * 35 cells between the arrays), and the register naming that follows.
- * 2026-10-08: 339 -> 310 at +8 (aligned residual 315 -> 285) from
- * three spellings read off the listing: the clip and hit points written
- * `arg0[i] + direction * t` (uopt then emits the product first, as shipped),
- * both plane sides as x, y, z terms in order then the distance, and the
- * polygon as an 8-byte facet record indexed by the triangle (the target
- * scales the triangle by 8, not the shared triangle * 4).
- * 2026-10-08: 310 at +8 -> 293 at 0 (aligned residual 285 -> 192):
- * one plane pointer for the first plane and each edge plane (the edge plane
- * from a second read of the polygon word, merges the a0 plane web),
- * batch flags and the visibility word read in place (two fewer cells), pads
- * before nearClip, after hit and after xzMasks (target cell counts), and the
- * batch skip as an else-if (the target's two `first = last` arms). The frame
- * is still 0x18 large: eight more cells between farClip and hitCount.
- * 2026-10-08: 293 -> 242 at 0 (aligned residual 192 -> 119), frame
- * 0x288 exact with the allocation byte-identical. Every declared local takes
- * a cell here, so the eight are locals the target's source reuses: the first
- * plane is read into value, fraction, pointX and pointY (the target's normalZ
- * and pointX share f20, the distance and pointY f22), the batch's first
- * triangle is held in edgeIndex, and xzMask, triangleIndex and lastTriangle
- * sit where the three frame pads were. Each merge was screened alone for an
- * unchanged object outside the frame offsets; only these were neutral.
- * 242 -> 234 at 0 (aligned residual 119 -> 93): the target also
- * reuses first-phase locals as second-phase webs (a scan of every same-typed
- * merge, ranked aligned): the edge word in x1, the inside flag in
- * insertIndex, the triangle index in z1, the swap temporary in segment, and
- * the edge value negated in place (no edgeValue). The declarations those
- * free hold the first-plane floats, so the frame stays 0x288.
- * 234 -> 64 at 0 (aligned residual 93 -> 64): the insertion sort
- * is a while loop swapping one array at a time and both distances sum x
- * and y before z; then 64 -> 57: the visibility word masked by xzMask is
- * read into x0 (a phase-1 local) before yHit, which gives the target's
- * load order and its two v0/v1 tests with no yHit copy.
- * 57 -> 45 at 0: arg4 is unsigned and tested `> 0`. An unsigned
- * compare with zero lets ugen keep the one arg4 load for the and block (a
- * `!= 0` test reloads it and spends one more ring draw, which rotated every
- * ring register from the else-if on); the yHit test then needs its `& 0xFF`
- * back for the target's second andi. 45 -> 22: the hit block stores
- * bestTexture masked (`& 0xFF`, the draw the target spends before its flag
- * load) and assigns bestPlane before `hit = 1`, which removed the ring
- * rotation from +0x72C to the end. 22 -> 18: the masked visibility word is
- * held in edgeSign (a phase-2 local), not in x0, whose phase-1 range kept it
- * out of v0. 18 -> 6: the phase-1 z coordinate is edgeIndex (its own web,
- * v0) and z1 is only the triangle index; the edge value's sign is a
- * conditional expression, whose extra blocks order the triangle index after
- * polygon (t3/t2 as shipped); xzMask is also the insertion sort's xzMasks
- * swap temporary, which ties it with the batch cursor and wins on web number
- * (s4/s5); the coordinate swaps go through insertIndex. pad is the unused
- * cell the old swap temporary held; deleting it moves the frame.
- * 6 -> 4 at 0: both plane lookups take the DKR tracks.c form,
- * the plane index scaled by four into a local and then an f32 subscript,
- * which puts the base first in the add. The local is reused for its next
- * role straight after the lookup (edgeIndex becomes the edge counter, x1
- * the edge word); without that later definition uopt substitutes the
- * address into the plane's field loads and the plane leaves a0. The sign
- * mask is written first in the xor for the shipped operand order.
- * Matched 2026-10-09: the hit block stores the texture flag with
- * no mask (the `& 0xFF` that stood in for the target's draw is gone) and the
- * hit plane takes the same f32-subscript form as the other plane lookups,
- * `[polygon[0] << 2]`: the two scales spend one more ring draw, which as1
- * folds into a single shift, and that is the draw the target spends. 4 to 0. */
+/* Source facts that decide this function's code:
+ * - Frame (0x288). Declarations are in the target's frame order, and every
+ *   declared local takes a cell, so the target's locals are reused across
+ *   phases: the edge word is x1, the inside flag is insertIndex, the triangle
+ *   index is z1, and the phase-1 z coordinate is edgeIndex (its own web, v0).
+ *   `pad` is an unused cell; deleting it moves the frame.
+ * - D_800792E8 is read by name (no `track` carrier), farClip is reused as the
+ *   best distance, and the batch, its flags and the visibility word are read
+ *   in place at each use.
+ * - The clip and hit points are written `arg0[i] + direction * t`, so uopt
+ *   emits the product first. Both plane sides are x, y, z terms in order,
+ *   then the distance. Both distances sum x and y before z.
+ * - The polygon is an 8-byte facet record indexed by the triangle: the
+ *   target scales the triangle by 8, not by a shared triangle * 4.
+ * - The batch skip is an else-if, the target's two `first = last` arms.
+ *   arg4 is unsigned and tested `> 0`: an unsigned compare with zero lets
+ *   ugen keep one arg4 load for the and block, where `!= 0` reloads it and
+ *   spends one more ring draw. The yHit test keeps its `& 0xFF` for the
+ *   target's second and-immediate.
+ * - The masked visibility word is read into edgeSign (a phase-2 local)
+ *   before yHit, which gives the target's load order and its two v0/v1
+ *   tests with no yHit copy.
+ * - The edge value's sign is a conditional expression, whose extra blocks
+ *   order the triangle index after polygon (t3/t2 as shipped). The sign mask
+ *   is written first in the xor for the shipped operand order.
+ * - xzMask is also the insertion sort's swap temporary, which ties it with
+ *   the batch cursor and wins on web number (s4/s5). The sort is a while
+ *   loop that swaps one array at a time; the coordinate swaps go through
+ *   insertIndex.
+ * - Every plane lookup takes the DKR tracks.c form: the plane index scaled
+ *   by four into a local, then an f32 subscript, which puts the base first in
+ *   the add. The local is redefined straight after the lookup (edgeIndex
+ *   becomes the edge counter, x1 the edge word); without that later
+ *   definition uopt substitutes the address into the plane's field loads and
+ *   the plane leaves a0.
+ * - The hit block stores the texture flag unmasked, and the hit plane is
+ *   `[polygon[0] << 2]`. The two scales spend one more ring draw, which as1
+ *   folds into a single shift; that is the draw the target spends. bestPlane
+ *   is assigned before `hit = 1`. */
 extern s32 func_800131AC(TrackVec3f *origin, TrackVec3f *direction,
                          TrackVec3f *minimum, TrackVec3f *maximum,
                          f32 *nearClip, f32 *farClip);
@@ -4237,11 +4199,11 @@ s32 func_80013324(f32 coefficient, f32 numerator,
     }
     return TRUE;
 }
-/* Three-point plane: unit normal and plane distance. Matched (Track B) by
- * replacing the m2c carriers with one local per coordinate, delta and normal
- * component; the deltas are declared before the normal with three
- * unreferenced locals between them (the 0xA0 frame's home layout) and are
- * computed grouped by axis, which gives the target's FP colouring. */
+/* Three-point plane: unit normal and plane distance. There is one local per
+ * coordinate, delta and normal component; the deltas are declared before the
+ * normal with three unreferenced locals between them (the 0xA0 frame's home
+ * layout) and are computed grouped by axis, which gives the target's FP
+ * colouring. */
 void func_800133FC(TrackVertex *arg0, TrackVertex *arg1,
                    TrackVertex *arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, f32 *arg6) {
@@ -4304,8 +4266,7 @@ void func_800133FC(TrackVertex *arg0, TrackVertex *arg1,
  * an f32 subscript) is adapted from Diddy Kong Racing's src/tracks.c, which
  * reads `collisionFacets[j].basePlaneIndex << 2` the same way.
  */
-/* Matched 2026-10-02. Listing rewrite in func_8001398C's
- * indexed shape (189 -> 2), closed by the plane lookup: the
+/* Written in func_8001398C's indexed shape. In the plane lookup the
  * facet's plane index is scaled by four into the block's scratch local and
  * then indexes the planes as an f32 array, the DKR tracks.c form
  * (`var = facets[j].basePlaneIndex << 2; planes[var]`). uopt folds the two
@@ -4445,15 +4406,14 @@ u32 func_8001357C(f32 arg0, f32 arg1, f32 *arg2, s32 arg3, void *arg4) {
  * subscript) and the tail (a local list pointer filled and then bubble
  * sorted through) are adapted from Diddy Kong Racing's src/tracks.c
  * water-height collector, which has both. */
-/* Matched 2026-10-02, 8 -> 0 on two edits to the shape the
- * earlier passes built (163 -> 8). The plane
- * index is shifted by two into the block's scratch local and the planes
- * are subscripted as f32, so the base loads between the index load and its
- * scale (+0x1A8, as func_8001357C). The hit list is reached through a local
- * pointer in both tail loops, which makes uopt create the unrolled sort's
- * end pointer before its cursor (+0x400) and retires the dead right-element
- * read the direct-symbol form needed. The swap goes through `batch`, the
- * one existing pointer whose web leaves a0/a1 to the compared pair. */
+/* The plane index is shifted by two into the block's scratch local and the
+ * planes are subscripted as f32, so the base loads between the index load and
+ * its scale (+0x1A8, as func_8001357C). The hit list is reached through a
+ * local pointer in both tail loops, which makes uopt create the unrolled
+ * sort's end pointer before its cursor (+0x400) and retires the dead
+ * right-element read the direct-symbol form needed. The swap goes through
+ * `batch`, the one existing pointer whose web leaves a0/a1 to the compared
+ * pair. */
 s32 func_8001398C(f32 arg0, f32 arg1, s32 arg2, void **arg3) {
     typedef struct TrackCollisionHit {
         f32 height;
@@ -4729,11 +4689,10 @@ typedef struct TrackShadowMaterial {
     u8 blue;
 } TrackShadowMaterial;
 
-/* Matched 2026-10-02 by rewriting from the listing in the
- * DKR shadow_render shape: typed vertex/triangle buffers, the vertex alpha
- * read into alpha before the opacity scale (the target loads it straight
- * into alpha's register), one count variable each for the first index and
- * the span, a heap cursor, the 0xE flags default as an else arm (it fills
+/* Written in the DKR shadow_render shape: typed vertex/triangle buffers, the
+ * vertex alpha read into alpha before the opacity scale (the target loads it
+ * straight into alpha's register), one count variable each for the first index
+ * and the span, a heap cursor, the 0xE flags default as an else arm (it fills
  * the kind branch's delay slot), and one unreferenced local between the
  * triangle and vertex buffers for the 0xA8 frame's homes. */
 void func_800140CC(TrackShadowObject *object, TrackShadowInstance *shadow) {

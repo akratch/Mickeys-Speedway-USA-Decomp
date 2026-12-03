@@ -411,7 +411,7 @@ s32 diRcpMoveWd(Gfx *dList) {
             sprintf(str, "UNKNOWN INDEX %d", index);
             break;
     }
-    /* Inert allocation aid retained by exact C; tracked in
+    /* No-op test; IDO's register allocation depends on it. Listed in
      * docs/cleanup-queue.md. */
     if (command && command) {}
     stubbed_printf("%20s: %s offset = %d, data = 0x%08x\n", "G_MOVEWORD", dList, offset, data);

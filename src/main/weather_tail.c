@@ -56,12 +56,12 @@ extern WeatherKey *D_8007C838[];
 extern WeatherColor D_800D40F0[];
 extern void func_8002EBD4(WeatherColor *colors);
 
-/* 2026-10-07: matched by the natural body. The time global is
+/* The natural body matches. The time global is
  * advanced and wrapped in place (no carrier, one parameter, so nothing is
  * homed), and the fraction is computed before the two key lookups, which
  * gives the wrap's ring draws and the dead copy in its delay slot. The one
  * zero-cost block around the call keeps the counter in t0 and the fraction
- * in t1 (brief item 18). */
+ * in t1. */
 void func_8003C80C(s32 updateRate) {
     s32 i;
     s32 frac;

@@ -44,7 +44,7 @@ void overlay62Initialize(void) {
 
 /* Exact C: 294 words, the 0x88 frame, and all 71 relocation records.
  *
- * Two spellings are load-bearing and each was proved against the object.
+ * Two spellings decide the match.
  * First, the two fading colour components are *multiplications* by negative
  * constants, not shifts of a negated operand. The target negates the timer
  * into the assembler temporary, and `ugen` never allocates that register

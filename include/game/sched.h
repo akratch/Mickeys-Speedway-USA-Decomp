@@ -6,11 +6,9 @@
 /*
  * The game scheduler's task taxonomy.
  *
- * NOTHING IN THIS HEADER IS COMPILED INTO THE ROM YET. It records what the
- * disassembly of osScGetTaskType (0x80030580) proves, so that whoever
- * decompiles the scheduler at ROM 0x2F400-0x33FA0 inherits it instead of
- * re-deriving it. Nothing includes this file; that is deliberate, and it
- * should stop being true as soon as a scheduler TU exists.
+ * No translation unit includes this header. osScGetTaskType (0x80030580) is
+ * C in src/main/sched.c and switches on the bare numbers; the enum records
+ * what each number means, as the function's jump table establishes it.
  *
  * Field evidence. osScGetTaskType is a seven-arm jump table on `arg0 - 1`:
  *
@@ -31,7 +29,8 @@
  * SC_TASK_CLONE is the interesting one for the module map: `clone` is also one
  * of the four module names the ROM's own __FILE__ strings carry, and the only
  * one whose path string lives in an overlay rather than the resident segment --
- * in overlay 43's .data, one of 107. See docs/modules.md.
+ * in overlay 43's .data, one of 107. See docs/resident.md, "Which source
+ * modules are resident".
  */
 typedef enum ScTaskType {
     SC_TASK_AUDIO = 1,        /* "(Audio task)",           0x80082090 */

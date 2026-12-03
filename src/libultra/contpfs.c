@@ -8,12 +8,12 @@
  * Flags: -O2 -g3 -mips2 -32.
  *
  * DEVIATION FROM THE REFERENCE: the three inode-cache objects are `extern`
- * here rather than defined in this unit, because Mickey's .data and .bss are
- * still one unsplit subsegment (docs/modules.md section 6.3).
+ * here rather than defined in this unit, because their .data and .bss slots
+ * lie in anonymous gaps (docs/modules.md, "SDK data ownership").
  *
  * PROVENANCE: the body is N64 SDK libultra source as published in public
  * decomp trees (JFG's among them), a permitted source under docs/CLEANROOM.md;
- * see docs/modules.md section 1.3.
+ * see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/os_internal.h"

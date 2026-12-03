@@ -101,9 +101,8 @@ void fontPrintWindowXY(Gfx **displayList, s32 windowId, s32 xpos, s32 ypos,
     }
 }
 
-/* Matched stock IDO C: 556 words, frame 0x80, 42 exact relocations,
- * linked owned bytes and full ROM identity. Inert source forms below were
- * independently reviewed and remain documented in the cleanup queue. */
+/* Frame 0x80, 42 relocations. The inert source forms below are listed in
+ * docs/cleanup-queue.md. */
 /*
  * PROVENANCE -- source-level organization was adapted from Diddy Kong
  * Racing's permitted published src/font.c::render_text_string body. Mickey's own
@@ -261,8 +260,8 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
                 if (right > 0 && bottom > 0 &&
                     left < window->x2 && top < window->y2) {
                     glyph = func_8004C690(first);
-                    /* Inert nonvolatile test retained for stock IDO allocation.
-                     * Independently reviewed; see docs/cleanup-queue.md. */
+                    /* No-op test; stock IDO's register allocation depends on
+                     * it. Listed in docs/cleanup-queue.md. */
                     if (D_8007D540 && D_8007D540) { }
                     if (glyph != NULL) {
                         left *= 4;
@@ -343,22 +342,18 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
  * NON_EQUIVALENT draft and DKR's unbuilt Japanese get_text_width branch inform
  * structure only; neither is genuine donor C. Mickey remains authoritative.
  *
- * Matched 2026-09-11, six words to zero. Three edits, each
- * measured to be load-bearing on its own (removing any one costs 4, 1 and 1
- * word respectively, all at size delta 0):
+ * Three source forms are each needed on their own:
  *
  * 1. The `if (1)` around the guard read and the loop. IDO forms a live range
  *    per SYMBOL and takes interference as a block-set intersection (L115), so
  *    `current` -- defined by the join-block `*text` read -- interfered with
  *    `fontData`, which is live in that same block, and fontData's cost list
- *    began at a3 with v0 absent. L97's region form splits the join block, the
+ *    would begin at a3 with v0 absent. L97's region form splits the join block, the
  *    interference goes away, and fontData takes the target's v0. A bare `{ }`
  *    does not do it and `do { } while (0)` does; the guard read must be
  *    INSIDE the new block and `fontData->characterWidth` outside it.
- *    This retires an earlier open question, which asked for a form
- *    where `current` is not defined in the join block and the first-iteration
- *    byte still reaches the loop top without a copy. The copy was never
- *    needed: the block boundary alone moves the symbol's range.
+ *    No copy of the first-iteration byte is needed to keep `current` out of
+ *    the join block: the block boundary alone moves the symbol's range.
  * 2. `escapeMark` and the reversed test. ugen emits a commutative compare in
  *    REVERSE source order, and a bare literal is materialised as the LEFT
  *    operand, so `current != 0xF` emits `beq mark, current`. Naming the
@@ -366,15 +361,15 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
  *    `beq current, mark`. u8, char and u16 all work; s32, u32 and s16 do not.
  * 3. The integer-typed address add. `spacing[current]` is reassociated by
  *    uopt into index-plus-base; adding the two as u32 leaves the target's
- *    base-plus-index. Both casts are needed -- casting only one is worse by
- *    22 words. Semantically identical here: spacing is u8 *, so the pointer
+ *    base-plus-index. Both casts are needed; casting only one is worse.
+ *    Semantically identical here: spacing is u8 *, so the pointer
  *    arithmetic scales by one either way.
  *
- * Flat at the final base and therefore not levers: all 24 declaration orders
+ * These make no difference to the output: all 24 declaration orders
  * of the four register-class locals; nine index spellings including
  * current[spacing], *(current + spacing) and a u8 * temp; eight spellings of
  * the 0xF test; all 64 placements of a region boundary at five nesting sites;
- * and the loop-body statement orders. frameSlot0..3 remain the measured
+ * and the loop-body statement orders. frameSlot0..3 are the measured
  * reconstruction of the target's six-word local block described below. */
 s32 fontStringWidth(char *text, s32 font, s32 convertString) {
     /* frameSlot0..3 are a measured reconstruction of the target's local
@@ -793,14 +788,13 @@ typedef struct FontGlyphHeader {
  * permitted published func_80071B08 cache allocator. Mickey's constants,
  * structure offsets, and loader call come from the ROM.
  *
- * Matched 2026-10-02, 105 masked words -> 0 at size delta
- * 0, by rewriting the inherited shape from the listing:
+ * The source forms the match needs:
  *   - both searches walk one `entry` cursor reset from the D_800D663C global
  *     (no `entries` local), and the free-run search is a `while` whose guard
  *     uopt folds to the target's `blockCount != 0` test;
  *   - the glyph header is a struct (header->textureOffset etc.), which puts
  *     the allocation offset first in the two textureOffset adds;
- *   - the save loop keeps the OR-zero increment (the only spelling found
+ *   - the save loop keeps the OR-zero increment (the only known spelling
  *     that leaves k a non-basic induction variable: rolled, `sltiu`);
  *   - dst/k/src tie on save (31/2), so globalcolor takes them in web order,
  *     which is first reference in the source. Initialising `dst` at its
@@ -1035,10 +1029,9 @@ void func_8004D39C(char *input, char *output) {
     } while (currentChar);
 }
 
-/* Exact C: all 109 instruction words, the 0x18 frame, relocations, and linked
- * ROM range match after bounded permutation resolved the final temp web.
- * The permuter's `new_var` register copy of the 0x80 control byte was inert;
- * the tests compare against the literal (2026-10-09). */
+/* Frame 0x18. The 0x80 control byte is held in the unsigned local `new_var`
+ * and each test compares the text byte against it; that form settles the
+ * final temporary web. */
 /*
  * PROVENANCE -- source organization was cross-checked against JFG's
  * permitted published fontGetLine assembly. Mickey's own m2c draft,

@@ -1,8 +1,8 @@
 #include "overlays/overlay_098.h"
 
 /* Exact DKR v77/v80 and JFG scans are negative for this routine. */
-/* Matched by indexing the unique list and bounding the scan by the count
- * global itself: the compiler reduces the subscript to a walking pointer and
+/* The unique list is indexed and the scan is bounded by the count global
+ * itself: the compiler reduces the subscript to a walking pointer and
  * an end pointer of its own, each with its own address load, and reads the
  * count once. No cursor, end pointer, count copy or next count is declared.
  * The point-reference index, the vertex base and the vertex pointer are named
@@ -55,10 +55,9 @@ s32 overlay98CheckObject(O98Object *object, u8 *context, f32 *result);
  * f56d08c746f891f76c4b7bab8e3a2a4332894634, which no longer resolves. All
  * retained measurements and the ABI correction above were independently
  * derived from Mickey's own source, object, relocation tables, retail bytes. */
-/* Matched 2026-08-31 by tracing IDO's automatic stack-home producers. Removing
- * two transient entry aliases and making the address-taken result the third
- * surviving automatic reproduces the 60-word body, 0x50 frame, and all six
- * relocation sites; the complete linked US ROM is byte-identical. */
+/* 60 words, frame 0x50, six relocation sites. The address-taken result is
+ * the third automatic; the frame has no home for an entry alias, so the
+ * entry is read straight into the block-scoped `object`. */
 void overlay98CollectAccepted(s32 count, O98Object **objects) {
     u8 *context;
     s32 index;
@@ -88,39 +87,37 @@ void overlay98CollectAccepted(s32 count, O98Object **objects) {
     }
 }
 
-/* Rewritten from the listing (2026-10-07): transform and
- * inverse fields written to the offsets the target stores, the entry list
- * indexed so uopt creates the cursor temporary, one callee for the context
- * set-up and the matrix load (relocation records), two-argument matrix
- * builds, literal segment bases, and the target's home ladder: five
+/* Transform and inverse fields are written to the offsets the target
+ * stores, the entry list is indexed so uopt creates the cursor temporary,
+ * one callee does the context set-up and the matrix load (relocation
+ * records), the matrix builds take two arguments, the segment bases are
+ * literals, and the declarations give the target's home ladder: five
  * register locals, the display-list pointers, the matrices, the two float
  * homes, and fourteen unused cells after the state index.
- * 2026-10-07, 267 to 227 at delta 0: every packet is one
- * physical line (the macro), so as1 stores a constant w1 before w0 as
- * shipped and the packet pointer is one web in s0; a second node variable
- * read from the same subscript after the state-index store carries the
- * vertex word (the target's s5); the matrix word is (u32)*matrixHeap plus
- * the literal so it shares the hoisted 0x80000000 web; the emitted flag is
- * set just before the inverse build. Then 227 to 226 (aligned residual
- * 100 to 71): the display-list pick reads node2->data into its own local
- * before the alpha test (the target's second load of the node's first
- * word), and the reflected arm fills its transform x, y, z, scale. modelDisplayList is
- * a plain local again (226 to 225, aligned 66) once two blocks after the
+ *
+ * Every packet is one physical line (the macro), so as1 stores a constant
+ * w1 before w0 as shipped and the packet pointer is one web in s0. A second
+ * node variable read from the same subscript after the state-index store
+ * carries the vertex word (the target's s5). The matrix word is
+ * (u32)*matrixHeap plus the literal so it shares the hoisted 0x80000000 web.
+ * The display-list pick reads node2->data into its own local before the
+ * alpha test (the target's second load of the node's first word), and the
+ * reflected arm fills its transform x, y, z, scale. Two blocks after the
  * vertex packet give the target's callee-saved order.
- * 2026-10-07, 225 to 5 at delta 0, read from the aligned listing
- * and the relocation records: the special-vertex word is the bare address
- * (a SYMBOL record whose stored word already carries 0x80000000, built by a
- * lui/addiu pair with no add of the constant web); the alpha word masks the
- * u8 load (the extra ring draw as1 folds, L149); the first matrix arm fills
- * x before y; modelDisplayList is a u32, so its packet's 0x80000000 is the
- * same constant web as every other packet's (as a pointer cast it was a
- * second constant, materialised inline, and its extra interferer cost the
- * cursor's split piece the negation block and its second home store); the
- * emitted flag shares the inverse call's line (its store fills the delay
- * slot). Then 5 to 0: no `state` local; the three state tests read
- * object->stateTable[object->stateIndex + 0x1E] at each use (the local
- * held one more frame cell than the target declares, which put the
- * cursor temporary at +0x58 instead of +0x5C). Matched. */
+ *
+ * The special-vertex word is the bare address (a SYMBOL record whose stored
+ * word already carries 0x80000000, built by a lui/addiu pair with no add of
+ * the constant web). The alpha word masks the u8 load (the extra ring draw
+ * as1 folds, L149). The first matrix arm fills x before y. modelDisplayList
+ * is a u32, so its packet's 0x80000000 is the same constant web as every
+ * other packet's; as a pointer cast it is a second constant, materialised
+ * inline, whose extra interferer costs the cursor's split piece the
+ * negation block and its second home store. The emitted flag is set just
+ * before the inverse build, on the inverse call's line, so its store fills
+ * the delay slot. There is no `state` local: the three state tests read
+ * object->stateTable[object->stateIndex + 0x1E] at each use, because the
+ * local holds one more frame cell than the target declares and puts the
+ * cursor temporary at +0x58 instead of +0x5C. */
 #define O98_PACKET(word0, word1) gfx = *dl; *dl = gfx + 1; gfx->words.w0 = (word0); gfx->words.w1 = (word1)
 
 void overlay98RenderReflections(Gfx **dl, Mtx **matrixHeap,

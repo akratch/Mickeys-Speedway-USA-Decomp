@@ -45,7 +45,7 @@ void overlay34SetValue10(f32 value) {
     gOverlay34Value10 = value;
 }
 
-/* Matched 2026-09-17. 125/125 words, frame 0x30, 12 relocs.
+/* Frame 0x30, 12 relocations.
  * uopt closes a straight-line block after twenty cfe Ulod of non-veqv isvars.
  * Stores through the declared `candidate` spent that budget at byte12, so
  * short16 opened the next block and the pair could not share the ROM order.
@@ -53,7 +53,7 @@ void overlay34SetValue10(f32 value) {
  * pointer an assigned tree with no ILOD; forwarding then skips the base
  * Ulods, the whole fill including short16 and byte12 stays in one block,
  * and height (one block, save 4) outranks the resource copy (save 3) without
- * the self-defs that previously bought that ranking. */
+ * needing self-definitions to buy that ranking. */
 Overlay34Record *overlay34CreateRecord(Overlay34Input *input) {
     Overlay34Record *record;
     Overlay34Record *current;
@@ -128,14 +128,13 @@ Overlay34Record *overlay34CreateRecord(Overlay34Input *input) {
     return candidate;
 }
 
-/* Matched 2026-09-12. Twelve words to zero. The plateau's
- * `shadow` local was an artefact: the four `move $a1,$v1` the old handoff was
- * trying to buy are the post-decrement temp of `while (remaining--)`, emitted
+/* There is no `shadow` copy of the count: the four
+ * a1-from-v1 copies in the target are the post-decrement temp of `while (remaining--)`, emitted
  * once in each loop's guarded entry and once at each rotated loop top, and
  * they are one web. A source-level `shadow` cannot join that web because the
- * two ranges overlap -- `shadow` is live to the call while the temp is live to
- * the bottom test -- so every spelling of the copy gave the temp its own
- * register. Deleting `shadow` and writing both loops as `while (remaining--)`
+ * two ranges overlap -- a copy is live to the call while the temp is live to
+ * the bottom test -- so every spelling of the copy gives the temp its own
+ * register. Writing both loops as `while (remaining--)` with no copy
  * puts the temp in $a1 and reproduces all four copies for free; the condition
  * must be bare, since `remaining-- != 0` materialises a boolean and emits
  * `sltu` where the target has `move`. texFreeTexture therefore takes one
@@ -242,11 +241,11 @@ void overlay34InterpolateColor(s32 position, s32 length, const u8 *start,
                 ((s32)((end[3] - start[3]) * (u32)position) >> 16);
 }
 
-/* Fresh pinned DKR v77/v80 and JFG scans found no Overlay 34 donor. */
+/* Pinned DKR v77/v80 and JFG scans find no Overlay 34 donor. */
 
 /* L160 indexed draw; split record->frame spellings; position |= 0 is L100
- * weight so position outranks length. Do-while fill closed two structural
- * first-loop words. Comma-assign of frame plus else position -= half puts
+ * weight so position outranks length. The fill is a do-while, which gives
+ * the first loop the shipped structure. Comma-assign of frame plus else position -= half puts
  * the copy in the branch delay without the pre-test v0/v1 swap. Five unused
  * pointers plus distances[59] (L99+L112, net-zero block) drop the colour
  * homes onto +0x184/+0x188. Scalars declared above the array pull its home

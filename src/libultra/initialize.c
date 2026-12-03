@@ -13,7 +13,7 @@
  * Mickey's reference lands at a fixed address inside the still-anonymous
  * whole-program data region, so it is declared extern here and assigned by
  * symbol_addrs.us.txt; no C object claims storage for it. The PI handles are
- * treated the same way because their BSS is not yet carved by TU.
+ * treated the same way because their BSS is not carved by TU.
  *
  * PROVENANCE: the bodies and SDK names are adapted from Jet Force Gemini's
  * `libultra/src/os/initialize.c`, a permitted published decomp source under

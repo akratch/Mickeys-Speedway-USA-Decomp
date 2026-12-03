@@ -88,28 +88,26 @@ extern f32 gO1RankWeights[];
 #define OWNER ((Overlay1Owner *)gOverlay1ActiveObject_o001Reloc)
 #define PREV gOverlay1StartPathRecord_o001Reloc
 
-/* Matched 2026-10-07. Rewritten from the target listing in
- * the overlay's idiom (2026-10-02) after decoding the module's
- * runtime relocation records per call site: the callees are func_80028F54
+/* Written in the overlay's idiom from the module's runtime relocation
+ * records, read per call site: the callees are func_80028F54
  * (results), func_80005750 (object list), overlay1FindClosestSample,
  * overlay1TestDirection, the ring helpers overlay1NextPointer/
  * overlay1PreviousPointer, amSndPlay, func_800291C4, levelGetNumber,
  * levelGetBlurEffect, func_8003A55C, overlay 7's owner-mode update (+0xAA0)
  * and commit (+0xDBC), overlay68StartTimer and overlay1InitMotionScale; the
  * D_D8 "global" is the literal -666.0f; two leading pads and the +0x5C/+0x50
- * pads place the homes (frame 0x70). Later lanes (a-ovl4, c-ovla, d-mid1)
- * found the list loop's element local, the count-first and state-first
- * compares, and `best = table[entry].best` ahead of the first table loop
- * (which ends the levelGetBlurEffect result's v0 range there).
- * What closed it, 62 -> 0: the current state is read through its pointer
- * at every use (STATE), never as a word. The earlier body read it as
- * `*(s32 *)&gOverlay1ActiveState_o001Reloc` in most regions to split its webs; through the word
- * spelling ugen evaluates the scaled selector before the ring base in the
- * switched block, and only the pointer spelling loads the base first, so
- * the base's lui is the then-block's first word and as1 lifts it above the
- * `switched` test as shipped. With one spelling everywhere the loop-1
- * cursor is the copy of the bound's state register, and the two rank sums
- * add the converted lap product first. */
+ * pads place the homes (frame 0x70). The list loop has its own element
+ * local, the compares test the count first and the state first, and
+ * `best = table[entry].best` comes ahead of the first table loop, which ends
+ * the levelGetBlurEffect result's v0 range there.
+ * The current state is read through its pointer at every use (STATE), never
+ * as a word. Read as `*(s32 *)&gOverlay1ActiveState_o001Reloc`, ugen
+ * evaluates the scaled selector before the ring base in the switched block;
+ * the pointer spelling loads the base first, so the base's upper-half load
+ * is the then-block's first word and as1 lifts it above the `switched` test
+ * as shipped. With one spelling everywhere the loop-1 cursor is the copy of
+ * the bound's state register, and the two rank sums add the converted lap
+ * product first. */
 void func_overlay_001_F0001D78_184E158(s32 index, Overlay1Level *level, s32 count) {
     Overlay1ObjectRef *ref;
     Overlay1BestTime *best;

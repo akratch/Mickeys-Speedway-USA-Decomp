@@ -57,7 +57,7 @@ void overlay3ResetObjects(void) {
     }
 }
 
-/* Matched by two shape changes: the validity flag is one natural `&&` chain
+/* Two shape facts: the validity flag is one natural `&&` chain
  * (cfe's own temporary supplies the copy at the join), and the encode helper
  * takes one argument -- the second argument register only held the leftover
  * intermediate of the 16-bit conversion. */
@@ -109,12 +109,10 @@ s32 overlay3RunCachedModeAction(Overlay3Object *anchor, Overlay3State *control) 
     return 0;
 }
 
-/* Exact C: all 77 instruction words, the 0x78 frame, relocations, and linked
- * overlay range match after bounded permutation. Two inert allocation/block
- * aids remain below and are tracked in docs/cleanup-queue.md: the empty
- * `!cursor` test and the `if (1)` around the loop body each swap the index and
- * cursor registers (s3/s4) when deleted. The `&pad` probe was inert and is
- * gone; the pad itself holds the 0x78 frame. */
+/* 77 words with a 0x78 frame. Two inert allocation/block aids are tracked in
+ * docs/cleanup-queue.md: the empty `!cursor` test and the `if (1)` around the
+ * loop body each swap the index and cursor registers (s3/s4) when deleted.
+ * The pad holds the 0x78 frame. */
 static Overlay3Object *overlay3FindClosestObject(Overlay3Object *anchor, Overlay3State *unused)
 {
   s32 pad;
@@ -167,11 +165,10 @@ static Overlay3Object *overlay3FindClosestObject(Overlay3Object *anchor, Overlay
 }
 
 /*
- * Matched 2026-09-16, 118/118 words at frame 0x80, unforced.
- * Two facts, both measured (matching-complete:docs/history/lastmile-region-boundary.md):
+ * Two facts decide the match (matching-complete:docs/history/lastmile-region-boundary.md):
  *   - the loop subscripts `objects[index]` and lets strength reduction own
  *     the walking cursor (L160). With a declared cursor the helper result
- *     was one web coloured v0 unopposed; generated, uopt keeps the call
+ *     is one web coloured v0 unopposed; generated, uopt keeps the call
  *     result for the cached path, copies it into a1 before the guard, and
  *     both reloads of `count` take v0, which is the ROM's shape;
  *   - the frame is 0x80 only with one more pointer-typed declaration than

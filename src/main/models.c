@@ -5,14 +5,14 @@
  * The working TU is identified from three exact masked-skeleton matches to
  * Jet Force Gemini's built src/models.c.o, the first at the existing yaml
  * boundary, plus the allocator, texture, and matrix call graph of the rest of
- * the block. It is not a whole-object match; docs/resident.md section 3.7
- * records the evidence and keeps uncertain JFG correspondences as comments
- * rather than adopting names.
+ * the block. It is not a whole-object match. The evidence is in
+ * matching-complete:docs/resident.md, section 3.7; uncertain JFG
+ * correspondences stay comments there and their names are not adopted.
  *
  * PROVENANCE -- JFG's public decomp was consulted for the models.c function
- * order, names, prototypes, and structure vocabulary. No body was adapted in
- * the initial all-GLOBAL_ASM split. Any body later adapted from JFG must retain a
- * point-of-use PROVENANCE note, and Mickey's own bytes remain authoritative.
+ * order, names, prototypes, and structure vocabulary. Every function here is
+ * C. A body adapted from JFG carries a point-of-use PROVENANCE note, and
+ * Mickey's own bytes remain authoritative.
  *
  * Flags: -O2 -mips2 -32, via the measured src/main/ Makefile rule.
  */
@@ -105,9 +105,8 @@ typedef struct ModelGfxPart {
     u32 flags;
 } ModelGfxPart;
 
-/* Matched 2026-10-02 by porting DKR's object_model_init
- * shape over the inherited m2c body: the ASSETCACHE shift macros (no strength
- * reduction of the cache scan), the VERSION_79 rollback flags as s8 locals,
+/* The body takes DKR's object_model_init shape: the ASSETCACHE shift
+ * macros (no strength reduction of the cache scan), the VERSION_79 rollback flags as s8 locals,
  * struct fields for the relocated pointers, a separate counter for the nested
  * display-list loop (which keeps i caller-saved), and declaration order for
  * the home ladder. */
@@ -412,7 +411,7 @@ struct ModelConstructedInstance {
 /* PROVENANCE: local size and alignment lifetimes are adapted from JFG upstream
  * efd5abb's corresponding src/models.c function, func_8003BF58. JFG retains
  * that function as GLOBAL_ASM; Mickey's layout and bytes remain authority. */
-/* Matched (2026-10-07) by writing the function plainly: the
+/* The function is written plainly: the
  * matrix count read at each use with both zeros in the else arm (matrixBytes
  * then spans one fewer block, so it outranks dataBytes44 and takes t4, which
  * leaves modeBytes uncoloured in its home); the size sum in field order; `i`
@@ -759,7 +758,7 @@ void func_80020B10(Gfx **displayList, s8 *textureIds, s8 *slots,
 /* PROVENANCE: declaration lifetimes were first adapted from JFG upstream
  * efd5abb's corresponding makeModelGfx function, which JFG retains as
  * GLOBAL_ASM; Mickey's own layout, constants, and bytes remain authority.
- * Matched 2026-10-02 by rewriting the inherited m2c shape:
+ * The source forms the match needs:
  * one-line packet macros (as1's same-line tie stores w1 first), the vertex
  * length as (n << 3) + (n << 1) + 8 and the mode-0 address multiply unsigned,
  * an s32 parameter (the callee takes s32), partFlags reused for the combined
@@ -942,7 +941,7 @@ typedef struct ModelTextureUsage {
 /* PROVENANCE: declaration and cursor lifetimes are adapted from JFG upstream
  * efd5abb's corresponding src/models.c function, func_8003E13C. JFG retains
  * that function as GLOBAL_ASM; Mickey's own bytes and behavior are authority.
- * Matched 2026-10-01: three scalar webs decide it. The cached texture id is an
+ * Three scalar webs decide the match. The cached texture id is an
  * s32 copy taken only in the aging loop; the eviction loop reads the table
  * directly so it does not extend that copy's web into a second colouring
  * class; and the free-slot search and eviction scan are `for` loops whose
@@ -1051,7 +1050,7 @@ typedef struct ModelFrameInstance {
 /* PROVENANCE: the authorized audit of JFG upstream efd5abb confirms that its
  * corresponding modSetTextureFrame remains GLOBAL_ASM, so no donor C body is
  * adopted here. This remains a Mickey-only reconstruction. */
-/* Matched as a plain counted-down while loop: the post-decrement is the loop
+/* A plain counted-down while loop matches: the post-decrement is the loop
  * test, the entry cursor advances last, the frame and next-frame values are
  * s16 locals, and the frame scale is widened into an s32 local, which is
  * what keeps the shifted next-frame value out of a coloured web.
@@ -1091,12 +1090,10 @@ void modSetTextureFrame(ModelFrameInstance *instance, s32 textureIndex, s32 fram
 /* PROVENANCE: the authorized audit of JFG upstream efd5abb confirms that its
  * corresponding modSuspendModelTextures remains GLOBAL_ASM, so no donor C
  * body is adopted here. This remains a Mickey-only reconstruction. */
-/* Matched 2026-09-16, 24 -> 0 masked words at delta 0 in six
- * measured batches, no colour force:
+/* The source forms the match needs, with no colour force:
  *   - the exception scan subscripts the array (`exceptions[i]`) instead of
  *     the byte-offset spelling, so uopt strength-reduces it into the
- *     target's stepping cursor and the parameter web falls to s7 (the
- *     s6/s7 swap closes; the object is four bytes short, first +0x64).
+ *     target's stepping cursor and the parameter web falls to s7.
  *   - the scan is a `while`, not a guarded `do`: uopt's rotated form keeps
  *     the index as a variable read by the cursor's preheader init, which
  *     as1 then prints as the target's scaled zero (`sll zero,1`) and the
@@ -1104,8 +1101,8 @@ void modSetTextureFrame(ModelFrameInstance *instance, s32 textureIndex, s32 fram
  *   - the cache address is scaled twice, `(modelIndex << 1) << 2`: ugen
  *     draws a ring temp for each shift and as1 folds the pair into the
  *     single `sll` the target shows, with the draw still spent (L149).
- *     That one folded draw is the whole ten-register ring rotation
- *     downstream of the model-loop head (34 -> 6).
+ *     That one folded draw sets the ten-register ring rotation
+ *     downstream of the model-loop head.
  *   - one index `i` serves both the exception scan and the texture loop:
  *     a separate scan index is a two-block web (save 10) that is coloured
  *     a2 ahead of the D_80079C08 value web (save 6.4), where the target
@@ -1113,7 +1110,7 @@ void modSetTextureFrame(ModelFrameInstance *instance, s32 textureIndex, s32 fram
  *     its dead init vanishes.
  *   - no cache pointer: the id read through the global expression is
  *     numbered after the scanned value, which is what puts the value
- *     first in the `bnel` (6 -> 0 together with the shared index). */
+ *     first in the `bnel`. */
 void modSuspendModelTextures(s16 *exceptions) {
     SuspendedModelTexture *saved;
     s32 modelIndex;

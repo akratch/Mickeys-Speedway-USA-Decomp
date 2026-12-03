@@ -186,15 +186,14 @@ void texFreeTexture(TextureHeader *tex) {
         }
     }
 }
-/* Matched from a 5-word plateau by one edit: indexing the cache as the
- * two-word pair table the rest of this TU already uses. The residual was a
- * uniform +1 rotation of ugen's integer temp ring -- the target's shift and
- * field-load temps are t7/t8 where a hand-scaled byte offset gives t6/t7 --
- * and an index that is scaled twice (by TEXTURE_CACHE_PTR and again by the
- * union's own element size) buys exactly the one extra ring pop that rotation
- * needs, with no instruction. The hand-scaled `(s32)cache + (i << 3)` forms
- * that preceded this could not: every spelling that kept both shifts cost two
- * instructions and every spelling that folded them lost the pop.
+/* The cache is indexed as the two-word pair table the rest of this TU uses.
+ * The target's shift and field-load temps are t7/t8, one step further round
+ * ugen's integer temp ring than a hand-scaled byte offset gives (t6/t7). An
+ * index that is scaled twice (by TEXTURE_CACHE_PTR and again by the union's
+ * own element size) buys exactly that one extra ring pop with no instruction.
+ * A hand-scaled `(s32)cache + (i << 3)` cannot: every spelling that keeps both
+ * shifts costs two instructions and every spelling that folds them loses the
+ * pop.
  * texFreeTexture above indexes the same table the same way. */
 s32 texGetTextureNum(void *texture) {
     s32 i;

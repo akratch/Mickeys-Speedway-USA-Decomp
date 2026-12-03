@@ -30,12 +30,13 @@ Overlay17Template gOverlay17Templates[16] = {
 #define VTX(p,a,n) { Overlay17Gfx *m=(Overlay17Gfx *)(p); m->w0=S(4,24,8)|S(((n)<<3)|((u32)(a)&6),16,8)|S(((n)<<3)+((n)<<1)+8,0,16); m->w1=(u32)(a); }
 #define STRIP(p,a,n,t) { Overlay17Gfx *m=(Overlay17Gfx *)(p); m->w0=S(5,24,8)|S((((n)-1)<<4)|(t),16,8)|S((n)<<4,0,16); m=(Overlay17Gfx *)((u32)m | 0); m->w1=(u32)(a); }
 
-/* Matched 2026-10-02. Four edits closed it from 121 words:
- * - the TU takes -Wab,-r4300_mul: the target's `mul.s; nop; mul.s` pair and
- *   the rotated branch-likely transform loop are that flag's output;
+/* Four facts decide the match:
+ * - the TU takes -Wab,-r4300_mul: the target's padding between back-to-back
+ *   float multiplies and the rotated branch-likely transform loop are that
+ *   flag's output;
  * - `scale` is the one length variable, assigned the squared length and then
  *   overwritten; it is live into the sqrtf call, so IDO stores it once and
- *   never reloads it (the old volatile spelling reloaded it three times);
+ *   never reloads it (a volatile spelling reloads it three times);
  * - the tail is written in source order (scale both deltas, store the old
  *   position, clear dirty, then derive the far endpoint), which is the order
  *   the float ring needs;
@@ -120,19 +121,18 @@ static void overlay17CalculateEndpoints(
     *outZ1 = points[5];
 }
 
-/* Matched 2026-10-07. The half-buffer size is a local that
+/* The half-buffer size is a local that
  * the allocation reads, kept alive past the call by a no-op or-with-zero
  * (deleted by the compiler) so that uopt does not substitute `count * 20`
  * into it; the two buffer arms read the expression itself. That makes the
  * size an expression web whose definition is evaluated into a ring temp and
  * copied (as1 forwards the temp into the allocation argument and the spill
  * store and deletes the copy), with count loaded into the web's own register
- * as scratch and the spill in the compiler's temp slot, as shipped. Earlier
- * steps, in order: one shared loop counter (x-ovlb, 83 -> 65); real callee
- * declarations and arities (65 -> 45); chain->count stored before dirty and
- * selectedBuffer, source/destination/template assigned inside the material
- * arm, the else arm storing the global directly, the inherited `red & 0xFF`
- * mask dropped (f-o069, 36 -> 3); the or-zero kill (3 -> 0). */
+ * as scratch and the spill in the compiler's temp slot, as shipped. The
+ * loops share one counter; chain->count is stored before dirty and
+ * selectedBuffer; source, destination and template are assigned inside the
+ * material arm; the else arm stores the global directly; and `red` is not
+ * masked with 0xFF. */
 Overlay17Chain *overlay17CreateChain(
     void *owner, s32 count, s32 textureId, s32 materialScale,
     f32 x, f32 y, f32 z, f32 radius,
@@ -247,7 +247,7 @@ void overlay17ReleaseChain(Overlay17Resource *resource) {
 }
 
 /*
- * Matched 2026-10-02. The count is read from the chain each time, with no
+ * The count is read from the chain each time, with no
  * local copy. The two buffer indices are unsigned and the copy count is a
  * signed multiply of the same unsigned (count - 1): the two index scalings
  * then share one constant register and multiply by it, while the copy
@@ -335,8 +335,8 @@ void overlay17DrawStrip(Overlay17Gfx **commands, Overlay17Chain *strip) {
     /* Post-decrement, not a separate test-then-decrement: cfe reuses ONE temp
      * symbol for this entry test and for the do-while's own `remaining--`, so
      * the two share a single web instead of two. That one merge moves the
-     * prologue's whole colour assignment onto the target's and empties the
-     * structural residual: 14 -> 3 masked words, zero size delta. */
+     * prologue's whole colour assignment onto the target's and gives the
+     * function the target's size and block structure. */
     if (remaining--) {
         do {
             vertices += 2;

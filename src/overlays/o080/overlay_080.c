@@ -35,10 +35,10 @@ void overlay80InitializeContact(Overlay80Object *object, const Overlay80Init *in
  ;
 }
 
-/* `pad` holds the 0x80 frame: the permuter's two never-read aliases (of
- * `contacts` and of `magnitude`) each reserved a frame word, and without them every
- * stack offset moves (4 words each). Its third alias, of `contactState`, was
- * inert and is gone (2026-10-09). */
+/* `pad` holds the 0x80 frame. Two never-read aliases (of `contacts` and of
+ * `magnitude`) each reserve a frame word; without them every stack offset
+ * moves (4 words each). An alias of `contactState` would be byte-inert and
+ * is not declared. */
 void overlay80UpdateContact(Overlay80Object *object, s32 ticks)
 {
   Overlay80State *state;

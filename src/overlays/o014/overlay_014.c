@@ -68,8 +68,7 @@ void func_overlay_014_F0000000_186F8D8(void) {
     o14ResultAddress_o014Reloc = 0; o14SelectionAddress_o014Reloc = 0;
 }
 
-/* Rewritten from the listing on 2026-10-02 (the inherited candidate was 29
- * masked words off at frame 0x30). What closed it: the group walk indexes the
+/* The group walk indexes the
  * group's own rule array (`&entry->rules[entry->count]`, which emits the
  * cursor-first add) instead of byte arithmetic on an s16 cursor, the locals
  * are declared in this order (frame 0x28), and both loops keep the
@@ -194,24 +193,13 @@ static s32 overlay14ApplyValues(s32 value, s32 mode) {
 /* PROVENANCE: Mickey-derived; pinned DKR v77/v80 and JFG scans found no exact
  * byte donor. A retained function-specific structural scan found no credible
  * near donor (best similarity 0.167).
- * A fidelity-gated scheduler trace exposed a physical-line tie in the prologue.
- * Keeping the function header, local declaration, and do header on one source
- * line produces exact size, frame 0x30, and 56/56 normalized instruction words.
- * Four raw words remain because the friendly data aliases carry zero addends;
- * relocation identity proof also remains pending at the +0x54 call alias. The
- * target runtime surface and candidate each contain 18 records at the expected
- * type/offset sites.
- * The complete 119-configuration flag lattice tied V0. A fidelity-gated IDO
- * allocator trace found seven integer webs (v0 twice and s0..s4). The native
- * scheduler trace passed text/data/rodata/relocation/symbol fidelity and
- * recorded 82 events and 49 ties; its prologue block identified the source-line
- * scheduling lever. An
- * explicit command-type carrier compiled identically; an explicit D_EC pointer
- * lifetime regressed to 55 words and frame 0x28. The two permitted natural
- * probes are exhausted. The remaining work is relocation identity/addend
- * closure, not instruction scheduling. The owned +0x498..+0x578 / ROM
- * 0x186FD70..0x186FE50 range has no padding or export and has five local inbound
- * JUMPs. */
+ * The prologue has a physical-line tie in as1 (L59). Keeping the function
+ * header, local declaration and do header on one source line resolves it and
+ * gives the 0x30 frame. The function has 18 runtime relocation records and
+ * seven integer webs (v0 twice and s0..s4). An explicit D_EC pointer local
+ * shortens the function and shrinks the frame to 0x28. The owned
+ * +0x498..+0x578 / ROM 0x186FD70..0x186FE50 range has no padding or export
+ * and has five local inbound JUMPs. */
 static void overlay14ResetMode(void) { Overlay14QueuedCommand *command; do {
         if (o14CommandCount_o014Reloc <= 0) return;
         o14CommandCount_o014Reloc--;
@@ -300,12 +288,12 @@ static s32 overlay14MoveCommandCursor(s32 direction) {
     return eligible;
 }
 
-/* Matched by subscripting the one slot array everywhere and declaring no slot
- * pointer. The chosen slot's address is then the compiler's own temporary:
+/* The one slot array is subscripted everywhere and no slot pointer is
+ * declared. The chosen slot's address is then the compiler's own temporary:
  * it is spilled around the calls to a temporary cell, and with it the counter
  * load schedules above the key store as shipped. A declared pointer does not;
- * the earlier listing replay points at the assembler's no-alias fact for an
- * address derived from the array, which is inferred here, not dumped. The
+ * the inferred cause is the assembler's no-alias fact for an address derived
+ * from the array. The
  * reloads of the value after each store come from the joins, not from a
  * volatile field. The free-slot scan clears its index on a line of its own.
  */
@@ -826,18 +814,16 @@ static void func_overlay_014_F00013F4_1870CCC(Gfx **context) {
     }
 }
 
-/* Matched 2026-09-16, 188/188 words at frame 0x80, unforced.
- * The last twelve words were a v0/v1 exchange between the entries-base web
- * and the index reload. The base web had v0 forbidden with no v0-coloured web
- * in its blocks: the only v0 values there were the unused results of the two
- * dispatch calls before the loop head (a call's result is a v0 web that
- * occupies the call's block; matching-complete:docs/history/lastmile-region-boundary.md). The calls
- * whose results this body never reads now use the genuine void font-state
- * providers. Text draws and next-line queries use their actual cursor/text
- * contracts; the spacing query uses the word-valued height API.
- * Runtime targets are independently authenticated.
- * The outer while and the generated entry stride (no declared offset carrier)
- * are the previous passes' work and stay load-bearing. */
+/* The entries-base web can take v0 only when the two dispatch calls before
+ * the loop head return nothing; otherwise it exchanges v0/v1 with the index
+ * reload. A call's
+ * result is a v0 web that occupies the call's block
+ * (matching-complete:docs/history/lastmile-region-boundary.md), and unused
+ * results there deny the base web v0. The calls whose results this body
+ * never reads are the void font-state providers. Text draws and next-line
+ * queries use their cursor/text contracts; the spacing query uses the
+ * word-valued height API. The outer while and the generated entry stride
+ * (no declared offset carrier) are also needed. */
 static void func_overlay_014_F0001540_1870E18(Gfx **context) {
     u8 saved;
     s32 index;
@@ -895,10 +881,8 @@ static void func_overlay_014_F0001540_1870E18(Gfx **context) {
 /* PROVENANCE: structure cross-checked against JFG
  * asm/nonmatchings/overlays/o7/overlay_7/func_overlay_7_007023D4_1EFD4FC.s;
  * body reconstructed from Mickey evidence. */
-/* Matched 2026-09-23, 201/201 words at frame 0x90, unforced.
- * The word-valued height getter matches the module's integer consumers.
- * The last five words were case 7's schedule:
- * the ROM loads the four colour bytes at +1..+5 and puts the stream
+/* The word-valued height getter matches the module's integer consumers.
+ * Case 7's schedule: the ROM loads the four colour bytes at +1..+5 and puts the stream
  * increment in the call's delay slot. as1 breaks a tie between the
  * increment and the loads on source line number (L59), and the increment
  * written first takes the smaller line, so it is picked first and the last

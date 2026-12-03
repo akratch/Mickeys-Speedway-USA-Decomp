@@ -96,12 +96,12 @@ static void overlay19BuildOutput(
 }
 
 /*
- * Matched (2026-10-02) as the sibling of overlay 35's
+ * The sibling of overlay 35's
  * func_overlay_035_F0000B40_1882820, both adapted from Diddy Kong Racing's
  * collision-plane builder. Differences from the o035 copy that the listing
  * fixes: word copy of the records, 10.0f bisector scale, plane cross products
- * relative to the second vertex in both passes, no early exit. What closed it:
- * no do-while(0) macros anywhere (they split the group parameter's live range
+ * relative to the second vertex in both passes, no early exit. The match
+ * needs no do-while(0) macros anywhere (they split the group parameter's live range
  * at the copy loop), the edge body under `if (neighbor != 0xFFFF)` rather than
  * a `continue`, the neighbour scan as a do-while, and the unused pads and the
  * oppVertIndex position that set the frame homes.
@@ -439,14 +439,14 @@ static s32 overlay19FindAdjacent(
  * neither is an exact donor and no external C is adapted here.
  * The sole inbound is overlay19FindAdjacent+0xD8; this function is unexported.
  *
- * Matched 2026-09-10 by two edits, neither of which works alone:
+ * Two source forms decide the allocation; neither works alone:
  *
  * 1. The reversed-orientation block compares against `queryStartX` rather than
  *    re-reading `candidateEnd->y`/`->z`. The direct read is a separate common
  *    subexpression, and its web is barred from `queryStartX`'s register
  *    because the staged variable stays live into the trailing block; comparing
- *    through the staged name lets the load land in that register directly, the
- *    way the forward block already did.
+ *    through the staged name lets the load land in that register directly, as
+ *    in the forward block.
  * 2. `candidateStart` is defined above the early-exit test rather than below
  *    it. Web identifiers follow first-definition order and the second
  *    allocator phase colours in that order, so hoisting the definition puts
@@ -576,10 +576,8 @@ no_match:
     return 0;
 }
 
-/* Matched 2026-10-01 by writing the function out plainly. The previous
- * candidate emulated the target's three stack cells with a frame struct of
- * volatile unions and steered as1 with #line; all of it was standing in for
- * decisions the allocator makes by itself on ordinary locals:
+/* The function is written plainly on ordinary locals; the allocator itself
+ * produces the target's three stack cells:
  *  - the span fields are read through `group->spans[i]` itself, with no span
  *    pointer. That lets uopt strength-reduce the index; all 23 colours are
  *    then spent before the index, its reduced offset and the hoisted

@@ -33,7 +33,7 @@ typedef char O38AddressWordWidth[(sizeof(void *) == 4 && sizeof(s32) == 4) ? 1 :
  * horizontal offset, speed and pitch.
  * PROVENANCE: Mickey-derived; no external C is adapted here.
  *
- * Matched 2026-09-10 by three edits that only work together:
+ * Three source facts are needed together:
  *
  * 1. `direction` is initialised inside a `if (1) { }` region. Written as a
  *    plain statement, uopt reassociates `particle + 16` through `particle`'s
@@ -52,8 +52,8 @@ typedef char O38AddressWordWidth[(sizeof(void *) == 4 && sizeof(s32) == 4) ? 1 :
  *    between two ready nodes on their source line numbers, and on separate
  *    lines it emits the counter's clear ahead of the direction cursor; equal
  *    line numbers drop the tie to ready-list position, which is the shipped
- *    order. Reversing the two statements instead of folding them regresses,
- *    because the definition order is also what assigns s2 and s3.
+ *    order. Reversing the two statements instead of folding them does not
+ *    match, because the definition order is also what assigns s2 and s3.
  */
 void func_overlay_038_F0000000_1885D10(O38Object *object,
                                        O38Descriptor *descriptor)
@@ -83,7 +83,7 @@ void func_overlay_038_F0000000_1885D10(O38Object *object,
     }
 }
 
-/* Matched 2026-10-07, written from the listing. The loop is IDO's
+/* The loop is IDO's
  * own 4x unroll of a plain 20-step loop. The timestep is converted once and
  * copied to a second local at entry (`loopDt = dt`): the target's cvt into
  * f0 plus the f14 copy in the delay slot of the alpha test. The three
@@ -128,11 +128,9 @@ void func_overlay_038_F0000154_1885E64(O38Object *object, s32 ticks)
 
 /* Draw the object's quad, then one camera-facing quad per live particle.
  *
- * Matched 2026-10-02, 90 -> 0 masked words, by rewriting it in
- * the shape of the matched resident func_8003D25C (src/main/particles.c).
- * The old candidate held 87 register-naming words behind volatile packet
- * cursors, a struct standing in for the frame, a pool byte cursor and a
- * K&R call. The plain form needs none of them:
+ * Written in the shape of the resident func_8003D25C (src/main/particles.c),
+ * with no volatile packet cursors, frame struct, pool byte cursor or K&R
+ * call:
  * - every packet is one GBI macro on `(*dList)++`;
  * - the transform is the ordinary 0x18-byte struct, and the object and the
  *   camera both start with one, so their fields are read by name;

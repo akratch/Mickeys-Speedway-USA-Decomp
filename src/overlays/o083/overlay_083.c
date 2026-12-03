@@ -262,9 +262,8 @@ void overlay83DrawEntries(Overlay83Parent *object, s32 updateRate) {
 }
 
 /*
- * Matched 2026-10-07. One packet macro per command, written
- * with the SDK/JFG shapes above. Two edits closed the old 58-word residual:
- * the colour words packed through _SHIFTL, and the vertex address written
+ * One packet macro per command, written with the SDK/JFG shapes above. The
+ * colour words are packed through _SHIFTL, and the vertex address is written
  * as byte arithmetic on the strip base (index times record size first), which
  * gives the target's base-first add at both evaluations. The saved
  * display-list pointer is taken after the first packet; taken before it, the

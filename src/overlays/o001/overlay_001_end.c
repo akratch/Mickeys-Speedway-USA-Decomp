@@ -20,8 +20,7 @@ extern void func_overlay_001_F0007730_1853B10(s16 *x, s16 *y,
                                                u8 selector, u8 mode);
 
 /* PROVENANCE: Mickey-derived; pinned DKR v77/v80 and JFG scans found no donor.
- * Matched 2026-09-10.  Three edits carried this body from 8 differing words
- * to zero, and each one is a placement, not a rewrite:
+ * Three source forms place this body's code:
  *   - the two globals are spelled directly (`gOverlay1PathPoolGroup_o001Reloc = 0x3F; gOverlay1PathPoolGroup_o001Reloc--;`)
  *     rather than through an address carrier, which lets the twice-spelled
  *     global interleave its own `%hi` between the `lui $at` and the `sw`;

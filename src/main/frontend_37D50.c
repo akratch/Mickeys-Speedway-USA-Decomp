@@ -75,19 +75,18 @@ void func_80037150(void) {
 extern s32 viGetVideoMode(void);
 extern void *mmAlloc(s32, s32);
 /* Allocates and fills both backdrop vertex buffers with a 17x17 grid -- the
- * same grid func_800378A4 later shades. The m2c draft transcribed the
- * compiler's 4x unrolled inner loop literally; this TU has the default
- * unroller, so the ordinary counted loop reproduces that shape by itself.
+ * same grid func_800378A4 later shades. The target's inner loop is unrolled
+ * 4x; this TU has the default unroller, so the ordinary counted loop
+ * reproduces that shape by itself.
  * Both divides are signed `/ 16`, not `>> 4`: the target carries the
  * rounding correction at every site.
  *
- * Matched 2026-09-23 (144 -> 114 -> 0). It takes no parameters (the target
- * homes nothing in the incoming slots; its call site in func_80037414 changed
- * with it). Then, in order: `y` is a plain s32, not an s16 cast (the cast was
- * the two extra words); the buffer loop is an index over D_8007BE88, not a
+ * It takes no parameters (the target homes nothing in the incoming slots).
+ * The other source forms the match needs: `y` is a plain s32, not an s16
+ * cast (the cast costs two words); the buffer loop is an index over D_8007BE88, not a
  * walking pointer -- strength reduction then makes the s6/s7 cursor and bound
- * itself, and the tail's two loads share one materialised base address, the
- * missing word (L154/L160); the store precedes the copy into `vertex`, which
+ * itself, and the tail's two loads share one materialised base address
+ * (L154/L160); the store precedes the copy into `vertex`, which
  * is read back from the table, so the result is stored before it is copied;
  * the row loop is a `for`, which puts `row = 0` after the hoisted `-half - 1`;
  * and the colour bytes are written through the u8 FrontendGridVertex view
@@ -137,18 +136,13 @@ void func_800371BC(void) {
         }
     }
 }
-/* Matched 2026-09-23. Four edits took it from 57 masked words to 0:
- * the call to func_800371BC takes no arguments (the old +4 was the a2/a3
- * argument setup and the s0 carrier it forced); the three tail byte stores
- * are in address order; the first frame count is not a declared variable --
- * D_8007BE94 re-spells the expression and uopt CSEs it; and the
- * overlay99ReleaseEntries argument was `outTicks | 0`. uopt copy-propagates a
- * bare variable into a call argument but not into an operand of an operator,
- * so the plain `outTicks` argument was replaced by the expression temp and the
- * two webs traded a1/t0. overlay99ReleaseEntries reads no argument, and with
- * the other three edits in place the call without arguments is byte-identical
- * (2026-10-22): mode, outTicks and inTicks sit in a0-a2 because they are live
- * across func_800371BC, not because the trap call passes them. */
+/* The source forms the match needs: the call to func_800371BC takes no
+ * arguments (passing any adds a2/a3 argument setup and forces an s0
+ * carrier); the three tail byte stores are in address order; and the first
+ * frame count is not a declared variable -- D_8007BE94 re-spells the
+ * expression and uopt CSEs it. overlay99ReleaseEntries reads no argument and
+ * is called without one: mode, outTicks and inTicks sit in a0-a2 because they
+ * are live across func_800371BC, not because the trap call passes them. */
 void func_80037414(s32 mode, f32 outTime, f32 inTime, s32 red, s32 green,
                    s32 blue, s32 restart) {
     s32 outTicks;
@@ -401,7 +395,7 @@ extern void func_80037BF4(void);
 
 /* Draws the backdrop as a 16x8 grid of texture tiles, each loaded with the
  * six-packet tile load and drawn as two vertex rows and four triangles.
- * Matched 2026-10-07 from 191 words by four edits:
+ * The source forms the match needs:
  *  - the tile coordinates are induction variables, x += 40 per tile and
  *    y += 15 per row, not products of the row and column indices;
  *  - the triangle packet reads D_7BE40 through a block-scoped pointer local:
@@ -511,13 +505,13 @@ void func_80037C74(Gfx **gfx, Mtx **mtx, MainVertex **vtx) {
     }
 }
 
-/* func_80038190 matched 2026-10-07 from 199 words: the
- * segment additions are K0-to-physical subtractions (no shared 0x80000000
+/* func_80038190: the segment additions are K0-to-physical subtractions (no shared 0x80000000
  * register), row is declared first (frame homes), the tile loop is a for
  * with both zero inits in its header, and OR-with-zero probes (law L109;
  * uopt deletes them, globalcolor still counts them) on row, dataOffset and
  * two packet cursors rank those webs above nextRow, which then takes t2 as
- * shipped. A source form carrying those reference counts is still unknown. */
+ * shipped. No more natural source form that carries those reference counts
+ * is known. */
 /* Resident runtime records 245/246 bind the two calls below to overlay 99's
  * height-grid builder and framebuffer-grid renderer. In the ROM both stay
  * `jal TrapDanglingJump` until the runtime linker installs their callees. */

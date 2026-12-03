@@ -9,14 +9,14 @@
  *
  * DEVIATION FROM THE REFERENCE: the SDK source defines the queue, its
  * one-entry buffer and the enabled flag in this translation unit. Here they
- * are `extern`: Mickey's .data and .bss are still one unsplit subsegment
- * (docs/modules.md section 6.3), so no C file can own an object yet. The
+ * are `extern`: their .data and .bss slots lie in anonymous gaps
+ * (docs/modules.md, "SDK data ownership"), so no C file defines them. The
  * emitted .text is the same either way -- every reference is a %hi/%lo pair on
  * a symbol the linker resolves.
  *
  * PROVENANCE: the body is N64 SDK libultra source as published in public
  * decomp trees (JFG's among them), a permitted source under docs/CLEANROOM.md;
- * see docs/modules.md section 1.3.
+ * see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/os_internal.h"

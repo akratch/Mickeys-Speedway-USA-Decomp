@@ -77,7 +77,7 @@ static s16 D_CA;
 static void overlay50PatchIndices();
 static void overlay50SubmitTimeGlyphs(s32, s32, s32, s32);
 
-/* Matched 2026-10-02 from a 104-word plateau. What it took:
+/* The source facts the match depends on:
  *   - the overlay's data defined in the TU (see above), so the copy loop
  *     indexes two real arrays and IDO's default unroller emits the shipped
  *     one-plus-two-by-four copy;
@@ -86,7 +86,7 @@ static void overlay50SubmitTimeGlyphs(s32, s32, s32, s32);
  *     branch, and as1 puts the NULL store in a branch-likely delay slot
  *     (no -Wab,-r4300_mul needed);
  *   - one resident callee (func_80028F54) called twice and levelGetNumber
- *     called twice, where the inherited candidate had four names for them;
+ *     called twice, each under one name;
  *   - 0.7f as a literal and an unused leading local for the saved-flag home.
  */
 void func_overlay_050_F0000000_1896970(void) {
@@ -162,7 +162,7 @@ static void overlay50PatchIndices(OverlayPatchIndexEntry *entry) {
 }
 
 
-/* Matched 2026-10-01 from a 1,115-word plateau. What it took:
+/* The source facts the match depends on:
  *   - -Wab,-r4300_mul on this TU (mk/overlays.mk) and plain for loops for
  *     every easing loop: IDO emits the shipped rotated loops from them;
  *   - the overlay's data defined in the TU (see above);

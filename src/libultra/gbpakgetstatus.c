@@ -9,7 +9,7 @@
  * DEVIATION FROM THE REFERENCE: the initialization call retains Mickey's
  * current tier-D placeholder `func_8006A5A0`. Its target corresponds to
  * Perfect Dark's `osGbpakInit`, but that target is not itself a known-object
- * match and therefore does not yet justify adopting the SDK name.
+ * match and therefore does not justify adopting the SDK name.
  *
  * PROVENANCE: adapted from the official libultra body published in the
  * Banjo-Kazooie decomp at `lib/ultralib/src/io/gbpakgetstatus.c`; Perfect

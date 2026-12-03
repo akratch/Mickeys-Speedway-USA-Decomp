@@ -5,7 +5,7 @@ need your own legally dumped copy of the ROM; nothing ROM-derived is committed
 here.
 
 The US ROM (SHA1 `507341c0a40ca3e9a7cee969b396ee53facfb548`) is the matching
-target and rebuilds byte-identically today. PAL and JPN splat configs exist
+target and rebuilds byte-identically. PAL and JPN splat configs exist
 from the original stub but have not been modernized or verified.
 
 <!-- SCOREBOARD_BEGIN -->

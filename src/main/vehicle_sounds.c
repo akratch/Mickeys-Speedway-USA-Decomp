@@ -100,8 +100,8 @@ f32 sqrtf(f32 value);
 f32 func_80058EF4(f32 value);
 
 /* The four camera sound slots are one array: a plain loop that IDO unrolls
- * gives the target's shared high half per pair of stores, which the sixteen
- * separately named scalars this TU used to define could not (2026-10-02). */
+ * gives the target's shared high half per pair of stores, which sixteen
+ * separately named scalars do not. */
 void func_80058250(void) {
     s32 i;
 
@@ -132,19 +132,18 @@ void func_800582A8(void) {
  * offsets, tables, control flow, constants and positional-audio calls decide
  * this body.
  *
- * 2026-10-02, 697 at -16 to 6 at delta 0: rewritten from the
- * target listing. The D_800842F0..D_80084314 externs were this function's
- * own float literals; the loops are `while (i--)` over indexed arrays (uopt
+ * The floats at D_800842F0..D_80084314 are this function's own literals,
+ * so the body writes them as literals; the loops are `while (i--)` over indexed arrays (uopt
  * makes the pointers); the profile scan is a 4-trip for loop IDO unrolls;
  * the slots are one array; min/max/volume scale and the engine intensity
  * are plain locals the target reads uninitialised from their homes;
  * relative velocity reuses `speed` (one home at 0xBC); ratio and range are
  * spill temps, not homes. The doppler smoothing divides by 2.0f: written
  * as `* 0.5f` it shares the pitch's "0.5f" constant, and that one ucode
- * constant spans the racer loop and loses f12 (409 to 8). The empty test on
+ * constant spans the racer loop and loses f12. The empty test on
  * cameras after the camera loop extends its range by one block, so the
  * 0x54 stride constant outranks it for s6 (save 200/19 against 201/20); the
- * three pads keep the 0x118 frame. Matched.
+ * three pads keep the 0x118 frame.
  */
 void func_8005830C(s32 updateRate) {
     VehicleObject *object;

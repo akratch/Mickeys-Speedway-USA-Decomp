@@ -179,7 +179,7 @@ struct Overlay36Entity {
     u8 modelIndex93;
 };
 
-/* Matched (2026-10-07) from the a-ovl3 natural rewrite by:
+/* The matching shape:
  * the record base taken at entry; the countdown and timer each copied
  * after their nonzero test, the compare reading the field and the
  * subtraction the copy (the timer's copy is the loop counter `count`, the
@@ -404,59 +404,23 @@ void overlay36InitVectorState(Overlay36VectorState *state, s16 kind,
  * JFG's Overlay 36 hits occur only at the unrelated +0x1470/+0x1490 wrappers.
  * No external C is adapted here.
  *
- * 2026-09-10: seven words to three, and the residual is now the
- * frame SIZE and nothing else. Every displacement inside the frame is exact --
- * the results array at sp+60 and the state spill at sp+56 both land on the
- * target's slot -- so the only three differing words are the two `addiu sp`
- * and the incoming-argument home, which is frame+4 and follows from them.
+ * Declaration order and the array length fix the frame. cfe lays declared
+ * locals from the frame top in declaration order, so a local's home is
+ * `frameTop - (bytes declared at or before it)`. Four scalars ahead of the
+ * array and `state` after it put the array at sp+60 and the `state` spill at
+ * sp+56, the target's slots.
  *
- * The lever was declaration ORDER, an axis no earlier pass swept. cfe lays
- * declared locals from the frame top in declaration order, so a local's home
- * is `frameTop - (bytes declared at or before it)` and the array's base is
- * `frame - 52 - (bytes declared before it)`. All 5,040 orders were compiled:
- * 120 of them score 3, 1,080 score 5, and 3,840 score 7. The 3-word set is
- * exactly the orders with four scalars ahead of the array and `state` sixth,
- * which puts the array at 60 and `state` at 56 while the frame is still 128.
+ * Only six sp displacements are touched (16/20 outgoing arguments, 32/36
+ * saves, 56 state, frame+4 the argument home), so the other homes are never
+ * read. The frame is `round8(40 + block + temps)`, with 40 the argument area
+ * plus saves, block = 4 * scalars + sizeof(results), and a temp budget of 12
+ * for this seven-name body. The target's 0x70 frame needs block = 60, so
+ * the array is 36 bytes: nine elements. Nothing reads past
+ * `results[remaining - 1]`, so the length is not otherwise observable, and
+ * of lengths 8 to 13 only 9 gives the target's frame.
  *
- * That also closes the frame arithmetically. Only six sp displacements are
- * ever touched (16/20 outgoing arguments, 32/36 saves, 56 state, frame+4 the
- * argument home), so every other home is reserved and never read: the frame is
- * pure bookkeeping. It is `round8(40 + block + temps)` with 40 = argument area
- * plus saves, block = 52 + 4 * (scalars declared after the array), and temps
- * the compiler's spill area. The target's 112 needs block + temps = 72, and a
- * seven-name block is 76 on its own. **The target therefore declares at most
- * five scalars beside the array**, and a six-scalar source cannot reach 112 in
- * any order -- which retires the whole ordering axis as a route to the frame
- * and names the next one.
- *
- * Six-name sources bottom out at 120. Dropping any single name frees eight
- * bytes of block but the compiler takes some back as temps, and each drop also
- * moves registers: nearby 20 words, center 11, low 23, nearby+center 22. A
- * five-name source needs temps to be exactly zero. Earlier passes also
- * falsified, all byte-flat or regressing: `register` on all five scratch
- * locals, declaring them in an inner block, an entirely unused extra local
- * (eliminated outright), three top-tested rewrites of the scan loop (frame
- * 128), and every form that drops low/high, which sinks the sub.s/add.s into
- * the loop instead of hoisting them. An explicit `!=` exit test reaches 0x78
- * by dropping the counter but unrolls the loop, adding 224-236 bytes against a
- * zero-delta target. Moving three scratch values out as trailing parameters
- * reaches the exact 112 frame and the exact homes, and fails by exactly two
- * instructions: IDO unconditionally homes a2 and a3 once a function declares
- * three or more parameters, and the target stores only a1 -- which is what
- * proves the target has exactly two parameters.
- *
- * 2026-09-10: MATCHED, by shrinking the results array from 13
- * elements to 9. The closure above held every free parameter fixed except the
- * one that is pure reconstruction -- the array's element count. Nothing reads
- * past `results[remaining - 1]`, so its length was never evidence, and the
- * frame identity solves for it directly: with frame = round8(40 + block +
- * temps), block = 4 * scalars + sizeof(results), and the seven-name temp
- * budget of 12 that this handoff itself measured, the target's 0x70 needs
- * block = 60, i.e. a 36-byte array. Nine elements is that array, and it keeps
- * both homes the declaration order already fixed: four scalars ahead of it put
- * its base at 112 - 52 = 60 and the `state` spill at 56. Lengths 8..13 score
- * 7, 0, 4, 3, 7, 3 -- only 9 is flat, which is the arithmetic's own prediction
- * rather than a search. */
+ * The function takes exactly two parameters. IDO homes a2 and a3 whenever a
+ * function declares three or more, and the target stores only a1. */
 
 static void func_overlay_036_F0000818_1883CD0(void *object, s32 remaining) {
     f32 center;
@@ -544,10 +508,9 @@ static void overlay36SpawnAtPosition(void *object, void *unused1, s32 unused2, s
     }
 }
 
-/* Matched 2026-10-02. Three edits closed it from 71 words: the overlay 1
- * distance callee takes the object alone (the 5 the old candidate passed it
- * was the random call's own argument, which as1 hoists above the mode
- * branch); the blend is written weight-term first; and both walks are
+/* The overlay 1 distance callee takes the object alone (the 5 loaded
+ * before it is the random call's own argument, which as1 hoists above the
+ * mode branch); the blend is written weight-term first; and both walks are
  * `i = 14; while (i--)`, whose guard block orders the preheader as shipped.
  * `i` is declared ahead of `position` for the position home. */
 static void func_overlay_036_F0000A60_1883F18(void *object, void *argument, s32 unused2, s32 unused3) {

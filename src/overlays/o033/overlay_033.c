@@ -137,10 +137,10 @@ void overlay33BuildDisplayList(void) {
     sprSetTextureFilter(1);
 }
 
-/* Matched 2026-09-17. 39/39 words, frame 0x18, 18 relocs.
+/* Frame 0x18, 18 relocations.
  * Non-volatile `g ^= 1` then `refs[g]` keeps the buffer-index address as one
  * coloured web through both regions and forwards the xor into the subscript.
- * `volatile` on the index forced a post-store reload. The build-list call is
+ * `volatile` on the index would force a post-store reload. The build-list call is
  * a same-overlay SYMBOL reloc, so it goes through the Reloc placeholder. */
 void overlay33PresentAndSwap(void) {
     s32 index;

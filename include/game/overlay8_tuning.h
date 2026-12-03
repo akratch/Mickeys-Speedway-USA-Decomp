@@ -5,11 +5,11 @@
 
 /* Tier B: Mickey's getter tables identify twenty distinct 344-byte records.
  * Fixed reads establish the eight scalar fields. All indexed response and
- * damping reads share the following floating array, including samples at
- * the old partial views' boundaries. Tier D: this is a bounded shared access
- * contract, not a claim to the original declaration. Storage stays mutable
- * and valid while overlay 8 is loaded; finite inputs and geometric/runtime
- * index safety are separate requirements, not established by this type. */
+ * damping reads share the following floating array. Tier D: this is a bounded
+ * shared access contract, not a claim to the original declaration. Storage
+ * stays mutable and valid while overlay 8 is loaded; finite inputs and
+ * geometric/runtime index safety are separate requirements, not established
+ * by this type. */
 typedef struct Overlay8TuningRecord {
     f32 gravity;
     f32 mass;

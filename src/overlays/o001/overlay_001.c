@@ -307,9 +307,9 @@ Overlay1SearchRecord *overlay1FindType5ByKey(const s8 *key) {
 /* ---- overlay1FindPreviousUsable ---- */
 
 
-/* The pinned DKR v77/v80 and JFG object scans contain no exact donor.
- * Matched by reading both globals at every use with no count, bound or
- * pointer carriers, and a plain `while (i--)` loop. */
+/* DKR v77/v80 and JFG contain no exact donor.
+ * Both globals are read at every use with no count, bound or
+ * pointer carriers; the loop is a plain `while (i--)`. */
 Overlay1PathRecord *overlay1FindPreviousUsable(s32 index, s32 *selectedIndex) {
     s32 i;
     Overlay1PathRecord *record;
@@ -349,7 +349,7 @@ typedef struct Overlay1Owner {
 extern f32 splinePos(f32, f32, f32, f32, f32);
 
 
-/* Matched by discarding the inherited shape: the record is stored to gOverlay1EndPathRecord_o001Reloc
+/* The record is stored to gOverlay1EndPathRecord_o001Reloc
  * and read back from it (no `record` carrier, no volatile, no alias extern),
  * both chain helpers take one argument, the record index and the selector are
  * read through gOverlay1ActiveState_o001Reloc at each use, and the record address is a subscript of

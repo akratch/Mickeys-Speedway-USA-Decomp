@@ -169,8 +169,7 @@ void overlay100ApplyToValue(void *displayList) {
 }
 
 /*
- * Written from the listing (2026-10-07): GBI packet macros, the
- * two getters called with no arguments (their relocations name
+ * The source uses GBI packet macros, the two getters called with no arguments (their relocations name
  * func_8002468C(void) and camGetPtr(void); what the target leaves in a0-a3
  * at those calls are leftover webs, not arguments), plain colour locals,
  * `while (row--)` / `while (count--)`, the alpha-step clamp as an if/else

@@ -390,8 +390,8 @@ static void overlay2SplitRegion(Overlay2Region *previous, Overlay2Region *region
  * close assembly-backed sibling as CreateBSP. No donor C body exists there;
  * this body is reconstructed from Mickey's types, calls, and object code.
  *
- * Matched 2026-10-01 by replacing the inherited carriers with what the
- * listing shows the author wrote:
+ * The body has no carrier locals; it is written as the object code shows the
+ * author wrote it:
  * - the two point loops are plain `while (remaining-- > 0)`, so the test is
  *   the compiler's own post-decrement temporary, the same register the two
  *   later countdowns use, not a declared flag;
@@ -616,8 +616,7 @@ s32 overlay2ContainsPoint(f32 x, f32 y, Overlay2Shape *shape) {
  * overlay, written the same way and built with -Wab,-r4300_mul
  * (mk/overlays.mk): the shipped code keeps every mul.s out of branch delay
  * slots and separates back-to-back multiplies, which is that flag's
- * signature. From the 123-word inherited candidate, what closed it: the
- * flag (122 -> 18 once the shape below was in place), the parallel test as a
+ * signature. With the flag, the match needs the parallel test as a
  * difference of the two products compared with zero and the sign test
  * against an integer zero (both keep the denominator as its own value
  * instead of a compare of the two products), one rounded numerator per
@@ -713,14 +712,14 @@ static void overlay2AdjacentIndices(Overlay2Shape *collection, u16 index,
     }
 }
 
-/* Mickey-local reconstruction; pinned DKR/JFG object scans found no donor.
+/* Mickey-local reconstruction; DKR/JFG have no donor.
  *
- * Matched by writing the natural shape with no carriers at all: the leaf scan
+ * The natural shape with no carriers at all: the leaf scan
  * is `while (remaining--)`, the leaf result, the child selection and the
  * all-hits union are plain expressions, and the first-hit case is `||`. The
  * function returns `int`, not `s32`: with a `long` result the `||` value is
- * converted through a named temporary, which is what every earlier carrier
- * shape was imitating. One unreferenced leading local supplies the frame cell
+ * converted through a named temporary, which a carrier local would only
+ * imitate. One unreferenced leading local supplies the frame cell
  * above the scan counter.
  */
 static int overlay2QueryNode(f32 x0, f32 y0, f32 x1, f32 y1, Overlay2Node *node) {
@@ -791,17 +790,15 @@ static int overlay2QueryNode(f32 x0, f32 y0, f32 x1, f32 y1, Overlay2Node *node)
            overlay2QueryNode(gOverlay2QuerySplitX, gOverlay2QuerySplitY, x1, y1, node->side1);
 }
 
-/* Matched.  Two independent edits closed it, each a regression on its own.
- * Dropping the `register s16 pointY` carrier removes the fourth declared auto,
- * which shrinks the auto region by one word and lifts the two `&hit->previous`
- * / `&hit->next` spill homes from -0x18/-0x14 to -0x14/-0x10; alone that cost
- * 27 -> 41 masked words by pushing `point->y` out of a pool colour into the
- * ugen ring one slot early.  Writing all three `s16` equality tests with the
- * point member on the left then supplies the emission order the ring wants:
- * ugen evaluates a comparison's right operand first, so `point->x == (s16)g`
- * requests the cast chain before the member load, which is the target's ring
- * order.  Either edit alone is worse than the plateau; together they are
- * exact. */
+/* Two source forms are needed together; each alone is a regression.
+ * There is no `register s16 pointY` carrier, so there are three declared
+ * autos, not four. The auto region is one word smaller and the two
+ * `&hit->previous` / `&hit->next` spill homes sit at -0x14/-0x10. On its own
+ * that pushes `point->y` out of a pool colour into the ugen ring one slot
+ * early. All three `s16` equality tests have the point member on the left,
+ * which supplies the emission order the ring wants: ugen evaluates a
+ * comparison's right operand first, so `point->x == (s16)g` requests the
+ * cast chain before the member load, which is the target's ring order. */
 s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
                                       Overlay2Shape *shape, Overlay2Hit *hit,
                                       s32 previousIndex, u16 shapeIndex) {
@@ -893,9 +890,9 @@ s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
 /* Mickey-only reconstruction. The closest permitted reference skeleton is
  * too weak to establish a donor body (masked 4-gram Jaccard 0.077).
  *
- * Matched from 198 masked words by writing it with fourteen plain locals and
- * early exits. One `candidate` is the scan variable of both loops and of the
- * renumbering loop (the earlier split carrier cost a fifteenth frame cell);
+ * The body has fourteen plain locals and early exits. One `candidate` is the
+ * scan variable of both loops and of the renumbering loop (a split carrier
+ * costs a fifteenth frame cell);
  * the second scan rejects with one `continue`, which is what orders index
  * after the renumbering cursor and the indices base ahead of the unroller's
  * bound; `closestIndex` is reused for the closest object's slot,

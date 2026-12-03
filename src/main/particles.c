@@ -339,10 +339,10 @@ s32 func_8003CE10(Gfx **dList, s32 renderContext, void **vertices, CircularParti
  * func_8005E100 sibling; body reconstructed from Mickey evidence and the
  * resident render-command pattern in src/main/menu.c.
  *
- * Matched 2026-10-01 by shape: an early return for a null pool, the count
- * read from the pool at every test, each colour product shifted into its own
- * s32 local before the packet macro, and the transform as the natural
- * 0x18-byte struct declared after the two pointers.
+ * The body has an early return for a null pool, the count read from the pool
+ * at every test, each colour product shifted into its own s32 local before the
+ * packet macro, and the transform as the natural 0x18-byte struct declared
+ * after the two pointers.
  */
 void func_8003D25C(Gfx **dList, s32 renderContext, void **vertices, CircularParticlePool *pool) {
     CircularParticle *particle;
@@ -1089,23 +1089,21 @@ void func_8003EF80(ParticleObject *object, ParticleTriggerSlot *trigger) {
         } while (trigger->unk0C >= config->value40);
     }
 }
-/* Matched 2026-09-16, 11 -> 0 masked words at delta 0 in one
- * measured batch of eight cells, no colour force. The residual was the
- * comparison zero after the sqrt call: the ROM materialises it into scale's
- * pool colour, ours drew a ring temp, and the tail's ring phase followed.
- * The `0.0f` constant is one uopt web wherever it is spelled `0.0f`; with
- * the velocity head spelled `0.0f` the web reaches from the entry to the
- * comparison, is split, and the comparison's piece has one reference and
- * nothing to save. Spelling the velocity-head zeros as the integer literal
- * `0` (a different IR constant, L151, like the emission-direction zeros)
- * shrinks the `0.0f` web to the disableTransform arm and the comparison
- * (records: two blocks, totalsave 2, cost 0, coloured whole rather than
- * split); with the sum of squares inlined x-first `scale` no longer
- * occupies the sqrt argument block, so that web takes c25 and the
- * comparison zero lands on $f2 as the ROM has it. The direct Z accumulate
- * is the tail's ring phase.
- * The velocity head spelled `0.0` (double) is byte-identical; the named
- * sum with the same head is 18, the inlined sum with a `0.0f` head is 17.
+/* The comparison zero after the sqrt call decides the tail: the ROM
+ * materialises it into scale's pool colour, and if it draws a ring temp
+ * instead the tail's ring phase moves with it. The `0.0f` constant is one uopt
+ * web wherever it is spelled `0.0f`; with the velocity head spelled `0.0f` the
+ * web reaches from the entry to the comparison, is split, and the comparison's
+ * piece has one reference and nothing to save. Spelling the velocity-head
+ * zeros as the integer literal `0` (a different IR constant, L151, like the
+ * emission-direction zeros) shrinks the `0.0f` web to the disableTransform arm
+ * and the comparison (records: two blocks, totalsave 2, cost 0, coloured whole
+ * rather than split); with the sum of squares inlined x-first `scale` does not
+ * occupy the sqrt argument block, so that web takes c25 and the comparison
+ * zero lands on $f2 as the ROM has it. The direct Z accumulate is the tail's
+ * ring phase.
+ * The velocity head spelled `0.0` (double) is byte-identical; a named sum,
+ * or an inlined sum with a `0.0f` head, gives different code.
  * PROVENANCE: structure cross-checked against JFG's assembly-only asm/nonmatchings/particles/func_80060400.s sibling; body reconstructed from Mickey evidence. */
 void func_8003F154(BasicParticle *particle, ParticleEmitterObject *object, ParticleTriggerSlot *trigger,
                    ParticleConfig *config) {
@@ -1670,9 +1668,6 @@ CircularParticle *func_8004054C(s32 type, s32 direction) {
 }
 /* PROVENANCE: structure cross-checked against JFG assembly function
  * func_80061B50; body reconstructed from Mickey evidence. */
-/* Workbench: mixed structural/register residual, 9/78 words, first +0x1C.
- * Canonical flags, value lifetimes, masks, pointer math, and AST forms did not improve it.
- * The branch-likely sense, temp-ring slot 5, and three relocation identities remain. */
 void func_80040740(CircularParticle *particle) {
     s32 index;
     CircularParticlePool *pool;
@@ -1813,13 +1808,12 @@ done:
 /* PROVENANCE: adapted from DKR src/particles.c:update_line_particle and
  * cross-checked against JFG's assembly-only sibling.
  *
- * Matched 2026-10-01 by shape, from 72 words: the three guards return early;
- * the point count is read from the entry at every use; the trigger's config is
- * a local read first in the body; DKR's single float temporary carries the
- * length, the normalising factor and the swap, leaving scale untouched; the
- * colour table is read back from the entry after it is stored; the 0.1 and
- * 0.01 are literals; and the first three coordinates add offset to position,
- * as in DKR. */
+ * The three guards return early; the point count is read from the entry at
+ * every use; the trigger's config is a local read first in the body; DKR's
+ * single float temporary carries the length, the normalising factor and the
+ * swap, leaving scale untouched; the colour table is read back from the entry
+ * after it is stored; the 0.1 and 0.01 are literals; and the first three
+ * coordinates add offset to position, as in DKR. */
 void func_80040B88(ParticleEmitterObject *object, ParticleTriggerSlot *trigger) {
     ParticleTypeDescriptor *descriptor;
     ParticleLineEntry *entry;
@@ -2092,24 +2086,23 @@ void func_80041388(ParticleModelEntry *entry, s32 updateRate) {
         }
     }
 }
-/* Matched 2026-09-11. Four edits from the 36-word plateau, each
- * measured alone against the target and read from the objects:
+/* Four source facts decide the code:
  *  - the two display-list command scalars are not locals: uopt hoists
  *    `vertexCount << 3` and `(vertexCount << 3) + (vertexCount << 1) + 8` out
  *    of the particle loop as loop-invariant temps and spills them to the
- *    temp slots at 76 and 72, which is why no declaration order ever reached
- *    a 72 home for a declared length (36 -> 89, head exact through +0xFC);
+ *    temp slots at 76 and 72, so no declaration order gives a declared
+ *    length a 72 home;
  *  - the particle cursor is `entry->particles[particleIndex]`, not a pointer
  *    local: its strength-reduced induction temp spills to the temp slot at
- *    92 rather than to a declared home at 108 (frame exact, 89 -> 87);
+ *    92 rather than to a declared home at 108;
  *  - the scale loop shares `i * 3` between the two arrays, so `points` is
  *    read through a flat f32 view and `input` is indexed `i * 3 + k`; with
  *    `entry->points[i].x` and `input[i][k]` the shared temp is `i * 12`,
  *    globalcolor gives it a1, and the ring is out of phase for the rest of
- *    the function (87 -> 4);
+ *    the function;
  *  - two as1 tie-breaks (L59): `i = 0` first at the loop top with
  *    `vertexStart = vertices` last, and `command = displayList++` folded
- *    onto the w0 line of the triangle command (4 -> 2 -> 0). */
+ *    onto the w0 line of the triangle command. */
 /* PROVENANCE: structure cross-checked against JFG asm/nonmatchings/particles/
  * func_80062BFC.s; body reconstructed from Mickey evidence. */
 void func_80041530(s32 displayListPtr, s32 vertexListPtr, ParticleModelEntry *entry) {

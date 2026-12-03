@@ -130,9 +130,6 @@ s32 sprintf(char *s, const char *format, ...) {
 #define isdigit(c) ((c >= '0') && (c <= '9'))
 
 /* PROVENANCE: body adapted from JFG src/diprint.c:vsprintf. */
-/* Workbench verdict=relocation-layout-mismatch; all 1220 instruction words and allocator lanes are exact, first real mismatch +0x130.
- * Flag lattice and exponent-sign line-assignment levers were tried; the C body links with 28 different formatter-table/data relocation identities.
- * Remains: preserve the asm split for those local table/data bindings; no instruction-code hypothesis remains. */
 s32 vsprintf(char *s, const char *fmt, va_list args) {
     /* Pointer into the format string.  */
     const char *f;
@@ -911,13 +908,13 @@ void diPrintfSetXY(u16 x, u16 y) {
     D_8007CE94++;
 }
 /* PROVENANCE: body adapted from DKR src/printf.c:debug_text_width. */
-/* Matched 2026-09-12. Four edits, each measured load-bearing:
+/* Four source forms are each needed for the match:
  *
  * 1. The `if (1)` region [L97]. The two-web form -- raw byte in `charIndex`,
  *    copied into `pad` at the loop top -- is an exact v0/v1 transposition of
- *    the target at 20 words. Opening one region anywhere in the function
- *    turns it the right way up (20 -> 5); the fact is the region's existence,
- *    not its placement.
+ *    the target without it. Opening one region anywhere in the function
+ *    turns it the right way up; the fact is the region's existence, not its
+ *    placement.
  * 2. `newlineMark` plus the reversed newline test. cfe canonicalises
  *    `constant != variable` back to variable-first, so no spelling of a
  *    literal test moves the operand order. With the constant in an `s32`
@@ -926,11 +923,11 @@ void diPrintfSetXY(u16 x, u16 y) {
  * 3. `s[256]` pays for `newlineMark`. The extra scalar takes a frame home, and
  *    the buffer length is unobservable, so [L112] solves it: 253-256 all
  *    restore the 0x138 frame and 257-260 do not.
- * 4. The redundant `charIndex = pad;` inside the newline arm. It is the whole
- *    of the last four words and it compiles to nothing. uopt copy-propagates
- *    `pad` back to `charIndex` at every use up to but NOT including the
- *    statement that redefines `charIndex`, which is why the four range tests
- *    read the raw byte where the target reads the copy. Redefining
+ * 4. The redundant `charIndex = pad;` inside the newline arm. It compiles to
+ *    nothing. uopt copy-propagates `pad` back to `charIndex` at every use up
+ *    to but NOT including the statement that redefines `charIndex`; without
+ *    it the four range tests read the raw byte where the target reads the
+ *    copy. Redefining
  *    `charIndex` before them breaks the propagation; the self-copy is then
  *    eliminated, so the instruction count is unchanged. Do not delete it.
  */
@@ -986,9 +983,6 @@ s32 debug_text_width(const char *format, ...) {
     return stringLength;
 }
 /* PROVENANCE: body adapted from JFG src/diprint.c:debug_text_parse. */
-/* Workbench: relocation-symbol-mismatch; words-identical, four reloc sites, first +0x44.
- * Levers tried: paired-struct and bounded address-alias spellings; codegen regressed or retained separate D_800D4A62.
- * Remains: linkable D_800D4A60+2 and jtbl_80082CD8 ownership; wrapper retained. */
 s32 debug_text_parse(Gfx **dList, char *buffer) {
     char *bufferCopy;
     s32 xOffset;

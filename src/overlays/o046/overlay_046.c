@@ -52,15 +52,14 @@ void overlay46InitializeState(void) {
     func_800015F8();
 }
 
-/* Matched 2026-10-01. Four natural spellings together, none of which the
- * colour and force sweeps recorded on the earlier shape could reach:
+/* Four plain spellings decide the allocation together:
  * - the name compare is a plain while loop over the two strings with no
  *   current/expected carriers, so the compared byte is a ring temporary;
  * - the first tail command is the same primitive-colour macro as the second,
  *   with no reuse of the match flag as an alpha carrier, which releases the
  *   seventh colour and starts the ring at its first register;
  * - each timer countdown stores the global and reads it back for the test,
- *   which spends the ring draw the copy-into-a-local form skipped;
+ *   which spends the ring draw that a copy into a local would skip;
  * - the status word is a bitfield, whose test spends one more draw and whose
  *   set is the shipped byte update. */
 void func_overlay_046_F0000120_188E518(s32 amount) {
@@ -269,8 +268,7 @@ void overlay46InitializeParticles(void) {
 
 /* Pinned DKR v77/v80 and JFG skeleton scans found no close donor.
  *
- * Matched 2026-10-01 by writing what the relocation records name instead of
- * the inherited placeholders:
+ * The source follows what the relocation records name:
  * - the three per-state step factors and the two captions are literals in
  *   this TU's own pool (LOCAL records against the module rodata), not
  *   globals, so each step is a hoisted invariant and the state-2 step shares
@@ -575,14 +573,12 @@ static void overlay46InitializeBuffers(void) {
     gOverlay46BufferEnd = 0;
 }
 
-/* Overlay 46 text +0x1228..+0x195C, the trail and spark draw. Matched
- * 2026-10-02 from 415 masked words at -96, rewritten
- * from the target listing in the matched sibling
- * func_overlay_046_F0000874_188EC6C's shape: the draw point is a 0x34-byte
+/* Overlay 46 text +0x1228..+0x195C, the trail and spark draw, written in the
+ * sibling func_overlay_046_F0000874_188EC6C's shape: the draw point is a 0x34-byte
  * stack struct, the cursors are passed by address, each command is one
  * packet macro, the emitter is read through D_1450 at every use, and the
- * spawn and draw loops are indexed. The last 8 words were the batch vertex
- * count n+2: it is a variable k assigned on its own line (a0 in the loop),
+ * spawn and draw loops are indexed. The batch vertex
+ * count n+2 it is a variable k assigned on its own line (a0 in the loop),
  * and the remainder block spells `count % 16` at each use with no variable,
  * so its k web is numbered ahead of the expression webs (v1). */
 static void func_overlay_046_F0001228_188F620(s32 updateRate) {

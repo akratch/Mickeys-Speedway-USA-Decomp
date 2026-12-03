@@ -740,12 +740,10 @@ void rain_update(s32 updateRate) {
  * src/weather.c::func_8005C188_5CD88 C body. Mickey's single height query,
  * random bounds, type test, and display-list words remain authoritative.
  *
- * Matched 2026-10-02 (earlier passes).
- * What closed it, each measured as a product: the four splash vertices are
- * one counted loop over two four-float offset tables, which IDO's unroller
- * expands into the target's four copies (100 -> 8, the s1/s2/s3 ranking that
- * every earlier pass worked on is the unrolled loop's, not a colour fact); the
- * age step is the 0.175f literal (a loop-invariant constant web, where a
+ * The source forms the match needs: the four splash vertices are one
+ * counted loop over two four-float offset tables, which IDO's unroller
+ * expands into the target's four copies (the s1/s2/s3 ranking is the unrolled
+ * loop's, not a colour fact); the age step is the 0.175f literal (a loop-invariant constant web, where a
  * global load or an `age` carrier swaps f20/f22); each display-list packet is
  * one GBI-style macro on one line, which gives the target's w1-before-w0
  * store order for every independent packet with no per-packet reordering;

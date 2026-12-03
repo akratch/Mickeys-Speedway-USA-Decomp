@@ -5,7 +5,7 @@
  * at ROM 0x2C8B4 and the final 0xC bytes are 16-byte alignment padding; the
  * next linked object begins at ROM 0x2C8C0.
  *
- * PROVENANCE: the candidate names recorded beside the still-unmatched stubs
+ * PROVENANCE: the candidate names recorded in comments below
  * were read from Jet Force Gemini's published src/memory.c and src/memory.h.
  * They are not adopted as Mickey symbols merely from source order. JFG is a
  * permitted public retail-derived decomp under docs/CLEANROOM.md.
@@ -205,15 +205,14 @@ void *mmAllocR(MemoryPoolSlot *slots, s32 size) {
 /* PROVENANCE: adapted from JFG src/memory.c:mmAllocAtAddr. Mickey's globals,
  * pool/slot layouts, absent diagnostic calls, and linked bytes are authoritative. */
 /*
- * Matched 2026-09-11 by deleting the `data` carrier and writing its three uses
- * as unsigned arithmetic on the field itself.  The last two words were never an
- * allocator question: every declared local consumes a four-byte cell from the
+ * There is no `data` carrier: its three uses are unsigned arithmetic on the
+ * field itself.  Every declared local consumes a four-byte cell from the
  * frame top downward in declaration order -- register class, unreferenced and
  * block-scoped locals included -- and the compiler temporary area sits below
- * the last cell, so a seventh local pushed the slot-pointer save one word low.
- * The carrier existed only to split the field's single web into the ROM's two
- * live ranges; spelling the two range tests and the split-call offset in `u32`
- * does the same split through two expression webs instead, which costs no cell.
+ * the last cell, so a seventh local pushes the slot-pointer save one word low.
+ * Spelling the two range tests and the split-call offset in `u32` splits the
+ * field's single web into the ROM's two live ranges through two expression
+ * webs, which costs no cell.
  * The equality test and the direct return keep reading the field as a pointer,
  * which is what keeps those two webs apart.
  */
@@ -305,12 +304,12 @@ void ReleaseUnusedLinkSlots(void);
  * twice is what makes IDO materialize its address into a callee-saved register
  * and load through it (`lui`/`addiu`/`lw 0(reg)`), where a single reference
  * folds the %lo into the load and loses one instruction. Recorded in
- * docs/cleanup-queue.md; seek a natural spelling with the same 63 words.
+ * docs/cleanup-queue.md; no natural spelling with the same 63 words is known.
  *
  * The counter reset is on its own line, not in a `for` header, so `as1`
  * schedules it ahead of the loop preheader's hoisted D_800D20A8 address
- * instead of into the guard's delay slot (docs/compiler/ido-learnings.md, the source
- * line stamped on each emitted record).
+ * instead of into the guard's delay slot (docs/compiler/scheduling.md,
+ * "Source lines decide ties").
  */
 void mmFreeTick(void) {
     s32 i;

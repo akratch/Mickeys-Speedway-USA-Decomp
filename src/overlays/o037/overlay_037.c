@@ -88,20 +88,20 @@ void overlay37Update(Overlay37Object *object, s32 ticks) {
  * include/PR/mbi.h _SHIFTL, include/f3ddkr.h gSPVertexJFG and gSPPolygon), a
  * permitted source under docs/CLEANROOM.md.  No function body was imported.
  *
- * Matched 2026-10-01 by rewriting three inherited parts of the candidate.
+ * Three source facts decide the match.
  *   - Every display-list command is its packet macro taking (*commands)++,
  *     so each site has its own block-scoped pointer instead of one shared
  *     `command` local.
  *   - The closing call takes the command cursor only.  The resident callee
- *     pops a model matrix and has one parameter; the second argument the
- *     candidate passed was the vertex address still sitting in a1 from the
- *     vertex command.  Passing it made uopt either rebuild the address (two
+ *     pops a model matrix and has one parameter; the value in a1 at the
+ *     call is the vertex address left there by the vertex command.  Passing
+ *     it as a second argument makes uopt either rebuild the address (two
  *     words long) or carry it in the wrong register.
  *   - The locals are declared in frame order: frame, state and record above
  *     resource, camera and the transform, then the deltas, the two blend
  *     scalars and one unused word above the three colour components.  The
- *     macro pointers take the five cells below them, which is what the two
- *     pad arrays were standing in for.
+ *     macro pointers take the five cells below them, so no pad arrays are
+ *     needed.
  * The integer literals in the middle blend arm keep its constants apart from
  * the float literals of the same value (the pool is keyed on spelling).
  */

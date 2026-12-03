@@ -196,13 +196,11 @@ void overlay71UpdateCoordinates(s32 amount) {
  * under docs/CLEANROOM.md.  No function body was imported; DKR v77/v80 and
  * JFG contain no exact donor for this renderer.
  *
- * Matched 2026-10-01 by writing every display-list command as its macro.
- * Each expansion declares its own block-scoped `_g`, so the twelve command
- * sites are twelve separate symbols instead of the two shared pointer locals
- * (`command`, `head`) the earlier candidate carried, and the `u16 flags`
- * carrier, the `if (1)` region and the hand-folded store lines are gone: a
- * macro is one physical line already.  With those webs in place all four
- * `state->status` loads take the shipped register with no further lever.
+ * Every display-list command is written as its macro.  Each expansion
+ * declares its own block-scoped `_g`, so the twelve command sites are twelve
+ * separate symbols rather than two shared pointer locals, and a macro is one
+ * physical line, so no hand-folded store lines are needed.  With those webs
+ * all four `state->status` loads take the shipped register.
  */
 #define O71_SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 #define O71_NO_PARAM(pkt, cmd) { Overlay71Command *_g = (Overlay71Command *)(pkt); _g->w0 = O71_SHIFTL(cmd, 24, 8); _g->w1 = 0; }

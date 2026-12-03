@@ -136,20 +136,19 @@ Overlay13Record *overlay13CreateRecord(
     return record;
 }
 
-/* Reconstructed from the listing 2026-09-16: the earlier candidate
- * tested the tick count after decrementing and returned a pointer; the ROM
- * tests the old count (`if (ticks--)`, `while (ticks--)` -- every
- * `or v0,s0,zero` is that test's dead copy, not a result snapshot), reloads
+/* The ROM tests the old tick count (`if (ticks--)`, `while (ticks--)` --
+ * every copy of s0 into v0 is that test's dead copy, not a result
+ * snapshot), reloads
  * `state` on the count exit only, promotes `record->timer` in the fade loop,
  * flips `vertexIndex` through the field (a ring temp, no `index` local), and
  * fills the four vertices through a walking pointer that uopt folds to its
  * final value (the +48 in one block, the +30 in the next). The caller
  * discards the result, so the function is void.
- * s2-b (2026-09-17), matched from 70 at delta 0: no `state` local (its
- * symbol web was a phantom holding v0 in the break block; every test reads
+ * There is no `state` local (its symbol web is a phantom holding v0 in the
+ * break block); every test reads
  * `record->state`, whose reload on each loop exit is uopt's PRE of that
- * load); `s32 timer` so the once-masked value is tested without a second
- * `andi`, coupled with the fade loop leaving through a `goto` like the fall
+ * load; `s32 timer` so the once-masked value is tested without a second
+ * mask, coupled with the fade loop leaving through a `goto` like the fall
  * loop; `s16 y`, whose dropped narrowing spends the two folded draws that
  * put the vertex temps on the ROM's ring positions; the vertex stores in
  * x, y, z order; and two dead definitions before the fall loop's guard
@@ -250,11 +249,10 @@ void overlay13ProcessActive(s32 arg) {
 /* Each command is one gbi-style block, `{ Gfx *_g = pkt; _g->w0 = ..; _g->w1 = ..; }`
  * (PROVENANCE: the shape of DKR's `fast3d_cmd`/`gDma1p` macros in
  * include/f3ddkr.h and gbi.h; the words are this ROM's own). The block-scoped
- * cursor is load-bearing: a shared `cmd` local is a phantom web that pushes the
+ * cursor is needed: a shared `cmd` local is a phantom web that pushes the
  * render pointer off t1 and rotates the ring; the vertex word must be built
  * `(0x04 << 24 | p << 16) | 0x30` in gDma1p's order, and the colour bytes need
- * the `& 0xFF` of _SHIFTL so uopt evaluates r before g. Matched 2026-09-16
- *: 97 to 39 on the block cursor and OR order, 39 to 0 on the masks. */
+ * the `& 0xFF` of _SHIFTL so uopt evaluates r before g. */
 #define O13_GFX(w0v, w1v) { Overlay13Command *_g = (*commands)++; _g->w0 = (w0v); _g->w1 = (w1v); }
 
 static void overlay13DrawRecord(

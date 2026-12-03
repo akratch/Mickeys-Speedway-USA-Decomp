@@ -126,11 +126,10 @@ s32 joyInit(void) {
  * PROVENANCE: body structure adapted from Jet Force Gemini src/joy.c::joyRead;
  * Mickey's save-flag calls and byte identity are decisive.
  *
- * Matched 2026-10-02 by three source facts, none of them
- * allocator work:
+ * Three source facts decide the match, none of them allocator work:
  *  - osContGetReadData has a real `void` prototype. Without one IDO treats
  *    the call as returning int, and the controller-array cursor web, which
- *    spans all three loops, is no longer offered v0 (38 -> 0 words).
+ *    spans all three loops, is offered v0 and takes it.
  *  - func_8002CD6C takes no arguments (its definition in saves.c is void);
  *    the a0/a1/a2 the target leaves at that call are the second loop's
  *    leftovers, not arguments.

@@ -48,7 +48,7 @@ void overlay68CreateSecondary(void) {
     }
 }
 
-/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (was on extern D_8007A1F4) */
+/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (describes D_8007A1F4 in include/overlays/overlay_068.h) */
 void overlay68ReleasePrimary(void) {
     if (D_8007A1F4 != 0) {
         mmFree(D_8007A1F4);
@@ -56,7 +56,7 @@ void overlay68ReleasePrimary(void) {
     D_8007A1F4 = 0;
 }
 
-/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (was on extern gOverlay68Secondary) */
+/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (describes gOverlay68Secondary in include/overlays/overlay_068.h) */
 void overlay68ReleaseSecondary(void) {
     if (gOverlay68Secondary != 0) {
         mmFree(gOverlay68Secondary);
@@ -97,7 +97,7 @@ void overlay68CreatePayload(Overlay68Entry *entry) {
     }
 }
 
-/* DKR v77/v80 and JFG have related object attachment code, but no exact donor. */  /* (was on typedef Overlay68SourceMeta) */
+/* DKR v77/v80 and JFG have related object attachment code, but no exact donor. */  /* (describes Overlay68SourceMeta in include/overlays/overlay_068.h) */
 void overlay68AttachObject(Overlay68SourceObject *object) {
     Overlay68Attachment *attachment;
     Overlay68Attachment * volatile savedAttachment;
@@ -126,7 +126,7 @@ void overlay68AttachObject(Overlay68SourceObject *object) {
     }
 }
 
-/* DKR v77/v80 and JFG searches found no matching fixed-point trail updater. */  /* (was on typedef Overlay68TrailSource) */
+/* DKR v77/v80 and JFG searches found no matching fixed-point trail updater. */  /* (describes Overlay68TrailSource in include/overlays/overlay_068.h) */
 void overlay68UpdateTrail(s32 updateRate) {
     Overlay68Trail *trail;
     Overlay68TrailSource *source;
@@ -218,16 +218,12 @@ void overlay68StartTimer(void) {
     }
 }
 
-/* Matched 2026-08-29 by a bounded decomp-permuter pass after the prior hand,
- * flag, and allocator-trace probes plateaued on the frame and stack homes.
- * Untouched IDO output preserves the 77-word body, 0x30 frame, and nine
- * relocation sites; the complete linked US ROM is byte-identical.
+/* A 77-word body with a 0x30 frame and nine relocation sites.
  *
- * `primaryCopy` (the permuter's `new_var`) is never read, but the chained
- * assignment is load-bearing (2026-10-09): a plain
- * `primary = D_8007A1F4;` moves the stack homes (10 words), with
- * or without a pad in its place, and testing and passing `primary` instead of
- * re-reading the global differs in 14. */
+ * `primaryCopy` is never read, but the chained assignment through it sets
+ * the stack homes: a plain `primary = D_8007A1F4;` moves them, with or
+ * without a pad in its place, and testing and passing `primary` instead of
+ * re-reading the global does not match either. */
 void overlay68PromoteSecondary(void)
 {
   Overlay68RecordEntry *primary;
@@ -357,7 +353,7 @@ static f32 overlay68Interpolate(
 /*
  * DKR v77/v80 and JFG source searches found only generic colour/opacity and
  * fixed-point initialization idioms, not an exact donor for this state shape.
- */  /* (was on typedef Overlay68ObjectState) */
+ */  /* (describes Overlay68ObjectState in include/overlays/overlay_068.h) */
 void overlay68InitializeObject(Overlay68Object *object, Overlay68ObjectInit *init) {
     Overlay68ObjectState *state;
 
@@ -377,32 +373,30 @@ void overlay68InitializeObject(Overlay68Object *object, Overlay68ObjectInit *ini
 
 /* The split assembly normalizes these five resident roles to one opaque call
  * symbol.  Distinct proxies preserve their independently proved physical
- * signatures while source shape is iterated. */  /* (was on extern func_8000FAE0) */
+ * signatures. */  /* (describes func_8000FAE0 in include/overlays/overlay_068.h) */
 /* The shipped overlay relocation table proves both loads resolve through its
  * reserved-BSS entry to resident D_800C947C.  This proxy remains zero-linked
- * in the overlay object; the retained runtime relocation table is authoritative. */  /* (was on extern D_800C947C) */
+ * in the overlay object; the retained runtime relocation table is authoritative. */  /* (describes D_800C947C in include/overlays/overlay_068.h) */
 #define OVERLAY68_GLOBAL_FLAG D_800C947C
 
 /*
- * Matched 2026-10-07, 2 -> 0 at size 0. The last two words
- * were the order of atStart's home store against its argument store before
- * the first interpolation call: the target saves the v0 web with the call's
- * spill group (ascending register order, after the argument stores), ours
- * stored it at the definition. uopt forward-substituted `index < 1` into
- * the argument on every statement form, which left the symbol's call-block
- * piece with no reference but its store, so it was never coloured. The
- * no-op redefinition `index = (s16)index;` between the atStart statement and
+ * atStart's home store comes after the argument stores of the first
+ * interpolation call: the target saves the v0 web with the call's spill
+ * group (ascending register order), not at the definition. Without help,
+ * uopt forward-substitutes `index < 1` into the argument on every statement
+ * form, which leaves the symbol's call-block piece with no reference but its
+ * store, so it is never coloured. The no-op redefinition `index = (s16)index;` between the atStart statement and
  * the call kills that substitution (the compiler deletes the cast itself:
  * `|= 0`, `&= -1` and `^= 0` measure the same; `+= 0` and `= index` do
  * not), so the argument reads the symbol, the web is coloured v0 and saved
  * at the call, while index stays live into the call block and keeps t0.
- * Earlier steps, in order: the duration loop carries the keyframe index in
+ * The duration loop carries the keyframe index in
  * `index` (stored as index + 1, re-read in the exit test) so one web spans
- * the loop and the neighbour selection (180 -> 108); the
+ * the loop and the neighbour selection; the
  * neighbour selection is three plain ifs after copies made in the order
  * afterAfter, after, before, the red sample is read in the argument list,
- * and the opacity store is the plain byte store ahead of the elapsed add
- * (106 -> 6); the declarations follow the target's home map
+ * and the opacity store is the plain byte store ahead of the elapsed add;
+ * the declarations follow the target's home map
  * (atStart 0x6C, tangents 0x60/0x5C, current 0x58, before 0x54, after 0x4C,
  * afterAfter 0x48, state 0x40) with two unused cells for the 0x78 frame.
  */
@@ -551,8 +545,7 @@ void overlay68UpdateAnimation(Overlay68Object *object, s32 updateRate) {
 #define OVERLAY68_SET_ENV_COLOR(pkt) { Overlay68Command *_g = (Overlay68Command *)(pkt); _g->w0 = 0xFB000000; _g->w1 = 0xFFFFFF00; }
 
 /*
- * Matched 2026-10-02 by rewriting the inherited body from the
- * listing in the shape of overlay 69's sorted renderer: the environment
+ * Written in the shape of overlay 69's sorted renderer: the environment
  * colour as one packet macro, a plain counted collect loop ending in
  * i != 4, entry++ before count++, the bubble sort reusing i as its outer
  * index with the swap through one temporary, and the submit loop reading
@@ -631,7 +624,7 @@ void overlay68DrawSortedEntries(Overlay68Command **displayList, void *mtx, void 
     }
 }
 
-/* DKR v77/v80 and JFG searches found no exact donor for this resource path. */  /* (was on typedef Overlay68KindPair) */
+/* DKR v77/v80 and JFG searches found no exact donor for this resource path. */  /* (describes Overlay68KindPair in include/overlays/overlay_068.h) */
 void overlay68RebuildSecondaryEntry(s32 kind) {
     s32 amount;
     const Overlay68KindPair *mapping;
@@ -706,7 +699,7 @@ void overlay68RebuildSecondaryEntry(s32 kind) {
     }
 }
 
-/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (was on extern D_8007A1F8) */
+/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (describes D_8007A1F8 in include/overlays/overlay_068.h) */
 void overlay68ReleaseTertiary(void) {
     if (D_8007A1F8 != 0) {
         mmFree(D_8007A1F8);
@@ -714,12 +707,11 @@ void overlay68ReleaseTertiary(void) {
     D_8007A1F8 = 0;
 }
 
-/* DKR v77/v80 and JFG searches found no exact donor for this probe check. */  /* (was on typedef Overlay68KindPair) */
-/* Both aliases bind to the same overlay-local kind/amount table. */  /* (was on extern gOverlay68KindMapInitial) */
-/* The runtime relocation stream preserves these five distinct call roles. */  /* (was on extern mmAlloc) */
-/* Matched 2026-09-17, 10 -> 0 masked words at delta 0,
- * frame 0x48, nine relocations, unforced. L145/L160: delete the walking
- * valueCursor local and subscript probe->values[index] so IDO generates
+/* DKR v77/v80 and JFG searches found no exact donor for this probe check. */  /* (describes Overlay68KindPair in include/overlays/overlay_068.h) */
+/* Both aliases bind to the same overlay-local kind/amount table. */  /* (describes gOverlay68KindMapInitial in include/overlays/overlay_068.h) */
+/* The runtime relocation stream preserves these five distinct call roles. */  /* (describes mmAlloc in include/overlays/overlay_068.h) */
+/* Frame 0x48, nine relocations, unforced. L145/L160: there is no walking
+ * valueCursor local; probe->values[index] is subscripted so IDO generates
  * the scaled cursor. A while, not a guarded do, keeps that index as a
  * preheader variable so as1 emits the scaled-zero init. L67: the map-loop
  * back-edge keeps the copy-propagated -1 first only when currentKind is
@@ -751,7 +743,7 @@ s32 overlay68CheckKind(s32 kind) {
             }
             mapping++;
             currentKind = mapping->kind;
-            /* Legacy inert xor preserves IDO's comparison operand order;
+            /* The inert xor preserves IDO's comparison operand order;
              * tracked in docs/cleanup-queue.md. */
         } while ((currentKind ^ 0) != -1);
     }

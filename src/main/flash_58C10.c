@@ -29,14 +29,12 @@ void func_80058010(void) {
         func_8006AC60(&D_800D7830, 0);
     }
 }
-/* This body was byte-exact for years; what blocked the match was the carve.
- * Nothing in the ROM references 0x800580E8, so splat folded the `jr $ra`/`nop`
- * that lives there into this function's span, and every measurement read the
- * function as two instructions short. Seven different return spellings
- * (early return, trailing return, goto, while/break, do-while(0)) all fold to
- * the same 27 instructions, which is what ruled a dead epilogue out. The 8
- * bytes are func_800580E8 below, an empty stub; inter-TU padding in this
- * region is zero-filled, not a return sequence.
+/* This function ends before 0x800580E8. Nothing in the ROM references that
+ * address, but the 8 bytes there (a return and its delay slot) are not part
+ * of this function: every return spelling (early return, trailing return,
+ * goto, while/break, do-while(0)) folds to the same 27 instructions, so they
+ * cannot be a dead epilogue. They are func_800580E8 below, an empty stub;
+ * inter-TU padding in this region is zero-filled, not a return sequence.
  */
 void func_8005807C(void) {
     u8 status;

@@ -75,8 +75,7 @@ void overlay11Initialize(s32 argument) {
     }
 }
 
-/* Matched 2026-10-02 from 534 masked words. What it took, in the order it
- * was found:
+/* The source forms the match needs:
  * - the vertex writer without its `do { } while (0)` wrapper (above), and
  *   the seven rows of a column as ONE loop from the top row: IDO unrolls it
  *   by four after a three-row remainder, which is the shipped shape (the
@@ -468,7 +467,7 @@ static void overlay11UpdateSelection(s32 updateRate) {
  *    line, the same line the induction initialiser carries, and the tie then
  *    falls to the address. Emission order is unchanged; only the `.loc` is.
  *
- * The declaration list is load-bearing for the four live stack homes. The
+ * The declaration list places the four live stack homes. The
  * frame is `align8(28 + declared block + 4 * pooled temporaries)` and the
  * pooled induction pointer takes cell one, so the seven declared words run
  * `index` at 68 down to `finish` at 44 in declaration order, with the pointer
@@ -783,8 +782,8 @@ static void overlay11UpdateFiveOptionMenu(s32 updateRate) {
     }
 }
 
-/* Matched 2026-10-01 by writing each object the relocation records name
- * instead of offsets from one menu base:
+/* Each object is the one the relocation records name, not an offset from
+ * one menu base:
  * - the option handles are indexed by the one-based option number, with no
  *   declared walking pointer; the compiler's own cursor takes the temporary
  *   home and is saved before the index;
@@ -919,8 +918,7 @@ static void func_overlay_011_F0001E4C_186A694(s32 updateRate) {
 }
 
 /* The sibling of func_overlay_011_F0001E4C_186A694 (the same option-menu
- * update for another menu), written as its copy and matched as the first draft of it
- * (227 masked words on the inherited candidate). Same objects, same loop
+ * update for another menu), written as its copy. Same objects, same loop
  * forms and the same five locals; only the case bodies differ: option 2
  * fixes the configuration bytes and clears the status fields
  * unconditionally, options 3 and 4 change level before setting the done

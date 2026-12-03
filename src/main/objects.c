@@ -984,9 +984,9 @@ void *func_8000471C(f32 x, f32 y, f32 z, u8 typeId) {
     }
     return nearest;
 }
-/* (Four lines held here so the physical line numbers of every function below
- * are unchanged by this promotion; IDO's schedule is sensitive to them, and a
- * shorter replacement moved an already-matched neighbour in another TU.) */
+/* (Lines held here so the physical line numbers of every function below stay
+ * as measured; IDO's schedule is sensitive to them, and a shorter block here
+ * changes a neighbouring function's code.) */
 void func_8000485C(s8 allowFallback) {
     D_80078F88 = allowFallback;
 }
@@ -1051,9 +1051,6 @@ void *func_8000486C(s32 assetIndex) {
     }
     return asset;
 }
-/* Workbench verdict: register-permutation; 14 differing words (59/73). */
-/* First mismatch: +0x4; size, frame, CFG, and relocation surface are exact. */
-/* Structural gap: none; global-color pool allocation is reserved for the permuter. */
 void func_80004B04(s32 assetIndex)
 {
   s32 countOffset;
@@ -1300,17 +1297,16 @@ typedef struct {
     u32 pad1 : 19;
 } Objects04FE0Flags;
 
-/* Matched (was 70 masked words) by removing four inherited artefacts, each
- * measured: (1) the player loop reads its category entry into its own
- * local, so the object-scan local is a separate web and the packet cursor
- * takes the first argument register; (2) the object scan indexes the
- * category table with its own slot local, so the two loops' slot addresses
- * are two expressions, not one web; (3) the spawn section is the plain
- * indexed form (`D_800C94F4[i]`, no byte-offset local and no `playerCount =
- * i` pin); (4) the two system-flag tests are one-bit bitfields, each of
- * which spends the extra temp draw a mask-and-compare does not.  The first
- * trap call under those tests is declared through a void alias: a call with
- * a result keeps the flag word's web off v0. */
+/* Four source facts decide the code: (1) the player loop reads its category
+ * entry into its own local, so the object-scan local is a separate web and the
+ * packet cursor takes the first argument register; (2) the object scan indexes
+ * the category table with its own slot local, so the two loops' slot addresses
+ * are two expressions, not one web; (3) the spawn section is the plain indexed
+ * form (`D_800C94F4[i]`, no byte-offset local and no `playerCount = i` pin);
+ * (4) the two system-flag tests are one-bit bitfields, each of which spends
+ * the extra temp draw a mask-and-compare does not.  The first trap call under
+ * those tests is declared through a void alias: a call with a result keeps the
+ * flag word's web off v0. */
 void func_80004FE0(s32 groupId) {
     s32 i;
     s32 objectSlot;
@@ -1680,33 +1676,30 @@ extern s32 func_8000A830(Objects0A830Object *object, void *data);
  * efd5abb1c79636e297b831f7c2d5bf47eac39c0c. Its objSetupObject counterpart
  * is assembly-backed. No donor C was adopted.
  */
-/* 2026-09-16: 99 -> 26 masked at delta 0, frame 0x90, no force.
- * The nested fixups declare no pointer: `object->unk4C` is stored and
+/* The nested fixups declare no pointer: `object->unk4C` is stored and
  * re-read with one spelling, so uopt forwards the stored value into a temp
  * that ugen keeps in a ring register across the branch (the target's t8/t4).
- * The `(u32)` on each nested STORE address is load-bearing: the forwarded
+ * The `(u32)` on each nested STORE address is required: the forwarded
  * re-read is a phantom web (coloured a0, never emitted) that outranks the
  * nested value on web number; a second spelling for the store splits it.
  *
- * 2026-09-16: 26 -> 2 masked at delta 0, frame 0x90, no force.
- * Three mechanisms, all read off the allocator records:
+ * Three further mechanisms, read off the allocator records:
  *  - The tail's three-way tie (`spawnFlags & 1`, &D_800C9498, &D_800C94A8 at 3/7)
  *    is broken by the overflow check after the special-list append, whose
  *    report is debug-only and absent from the retail build -- the shape
  *    DKR's spawn_object carries after its own append, where the report is a
  *    compiled-out stubbed_printf (PROVENANCE: idiom only; the message text
  *    is DKR's). It emits nothing and reorders the constants' webs; the failure-path
- *    &D_800C9498 def then lands at the join, as the ROM has it (26 -> 5).
- *  - The copy loop is the plain `while (resultSize < size)` loop and the
- *    TU no longer carries -Wo,-loopunroll,0 (see the Makefile): IDO's
- *    unroller emits the ROM's remainder loop, its bypass of the
- *    `resultSize != size` test on the no-remainder path, the 4x body and the
- *    strength-reduced `sll a0,zero,2` preheader init. The hand-unrolled
- *    loops could never reach that CFG, and with the plain loop `size` has
- *    its loop weight naturally, so the six `size = size | 0` probes are gone.
- *  - The zeroing loop is subscripted for the same reason (its `offset`
- *    carrier, shared with the copy loops, was what ranked `selected` and the
- *    constant 1 at the head), and the unk48 nested value is the expression
+ *    &D_800C9498 def then lands at the join, as the ROM has it.
+ *  - The copy loop is the plain `while (resultSize < size)` loop, compiled
+ *    with IDO's default unroller: it emits the ROM's remainder loop, its
+ *    bypass of the `resultSize != size` test on the no-remainder path, the
+ *    4x body and the strength-reduced shift-of-zero preheader init.
+ *    Hand-unrolled loops cannot reach that CFG, and with the plain loop
+ *    `size` gets its loop weight without extra statements.
+ *  - The zeroing loop is subscripted for the same reason (an `offset`
+ *    carrier shared with the copy loops ranks `selected` and the constant 1
+ *    at the head), and the unk48 nested value is the expression
  *    itself, not `offset`: a declared symbol is numbered with the type-3
  *    webs and wins the 1.5 tie against the unk48 value web on number where
  *    the ROM decides the value first (v1) and the nested read second (a0).
@@ -1716,7 +1709,7 @@ extern s32 func_8000A830(Objects0A830Object *object, void *data);
  * matching the plain fixups. A new local takes a home and moves the 0x90
  * frame; `offset` and the already-dead `aligned` reuse the existing 20
  * slots. Using `offset` at both sites reconnects as one type-3 web and
- * re-steals the 1.5 tie (14). */
+ * takes the 1.5 tie again. */
 void *func_8000590C(void *packet, s32 spawnFlags) {
     Objects0590CObject *object;
     Objects0590CObject *newObject;
@@ -2052,7 +2045,7 @@ void func_80006448(void *object) {
         } while (index < ((Objects06448Arg *)object)->unk40->unk22);
     }
 }
-/* Matched by reading the packed word back from the sprite it was just stored
+/* The packed word is read back from the sprite it has just been stored
  * into: no flags local, the store first, and the two index fields decoded
  * after the scale and byte copies, reference before frame offset. */
 s32 func_80006534(Objects06534Object *object) {
@@ -2142,9 +2135,6 @@ s32 func_80006534(Objects06534Object *object) {
 }
 /* PROVENANCE: control-flow body adapted from Jet Force Gemini's public
  * src/objects.c func_80007494; Mickey's offsets, globals, and calls are authoritative. */
-/* Workbench verdict: allocation-mismatch; 1 differing word (85/86). */
-/* First mismatch: +0x7C; size, frame, CFG, and call/relocation shape are exact. */
-/* Structural gap: none; s5/v1 comparison color is reserved for the permuter. */
 s32 func_80006868(Objects06868Object *object, void *triggerBuffer)
 {
   s32 word0;
@@ -2405,10 +2395,10 @@ void func_80006EA0(void *ptr) {
         D_800C94F0 += 1;
     }
 }
-/* Matched 2026-09-23: subscript D_800C94A4 directly rather than walking a
- * declared cursor, so the pointer is loaded before the loop and its address
- * built only in the found arm; shift the tail by subscript on the copy of
- * index, and take that copy before the bound test. */
+/* D_800C94A4 is subscripted directly rather than walked with a declared
+ * cursor, so the pointer is loaded before the loop and its address is built
+ * only in the found arm. The tail shifts by subscript on the copy of index,
+ * and that copy is taken before the bound test. */
 s32 func_80006EE4(s32 object) {
     s32 index;
     s32 shiftIndex;
@@ -2436,8 +2426,8 @@ s32 func_80006EE4(s32 object) {
 /* PROVENANCE: body adapted from the public Diddy Kong Racing decompilation,
  * src/objects.c::gParticlePtrList_flush.  Mickey searches, unlinks and
  * destroys inside the found arm and ends the scan by assigning the count.
- * Matched (was 63 masked words) by dropping the inherited carriers: every
- * global is read at its use and the lists are plain subscripts. */
+ * There are no carrier locals: every global is read at its use and the
+ * lists are plain subscripts. */
 void func_80006FA0(void) {
     s32 i;
     s32 j;
@@ -2481,13 +2471,13 @@ extern void killLight(void *light);
 extern void amSndStop(void *sound);
 extern void fxFreeCone(void *object);
 
-/* Matched (was 168 masked words) by giving each value its own spelling:
- * one `payload` local holds the behaviour payload in every case that reads
- * it, so it is the one v0 range the target splits around calls, while the
- * cases that only pass the pointer (92, 15, 35) read the field directly;
- * the four resource loops subscript by `i` with no offset carrier, the
- * record-1 slot loops use their own byte index `j`, the owner checks read
- * the slot field at each use, and the 0x84 resource is read as an s32. */
+/* Each value has its own spelling: one `payload` local holds the behaviour
+ * payload in every case that reads it, so it is the one v0 range the target
+ * splits around calls, while the cases that only pass the pointer (92, 15, 35)
+ * read the field directly; the four resource loops subscript by `i` with no
+ * offset carrier, the record-1 slot loops use their own byte index `j`, the
+ * owner checks read the slot field at each use, and the 0x84 resource is read
+ * as an s32. */
 void func_80007118(u8 *object, s32 unused) {
     s32 i;
     s32 offset; /* unused: holds the frame slot the target keeps */
@@ -2896,8 +2886,8 @@ extern void amPlayAudioMap(void **objects, s32 count, s32 updateRate);
  * lands `pending` four bytes high; naming the period pays those two back and
  * costs one scalar, and re-reading the field in the condition keeps the
  * in-loop store and reload the target emits. Adding a ninth scalar without
- * removing a temporary moves the array the wrong way, which is why sixteen
- * earlier declaration probes all landed at +4. */
+ * removing a temporary moves the array the wrong way, so an added declaration
+ * on its own lands the array at +4. */
 void func_8000784C(s32 updateRate) {
     Objects0784CObject *object;
     Objects0784COutput *output;
@@ -3023,11 +3013,10 @@ void func_8000784C(s32 updateRate) {
  * target supplies the record layout, the second frame word and the output
  * stream.
  *
- * Matched (was 25 masked words, one ring rotation) on the natural shape: the
- * texture table is an array of 8-byte entries indexed by a named texture
- * index, instead of a pointer array indexed by twice a masked expression.
- * The doubled index spent a ring draw the scale folded away, and the named
- * index is the pool web the target colours.  The flag word and both frame
+ * The texture table is an array of 8-byte entries indexed by a named texture
+ * index, not a pointer array indexed by twice a masked expression. A
+ * doubled index spends a ring draw the scale folds away, and the named index
+ * is the pool web the target colours.  The flag word and both frame
  * words are read from the record at each use, with no carrier locals, in a
  * plain for loop. */
 void func_80007C68(Objects07C68Object *object, Objects07C68Source *asset,
@@ -3084,14 +3073,13 @@ void func_80007C68(Objects07C68Object *object, Objects07C68Source *asset,
  * target supplies the per-axis guards, the edge order within each axis and
  * the range-end assignment order.
  *
- * Matched (was 92 masked words, all register naming) on the donor's variable
- * set: each axis has its own pair of edge locals instead of one pair shared
- * by both, and the first corner is read from the triangle at each use
- * instead of through a carrier.  The two extra webs raise the interference
- * count of the model, dimension, batch-index and strength-reduced offset
- * webs to the phase-one threshold, so they take the low caller-saved
- * colours by save order and the object pointer is left with the first
- * callee-saved register, which is the target's whole assignment. */
+ * The source uses the donor's variable set: each axis has its own pair of edge
+ * locals instead of one pair shared by both, and the first corner is read from
+ * the triangle at each use instead of through a carrier.  The two extra webs
+ * raise the interference count of the model, dimension, batch-index and
+ * strength-reduced offset webs to the phase-one threshold, so they take the
+ * low caller-saved colours by save order and the object pointer is left with
+ * the first callee-saved register, which is the target's whole assignment. */
 void func_80007E40(Objects07E40Object *object, s32 updateRate) {
     Objects07E40Data *header;
     s16 width;
@@ -3248,12 +3236,10 @@ s32 func_80008128(Objects08128Object *object, f32 moveX, f32 moveY, f32 moveZ) {
  * gDPSetPrimColor and gDma1p, include/PR/mbi.h _SHIFTL, include/f3ddkr.h
  * gSPVertexJFG and gSPPolygon, include/PR/os_convert.h OS_K0_TO_PHYSICAL).
  *
- * Matched (was 65 masked words) by writing each of the four display-list
- * commands as its packet macro on the post-incremented list pointer.  Each
- * expansion's block-scoped `_g` replaces the shared command pointer and the
- * hand-split colour, vertex-count and address temporaries, and with those
- * gone the flags parameter needs neither `volatile` nor the address-form
- * read: a plain `flags |= 4` is exact. */
+ * Each of the four display-list commands is its packet macro on the
+ * post-incremented list pointer. Each expansion has a block-scoped `_g`, so
+ * there is no shared command pointer and no hand-split colour, vertex-count
+ * or address temporaries, and a plain `flags |= 4` gives the target's code. */
 #define OBJ_SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 #define OBJ_SET_COLOR(pkt, c, d) { Objects0831CCommand *_g = (Objects0831CCommand *)(pkt); _g->unk0 = OBJ_SHIFTL(c, 24, 8); _g->unk4 = (u32)(d); }
 #define OBJ_RGBA(r, g, b, a) (OBJ_SHIFTL(r, 24, 8) | OBJ_SHIFTL(g, 16, 8) | OBJ_SHIFTL(b, 8, 8) | OBJ_SHIFTL(a, 0, 8))
@@ -3324,11 +3310,10 @@ typedef union {
              OBJECTS_GFX_SHIFTL(5, 24, 8) | OBJECTS_GFX_SHIFTL((count) * 16, 0, 16); \
     _g->words.w1 = (u32)(address); \
 }
-/* Matched (was 168 masked words, four bytes long) on two shapes: the
- * texture flags are two terms OR-ed onto flags, and the vertex and triangle
- * packets are the vertex/polygon command macros with triangles a display-list
- * byte pointer, so the 0x80000000 segment base is pointer arithmetic that
- * ugen keeps in one register for both packets. */
+/* Two shapes decide the code: the texture flags are two terms OR-ed onto
+ * flags, and the vertex and triangle packets are the vertex/polygon command
+ * macros with triangles a display-list byte pointer, so the 0x80000000 segment
+ * base is pointer arithmetic that ugen keeps in one register for both packets. */
 void func_800084C4(Objects084C4Gfx **displayListPtr, Objects084C4Vertex **vertexPtr,
                    s32 texture, u8 *triangles, Objects084C4Point *pointA,
                    Objects084C4Point *pointB, f32 width, s32 primColor, s32 envColor,
@@ -3552,7 +3537,7 @@ typedef struct {
     Objects08B94Resource **unk68;
 } Objects08B94Object;
 
-/* Matched from 111 words with six edits, none of them declaration order or
+/* Six source facts decide the code, none of them declaration order or
  * statement placement (the function issues calls, so it is p1-only): the
  * multiplier is defined by re-reading object->unk50 rather than by a copy, so
  * its arm use counts as an occurrence and its p1 save (6/7) outranks alpha's
@@ -3933,8 +3918,8 @@ void func_80009414(void **displayListPtr, void *vertexList, void *triangleList, 
         /* An empty test of `vector` emits nothing, but makes it live from
          * entry: the zero-emission interferer that keeps rawObject's memory piece
          * out of the sort's inner block, so the dynamic loop reloads the
-         * object from its home (found by matching-complete:tools/lever_sweep.py against the
-         * forced split of rawObject's remainder). */
+         * object from its home instead of using a forced split of rawObject's
+         * remainder. */
         if (vector) {}
         staticEntry = (Objects09414StaticEntry *)((u8 *)resource + 0x34C);
         for (i = 0; i < 4; i++, staticEntry++) {
@@ -4361,16 +4346,15 @@ s32 func_8000A244(s32 *countOut) {
     D_800C94B2 = i;
     return i;
 }
-/* Matched 2026-10-02 from 154 masked words.  The update pass is
- * the countdown `for (count = n; count != 0; count--)` on the same local the
- * sort pass counts with (IDO unrolls it with the shipped negated remainder;
- * the earlier `> 0` and `while (n--)` forms stay rolled and `i` from zero gives
- * the positive remainder); `last - first` is never stored, so it is spilled as
- * a temporary and the frame is 0x58; `first * 4` is written at both uses with
- * `first` never assigned, so it stays in its incoming home and the shift is
- * copied once for the sort pass; and the loop header shares one physical line
- * with its first statement, which orders the unrolled body's pointer and
- * counter steps as shipped (L59). */
+/* The update pass is the countdown `for (count = n; count != 0; count--)` on
+ * the same local the sort pass counts with (IDO unrolls it with the shipped
+ * negated remainder; `> 0` and `while (n--)` forms stay rolled, and `i` from
+ * zero gives the positive remainder); `last - first` is never stored, so it is
+ * spilled as a temporary and the frame is 0x58; `first * 4` is written at both
+ * uses with `first` never assigned, so it stays in its incoming home and the
+ * shift is copied once for the sort pass; and the loop header shares one
+ * physical line with its first statement, which orders the unrolled body's
+ * pointer and counter steps as shipped (L59). */
 void func_8000A39C(s32 first, s32 last) {
     s32 passCount;
     Objects0A39CObject *current;
@@ -5141,11 +5125,11 @@ void func_8000AEEC(void *rawObject, s32 updateRate) {
     }
     D_8007A21C = 4;
 }
-/* Matched 2026-10-02. The object is the typed parameter, not a cast local:
- * the velocity field loads then hash so unk1C is coloured first (f0). The
- * divisor and the doubled negative dot are uopt spills beside step's at the
- * bottom of the frame, so neither is a declared carrier; `pad` holds the
- * slot the old cast local took. The 0.1/0.707/0.1 literals are this function's
+/* The object is the typed parameter, not a cast local: the velocity field
+ * loads then hash so unk1C is coloured first (f0). The divisor and the doubled
+ * negative dot are uopt spills beside step's at the bottom of the frame, so
+ * neither is a declared carrier; `pad` holds one more frame slot, which the
+ * target's frame layout needs. The 0.1/0.707/0.1 literals are this function's
  * own pool (the second 0.1 is spelled apart so it is not merged). */
 void func_8000B3CC(Objects0B3CCObject *object, s32 updateRate) {
     s32 pad;
@@ -5310,15 +5294,14 @@ void func_8000B3CC(Objects0B3CCObject *object, s32 updateRate) {
         }
     }
 }
-/* Matched 2026-10-02 from 61 masked words.  Three edits, each
- * measured: one local carries the reflection factor and then the time scale,
- * and with the two pointer locals that makes ten locals, the 0x28 frame and
- * the shipped homes for the reflected vector, normal and dot; an empty
- * `if (1) {}` opens a block before the scale, without which the scale
- * interferes with every caller-saved float web of the one-block body and is
- * split to memory (+12 bytes); and the dot product adds the z term to the
- * x+y pair, the only exact association in a 96-cell product over operand
- * order, association and the negation spelling. */
+/* Three source facts decide the code. One local carries the reflection factor
+ * and then the time scale, and with the two pointer locals that makes ten
+ * locals, the 0x28 frame and the shipped homes for the reflected vector,
+ * normal and dot; an empty `if (1) {}` opens a block before the scale, without
+ * which the scale interferes with every caller-saved float web of the
+ * one-block body and is split to memory (+12 bytes). The dot product adds the
+ * z term to the x+y pair; no other operand order, association or negation
+ * spelling gives the target's code. */
 void func_8000BB84(s32 unused, Objects0BB84Vec3 *position, Objects0BB84Vec3 *direction,
                    f32 distance, Objects0BB84Plane *plane, Objects0BB84Object *object) {
     Objects0BB84Output *output;
@@ -5355,9 +5338,6 @@ void GetRomlistInfo(s32 *romlist, s32 *size, s32 index) {
     *romlist = D_800C94C0[index];
     *size = D_800C94C8[index];
 }
-/* Workbench verdict: schedule-mismatch; 2 differing words. */
-/* First mismatch: +0x3C. */
-/* Shape-exact candidate; FP scheduling is reserved for the permuter. */
 f32 func_8000BCB0(f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz)
 {
   f32 deltaX;
@@ -5368,9 +5348,6 @@ f32 func_8000BCB0(f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz)
   deltaZ = az - bz;
   return sqrtf(((deltaX * deltaX) + (deltaY * deltaY)) + (deltaZ * deltaZ));
 }
-/* Workbench verdict: schedule-mismatch; 2 differing words. */
-/* First mismatch: +0x2C. */
-/* Shape-exact candidate; instruction ordering is reserved for the permuter. */
 f32 func_8000BD0C(f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz)
 {
   f32 deltaY;

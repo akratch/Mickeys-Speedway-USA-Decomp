@@ -354,13 +354,12 @@ void overlay61InitResources(void) {
     rumbleProcessing(0, 2);
 }
 
-/* Overlay 68's primary entry header: the ghost the menu can save. */  /* (was on typedef Overlay61GhostEntry) */
-/* Overlay 45 +0x1BE0 (SYMBOL records): the shared descriptor mode setter. */  /* (was on extern overlay45SetMode) */
+/* Overlay 68's primary entry header: the ghost the menu can save. */  /* (describes Overlay61GhostEntry in include/overlays/overlay_061.h) */
+/* Overlay 45 +0x1BE0 (SYMBOL records): the shared descriptor mode setter. */  /* (describes overlay45SetMode in include/overlays/overlay_061.h) */
 /*
- * Controller pak menu. Rewritten from the listing (476 -> 0,
- * 2026-10-02): the two sprites, their animation words and times are six
- * separate objects; the cases carry the sound calls the inherited candidate
- * lacked; the second sprite's frame is updated like the first. The final
+ * Controller pak menu. The two sprites, their animation words and times are
+ * six separate objects; the cases carry their sound calls; the second
+ * sprite's frame is updated like the first. The final
  * alpha arguments are narrowed to u8 by func_8002F618's prototype, which is
  * what makes the shipped code re-read each alpha after its test. Frame
  * homes follow declaration order: i and result are the two otherwise unused
@@ -701,7 +700,7 @@ static s32 overlay61WriteCharacter(s32 *source, s32 destination, char *extension
     return result;
 }
 
-/* IDO 5.3 -O2 -mips2 reproduces 0x110 bytes; -mips1 grows them to 0x11C. */  /* (was on typedef Overlay61RecordHeader) */
+/* IDO 5.3 -O2 -mips2 reproduces 0x110 bytes; -mips1 grows them to 0x11C. */  /* (describes Overlay61RecordHeader in include/overlays/overlay_061.h) */
 static s32 overlay61ReadCharacter(
     s32 device, char *extension, s32 *out0, s32 *out1, s32 *out2) {
     s32 result;

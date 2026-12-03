@@ -3,9 +3,9 @@
  *
  * PROVENANCE: the bodies are N64 SDK libultra source as published in the
  * permitted Jet Force Gemini decompilation. JFG's built `libc/ll.c` object is
- * byte-identical to this whole Mickey translation unit; see
- * symbol_addrs.us.txt and docs/modules.md section 1.3. IDO omits the o32 ELF
- * flag on this MIPS III object, so the build normalizes that generated header.
+ * byte-identical to this whole Mickey translation unit; see symbol_addrs.us.txt
+ * and docs/modules.md, "Borrowed names and their disclosure". IDO omits the o32
+ * ELF flag on this MIPS III object, so the build normalizes that generated header.
  */
 
 #include "PR/ultratypes.h"

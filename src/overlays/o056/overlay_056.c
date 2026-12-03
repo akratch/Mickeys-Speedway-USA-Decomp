@@ -59,19 +59,19 @@ void overlay56ReleaseResource(void) {
     }
 }
 
-/* Matched 2026-10-07, from the natural rewrite of earlier passes
- *  (GBI packet macros, one loop index per loop family, the colour word re-read at
- * each unpack, mapY rebased in place, -Wab,-r4300_mul, u8 colour parameters, the frame
- * ladder). The last 127 words were all declared-local identity:
- * - the AI marker's shade is a variable (one of the old frame pads), assigned and then
- *   tested; the packet recomputes its own product (127 -> 24, the int ring cycle);
- * - two packet cursors, _g (pipe sync, matrix, prim colour) and _g2 (scissor, vertex,
- *   polygon): one shared cursor is 24, six distinct are 17, this split 13;
- * - the first angle result is held in a function-scope float c (cos f22, sin f24) rather
- *   than a block local, whose extra frame cell moved the o56LayoutYOffsets_o056Reloc spill (13 -> 9);
- * - mapX is the rotated x itself and is negated in place, mapY = z * cosA + x * sinA
- *   (9 -> 2); the ghost loop reads its racer before setting the sprite (2 -> 0).
- * unusedF is the frame cell of the old rotX local. */
+/* GBI packet macros, one loop index per loop family, the colour word re-read at
+ * each unpack, mapY rebased in place, -Wab,-r4300_mul, u8 colour parameters and
+ * the frame ladder. The declared locals decide the rest:
+ * - the AI marker's shade is a variable that occupies a frame cell, assigned and
+ *   then tested; the packet recomputes its own product (the int ring cycle);
+ * - two packet cursors, _g (pipe sync, matrix, prim colour) and _g2 (scissor,
+ *   vertex, polygon); one shared cursor or six distinct ones do not match;
+ * - the first angle result is held in a function-scope float c (cos f22, sin f24),
+ *   not a block local, whose extra frame cell would move the
+ *   o56LayoutYOffsets_o056Reloc spill;
+ * - mapX is the rotated x itself and is negated in place, mapY = z * cosA + x * sinA;
+ *   the ghost loop reads its racer before setting the sprite.
+ * unusedF holds a frame cell that no named value reads. */
 typedef struct O56Gfx {
     u32 w0;
     u32 w1;

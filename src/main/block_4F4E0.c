@@ -117,7 +117,7 @@ void func_8004E9F8(void) {
 /* PROVENANCE: adapted from Jet Force Gemini src/subtitles.c
  * find_next_subtitle and Diddy Kong Racing src/game_text.c find_next_subtitle.
  * Mickey's globals, the unwrapped *6 timer, and linked bytes remain
- * authoritative. Matched with no byte carriers at all: every test reads the
+ * authoritative. The body has no byte carriers at all: every test reads the
  * cursor byte directly, and only the outer loop test compares it as
  * unsigned, which keeps the outer byte a separate value from the inner
  * scan's and numbers it first. */
@@ -205,12 +205,10 @@ extern s32 frontGetLanguage(void);
 /* PROVENANCE: adapted from Jet Force Gemini src/subtitles.c subtitleStart
  * and Diddy Kong Racing src/game_text.c set_current_text. Mickey's globals,
  * language addends, calls, and bytes remain authoritative. */
-/* Matched 2026-09-17, 28 -> 0 masked words at delta 0,
- * frame 0x20, 22 relocations, unforced. JFG carrier shape: named table
- * pointer, high-byte mask, and section size, with subscript access rather
- * than a walking pointer plus loaded-word CSE. That reorders ugen's
- * post-call scratch ring (L145/L160); colour-forcing the loaded-word web
- * to t2 scored 18 and did not close. */
+/* Frame 0x20, 22 relocations. JFG carrier shape: named table pointer,
+ * high-byte mask, and section size, with subscript access rather than a
+ * walking pointer plus loaded-word CSE. That orders ugen's post-call scratch
+ * ring (L145/L160); the loaded-word web's colour alone does not. */
 void func_8004EED0(s32 stringIndex) {
     s32 *entries;
     s32 language;

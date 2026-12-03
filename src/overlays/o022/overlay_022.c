@@ -22,7 +22,7 @@ static u8 overlay22DataTail[0xC] = { 0 };
  * pointer whose value is a parameter offset or a symbol address, which leaves
  * both values in pooled cells below the declared block, while an array's
  * elements are not promoted and keep the two homes retail spends at the bottom
- * of the block.  Three details are load-bearing and each was measured: the
+ * of the block.  Three details are needed: the
  * first call reads the address expression rather than collide[1], because
  * retail uses the register it has just computed; collide[1] is stored
  * immediately before that call, because retail's store sits at the end of the
@@ -101,16 +101,15 @@ void func_overlay_022_F0000000_1878108(void *object, void *init) {
     }
 }
 
-/* Matched 2026-10-02, rewritten from the listing (402 at -12
- * before). The slope is cross(cross(up, down), up) through the x/y/z locals,
+/* The slope is cross(cross(up, down), up) through the x/y/z locals,
  * which reproduces the up.y spill and the two -1.0 materializations; the
  * same locals carry the position deltas, the normalized bounce velocity and
  * the saved position. accelerationY is the un-negated cosine with
  * -accelerationY in the X/Z products; the reflection reads -dot at each use;
  * vel.z, the slide divide and the friction step read (f32)updateRate. The
- * last 70 words were the frame: the elevation's sqrtf result goes through
- * its own local, because func_8002A8C0(Arctanf(slopeY, sqrtf(...))) makes
- * cfe pool a temp the target does not have (frame 0x98 -> 0x90). */
+ * elevation's sqrtf result goes through its own local, because
+ * func_8002A8C0(Arctanf(slopeY, sqrtf(...))) makes cfe pool a temp the
+ * target does not have and grows the 0x90 frame to 0x98. */
 void func_overlay_022_F00002B0_18783B8(O22Object *object, s32 updateRate) {
     O22State *state;
     f32 updateRateF;
@@ -373,9 +372,8 @@ void func_overlay_022_F0000A7C_1878B84(
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
-/* Matched 2026-09-19, 40 -> 0 masked words at delta 0,
- * frame 0x28, 12 relocations, unforced. A loop-local node carrier makes
+/* DKR v77/v80 and JFG have no exact donor. */
+/* Frame 0x28, 12 relocations. A loop-local node carrier makes
  * ugen reuse v0 for the search load (L145). An empty `if (i)` after the
  * compact is an L100 occurrence that drops i's save below the cursor so
  * i takes v1 and occupies v1 through compact; the inert test is tracked

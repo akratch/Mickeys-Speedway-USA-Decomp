@@ -87,7 +87,7 @@ static void overlay57SetNodeValue(s32 id, s32 argument, f32 value);
 static void overlay57ApplyTable(void);
 static void overlay57UpdateNode(void);
 
-/* Overlay 45 entry points, reached through the relocation surface. */  /* (was on extern overlay45CreateDescriptor_o057Reloc) */
+/* Overlay 45 entry points, reached through the relocation surface. */
 /* Overlay 57 text +0x0..+0x954, the module initializer.
  *
  * Every descriptor loop is a plain indexed `for (i = 0; i < N; i++)`: uopt
@@ -322,7 +322,7 @@ void func_overlay_057_F0000000_18A3BF8(void) {
     }
 }
 
-/* Typed semantic baseline from preserved Epoch11 scaffold for overlay 57 +0x0954..+0x1020. */
+/* Overlay 57 text +0x0954..+0x1020: the fixed value list applied by the mode step below. */
 #define O57_APPLY_FIXED_LIST_0954() \
     do { \
         overlay57ApplyValue(0, 10, 1); \
@@ -507,7 +507,7 @@ entry_loop:
 }
 
 /* Resident display-list cursor, camera context, vertex cursor and resource
- * table (renamed onto their surface entries by POSTPROCESS). */  /* (was on extern D_800D3140) */
+ * table (renamed onto their surface entries by POSTPROCESS). */
 #define O57_SP_VERTEX(packet, vertex, count, first)                       \
     gDma1p(packet, G_VTX, vertex,                                         \
            (((count) << 3) + ((count) << 1)) + 8,                         \
@@ -529,8 +529,7 @@ entry_loop:
     D_800D3148->z = (pz);          \
     D_800D3148++
 
-/* Overlay 57 text +0x1020..+0x1978, the grid quad draw. Matched 2026-10-02
- * from 585 masked words (size -32): the record is read as
+/* Overlay 57 text +0x1020..+0x1978, the grid quad draw. The record is read as
  * points of the model at each use with the edge differences as declared
  * locals (dz is the one the target spills to its home), the midpoints and
  * the three coordinate arrays declared in the target's frame order, the
@@ -722,22 +721,21 @@ void overlay57ReleaseAll(void) {
     freeFrontEndList(o57FrontEndResourceGroup);
 }
 
-/* Runtime-linked globals shared with the resident module. */  /* (was on extern D_8007C1A0) */
+/* Runtime-linked globals shared with the resident module. */
 /* Runtime-linked calls: overlay 45 +0x314 and +0x1BE0, and the resident
  * trackSetFog, amSndStop and amSndPlay. Each is spelled as an overlay
- * placeholder so the stored `jal 0` addend is preserved. */  /* (was on extern overlay45ConfigureLayout) */
+ * placeholder so the stored `jal 0` addend is preserved. */
 /* Overlay 57 text +0x1AE8..+0x28B4, the per-frame mode dispatch and layout
- * pass. Matched 2026-10-01 from 614 masked words at size delta
- * -132 by rewriting inherited shape, not by allocator work:
+ * pass. The source shape decides the code:
  *
  *  - the descriptor walks are indexed loops over each range (`count < 9`,
  *    `count != 6` as shipped); uopt creates the walking pointers itself, so
- *    the shared counter no longer outranks the +0xE0 base for s0 and is
+ *    the shared counter does not outrank the +0xE0 base for s0 and is
  *    split into a2 with the target's 0x34 spill cell;
  *  - the fog easing reads each value by name and stores through a pointer
  *    to it, so the address constants carry the loads in t0/t1, every store
  *    is a direct symbol store, and nothing is forwarded between the four
- *    unrolled copies (this was the whole -132);
+ *    unrolled copies (forwarding between them shortens the function);
  *  - the `(s32)` on the first operand orders the shipped `addu`.
  *
  * The dispatch is a real compiler jump table; its retained copy and the
@@ -985,14 +983,12 @@ static void func_overlay_057_F0001AE8_18A56E0(s32 updateRate) {
     }
 }
 
-/* Overlay 57 text +0x28B4..+0x2C28. Exact: 221 words, frame 0x28, 36/36
- * relocation identities.
+/* Overlay 57 text +0x28B4..+0x2C28: 221 words, frame 0x28.
  *
- * The plateau here was an s32 local per halfword field. Each one is its own
- * uopt web, and the two of them moved the record pointer's colour off v0 and
- * rotated the block-local temp ring behind it -- 86 of the 92 masked words
- * were that one substitution and its knock-on. Reading and writing the s16
- * fields in place removes the webs entirely; the horizontal statement is
+ * The s16 fields are read and written in place. An s32 local per halfword
+ * field is its own uopt web; two such webs move the record pointer's colour
+ * off v0 and rotate the block-local temp ring behind it. Reading and writing
+ * the fields in place creates no webs; the horizontal statement is
  * written before the vertical one because the pair's load order follows it. */
 static void overlay57EaseAndLatch(s32 updateRate) {
     O57Ease28B4Primary *primary;
@@ -1182,7 +1178,7 @@ static void overlay57ApplyValue(s32 id, s32 value, s32 scaled) {
  *
  * The mask and shift tables are indexed by the loop counter. Declared as
  * pointer cursors they reserve two frame cells the target does not have,
- * which is the 8 bytes by which the frame used to exceed 0x70. */
+ * and the frame grows 8 bytes past 0x70. */
 static void overlay57Draw32A0(s32 updateRate) {
     MenuRectangle *records;
     MenuRectangle *cursor;
@@ -1276,8 +1272,7 @@ static void overlay57Draw32A0(s32 updateRate) {
     }
 }
 
-/* Overlay 57 text +0x35E0..+0x3A4C. Matched 2026-10-01 from 162
- * masked words by discarding the inherited shape: no volatile primary-state
+/* Overlay 57 text +0x35E0..+0x3A4C. There is no volatile primary-state
  * pointer and no sentinel local (uopt shares the one read across the head
  * comparisons itself), the id walks are `while (*list != -1)` with the list
  * read at each use, the tail is three early returns rather than an else-if
@@ -1417,13 +1412,11 @@ static void overlay57UpdateSelection(s32 updateRate) {
 
 #define overlay57Call3F0CReloc func_800508B4
 
-/* Matched 2026-10-01 by discarding the inherited shape, not by allocator
- * work.  The 5-word plateau was recorded as a floor of 2; that floor belonged
- * to the shape.  What got it there, each measured:
+/* The source shape decides this function's code:
  *
- *   - ONE symbol for the timer.  The candidate reached the timer through seven
- *     alias arrays (one per store site, one for the reload after the call) so
- *     that only three sites shared an address web.  With every site naming
+ *   - ONE symbol for the timer.  Reaching the timer through separate alias
+ *     arrays (one per store site, one for the reload after the call) leaves
+ *     only some sites sharing an address web.  With every site naming
  *     gOverlay57Countdown_o057Reloc the address is one web spanning the dispatch; uopt
  *     splits it, and a split piece re-enters after the call with the value
  *     reload first and the address second, which is the order the scheduler
@@ -1645,27 +1638,20 @@ static void overlay57BeginMode(Overlay57ModeValue value) {
 }
 
 /* Overlay 57 text +0x4064..+0x43C8. */
-/* THE JOINED LINE IS LOAD-BEARING. `outputIndex = 0; do {` shares one physical
- * line deliberately; splitting it costs the three-word schedule residual back.
+/* THE JOINED LINE IS REQUIRED. `outputIndex = 0; do {` shares one physical
+ * line deliberately; splitting it changes three words of the schedule.
  *
  * IDO hoists both loop base addresses into the loop preheader and stamps the
  * hoisted records with the *loop header's* source line, not their use sites'.
  * The index initializer and those two addresses are independent -- no
  * dependence edge orders them -- so as1's reorganizer separates them on its
  * minimized `lineno` key, and an initializer written on an earlier line wins.
- * Sharing the loop header's line removes the separation. This is why the
- * 119-entry flag lattice and ten source variants could not move it: the
- * deciding key was never a flag or a statement order, it was the line number.
+ * Sharing the loop header's line removes the separation. No compiler flag
+ * or statement order moves these three words; only the line number does.
  *
- * Measured with `decomp-workbench trace-emit` on an emit-provenance
- * instrumented ugen (workbench improvement-backlog item #3(b)): block 0 emits
- * the initializers at lines 90 and 91 and both hoisted addresses at line 92.
- * Canonical -O2 -mips2 stays exact-size at 0x364 with the exact 0x58 frame;
- * the three relocation-masked differences at +0xE0..+0xE8 are gone. What
- * remains is the pre-existing relocation-surface difference (four words where
- * the target resolves a shared base plus offset and the C object emits
- * per-symbol LO16 records), which is a symbol-layout question, not a
- * schedule one. */
+ * With the joined line, ugen's block 0 emits the two initializers on their
+ * own lines and both hoisted addresses on the loop header's line, and the
+ * words at +0xE0..+0xE8 come out in the shipped order. */
 static void overlay57HandleModeInput(s32 updateRate) {
     s32 i;
     s32 outputIndex;
@@ -1766,13 +1752,10 @@ static void overlay57StartMode(s32 value) {
 }
 
 /* Cross-overlay callees reached through the module's relocation table
- * (stored target zero): overlay 84 +0x12FC, +0x1350, +0x1060 and +0x1398. */  /* (was on extern overlay84GetEnabledCurrent) */
+ * (stored target zero): overlay 84 +0x12FC, +0x1350, +0x1060 and +0x1398. */
 /* Overlay 57 text +0x4460..+0x4C18, the one-player menu step and start.
- * Matched 2026-10-02 from 356 masked words on the matched
- * sibling func_overlay_057_F00060F8_18A9CF0's shape: the resident player
- * count is one word read at every use (it had been split across three
- * names, and the two course tables and the two unlock callees had been
- * crossed), the choice walk and fill read the source table and controller
+ * It has the shape of its sibling func_overlay_057_F00060F8_18A9CF0: the
+ * resident player count is one word read at every use, the choice walk and fill read the source table and controller
  * map directly, and the declared locals give the 0x58 frame ladder. The
  * smoothing loop and both later loops share one index local, which coalesces the count web with its scaled induction
  * (the `or a3,a0` copy), and the unlock test is written bit-first. */
@@ -1930,7 +1913,7 @@ static void func_overlay_057_F0004460_18A8058(s32 updateRate) {
 }
 
 
-/* Physical a0 retains updateRate at this site; consumption is not proven. */  /* (was on extern overlay57TailQueryModeReloc) */
+/* Physical a0 retains updateRate at this site; consumption is not proven. */
 /* Overlay 57 text +0x4C18..+0x4D90. Exact: 94 words, frame 0x28, 38/38
  * relocation identities.
  *
@@ -2031,9 +2014,9 @@ static void overlay57InitializeMode(s32 value) {
 }
 
 /* Tier B: calls and globals separated by overlay 57 runtime relocations.
- * Reserved data/BSS selectors remain separate from overlay-local storage. */  /* (was on extern D_800D3128) */
-/* Overlay 57 text +0x4E18..+0x60F8. Matched 2026-10-01 by
- * discarding inherited carriers rather than by allocator work; 86 -> 0 masked:
+ * Reserved data/BSS selectors remain separate from overlay-local storage. */
+/* Overlay 57 text +0x4E18..+0x60F8. The match depends on source shape and
+ * on the absence of carrier locals:
  *
  *  - the flag word is a bitfield (unsigned halfword test, 0xFFFE byte clear);
  *  - the +/-6 page steps read and update the selection global in place, and
@@ -2445,14 +2428,14 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
 /* Cross-overlay callees reached through the module's relocation table
  * (stored target zero): overlay 84 +0xC74, +0x1350, +0x1060, +0x1398 and
  * overlay 45 +0x314. The resident calls are renamed onto their generated
- * surface entries by the object's POSTPROCESS rule. */  /* (was on extern overlay84GetActive) */
-/* Overlay 57 text +0x60F8..+0x67DC, the four-way menu step and start. Matched
- * 2026-10-01 from 252 masked words on overlay 57's middle-panel
- * template (func_overlay_057_F0004E18_18A8A10): the start and stop id walks
+ * surface entries by the object's POSTPROCESS rule. */
+/* Overlay 57 text +0x60F8..+0x67DC, the four-way menu step and start. It
+ * follows overlay 57's middle-panel template
+ * (func_overlay_057_F0004E18_18A8A10): the start and stop id walks
  * are `while (*link != -1)` with the link read at each use, the player
  * setup is that function's countdown fill and choice walk reading the source
  * table and the controller map directly, the player count is one resident
- * word read at every use (it was split across three names), the entry value
+ * word read at every use, the entry value
  * reset is a loop IDO unrolls, and the entrance argument indexes the
  * controller map by the first source. */
 static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {

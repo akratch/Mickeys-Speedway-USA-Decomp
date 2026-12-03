@@ -377,7 +377,7 @@ AnimPath *func_800508B4(u8 pathIndex) {
  * The unsigned scale is the literal 0.01f: 0x3C23D70A needs its low halfword,
  * so IDO materializes it with lwc1 from the TU's own literal pool, which
  * places it third in the invariant group (f26,f24,f22,f20) exactly as the
- * ROM orders it. An extern read (the old D_80083FA8 spelling) stays a
+ * ROM orders it. An extern read (D_80083FA8) stays a
  * statement-position load and surfaces four schedule words early
  * (as1 -Wa,-R trace: the constant pairs chain on $at and carry the loop-head
  * line; only a pool literal joins that group).
@@ -466,10 +466,8 @@ void animseqLinkNodes(u8 pathIndex) {
  * globals, allocator call, data boundaries, and compiler output are
  * independently established from Mickey's ROM.
  *
- * Matched ordinary C: 87 words, frame 0x18, and all 41 relocation identities.
- * Retained-seed search preserved the declarations and complete loop bodies.
- * Physical source grouping is code-generation-sensitive; keep it intact.
- * Configured untouched output is checked against the owned linked ROM range.
+ * The declarations and the loop bodies' physical source grouping are
+ * code-generation-sensitive; keep them intact.
  */
 void animseqInit(void)
 {
@@ -769,8 +767,8 @@ void func_800517E0(void);
  *
  * The separate decoder/state lifetimes preserve the signed-byte narrowing.
  * Three initialized zero-XOR assignments are inert IDO allocation aids,
- * independently reviewed by the coordinator under ADR 0017, not claims about
- * original source spelling. The final duration self-assignment blocks rate
+ * permitted under ADR 0017, not claims about the original source
+ * spelling. The final duration self-assignment blocks rate
  * copy propagation before dead-store deletion; the earlier XOR retains the
  * duration's priority. The time scales name their retained literal-pool
  * entries. See docs/cleanup-queue.md for natural-source cleanup.
@@ -935,8 +933,8 @@ typedef struct AnimCommandSub {
     u8 pad8[8];
     /* Both fields are only stored here. Signed type10 makes the 5
      * store share the `type == 5` constant (decided before 0x6F's
-     * 0x400000), unsigned type11 keeps the stored 1s split as they
-     * were (2026-10-21). */
+     * 0x400000), and unsigned type11 keeps the stored 1s as separate
+     * constants. */
     s8 type10;
     u8 type11;
     u8 pad12[8];
@@ -1053,9 +1051,8 @@ void mainSetAnimGroup(s32 arg0);
 void joyDisable(s32 player);
 void joyEnable(s32 player);
 
-/* Mickey-led call/type reconstruction, matched in the 2026-10-21 landing
- * campaign; the case-level notes below record why each carrier, literal and
- * statement shape is what it is. */
+/* Mickey-led call and type reconstruction. The case-level notes below say
+ * why each carrier, literal and statement shape is what it is. */
 void func_800517E0(void) {
     AnimStreamEntry *cursor;
     s32 currentCommand;
@@ -1140,8 +1137,8 @@ void func_800517E0(void) {
      * the sound/0x4B command byte in frame68, 0x60/0x6x/0x7x floats in
      * radius, 0x6A's halfword in currentCommand, 0x6E's in word8, 0x4D's
      * in frame61); the names they replace stay declared as frame slots.
-     * 648 -> 630 aligned at size 0, and 0x4B's byte now takes a3 as
-     * shipped (two rounds of a pairwise local-merge scan). */
+     * Sharing the locals sets the frame and puts 0x4B's byte in a3, as
+     * in the ROM. */
     cursor = D_8007D69C;
     paths = D_800D6B00;
     if (cursor != NULL) {
@@ -1151,12 +1148,12 @@ void func_800517E0(void) {
         /* The constant 1 stays one web (no `U` here or on 0x6F's state
          * test): how many loop-spanning constant webs exist decides
          * whether the &D_8007D6A4 break piece grows through the loop
-         * (final campaign 2026-10-21; L177 put a U here once). */
+         * (L177). */
         while (cursor->command != 0x7F00 &&
                (commandTime = (f32) (commandDuration = cursor->duration) /
                               hundred) < D_8007D6AC && D_8007D6A4 == 1) {
             delta = D_8007D6AC - commandTime;
-            /* The switch reads the opcode itself; opcode is now only the
+            /* The switch reads the opcode itself; opcode holds only the
              * audio commands' byte. */
             switch ((cursor->command >> 8) & 0xFF) {
                 case 0: {
@@ -1271,9 +1268,9 @@ void func_800517E0(void) {
                     amTuneResetFade();
                     break;
                 case 0x22:
-                    /* The command byte masked after the value read, as in
-                     * 0x25: its copy then schedules behind the divide
-                     * (2026-10-21). */
+                    /* The command byte is masked after the value read, as in
+                     * 0x25, so its copy schedules behind the divide, as
+                     * shipped. */
                     value = (f32) *((u16 *) ((u8 *) cursor + 4));
                     opcode = cursor->command & 0xFF;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 6);
@@ -1373,14 +1370,14 @@ void func_800517E0(void) {
                 case 0x40:
                     /* One source line for the three reads: emission ties are
                      * broken by line (L59), which orders the two byte masks
-                     * as shipped (2026-10-21). */
+                     * as shipped. */
                     high = (*((u16 *) ((u8 *) cursor + 4)) >> 8) & 0xFF; flagsValue = *((u16 *) ((u8 *) cursor + 4)) & 0xFF; high2 = (*((u16 *) ((u8 *) cursor + 6)) >> 8) & 0xFF;
                     word12 = cursor->command & 0xFF;
                     low2 = *((u16 *) ((u8 *) cursor + 6)) & 0xFF;
                     value = (f32) (*((u16 *) ((u8 *) cursor + 8)));
                     start = (f32) *((u16 *) ((u8 *) cursor + 0xA));
-                    /* An empty block: keeps the procedure's block count where 0x46's
-                     * removed probes left it (constant 6000 piece in a3). */
+                    /* An empty block: it sets the procedure's block count that
+                     * puts the constant 6000 piece in a3. */
                     do { } while (0);
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0xC);
                     if ((word12 & 0xF) == 7) {
@@ -1430,8 +1427,8 @@ void func_800517E0(void) {
                     break;
                 case 0x45:
                     value = (f32) *((u16 *) ((u8 *) cursor + 6));
-                    /* The +8 halfword in a handler-local carrier (v1), not
-                     * packed2's function-wide s4 web (2026-10-21). */
+                    /* The +8 halfword goes in a handler-local carrier (v1),
+                     * not packed2's function-wide s4 web. */
                     word7 = *((u16 *) ((u8 *) cursor + 8));
                     timer = *((u16 *) ((u8 *) cursor + 0xA));
                     high2 = (*((u16 *) ((u8 *) cursor + 4)) >> 8) & 0xFF;
@@ -1441,7 +1438,7 @@ void func_800517E0(void) {
                     trackFadeFog(0, high, high2, low2,
                                   word7, timer, value / hundred - delta);
                     break;
-                /* 0x46: inherited empty conditions remain disclosed source-shaping stand-ins.
+                /* 0x46: its empty conditions are disclosed source-shaping stand-ins.
                  * Shared end/target/color/value roles preserve call-result restrictions
                  * and caller-save economics; declaration homes retain the motion spills. */
                 case 0x46: {
@@ -1497,11 +1494,11 @@ void func_800517E0(void) {
 
                     targetValue = cursor->command & 0xFF;
 
-                    /* scrollX is read before scrollY again once 0x46 and
-                     * 0x47 colour as shipped (an earlier pass had measured
-                     * the reverse on the earlier ring phase). The byte goes
-                     * through targetValue and the duration through value (a1 and
-                     * f16 as shipped). */
+                    /* scrollX is read before scrollY; with 0x46 and 0x47
+                     * coloured as shipped, that read order matches. The
+                     * byte goes through targetValue and the duration through
+                     * value (a1 and f16 as shipped). A reversed read order
+                     * matches only under a different ring phase. */
                     index = *((u16 *) ((u8 *) cursor + 4));
                     scrollX = *((s16 *) ((u8 *) cursor + 6));
                     scrollY = *((s16 *) ((u8 *) cursor + 8));
@@ -1546,7 +1543,7 @@ void func_800517E0(void) {
                      * a0) and the +6 high byte in a word local outside the
                      * s6/s7/fp web, as shipped; the two byte shifts are made
                      * in their carriers and the command byte is read last,
-                     * which places its mask and copy as shipped (2026-10-21). */
+                     * which places its mask and copy as shipped. */
                     packed2 = *((u16 *) ((u8 *) cursor + 4)) >> 8;
                     low = *((u16 *) ((u8 *) cursor + 4)) & 0xFF;
                     word4 = *((u16 *) ((u8 *) cursor + 6)) & 0xFF00;
@@ -1570,7 +1567,7 @@ void func_800517E0(void) {
                     /* Both bytes read from the stream before the advance, which
                      * kills their forward substitution: the webs stay in the
                      * saved registers and 0x4D draws one ring temp as shipped,
-                     * putting 0x60's mask on t9 (2026-10-21). */
+                     * putting 0x60's mask on t9. */
                     high = *((u16 *) ((u8 *) cursor + 0xC)) >> 8;
                     high2 = *((u16 *) ((u8 *) cursor + 0xC)) & 0xFF;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0xE);
@@ -1706,8 +1703,8 @@ void func_800517E0(void) {
                     low2 = *((u16 *) ((u8 *) cursor + 6)) & 0xFF;
                     frame4D = *((u16 *) ((u8 *) cursor + 8));
                     value = (f32) *((u16 *) ((u8 *) cursor + 0xA));
-                    /* An empty block: keeps the procedure's block count where 0x46's
-                     * removed probes left it (constant 6000 piece in a3). */
+                    /* An empty block: it sets the procedure's block count that
+                     * puts the constant 6000 piece in a3. */
                     do { } while (0);
                     path = paths[pathIndex];
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0xC);
@@ -1760,13 +1757,13 @@ void func_800517E0(void) {
                 case 0x6D:
                     pathIndex = cursor->command & 0xFF;
                     type = *((u8 *) cursor + 5);
-                    /* The first float in radius, a 0x6D-local web (f0), not
-                     * the function-wide value web (2026-10-21). */
+                    /* The first float goes in radius, a 0x6D-local web (f0),
+                     * not the function-wide value web. */
                     radius = (f32) *((s16 *) ((u8 *) cursor + 6)) * 0.00390625f;
                     /* The second float in value2 (f2) and the +0xA halfword
                      * in an s32 local rather than a u16 one: the halfword
-                     * then reaches a1 as shipped, which also makes 0x47,
-                     * 0x6A and 0x6B exact (2026-10-21). */
+                     * then reaches a1 as shipped, and 0x47, 0x6A and 0x6B
+                     * colour as shipped too. */
                     value2 = (f32) *((s16 *) ((u8 *) cursor + 8)) * 0.00390625f;
                     frame6E = *((u16 *) ((u8 *) cursor + 0xA));
                     path = paths[pathIndex];
@@ -1869,7 +1866,7 @@ void func_800517E0(void) {
                                  * divide follows them, as shipped. How many such
                                  * loop-spanning constant webs exist decides the a0
                                  * break pieces; case 1's unsigned 0x800000 below is
-                                 * part of that count (2026-10-21). */
+                                 * part of that count. */
                                 record->flags = flagsValue & 0xFF1FFFFF;
                                 reference->flags = reference->flags & ~0xE00000;
                                 reference->speed12 =
@@ -1977,9 +1974,9 @@ void func_800517E0(void) {
                     D_8007D6A4 = currentCommand;
                     break;
                 case 0x7C:
-                    /* The command masked into index, as 0x7D: the value
-                     * joins a web the 6000 piece already holds from 0x49
-                     * (tenth round). */
+                    /* The command is masked into index, as in 0x7D: the
+                     * value joins a web the 6000 piece already holds from
+                     * 0x49. */
                     index = cursor->command & 3;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 4);
                     joyDisable(index);
@@ -2065,7 +2062,6 @@ void mathOneFloatRPY(ControlTransform *transform, f32 *output);
  * the structural comparison. Mickey's ABI, field offsets, branches, and
  * generated code remain independently established from Mickey's ROM.
  *
- * Workbench: exact; 198 instructions, -0x78 frame, zero differing words.
  * The local offset vector precedes the model locals, and the live hit pointer
  * follows the model declaration, reproducing the target stack homes.
  */
@@ -2278,42 +2274,35 @@ void func_800573C8(HitOverlapState *state, HitOverlapVolume *other,
  * update role and case ordering; Mickey's fields, globals, and call targets
  * remain authoritative for this reconstruction.
  */
-/* Collision-update reconstruction; Mickey-only field/ABI audit.
- * 710 masked words at size delta 0 and the target's 0xF8 frame (2026-10-02). Every loop is a plain counted `for` over the object and
- * pair arrays: the target's remainder-then-four-way copies are IDO's default
- * unroller, which anim.c now compiles with (the TU's former
- * -Wo,-loopunroll,0 hid them, and the hand-unrolled copies written under it
- * were 240 bytes short). 627: the homes are the target's
- * (a z-position local in the kind 1 bounds instead of reusing `fraction`,
- * which also lets `fraction` keep f20 from entry; one unused local after
- * secondShape; no `kind` or `result` locals, the call result reusing
- * `overlaps`), and the first loop's head tests read `firstObject->unk48`
- * directly, so the load is a v0 expression web copied to s1 as in the
- * target (627). Every moving-array loop (displacement, advance, restore)
- * reads the object into `firstObject` before its shape, the target's s6
- * (580), and the overlap-result kind tests read `firstObject->unk44`
- * directly, so `firstKind` is not one web with the pair-loop read and the
- * kind chain takes a0/v1 as the target does (528). The min-fraction loop
- * reads through `selectedPair = &D_800D7560[i]`, so the unrolled copies
- * re-load the fraction they assign, as the target's do (522). The bounds
- * test's kind literal is `2U`: a literal's type is part of
- * its IR identity (L151), so that use becomes a constant web of its own
- * and the first loop's saved-register ladder lands as the target's (438).
- * The vertex path loads the model pointer into `secondObject`, which is
- * dead in the first loop: reusing an existing local adds no frame cell
- * and the model load stops spending a ring draw, so the first loop's
- * temporaries are no longer one step off the target's (393). Left: the
- * target keeps one 2 web in a2 for all three first-loop kind tests, 3 in
- * v1 and 12 in s3, and holds the model pointer in v1 (here secondObject's
- * s5); the axis loops' counter is a saved register (s2); pairIndex stays
- * in a1 from the while head; the displacement loop re-reads movingCount
- * each pass. The overlap test in both pair loops is a pre-tested
- * `for (axis = 0, overlaps = 1; ...)`, the shape of the matched
- * func_800573C8: the bottom-tested do-while let uopt fold the zero
- * subscript and lost the target's unfolded `0 << 2` seed (392).
- * 2026-10-08: the displacement loop reads its shape straight
- * from the moving list (`D_800D7160[i]->unk48`, no firstObject there):
- * 392 to 354 at size 0, aligned residual 200 to 187. */
+/* Collision-update reconstruction; Mickey-only field and ABI audit.
+ * Every loop is a plain counted `for` over the object and pair arrays: the
+ * target's remainder-then-four-way copies are IDO's default unroller, which
+ * this TU compiles with. The stack homes are the target's: a z-position
+ * local in the kind 1 bounds instead of reusing `fraction` (which lets
+ * `fraction` keep f20 from entry), one unused local after secondShape, and
+ * no `kind` or `result` locals (the call result reuses `overlaps`).
+ * - The first loop's head tests read `firstObject->unk48` directly, so the
+ *   load is a v0 expression web copied to s1, as in the target.
+ * - The advance and restore loops read the object into `firstObject`
+ *   (the target's s6) before its shape. The displacement loop reads its
+ *   shape straight from the moving list (`D_800D7160[i]->unk48`).
+ * - The overlap-result kind tests read `firstObject->unk44` directly, so
+ *   `firstKind` is not one web with the pair-loop read and the kind chain
+ *   takes a0/v1 as the target does.
+ * - The min-fraction loop reads through `selectedPair = &D_800D7560[i]`, so
+ *   the unrolled copies re-load the fraction they assign, as the target's do.
+ * - The bounds test's kind literal is `2U`. A literal's type is part of its
+ *   IR identity (L151), so that use is a constant web of its own and the
+ *   first loop's saved-register ladder lands as the target's.
+ * - The vertex path loads the model pointer into `secondObject`, which is
+ *   dead in the first loop. Reusing a local adds no frame cell, and the
+ *   model load does not spend a ring draw, which keeps the first loop's
+ *   temporaries in step with the target's.
+ * - The overlap test in both pair loops is a pre-tested
+ *   `for (axis = 0, overlaps = 1; ...)`, the shape of func_800573C8. A
+ *   bottom-tested do-while lets uopt fold the zero subscript and loses the
+ *   target's unfolded `0 << 2` seed.
+ */
 void func_80053868(s32 updateRate) {
     f32 remainingTime;
     f32 fraction;
@@ -2616,7 +2605,7 @@ extern f32 D_8008420C;
  * the late values (B squared, 4A, -B, 2A) reuse, as shipped. The six float
  * locals between quadC and hit are the frame's never-stored homes, and
  * naming B squared before the first discriminant orders those late values
- * as shipped (matched 2026-10-21).
+ * as shipped.
  */
 s32 func_80054B3C(s32 arg0, AnimCollisionShape *arg1,
                   s32 arg2, AnimCollisionShape *arg3,
@@ -2776,9 +2765,9 @@ extern void mathOneFloatYPR(HitResolveRotation *rotation, AnimVec3f *vector);
  * PROVENANCE: the public JFG hit.c family supplies role context only; Mickey
  * fixes every field offset, call identity and arithmetic association below.
  *
- * Matched 2026-10-02 from 420 masked words: the direction,
- * relative-velocity and rotated vectors are f32[3] locals (memory-resident,
- * stored then reloaded) and the rotation an s16[3]; the effect position
+ * The direction, relative-velocity and rotated vectors are f32[3] locals
+ * (memory-resident, stored then reloaded) and the rotation is an s16[3]; the
+ * effect position
  * reuses the x/y/z offset locals; locals are declared in the target's
  * frame order (highest home first); `step` is an unused home and impulse is
  * declared last so its spill lands below the rotation.
@@ -3335,8 +3324,8 @@ void func_80056274(HitCopyState *first, HitCopyState *second, f32 unused) {
  * collision role and broad case ordering; Mickey's fields, helper calls and
  * bytes are authoritative.
  *
- * Matched 2026-10-02 from 637 masked words: every vector is an
- * f32[3] local (memory-resident), locals are declared in the target's frame
+ * Every vector is an f32[3] local (memory-resident), locals are declared in
+ * the target's frame
  * order, the cylinder test carries its offset and closest point in one x/y/z
  * set, the end caps offset from the edge point, and the radius sum is the
  * first statement.
@@ -3550,13 +3539,13 @@ s32 func_800563B4(s32 object, AnimCollisionShape *first, s32 value,
 
 
 /*
- * Matched 2026-10-09, after many passes on the allocator. Three
- * locals each carry two roles, as the target's colours show: `factor` holds
+ * Three locals each carry two roles, as the target's colours show: `factor`
+ * holds
  * the mass and then the negated sine, `cosine` holds the cosine and then the
  * x offset in both arms (one web, f2, homed at 0x54 across the sine call),
  * and the else arm's plane correction is formed in two statements in its own
  * local. With the mass and the correction in different locals, the
- * correction no longer outranks the normal's x component, and the two
+ * correction does not outrank the normal's x component, and the two
  * statements put the intermediate in the correction's register. The genuine
  * tuning pointer names the returned record before its mass is read.
  */
@@ -3644,8 +3633,7 @@ void func_80056DD8(HitCopyState *first, HitCopyState *second,
  * assembly fallback; its 0.0484 masked similarity supplies no donor C body.
  * Mickey's fields, behavior, and compiled bytes remain authoritative.
  *
- * Matched 2026-09-10. The last words closed on two levers, neither of them an
- * expression tree:
+ * Two source facts decide the code, neither of them an expression tree:
  *
  * - Frame cells. With N cells the frame is align8(4N) and the last cell homes
  *   at align8(4N) - 4N, so a home of 4 needs N odd. Seven declarations plus
@@ -3654,13 +3642,12 @@ void func_80056DD8(HitCopyState *first, HitCopyState *second,
  *   words. Spelling the doubling as `-doubled * 2.0f` keeps seven
  *   declarations and uopt rewrites the multiply by two into the same sum,
  *   so one temporary serves both the negation and the doubling.
- * - Operand weight (workbench law L92). The x-axis product's two float
+ * - Operand weight (L92). The x-axis product's two float
  *   operands land on the side their weight chooses, not the side they are
  *   written: `normalX * (...)` and `(...) * normalX` are byte-identical. An
  *   explicit `(f32)` cast on `normalX` changes that operand's weight and moves
- *   it left, which is field-guide lever 54 read on a float multiply rather
- *   than an address sum. The same cast on the right operand is inert, and so
- *   is a unary `+`.
+ *   it left; the same weight rule orders the operands of an address sum.
+ *   The same cast on the right operand is inert, and so is a unary `+`.
  */
 void func_8005716C(HitCopyState *state, void *unused, AnimVec3f *normal,
                    f32 timeStep) {
@@ -3746,7 +3733,7 @@ void func_80057350(HitCopyState *state, void *unused, AnimVec3f *position,
  * Mickey-led overlap response reconstruction; the nearest external skeleton
  * is only 0.085 similar and supplies no usable donor body.
  *
- * Three levers took this from a 203-word structure mismatch to exact:
+ * Three source facts decide the code:
  *   - the squared combined radius is its own statement, so IDO emits the
  *     multiply next to the sum and schedules it against the deltas;
  *   - the three-axis overlap test is a pre-tested `for`, not a `do`/`while`:
@@ -3754,7 +3741,7 @@ void func_80057350(HitCopyState *state, void *unused, AnimVec3f *position,
  *     strength-reduced base pointers and loses the two `addu` seeds;
  *   - the overlap denominator is carried in a named local, which is what puts
  *     it in a colour register rather than a block temp.
- * The TU's `-Wab,-r4300_mul` selection is what settles the last two words.
+ * The TU's `-Wab,-r4300_mul` flag decides the last two words.
  */
 void func_800573C8(HitOverlapState *state, HitOverlapVolume *other,
                    HitOverlapState *trigger, HitOverlapVolume *volume) {
@@ -3857,14 +3844,14 @@ no_intersection:
  * establishes the entity cutoff, resident structures, and final code here.
  */
 /*
- * Matched 2026-09-12 from 14 masked words by three edits, each measured:
+ * Three source facts decide the code:
  *   - the entity-kind byte is read through its own pointer, which gives the
- *     two range tests one coloured web instead of a ring temp and puts the
- *     whole integer ring back in phase (14 -> 6);
+ *     two range tests one coloured web instead of a ring temp and keeps the
+ *     integer ring in phase;
  *   - the sort is an index-based bubble sort, so strength reduction rebuilds
  *     the array cursor inside the outer loop instead of hoisting it and
- *     copying (the retained cursor form never restarted the pass, which is a
- *     different sort at the same instruction count);
+ *     copying (a cursor form that never restarts the pass is a different
+ *     sort at the same instruction count);
  *   - `playerCount` sits one slot further down the declaration list, which is
  *     the whole stack-home ladder, and the inner `do` shares a physical line
  *     with the offset reset (L59).

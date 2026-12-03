@@ -18,18 +18,18 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
 extern f32 gOverlay1NextAngleLimit;
 
 /* DKR v77/v80 and JFG contain no exact donor for this angle-selection scan. */
-/* Matched 2026-09-09. Two mechanisms, each a regression on its own:
- * (1) lever 51 -- the hand-written `cursor` walk is what blocked the match.
- *     Writing the scan as `objects[remaining]` lets uopt build its own
- *     strength-reduced induction variable, and that also stops ugen spending a
- *     ring temp on `count - 1`: with the cursor spelling it emitted
- *     `addu $3,$4,-1; move $17,$3`, with the indexed spelling `addu $17,$4,-1`.
- * (2) with the copy gone, hoisting `remaining = count - 1` above the guard puts
- *     that single instruction immediately before the `beq`, which is what as1
- *     needs to schedule it into the branch delay slot. Hoisting alone (with the
- *     copy still there) costs 34 words, because the copy goes into the slot
- *     instead and cannot then be coalesced across the block boundary.
- * The named `data` carrier is lever 45: `object->data->angle` spends a ugen
+/* Two mechanisms, each a regression on its own:
+ * (1) The scan is written as `objects[remaining]`, not as a hand-written
+ *     cursor walk. The indexed form lets uopt build its own strength-reduced
+ *     induction variable and stops ugen spending a ring temp on `count - 1`:
+ *     the cursor spelling computes it into a temporary and copies it to s1,
+ *     the indexed spelling computes it into s1 directly.
+ * (2) With the copy gone, hoisting `remaining = count - 1` above the guard puts
+ *     that single instruction immediately before the branch, which is what as1
+ *     needs to schedule it into the branch delay slot. Hoisting with the copy
+ *     still there puts the copy into the slot instead, and it cannot then be
+ *     coalesced across the block boundary.
+ * The named `data` carrier exists because `object->data->angle` spends a ugen
  * ring temp (t7) where the target holds the pointer in a pool colour (v0). */
 Overlay1AngleObject *overlay1FindNextAngle(f32 angle) {
     s32 count;
@@ -70,7 +70,7 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
 extern f32 gOverlay1PreviousAngleLimit;
 
 /* DKR v77/v80 and JFG contain no exact donor for this angle-selection scan. */
-/* Matched 2026-09-09 by the same pair of edits as overlay1FindNextAngle above:
+/* The same source forms as overlay1FindNextAngle above:
  * indexed access in place of the hand-written cursor, `remaining = count - 1`
  * hoisted above the guard so as1 can fill the branch delay slot with it, and a
  * named `data` carrier for the pool colour. Only the argument order of the
@@ -191,11 +191,10 @@ typedef struct O1AdvanceGaugeObject { u8 pad00[0x64]; O1AdvanceGaugeState *state
 extern s32 D_0;
 extern O1AdvanceGaugeObject **overlay1GetGaugeObjects(s32 *count);
 
-/* Matched by the same indexed scan as overlay1FindNextAngle above: a
- * hand-written walking cursor spent one extra pool colour, and every ring
- * value slid one position. `objects[index]` lets uopt build the cursor, and
- * hoisting `index = count - 1` above the guard fills the delay slot. The
- * unused volatile pad the walking shape needed for the stack home is gone. */
+/* The same indexed scan as overlay1FindNextAngle above: a hand-written
+ * walking cursor spends one extra pool colour, and every ring value slides
+ * one position. `objects[index]` lets uopt build the cursor, and hoisting
+ * `index = count - 1` above the guard fills the delay slot. */
 void overlay1AdvanceGauge(s32 amount) {
     O1AdvanceGaugeObject **objects;
     O1AdvanceGaugeObject *object;

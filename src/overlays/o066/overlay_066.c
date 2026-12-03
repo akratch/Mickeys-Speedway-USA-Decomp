@@ -59,7 +59,7 @@ s32 overlay66GetCurrent(void) {
     return gOverlay66Current;
 }
 
-/* Matched (2026-10-07). The pixel local is a u16: as an s32 its
+/* The pixel local is a u16: as an s32 its
  * web outranks every loop value and takes v0, which keeps the timer's
  * address out of v0; as a u16 it ranks below the channel webs, v0 stays
  * free through the loop and as1 lifts the address's lui into the preheader
@@ -135,11 +135,11 @@ void func_overlay_066_F0000040_18C64A8(Gfx **commands) {
  * 320x240 copy at the origin, coordinates rescaled in place, s taken before
  * the rescale. Mickey's own listing supplies the setup.
  *
- * Matched (202 -> 0 masked words) once the strip limit and s were made
- * opaque to uopt's constant propagation while ugen still folds them: the
+ * The strip limit and s are opaque to uopt's constant propagation while
+ * ugen still folds them: the
  * target keeps the limit, s and the rectangle's x/tile word as loop-invariant
  * registers (a materialised 0x3C0 guarding the loop, a zero shifted into the
- * s word), which every plain constant spelling folds away 13 words short.
+ * s word), which every plain constant spelling folds away.
  * `width * 0` is an opaque zero to uopt (it does not
  * fold a product by zero) and a constant to ugen (o058 F000138C uses the
  * same fact). It is a stand-in for the author's form, not a claim about it:

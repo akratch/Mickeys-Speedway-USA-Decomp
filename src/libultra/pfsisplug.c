@@ -8,12 +8,12 @@
  * Flags: -O2 -g3 -mips2 -32.
  *
  * DEVIATION FROM THE REFERENCE: the SDK source defines `__osPfsPifRam` here.
- * It is `extern` in this tree because Mickey's .bss is still one unsplit
- * subsegment (docs/modules.md section 6.3); the emitted .text is unaffected.
+ * It is `extern` in this tree because its BSS address lies in an anonymous gap
+ * (docs/modules.md, "SDK data ownership"); the emitted .text is unaffected.
  *
  * PROVENANCE: the body is N64 SDK libultra source as published in public
  * decomp trees (JFG's among them), a permitted source under docs/CLEANROOM.md;
- * see docs/modules.md section 1.3.
+ * see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/os_internal.h"

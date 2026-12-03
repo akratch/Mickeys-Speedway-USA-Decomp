@@ -2,13 +2,12 @@
  * Resident front-end menu -- ROM 0x39350-0x3B1A0 (VRAM 0x80038750).
  *
  * The translation-unit identity and function crosswalk come from Jet Force
- * Gemini's public decompilation of the same Rare engine. The boundary evidence
- * and provenance are recorded in docs/modules.md section 3.4. Functions stay
- * under GLOBAL_ASM until their C compiles to Mickey's bytes exactly.
+ * Gemini's public decompilation of the same Rare engine. The unit is described
+ * in docs/resident.md, "Front end"; the boundary evidence is in
+ * matching-complete:docs/resident.md, section 3.11. Every function is C.
  *
- * Flags: -O2 -mips2 -32 (the game-code preset, selected by Makefile). The
- * -Wo,-loopunroll,0 override this TU once carried was measured byte-inert for
- * every function except initFront, whose target is unrolled; it is gone.
+ * Flags: -O2 -mips2 -32 (the game-code preset, selected by Makefile), with
+ * the default unroller: initFront's target loop is unrolled.
  */
 
 #include "PR/ultratypes.h"
@@ -1019,12 +1018,12 @@ void setupFrontEndObject(s32 objectId) {
  * 0x8000 sprite branch is adopted here; Mickey's own bytes decide the rest,
  * so the volatile copy accesses, the compound guard and the single `command`
  * carrier are Mickey's, not the donor's.
- * Matched by writing the display-list words as packets: the opcode word
+ * The display-list words are written as packets: the opcode word
  * first through MENU_COMMAND(D_800D3140++, ...) at nine sites, the single
  * `command` carrier at the five sites around the end of the 0x8000 branch and
  * the head of the plain path, and each colour as `(g & 0xFF) << n` terms (the
- * _SHIFTL form). The block-scope packet pointers are what fill the frame the
- * volatile stack struct's old pad stood in for. */
+ * _SHIFTL form). The block-scope packet pointers fill the frame below the
+ * volatile stack struct. */
 void frontDrawObj(s32 index) {
     volatile MenuDrawStack stack;
     s16 flags;
@@ -1264,9 +1263,9 @@ s32 frontGet2PlayerSplit(void) {
     return split;
 }
 /* PROVENANCE: role and order compared with JFG src/menu.c::frontSet2PlayerSplit.
- * The `& 1` is load-bearing: it is folded into the 1-bit field insert but still
+ * The `& 1` is needed: it is folded into the 1-bit field insert but still
  * consumes one ugen temp-ring slot, which rotates the FIFO into the ROM's
- * t0/t8/t9/t1/t2 assignment (allocator-trace-guided, field-guide lever 16). */
+ * t0/t8/t9/t1/t2 assignment. */
 void frontSet2PlayerSplit(s32 split) {
     D_800D3128.bits.twoPlayerSplit = split & 1;
 }

@@ -213,11 +213,10 @@ void spranimOnceControl(SpranimOnceState *state, s32 updateRate) {
         func_80006EA0(state);
     }
 }
-/* Matched 2026-10-02 from an earlier 47-word body. The plain
- * counted loop over the hit list is unrolled by four, so `hits[i]` occurs in
+/* The plain counted loop over the hit list is unrolled by four, so `hits[i]` occurs in
  * the remainder loop and in the first copy and uopt saves it; it then
  * replaces a variable assigned from it wherever the block does not alter
- * memory. Two things were needed and each alone is worse: the hit is read
+ * memory. Two things are needed and each alone is worse: the hit is read
  * into `object` and copied to `hit`, which keeps the load in the test block
  * (a copy of a variable survives where a dead copy of an expression is
  * dropped), and the attach store sits in a `do { } while (0)`, which starts
@@ -321,7 +320,7 @@ void texscrollControl(TexscrollState *state, s32 updateRate) {
  * retain IDO expression ownership and allocation. The seed cannot execute;
  * the negative-distance guard excludes NaNs from the added FP comparisons.
  * Pointer comparisons use the configured o32 representation and do not read
- * pointed-to storage. Independently reviewed; see docs/cleanup-queue.md. */
+ * pointed-to storage. Listed in docs/cleanup-queue.md. */
 void func_8001B798(SpranimB798Object *arg0, s32 arg1) {
     SpranimPlane *plane;
     SpranimB798Target **objects;

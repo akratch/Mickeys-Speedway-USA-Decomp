@@ -35,7 +35,7 @@ typedef struct RomTableEntry {
  * One overlay's header.
  *
  * Field evidence -- the stride is proven: ResolveRelocAddress indexes the
- * table with `sll t9, v1, 5`, so sizeof is 0x20. FOUR fields are now proven by
+ * table with `sll t9, v1, 5`, so sizeof is 0x20. FOUR fields are proven by
  * Mickey's own code:
  *
  *   0x00 vramBase        read by ResolveRelocAddress and runlinkIsModuleLoaded
@@ -48,16 +48,15 @@ typedef struct RomTableEntry {
  *   0x1C resumeFunction  read twice by runlinkCallResumeFunction (ROM 0x32EB4,
  *                        0x32F18) and compared against -1
  *
- * 0x08 and 0x14 are new in Task D and came from TrapDanglingJump (0x800333A0),
- * which walks the whole table looking for the overlay that contains a given
- * address. vramBase and resumeFunction come from functions that match Mickey's
- * ROM byte for byte, so those two offsets are measured rather than assumed;
- * the two new ones come from disassembly that is read but not yet compiled,
- * which is a slightly weaker thing and is why they are called out separately.
+ * vramBase and resumeFunction are read by C functions that match the ROM byte
+ * for byte. textSize and relocTableSize are read by TrapDanglingJump
+ * (0x800333A0), hand-written assembly listed in verified_asm.us.txt, which
+ * walks the whole table looking for the overlay that contains a given address.
  *
- * FOUR MORE ARE ESTABLISHED BY THE ROM TABLE ITSELF (docs/modules.md 5.3). The
- * 107 headers at ROM 0x184B680 describe 107 module images laid back to back
- * from 0x184C3E0, and for all 107, with zero mismatches,
+ * FOUR MORE ARE ESTABLISHED BY THE ROM TABLE ITSELF (docs/overlays.md, "Where
+ * the tables are in ROM"). The 107 headers at ROM 0x184B680 describe 107
+ * module images laid back to back from 0x184C3E0, and for all 107, with zero
+ * mismatches,
  *
  *     next.romAddress - this.romAddress
  *         == textSize + dataSize + relocTableSize + relocTableSize2
@@ -97,8 +96,8 @@ typedef struct OverlayHeader {
  * site in the resident segment wants a function that lives in an overlay".
  *
  * Field evidence, all of it from TrapDanglingJump (0x800333A0), which is the
- * only decompiled reader of this table and is where the whole mechanism is
- * visible in one place. It computes `addiu t5, ra, -8` -- the address of the
+ * only reader of this table and is where the whole mechanism is visible in one
+ * place. It computes `addiu t5, ra, -8` -- the address of the
  * `jal` that trapped -- and then, per 8-byte entry (`addiu t3, t3, 0x8` at ROM
  * 0x34160):
  *
@@ -116,14 +115,13 @@ typedef struct OverlayHeader {
  *                                     index into RomTableEntry[]
  *
  * The words are in the opposite order to JFG's, and the difference is worth
- * stating rather than smoothing over. JFG's current header (checked at its
- * commit 0371e91) packs the call site exactly as here -- a 24-bit offset from
- * 0x80000450 above an 8-bit field it calls unknown, "almost always 0x40" --
- * but declares that packed word FIRST and overlayIndex second; its headers
- * before 2026-08-28 declared two plain words, `{u32 functionAddress; u32
- * overlayIndex;}`. Mickey's reader above takes the index from +0x00 and the
- * packed word from +0x04. This struct is derived from Mickey's ROM; the type's
- * name and the packing agree with JFG's, the word order does not.
+ * stating rather than smoothing over. JFG's header (at its commit 0371e91)
+ * packs the call site exactly as here -- a 24-bit offset from 0x80000450 above
+ * an 8-bit field it calls unknown, "almost always 0x40" -- but declares that
+ * packed word FIRST and overlayIndex second. Mickey's reader above takes the
+ * index from +0x00 and the packed word from +0x04. This struct is derived from
+ * Mickey's ROM; the type's name and the packing agree with JFG's, the word
+ * order does not.
  *
  * The low 8 bits of the second word are shifted away by the only code that
  * reads them, so no Mickey function establishes what they hold. The table's ROM
@@ -205,8 +203,7 @@ typedef union MipsInstruction {
  * PatchInstruction switches on it to decide which bits of the instruction to
  * rewrite. Both read the same nibble of the same record -- ProcessRelocationEntry
  * loads it once into `mode` and passes that value straight to PatchInstruction
- * -- so what used to be two macro families here (PATCH_OP_* and RELOC_MODE_*)
- * was one family described twice, with two names for each of 2 and 4.
+ * -- so one macro family, RELOC_TYPE_*, serves both.
  *
  * The numbering is not arbitrary and not Rare's invention: 2, 4, 5 and 6 are
  * the standard ELF MIPS relocation type numbers for R_MIPS_32, R_MIPS_26,
@@ -223,8 +220,9 @@ typedef union MipsInstruction {
 #define RELOC_TYPE_LO16 6 /* R_MIPS_LO16: lower half */
 
 /*
- * One entry of the pending-overlay-load list. Eight bytes; only the second
- * word is read by anything decompiled so far.
+ * One entry of the pending-overlay-load list. Eight bytes: runlinkSuspendCode
+ * stores the suspended module's vramBase in the first word, and the second is
+ * the overlay index.
  *
  * Field evidence -- runlinkCallResumeFunction walks the list at ROM
  * 0x32EDC-0x3230C with `lw t9, 0x4(v1)` and `addiu v1, v1, 0x8`, comparing the

@@ -42,23 +42,14 @@ void func_overlay_041_F0000000_1887338(s32 amount) {
     } while (i--);
 }
 
-/* Matched 2026-09-12. Fifteen words to zero, and the four
- * `initial*` locals were never there: the target's snapshot is a RE-READ of
- * the record field, which uopt common-subexpressions back to the first load,
- * so the load lands in the CSE temp and the working value is the copy. Both
- * the plateau's direction (load into the working local, copy into the
- * snapshot) and its mirror put the load and the copy in the wrong groups, and
- * no colour reachable from either closes it -- the plateau measured 15 and the
- * mirror 25.
- *
- * Read off an instrumented uopt whose object is byte-identical to the
- * configured build. On the plateau body the four working webs take v1/t0/t1/s2
- * at save 20 and the four snapshot webs a1/a2/a3/t2 at save 10, and `remaining`
- * at save 15 lands between them and steals $a0. Forcing `remaining` to c9 and
- * the snapshots to c3-c6 is accepted and scores 8, not 0, which is how the
- * load/copy half was separated from the colour half: the colour was worth 7
- * and the group membership 8, and only a source change reaches the second.
- * With the re-read the CSE temp is its own web and both halves fall together.
+/* There are no `initial*` snapshot locals: the target's snapshot is a
+ * RE-READ of the record field, which uopt common-subexpressions back to the
+ * first load, so the load lands in the CSE temp and the working value is the
+ * copy. The CSE temp is its own web. Declaring snapshot locals instead, in
+ * either direction (load into the working local and copy into the snapshot,
+ * or the mirror), puts the load and the copy in the wrong register groups,
+ * and `remaining` (save 15) falls between the working webs (save 20) and the
+ * snapshot webs (save 10) and takes a0.
  *
  * The 0x80000000 `lui` and the four direct-write `sb` displacements carry
  * relocations in the extracted target and literals here; they are masked, and
@@ -239,8 +230,8 @@ static s16 overlay41InterpolateAngle(f32 amount, s16 start, s16 end) {
     return start + (s32)(delta * amount);
 }
 
-/* Four spellings in this body are load-bearing; each is a regression on its
- * own and only the four together reach byte identity.
+/* Four spellings in this body are needed together; none matches on its
+ * own.
  *
  * 1. The arc-length walk is a top-tested `while`, not the m2c
  *    `do { } while`. Both run the same iterations, but only the top-tested
@@ -494,29 +485,23 @@ s32 overlay41IsUnitScale(s32 index) {
     return 0;
 }
 
-/* Matched 2026-09-16, 14 -> 0 masked words at delta 0 in four
- * measured batches; every step is a carrier deletion, none a colour force:
+/* Each source fact below removes a carrier; none forces a colour:
  *
  *   - `limit` is `u8`, so `divisor = limit` is a widening conversion node
  *     rather than a plain copy, and uopt keeps it as the real `move` the
  *     target emits in the first branch's delay slot instead of coalescing
- *     divisor into limit (14 -> 8, with the start read moved after the
- *     clamp, where the target reads it).
+ *     divisor into limit. The start read follows the clamp, where the
+ *     target reads it.
  *   - the compare reads the stored field back (`state->value39 < 0xFF`);
  *     uopt forwards the store into that reload and masks it, which is the
- *     target's `sb` of the unmasked sum beside an `andi` of it (8 -> 4).
+ *     target's byte store of the unmasked sum beside a mask of it.
  *   - no `value`, `start` or `delta` local at all (L160): the sum is a ring
  *     temporary in the target, the start load is one CSE'd temp used twice,
  *     and a declared carrier for either takes a pool colour that pushes
- *     `divisor` off `a0` (4 -> 1).
- *   - the redundant `& 0xFFFF` on the flags06 read-modify-write was a ring
- *     phase device fitted to the old shape (L146); on this shape it is the
- *     one surplus draw (1 -> 0).
- *
- * Twelve of the 32 cells in the final lattice are at 0 to 5 words and the
- * only zero is this one: the operand order `start + quotient` matters at the
- * last word, the mask device and the value local are each worth 16 to 20
- * when present. */
+ *     `divisor` off `a0`.
+ *   - the flags06 read-modify-write has no `& 0xFFFF`; on this shape that
+ *     mask is a surplus ring draw (L146).
+ *   - the operand order `start + quotient` decides the last word. */
 static void func_overlay_041_F0001298_18885D0(Overlay41Input *input,
                                                Overlay41Object *state,
                                                s32 step) {
@@ -562,11 +547,10 @@ static void func_overlay_041_F0001298_18885D0(Overlay41Input *input,
     }
 }
 
-/* Matched 2026-09-19, 120 -> 0 masked words at delta 0.
- *
+/*
  *   - `scaled = (s32)(input->scale * 60.0f)` before the alternateMode test
  *     (delete remat): input stays in a3 instead of its incoming home, which
- *     was the extra word at +0x10 and the five-word overrun (L155).
+ *     would add a word at +0x10 and overrun the size (L155).
  *   - unused `pad` declared first (L99): an unused pointer is not eliminated
  *     and occupies +0x44 so mode/child sit at +0x40/+0x38. Listed in
  *     docs/cleanup-queue.md.
@@ -742,11 +726,10 @@ void overlay41SpawnItems(s32 rootIndex, s32 count, s32 mode, s32 centerX,
     }
 }
 
-/* Matched as the loop it is: five queue entries scanned with an index and a
- * walking entry pointer. The compiler peels the first iteration onto the
- * array's own address and unrolls the other four, which is the hand-unrolled
- * shape, the eleven alias names and the volatile cursor the earlier candidate
- * spelled out. The pointer has to be a second induction variable beside the
+/* Five queue entries scanned with an index and a walking entry pointer. The
+ * compiler peels the first iteration onto the array's own address and
+ * unrolls the other four, so the body needs no hand unrolling, alias names
+ * or volatile cursor. The pointer has to be a second induction variable beside the
  * index: indexing the array, deriving the pointer inside the body, or
  * bounding the loop by the pointer all unroll differently.
  */

@@ -17,12 +17,9 @@ Gfx gOverlay40TintDisplayList[] = {
 /*
  * Claims the first free slot (state -1) of the eight entries.
  *
- * The 2026-08-28 match (CREW-O40-ADD-PIPE-09) reached the target allocation
- * with permuter output: a `remaining = 7; do { } while (remaining--)` walk, a
- * zero carrier `new_var` used as the state and a subscript, and a chain of
- * all-ones masks of that carrier added to `green`. All three stood in for the
- * loop shape. Written as a counted `while (remaining--)` from 8, the counter
- * keeps a0 and the 30 takes v1 as shipped, with no carrier (2026-10-09). The `do`/`while` without the stand-ins swaps a0/v1 (4 words).
+ * The walk is a counted `while (remaining--)` from 8: the counter keeps a0
+ * and the 30 takes v1 as shipped, with no zero carrier or mask chain. A
+ * `remaining = 7; do { } while (remaining--)` walk swaps a0 and v1 (4 words).
  *
  * The real-TU object is 33 instructions (0x84 bytes) with four relocations:
  * D_8007D6B0 HI16/LO16 at 0x00/0x04 and D_800D6BF8 HI16/LO16 at
@@ -60,8 +57,7 @@ void overlay40AddEntry(volatile s32 id, s32 red, s32 green, s32 blue, s32 unused
 
 /* The counted walk is overlay40AddEntry's: a `while (remaining--)` from 8
  * gives the counter a0 and moves id to a1 as shipped. The function reads only
- * a0; an earlier spelling reached the same allocation through a second formal
- * overwritten before use, which the single resident caller never passes. */
+ * a0, and the single resident caller passes only that argument. */
 void overlay40RemoveEntry(s32 id) {
     Overlay40Entry *entry;
     s32 remaining;
@@ -80,11 +76,9 @@ void overlay40RemoveEntry(s32 id) {
 }
 
 /* The counted walk is overlay40AddEntry's `while (remaining--)` from 8. The
- * function reads only a0. An earlier spelling made the counter a second
- * formal, `remaining = 7; do { ... } while (remaining--)`, and needed the
- * count and the hoisted `D_800D6B00` address on one source line to get
- * as1's order; as a local with this loop shape it needs neither, and the
- * resident caller passes the one argument (2026-10-22). */
+ * function reads only a0, and the resident caller passes the one argument.
+ * With the counter a local in this loop shape, as1 orders the count and the
+ * hoisted `D_800D6B00` address as shipped without sharing a source line. */
 void overlay40UpdateEntries(s32 amount) {
     Overlay40Entry *entry;
     s8 previous;
@@ -118,10 +112,8 @@ void overlay40UpdateEntries(s32 amount) {
     }
 }
 
-/* Matched 2026-10-02, 60 -> 0 masked words. Earlier passes had
- * the eight records as constant subscripts, with #line directives, a volatile
- * round trip and a padding aggregate. What closed it was writing the records
- * the plain way:
+/* The eight records are written the plain way, with no constant subscripts,
+ * #line directives, volatile round trip or padding aggregate:
  * - one cursor walks the array, so IDO keeps the last record's base in a
  *   register (the target's v0 = sp+0x94) and spills one shared sum for
  *   register pressure, as the target does. Nothing in the source asks for

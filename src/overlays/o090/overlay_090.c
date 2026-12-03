@@ -101,18 +101,18 @@ extern void amSndSetXYZ(void *handle, f32 x, f32 y, f32 z);
 extern void amSndSetVolXYZ(void *handle, u8 volume);
 extern void amSndSetPitchXYZ(void *handle, u8 pitch);
 
-/* Matched 2026-10-02 from 327 masked at -8. On top of an earlier pass's
- *  edits (literal floats, func_8005ABA8 returning a value, field
- * rereads, the s16 sound pointer, locals in frame order), what closed it:
+/* The floats are literals, func_8005ABA8 returns a value, fields are
+ * reread at each use, the sound pointer is s16 and the locals are declared
+ * in frame order. Also:
  * - the state machine is a do-while with `updateRate = 0` before its test
  *   and no `default:` arm: the out-of-range branch then reaches the loop
  *   test directly, so uopt keeps the reset there instead of hoisting it into
  *   every case, and with no back-edge block it reloads state->active at the
- *   loop head (327 -> 130);
+ *   loop head;
  * - -Wab,-r4300_mul (mk/overlays.mk): the nop between the owner->x products;
  * - the sound pitch reuses animationValue, whose merged web is spilled
  *   through its home across the sound calls, declared after delta so the
- *   home lands at 0x90 (130 -> 0). */
+ *   home lands at 0x90. */
 void func_overlay_090_F00000FC_18D4BF4(Overlay90Owner *owner,
                                         s32 updateRate) {
     Overlay90State *state;

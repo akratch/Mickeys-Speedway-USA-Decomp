@@ -39,33 +39,16 @@ static void overlay59Release(Overlay59State *state) {
  * PROVENANCE: Mickey-derived from this overlay's owned assembly and runtime
  * relocation tables; pinned DKR/JFG scans found no donor.
  *
- * Bounded reproof (2026-08-29): the policy-clean split-carrier C compiles to
- * the exact 0xF8/62-word extent with frame 0x28. It matches 52/62 raw words
- * and 53/62 relocation-normalized words, with first raw +0x10 and first
- * substantive +0x54. Ten raw sites remain; normalizing the table LO16 leaves
- * nine sites in one descriptor/call-argument carrier web. All 119 compiler
- * configurations were nonexact, with canonical -O2 -mips2 tied for best. One
- * instrumented UOPT trace found seven colored webs and an otherwise exact
- * temporary-register lane. The trace-supported natural form that coalesced
- * descriptor input with the acquisition result compiled byte-identically to
- * this split-carrier body, so there was no strict gain to retain.
- * The owned range is overlay
- * +0x70..+0x168 (ROM 0x18B87C0..0x18B88B8), with no target padding and the next
- * function beginning at +0x168; the separate +0xA1C..+0xA20 padding is not
- * owned. The LOCAL table pair resolves through
+ * The owned range is overlay +0x70..+0x168 (ROM 0x18B87C0..0x18B88B8), with
+ * no target padding and the next function beginning at +0x168; the separate
+ * +0xA1C..+0xA20 padding is not owned. The LOCAL table pair resolves through
  * base +0xA20 plus +0x5A4 to module +0xFC4. The other four records are local
  * JUMPs to overlay59Release at +0x48/+0xD0 and resident ORT 135 calls to
- * texLoadTexture at +0x64/+0x94. The synthetic target
- * object collapses all four zero-field calls to one placeholder and cannot
- * prove their identities. No linked candidate-C proof survives.
+ * texLoadTexture at +0x64/+0x94.
  * The s32 three-argument ABI is called only from four sites in
  * overlay59Advance at module +0x418/+0x590/+0x614/+0x66C; it is not exported
- * and has no resident or cross-overlay inbound. The retained structural oracle
- * is negative (best similarity 0.106, with no credible donor). A 2026-09-04
- * pass merged value and handle in both directions, retaining either the u32 or
- * pointer carrier; both compile byte-identically and do not create the target
- * v0 load/call-delay web. The fallback needs a different natural partition.
- */  /* (was on typedef Overlay59Descriptor) */
+ * and has no resident or cross-overlay inbound.
+ */
 static s32 overlay59PrepareEntry(Overlay59Entry *entry, s32 tableIndex, s32 itemIndex)
 {
   void **descriptor;
@@ -124,27 +107,23 @@ static s32 overlay59PrepareEntry(Overlay59Entry *entry, s32 tableIndex, s32 item
   return result;
 }
 
-/* Prior binding reproof (2026-09-06): the resident acquisition callee consumes an
- * integer texture ID and returns a pointer handle. Explicit casts preserve
- * the existing N64 32-bit carriers. Raw and configured full-TU text remains
- * unchanged; all six relocation identities now agree with the ROM records.
- * The configured resident alias stays distinct from the local release call.
+/* The resident acquisition callee consumes an integer texture ID and returns
+ * a pointer handle; explicit casts keep the N64 32-bit carriers. The resident
+ * alias stays distinct from the local release call.
  */
 
-/* Untouched configured compiler output owns all 248 bytes, with frame 40
- * and all six relocation identities exact. The linked owned range and full
- * ROM are byte-identical. The permuter's zero-valued local on the second
- * failure path was inert and is gone (2026-10-09). The two
- * `& 0xFFFFFFFF` masks are not: the masked copy is a definition of `handle`
+/* Configured compiler output owns all 248 bytes, with frame 40 and all six
+ * relocation identities exact. The two
+ * `& 0xFFFFFFFF` masks are needed: the masked copy is a definition of `handle`
  * from `value`, so the loaded word, the argument and the call result are one
- * web and the load lands in v0 with a `move a0,v0` before each call, as
+ * web and the load lands in v0, copied to a0 before each call, as
  * shipped. Without them `value` is propagated into the argument and loads
  * straight into a0 (9 words). `(u32) value`, `(s32) value`, a
  * `(s32) (u32)` round trip, and a `while ((value = descriptor[0]) != 0)` loop
  * reading the call result into `handle` all give that same object.
  */
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */  /* (was on extern gOverlay59Entries) */
+/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */  /* (describes gOverlay59Entries in include/overlays/overlay_059.h) */
 void overlay59ResetEntries(void) {
     Overlay59Entry *entry;
     Overlay59Entry *cursor;
@@ -244,8 +223,7 @@ void overlay59Update(s32 index) {
  * .rodata, not an imported global: IDO parks it at .rodata+0 ahead of the
  * six-entry switch table and hoists it into the loop preheader beside the
  * 1.0f and 0.0f constants.  Spelling it as an `extern f32` instead makes the
- * load a pre-loop statement, which ugen emits before the preheader; that
- * ordering alone was the whole 19-word residual this candidate carried. */
+ * load a pre-loop statement, which ugen emits before the preheader. */
 void overlay59Advance(s32 steps) {
     Overlay59Entry *entry;
     Overlay59Entry *current;

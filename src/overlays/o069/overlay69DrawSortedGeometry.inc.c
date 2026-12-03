@@ -134,14 +134,14 @@ extern void fxDrawCone(SharedCommand **commands, void *reference,
 
 /* DKR v77/v80 and JFG have no exact donor for this renderer. */
 /*
- * Rewritten 2026-10-02 from the listing: two scalar homes
- * above order[] (the frame), the sort's swap through one temporary, count++
- * before i++ via a for-loop header on the dynamic collect loop, and the
- * entry pointer formed before its index slot. Matched (2026-10-07): the fixed collect stores refs, geometry, keys, with the
- * geometry address an element of a word array scaled by 16. ugen shifts
- * the index by 4 and the subscript by 2 into a second register, and as1
- * folds the pair into one shift while the draw stays spent, which is the
- * ring position the target's geometry store address lands on (brief item 43).
+ * Two scalar homes sit above order[] (the frame), the sort swaps through one
+ * temporary, the dynamic collect loop's for-loop header puts count++ before
+ * i++, and the entry pointer is formed before its index slot. The fixed
+ * collect stores refs, geometry, keys, with the geometry address an element
+ * of a word array scaled by 16. ugen shifts the index by 4 and the subscript
+ * by 2 into a second register, and as1 folds the pair into one shift while
+ * the draw stays spent, which is the ring position the target's geometry
+ * store address lands on.
  */
 void overlay69DrawSortedGeometry(SharedCommand **commands, void *renderArg1,
                           void *renderArg2, SharedRenderObject *object) {

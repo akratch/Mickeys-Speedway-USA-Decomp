@@ -13,10 +13,10 @@
  * camera.c; that isolated helper does not turn the full range into camera.c.
  *
  * PROVENANCE: JFG's permitted src/models.c, models.h and camera.c were read
- * for names, layouts and comparison. The initial split adapted no body;
- * point-of-use notes identify the later JFG adaptations. Canonical
- * func_8005A948 flags include `-Wo,-loopunroll,0`; its earlier ignored local
- * isolated evidence omitted that override, and current HEAD is uncompiled.
+ * for names, layouts and comparison. Point-of-use notes identify the bodies
+ * adapted from JFG.
+ *
+ * Flags: -O2 -mips2 -32 -Wab,-r4300_mul, with no -Wo,-loopunroll,0 override.
  */
 
 #include "PR/ultratypes.h"
@@ -264,28 +264,25 @@ void func_8005A770(void) {
  * PROVENANCE: Mickey-derived. JFG src/models.c::modLoadModel remains assembly
  * and supplies role/TU context only; no donor body was imported.
  *
- * Matched 2026-09-16, 10 -> 0 masked words at delta 0 in four
- * measured batches, no colour force. The ten words were the frame (0x50
- * against 0x38), the colour of `firstAnimation & 3` (ours v1, the ROM s0)
- * and the spill placed around the wrong call. Read off the ROM: the value
- * lives in s0 through the second piRomLoadSection call, is stored to the
+ * No colour force is needed. Three things are fixed by the source: the
+ * frame (0x38), the colour of `firstAnimation & 3` (s0) and where its spill
+ * sits relative to the calls. Read off the ROM: the value lives in s0 through the second piRomLoadSection call, is stored to the
  * frame's one home right before mmAlloc2, and only the doubling in the
  * loop setup reads it back, into a temporary. That is two webs, not one:
- * `alignment` stops at that store, so it no longer shares the loop-setup
+ * `alignment` stops at that store, so it does not share the loop-setup
  * block with the loop's byte offset and takes s0 at cost 0; a second symbol
  * carries the value across the allocation call. Which symbol decides the
  * reload register and the frame. `loadSize` is coloured a3 whole and reloads
- * into a3 (5 words); `inputOffset` takes s1 and no spill at all (24);
- * `lastAnimation` a2 (6); a fresh local +4. `firstAnimation` is the one whose
- * web already spans the second call's argument block, so a0-a3 are denied
- * and it takes c7 = t0, the ROM's reload register, at cost 4 -- but written
- * as a plain copy `firstAnimation = alignment` the two chains of `alignment`
- * stop being renamed apart and the callee-saved order rotates (27). The
- * self-defining spelling `firstAnimation = firstAnimation & 3` keeps the
- * chains apart and is 2, and those two are the carrier's home one slot below
- * the ROM's: homes descend from the frame top in declaration order (L99), so
- * `firstAnimation` is declared first. Frame 0x38, seven slots, ten relocation
- * identities, 106 of 106 words.
+ * into a3; `inputOffset` takes s1 and has no spill at all; `lastAnimation`
+ * takes a2. `firstAnimation` is the one whose web already spans the second
+ * call's argument block, so a0-a3 are denied and it takes c7 = t0, the ROM's
+ * reload register, at cost 4 -- but written as a plain copy
+ * `firstAnimation = alignment` the two chains of `alignment` are not renamed
+ * apart and the callee-saved order rotates. The self-defining spelling
+ * `firstAnimation = firstAnimation & 3` keeps the chains apart. Homes descend
+ * from the frame top in declaration order (L99), so `firstAnimation` is
+ * declared first to put the carrier's home on the ROM's slot. Frame 0x38,
+ * seven slots, ten relocation identities.
  */
 s32 func_8005A7A0(ModelAnimationTable *model, s32 modelId) {
     s32 firstAnimation;
@@ -413,12 +410,6 @@ u8 *func_8005A948(s16 animationId) {
 /* PROVENANCE: Mickey-only reconstruction informed by JFG's corresponding
  * modFreeAnim identity and structure; the public JFG peer remained assembly,
  * and no external C body is copied. */
-/* Retained configured C is instruction-identical to an independently rebuilt
- * historical target across all 46 words, with frame 0x20 and exact target
- * relocations: D_800D7D04 HI/LO at +0x14/+0x28, D_800D7CF4 HI/LO at
- * +0x38/+0x3C and +0x7C/+0x84, and mmFree R_MIPS_26 at +0x74. Linked
- * function/TU/resident bytes are exact; a fresh current-source compile through
- * full-ROM comparison remains as a contemporaneous reproof. */
 void func_8005AAC0(u8 *animation) {
     s32 i;
     s32 index;
@@ -455,9 +446,7 @@ void camConvertMatrixList(Matrix *mtx, s32 count) {
     entry->count = count;
 }
 
-/* Exact stock C output proved 2026-09-30: 111/111 words, frameless, zero relocations.
- * The empty `instance` guard the search left in the non-transition branch was
- * byte-inert and is gone (2026-10-09). */
+/* Frameless, with no relocations. */
 /* PROVENANCE: Mickey-only reconstruction from func_8005ABA8.s and the
  * existing models TU layouts; no external function body is copied. */
 s32 func_8005ABA8(ModelAnimationInstance *instance, f32 speed, f32 timeStep) {
@@ -586,7 +575,7 @@ void func_8005AD64(ModelAnimationInstance *instance, s32 frame, s32 blendTime,
  * selection, control flow, and call sequence are reconstructed from Mickey.
  */
 /* The TU uses -Wab,-r4300_mul for the target multiply-hazard spacing.
- * Rewritten plainly (2026-10-07): the slot arrays as
+ * The body is written plainly: the slot arrays as
  * matrices[2]/counts[2], the head and neck as &matrices[slot][8] and [9],
  * node 9's position read through a pointer, the three point loops indexed,
  * both clamp arms updating clampedAngle in place (the narrowing frees the
@@ -597,7 +586,7 @@ void func_8005AD64(ModelAnimationInstance *instance, s32 frame, s32 blendTime,
  * [node * 16]: ugen shifts the node by 4 and the subscript multiplies by 4,
  * and as1 folds the two into one sll while the second draw stays spent
  * (L149), which is the ring draw the target spends before the node load in
- * every loop (2026-10-07; 32 to 0). */
+ * every loop. */
 void func_8005AF14(ModelRenderInstance *instance, ModelRenderContext *context,
                    ModelRenderModel *model) {
     ModelRenderAsset *asset;

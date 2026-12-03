@@ -125,16 +125,14 @@ typedef struct Overlay99Segment {
  * texture.  Each grid cell loads one tile of it and draws it through two
  * three-vertex rows of the current vertex grid.
  *
- * Matched 2026-10-02 by rewriting the inherited m2c shape from the listing:
- * one packet macro per command on (*displayList)++, the tile corners as
- * MIN/MAX expressions, the two vertex rows indexed from the grid
+ * The body uses one packet macro per command on (*displayList)++, the tile
+ * corners as MIN/MAX expressions, the two vertex rows indexed from the grid
  * (`i * width + j`, `(i + 1) * width + j`) so uopt builds the two offsets
  * and their +20 steps, and the vertex address held in a local so the macro
  * reads the buffer table once per command.  Both loops carry their second
  * induction in the for-header (`i++, y += stepY`; `j += 2, x += stepX`),
  * which is what orders the latch loads.  The frame's last cell is one
- * unused local.  The inherited -Wo,-r4300_mul override was inert and is
- * removed.
+ * unused local.
  *
  * PROVENANCE: no code adapted.  The vertex and polygon packet encodings
  * follow Jet Force Gemini's public f3ddkr.h (gSPVertexJFG, gSPPolygon),

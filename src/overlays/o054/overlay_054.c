@@ -69,14 +69,11 @@ static void overlay54CopyOffsetRecords();
 static void overlay54GetOffsets(s32 player, s32 kind, s32 *x, s32 *y);
 
 /* Independently reconstructed from Mickey-local evidence; no DKR/JFG donor. */
-/* Matched 2026-10-01 by writing both loops as plain subscript loops over one
- * counter.  The 17-word plateau walked eight declared pointers, kept the
- * ninth and the context in a volatile struct, and stored through [-1] after
- * hand-placed increments; as1 then hoisted the flag and value stores because
- * a declared pointer carries no noalias fact.  With `array[i]` at every site
- * uopt creates all nine induction pointers itself, emits their noalias facts,
- * and spills the ninth to its own temporary, which is the target's schedule.
- * What else it took, each measured:
+/* Both loops are plain subscript loops over one counter.  With `array[i]` at
+ * every site uopt creates all nine induction pointers itself, emits their
+ * noalias facts, and spills the ninth to its own temporary, which is the
+ * target's schedule.  Declared pointers carry no noalias fact, so as1 would
+ * hoist the flag and value stores past them.  Also:
  *   - the flag bytes are a signed char array (the stored constant is -1);
  *   - `i` is the only counter: reusing it for the record copy keeps the first
  *     loop's exit test a set-less-than against 4 (L90 otherwise rewrites it),
@@ -215,7 +212,7 @@ static void overlay54GetOffsets(s32 mode, s32 index, s32 *xOffset, s32 *yOffset)
 }
 
 /* Independently reconstructed from Mickey-local evidence; no donor body.
- * Matched 2026-10-01 from an 851-word plateau. What it took, in order:
+ * The source facts the match depends on:
  *   - the TU is built with -Wab,-r4300_mul (mk/overlays.mk); with it IDO
  *     emits the HUD height easing as the shipped rotated, branch-likely
  *     loop from a plain `for` over the global, which no spelling reaches

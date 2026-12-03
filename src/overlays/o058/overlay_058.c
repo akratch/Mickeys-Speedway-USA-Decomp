@@ -51,23 +51,17 @@ static void overlay58RefreshRankSet(void);
 static void overlay58EnsureResource(void);
 static void overlay58FinalizePackedStatus(void);
 
-/* Matched 2026-10-02 by rewriting the inherited shape, not by
- * any allocator work: 295 -> 0 masked words at size delta 0, frame 0x60.
+/* Frame 0x60.  The function uses the whale's vocabulary: every table is
+ * indexed by `i` and strength reduction makes the cursors, the entry count
+ * is read from its global at each loop test, and the entry type is the
+ * whale's race entry (so the 0x1C byte increment is `counters[class]++`).
+ * Hand-made cursors over alias names for the table offsets do not match.
  *
- * The previous candidate walked hand-made cursors over alias extern names
- * (D_7C for D_78 + 4, D_94, D_AC, D_C4, a separate "end" symbol for the tag
- * table) and declared nineteen locals.  The function is the matched whale's
- * vocabulary instead: every table is indexed by `i` and strength reduction
- * makes the cursors, the entry count is read from its global at each loop
- * test, and the entry type is the whale's race entry (so the 0x1C byte
- * increment is `counters[class]++`).  That one rewrite is 295 -> 77.
- *
- * The last 77 were one local: the rank-gap clamp reuses `swapped` instead of
- * declaring its own.  A separate `gap` costs two frame cells (0x68 against
- * 0x60) and leaves the constant 10 for initColourCycle unhoisted, which moves
- * the gap into v1 and the table base into a1.  -Wo,-loopunroll,0 was not
- * load-bearing (identical object either way) and is removed. */  /* (was on typedef RcpTextureInfo) */
-/* Tier D: stride and the one field read here. */  /* (was on typedef Overlay58PlayerSlot) */
+ * The rank-gap clamp reuses `swapped` instead of declaring its own local.
+ * A separate `gap` costs two frame cells (0x68 against 0x60) and leaves the
+ * constant 10 for initColourCycle unhoisted, which moves the gap into v1 and
+ * the table base into a1. */
+/* Tier D: stride and the one field read here. */
 void func_overlay_058_F0000000_18AF1E8(void) {
     s32 i;
     s32 swapped;
@@ -210,7 +204,7 @@ void overlay58ReleaseResources(void) {
 /*
  * Mickey-only reconstruction (no permitted donor counterpart).  Exact.
  *
- * What the shipped code fixes about the source, in the order it was found:
+ * What the shipped code fixes about the source:
  *   - Plain `-O2`: the first `jal` carries the parameter home store in its
  *     delay slot, which `-g3` never schedules.
  *   - `o58HeadingX_o058Reloc = 0` is stored in both arms of the case-4 mode test.
@@ -588,35 +582,32 @@ static void overlay58SetNodeValue(s32 id, s32 argument, f32 value) {
     }
 }
 
-/* Matched reconstruction from Mickey's runtime relocations (Tier A, 2026-09-16: 3,614 of 3,614 words at frame 0x138 and 1,253 relocations).
+/* Reconstruction from Mickey's runtime relocations (Tier A: 3,614 words at frame 0x138 and 1,253 relocations).
  * Resident identities use the ROM-table exports and reserved section bases;
  * D_o058 names identify byte offsets in overlay 58, including its BSS.
  */
 /*
- * The `if (i != 0);` statements below are discarded-expression probes (L37):
+ * The `if (i != 0);` statements below are discarded-expression reads (L37):
  * no instructions, one web occurrence each. One loop starts its index from an
  * opaque zero so that uopt keeps the bound test instead of rewriting it to
  * `!=` against a hoisted constant.
  */
 
 /* Runtime relocation evidence, not a resident-address naming inference:
- * all six halfword reads bind the same reserved-selector identity.
- * The former D_800D3050 spelling therefore shares this import; it does
- * not denote a second object. Each of the six owned HI/LO pairs agrees
- * in selector and base, with a zero candidate addend.
- * Coalescing the two spellings preserves the compiled sections and the
- * relocation map after the proved import renames. The older inference
- * of distinct storage from compiler behavior is superseded.
+ * all six halfword reads bind the same reserved-selector identity, so the
+ * address D_800D3050 shares this import and does not denote a second
+ * object. Each of the six owned HI/LO pairs agrees in selector and base,
+ * with a zero addend.
  * The _o058Reloc imports keep reserved runtime identities separate from
- * resident-address names. See the handoff for the scoped proof. */  /* (was on extern D_o058_5BA0) */
+ * resident-address names. */
 static void func_overlay_058_F000138C_18B0574(s32 ticks) {
     s32 i;
     s32 opponent;
     s32 textY;
     s32 columnX;
     s32 x;
-    char **cursor;   /* unused: one frame cell, exactly as the scalar it replaced (wv-x) */
-    s32 portraitX;   /* unused: the loop indices below ride on letter1 and textY (wv-v) */
+    char **cursor;   /* unused: one frame cell */
+    s32 portraitX;   /* unused: the loop indices below ride on letter1 and textY */
     s32 columnStep;
     s32 portraitIndex;
     s32 countdownX;
@@ -653,8 +644,8 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
              * subscript with: uopt keeps one web per IR name (L131), so the
              * o58ScoreDeltas_o058Reloc cursor spans the draw loop's calls and takes s0 on
              * its own, as the target has it in all three loops.  Any other
-             * index here leaves this loop's cursor in a0 (wv-r).
-             * WHY letter1 (wv-v): the index's seven folded resets are dead
+             * index here leaves this loop's cursor in a0.
+             * WHY letter1: the index's seven folded resets are dead
              * defs that uopt still colours, as one web per symbol.  A
              * symbol of its own (portraitX) takes a0, the lowest free
              * colour, and a0 here collides with o58ScreenState_o058Reloc's value web,
@@ -982,10 +973,10 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         break;
     case 12:
         /* The visible index is reset through the last title-colour argument
-         * (the value-producing spelling wv-i found: the reset then lands in
-         * the call's delay slot), as case 13 already does.
+         * (a value-producing spelling: the reset then lands in the call's
+         * delay slot), as case 13 also does.
          *
-         * `i &= 0` is the last fact of the match (wv-y).  The title loop
+         * `i &= 0` is a zero-instruction statement.  The title loop
          * below subscripts D_o058_5C98 by `i`, and its cursor init folds to
          * the bare address only from a reset in the guard's own block, so
          * the loop is preceded by a second `i = 0` there.  uopt keeps that
@@ -1000,7 +991,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
          * blocks 181-183, on its own line or the call's, and spelled
          * `i = i & 0`, the result is byte-identical; without it the
          * delay-slot reset dies and the guard reset is emitted (46).
-         * Measured on a two-loop mini TU first; matching-complete:docs/history/whale-self-read.md. */
+         * See matching-complete:docs/history/whale-self-read.md. */
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0)));
         i &= 0;
         fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x6E], 4);
@@ -1009,19 +1000,19 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         /* Roles, not colours: `opponent` is s0 and `columnX` s1 in cases
          * 8-10, and the target keeps column X in s0 and the inner index in
          * s1 here and in case 13.  So `opponent` carries column X and
-         * `columnX` the inner index; neither web changes colour (wv-r). */
+         * `columnX` the inner index; neither web changes colour. */
         opponent = D_o058_5C80[D_8007BEF8_o058Reloc - 1] + o58RankX_o058Reloc + o58ScoreX_o058Reloc;
         columnStep = D_o058_5C8C[D_8007BEF8_o058Reloc - 1];
         if ((s32) D_8007BEF8_o058Reloc > 0) {
             /* The title array is subscripted by `i`, so strength reduction
              * owns the cursor and the load carries its `.noalias` fact
              * (a walking pointer has none and the load stays above the
-             * argument store: wv-x's six).  This reset gives the cursor
+             * argument store, six words).  This reset gives the cursor
              * its constant init and is then deleted as redundant, so no
              * index web touches blocks 183/184/190: W (the `&o58ScoreX_o058Reloc`
              * case-12 piece) accepts the call block 185, rejects 191, keeps
              * 202 at margin 0 and colours t0, while the `&o58RankX_o058Reloc`
-             * piece accepts 191 at margin 0 and rejects 202 (wv-t, wv-x).
+             * piece accepts 191 at margin 0 and rejects 202.
              * Any dead carrier here is one web too many for both tests. */
             i = 0;
             do {
@@ -1068,10 +1059,10 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
 
         o58ScoreX_o058Reloc -= ticks * 0xF;
         if (o58ScoreX_o058Reloc < 0) {
-            /* An empty `if (columnCount != 0);` read stood here to keep the
-             * `&o58ScoreX_o058Reloc` fragment from adjoining this block (-4 when it
-             * was added).  On the current source shape it is byte-inert and
-             * was removed (2026-10-08). */
+            /* A discarded `if (columnCount != 0);` read here would keep
+             * the `&o58ScoreX_o058Reloc` fragment from adjoining this
+             * block, but on this source shape it is byte-inert, so the
+             * block has no such read. */
             o58ScoreX_o058Reloc = 0;
             if (o58NextScreen_o058Reloc == 0) {
                 if (D_800D31B8_o058Reloc & 0x9000) {
@@ -1133,15 +1124,15 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         if (columnCount > 0) {
             /* Loop 1 is indexed by the same variable that indexes case 3
              * and the row loop below, with the reset folded here in the
-             * preheader (wv-u): that keeps the `&o58RankX_o058Reloc` a2 piece at 28
+             * preheader: that keeps the `&o58RankX_o058Reloc` a2 piece at 28
              * interferers at its 254 step, so the head lui/lw pair and the
              * transition keep their shared register.  `opponent` is the
              * coordinate (only its 99.4 beats the cursor's 15.5, so the
              * cursor lands s1 and the coordinate s0).  The variable is
              * `textY` because the reset web must not be a0/a1/a2: textY is
              * dead in cases 3 and 13, its web is decided early into s4 by
-             * case 1, and s4 is harmless at 136/235/241 (wv-v; the forced
-             * witnesses a3/t0/s4 all measured the same 11).  `cursor` stays
+             * case 1, and s4 is harmless at 136/235/241 (a reset web
+             * forced into a3, t0 or s4 gives the same code).  `cursor` stays
              * declared for its frame cell.  The subscript keeps the 0x51 so
              * the cursor register holds the bare symbol and the load spends
              * the 0x144 in its displacement, as the target does. */
@@ -1152,10 +1143,10 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 nodes[0].x = opponent;
                 /* Stride in `columnStep` (shared with case 12, s5) and count
                  * in `columnCount` (s6), as the target colours them.  The
-                 * stride probe in case 12 keeps the stride above `i`.  A
-                 * matching `if (columnCount != 0);` count probe stood here;
-                 * on the current source shape it is byte-inert and was
-                 * removed (2026-10-08). */
+                 * stride read in case 12 keeps the stride above `i`.  A
+                 * discarded `if (columnCount != 0);` read here would be
+                 * byte-inert on this source shape, so the count needs no
+                 * such read. */
                 nodes[0].y = 0x37;
                 nodes[0].packedOffset = 0;
                 nodes[1].texture = 0;
@@ -1164,9 +1155,9 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 textY += 1;
                 opponent += columnStep;
             /* `!=`, not `<`: with the cursor carrying the subscript, uopt
-             * no longer normalises `i < columnCount` into the target's
-             * `bne`, and the `<` spelling costs an extra slt.  The converse
-             * of what the indexed form wanted; see the handoff. */
+             * does not normalise `i < columnCount` into the target's
+             * `bne`, and the `<` spelling costs an extra slt.  An indexed
+             * loop needs the converse spelling. */
             } while (i != columnCount);
         }
         savedPosition = o58RankX_o058Reloc;
@@ -1493,8 +1484,8 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
          * both the lap-array address and the row-coordinate stride.
          * Both indices visit zero through two once; `opponent` is otherwise
          * dead here.  Splitting only one induction leaves the other blocked.
-         * This split increases `i`'s occurrence-block count; the fourth
-         * grid probe below restores its saved-register priority.
+         * This split increases `i`'s occurrence-block count; `i`'s uses
+         * in the grid loop below keep its saved-register priority.
          * The visible increment goes first to match the loop-tail schedule. */
         opponent = 0;
         do {
@@ -1588,9 +1579,9 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                             saves = func_800291C4();
                             /* Slot address as overlay60Prefix spells it: the index
                              * through a dead local AND byte arithmetic.  Either alone is
-                             * byte-identical to `&saves[f()]` (wv-v cycle 10); together
-                             * they put `saves` first in the addu, as the target has it
-                             * (wv-w cycle 1: the operand order is the tree's evaluation
+                             * byte-identical to `&saves[f()]`; together they put
+                             * `saves` first in the addu, as the target has it
+                             * (the operand order is the tree's evaluation
                              * order, not a canonical sum). */
                             portraitIndex = levelGetBlurEffect(D_800D304E_o058Reloc); slot = (SavesSlot *) ((u8 *) saves + portraitIndex * 32);
                             if (gOverlay58FloorChoice_o058Reloc != -1) {
@@ -1694,17 +1685,17 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         }
         textY = 0x78;
         columnX = 0; do { /* One physical line: as1 then emits the hoisted addresses first (L59). */
-            /* Keep the increment opaque to the counted-loop proof.  The
-             * discarded product below is defined and zero on every pass;
-             * the index still starts at zero and advances by exactly one.
-             * uopt therefore retains the signed comparison without making
-             * its bound a saved-register web, while ugen folds the product.
-             * Unlike the former opaque initial value, this does not need a
-             * temporary stack slot or an extra executable instruction.
+            /* The grid index starts at zero on every row and advances by
+             * exactly one, and the shipped code keeps the signed row test
+             * without making its bound a saved-register web.  An opaque
+             * initial value for the index gives the same comparison but
+             * needs a temporary stack slot and an extra executable
+             * instruction.
              * The record and character index choices in case 10 complete
-             * the paired shape correction; either end alone misprices the
-             * intervening displacement.  See the current handoff for the
-             * controlled comparisons and the remaining local residual. */
+             * the paired shape; either end alone misprices the
+             * intervening displacement, so the two are chosen together.
+             * Each choice moves registers in case 10 as well as in this
+             * case. */
             i = 0;
             x = -x;
             opponent = 0x34 + x;
@@ -1716,10 +1707,10 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                  * The matching row carriers retain the shared table cursor.
                  * Together with the count/stride carrier exchange in case
                  * 13, this keeps the visible index in its target colour.
-                 * The former four discarded index probes are unnecessary
-                 * on this source shape and have been removed, and so has
-                 * the opaque `i += (i * 0) + 1` unit increment: plain `i++`
-                 * is byte-identical (2026-10-08).
+                 * On this source shape the grid needs no discarded index
+                 * reads, and no opaque `i += (i * 0) + 1` unit increment:
+                 * plain `i++` gives the same bytes, so the plain form is
+                 * the one used.
                  */
                 sprintf(&text[0], D_o058_5DAC, (u8) D_o058_5C5C[columnX][i]);
                 if ((i == o58SelectedAlphabetColumn_o058Reloc) && (columnX == o58SelectedAlphabetRow_o058Reloc)) {
@@ -1771,7 +1762,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         saves = func_800291C4();
 
-        erase = levelGetBlurEffect(D_800D304E_o058Reloc); slot = (SavesSlot *) ((u8 *) saves + erase * 32); /* see case 9 (wv-w) */
+        erase = levelGetBlurEffect(D_800D304E_o058Reloc); slot = (SavesSlot *) ((u8 *) saves + erase * 32); /* see case 9 */
 
         if (o58ResultBadgeState_o058Reloc != 0) {
             if ((o58ResultBadgeState_o058Reloc >= 2) && (x == 0)) {
@@ -1883,15 +1874,14 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
 #define O58_PHYSICAL_TO_K0(x) (void *)(((u32)(x)+0x80000000))
 
 /*
- * Matched 2026-10-01 by shape, from a 68-word plateau whose named blocker was
- * the ranking of the 0xFF constant against the vertex cursor's address.  The
+ * The 0xFF constant must rank ahead of the vertex cursor's address.  The
  * four vertex colours are set by a four-pass loop over a walking pointer; the
  * compiler unrolls it completely, which is where the second, third, fourth,
  * first store order, the reversed third group and the dead pointer advance
  * all come from, and the constant keeps its inner-loop weight so it is
  * coloured ahead of the address.  The two packets are the JFG macros, the Y
  * coordinate is the same cast at each use, and the parameter is initialised
- * before the prepare call with no probe statement.
+ * before the prepare call with no discarded statement.
  */
 static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
                                f32 z1, f32 limit) {
@@ -1970,7 +1960,7 @@ static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
  * The shipped table-1 SYMBOL record names the resident texDPTextureX (its
  * `jal` stores 0, the runtime patches it).  Its first argument is the display
  * list head, the same identity as D_800D3140 below.
- */  /* (was on extern texDPTextureX) */
+ */
 /*
  * PROVENANCE: the packet macros below are adapted from the Jet Force Gemini
  * decompilation (include/PR/gbi.h gDma1p and include/PR/mbi.h _SHIFTL,
@@ -1986,9 +1976,9 @@ static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
  */
 
 /*
- * Matched 2026-09-16 from the 21-word register-only plateau;
- * see matching-complete:docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
- * once, all of them block structure rather than colour:
+ * See matching-complete:docs/history/lastmile-block-budget-globals.md.
+ * Three things must hold at once, all of them block structure rather than
+ * colour:
  *
  *  1. Both packet appends in ONE uopt block, and `vertices = cursor` in that
  *     same block: the `dl++` expression web then has one occurrence set
@@ -2001,9 +1991,9 @@ static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
  *     are the block boundaries the match needs: the 0xFF constant is a
  *     single-block web (save 15, v0) that shares no block with the `dl++`
  *     web, and the four coordinate expressions are single-block webs
- *     coloured v0/v1/a1/a2 in first-occurrence order.  An earlier
- *     straight-line spelling needed two empty `if (vertices != 0);`
- *     probes to cut those blocks (2026-10-08, byte-identical).
+ *     coloured v0/v1/a1/a2 in first-occurrence order.  A straight-line
+ *     spelling needs two empty `if (vertices != 0);` reads to cut the
+ *     same blocks.
  *  3. The call in its own `if (1)` region, arguments in source order.
  *     Spelled plainly the display-list `lui` is scheduled first (4 words
  *     differ).  Reading the render-state field in a region of its own
@@ -2048,7 +2038,7 @@ static void overlay58DrawPointQuad(s32 x, s32 y, s32 z) {
  * The shipped table-1 SYMBOL record names the resident texDPTextureX (its
  * `jal` stores 0, the runtime patches it).  Its first argument is the display
  * list head, the same identity as D_800D3140 below.
- */  /* (was on extern texDPTextureX) */
+ */
 /*
  * PROVENANCE: the packet macros below are adapted from the Jet Force Gemini
  * decompilation (include/PR/gbi.h gDma1p and include/PR/mbi.h _SHIFTL,
@@ -2064,9 +2054,9 @@ static void overlay58DrawPointQuad(s32 x, s32 y, s32 z) {
  */
 
 /*
- * Matched 2026-09-16 from the 21-word register-only plateau;
- * see matching-complete:docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
- * once, all of them block structure rather than colour:
+ * See matching-complete:docs/history/lastmile-block-budget-globals.md.
+ * Three things must hold at once, all of them block structure rather than
+ * colour:
  *
  *  1. Both packet appends in ONE uopt block, and `vertices = cursor` in that
  *     same block: the `dl++` expression web then has one occurrence set
@@ -2079,9 +2069,9 @@ static void overlay58DrawPointQuad(s32 x, s32 y, s32 z) {
  *     are the block boundaries the match needs: the 0xFF constant is a
  *     single-block web (save 15, v0) that shares no block with the `dl++`
  *     web, and the four coordinate expressions are single-block webs
- *     coloured v0/v1/a1/a2 in first-occurrence order.  An earlier
- *     straight-line spelling needed two empty `if (vertices != 0);`
- *     probes to cut those blocks (2026-10-08, byte-identical).
+ *     coloured v0/v1/a1/a2 in first-occurrence order.  A straight-line
+ *     spelling needs two empty `if (vertices != 0);` reads to cut the
+ *     same blocks.
  *  3. The call in its own `if (1)` region, arguments in source order.
  *     Spelled plainly the display-list `lui` is scheduled first (4 words
  *     differ).  Reading the render-state field in a region of its own
@@ -2196,13 +2186,12 @@ static void overlay58EnsureResource(void) {
 }
 
 /* The gate, the two mode bytes and the packed status words are resident
- * objects reached through runtime relocation records. */  /* (was on extern D_8007BF0C) */
-/* overlay-local BSS +0x74 */  /* (was on extern D_8007BF04) */
-/* Exact body for executable range +0x5554..+0x5A14.
+ * objects reached through runtime relocation records. */
+/* overlay-local BSS +0x74 */
+/* Executable range +0x5554..+0x5A14.
  *
- * Matched 2026-10-01 by discarding the probes, volatile reads and comma
- * assignments of the plateau shape and writing what the relocation records
- * and the frame name:
+ * The body is what the relocation records and the frame name, with no
+ * discarded reads, volatile reads or comma assignments:
  * - all twenty-four call sites are three resident functions;
  * - nine locals, with the records pointer declared last. The packed mode
  *   and the selected player are not locals: each is read from its object at

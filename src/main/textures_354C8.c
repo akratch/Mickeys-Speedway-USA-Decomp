@@ -162,22 +162,21 @@ void texDPInit(Gfx **dlist) {
  * PROVENANCE: Jet Force Gemini's public texDPTextureX establishes the related
  * texture/render-state role.  This body's fields, tables, control flow, and
  * display-list commands were reconstructed from Mickey's own function.
- * 2026-10-07: 162 -> 62 masked at delta 0. The saved
- * D_8007BD90 rides in numTextures (dead at that point), which gives the
+ * The source forms the match needs: the saved D_8007BD90 rides in numTextures (dead at that point), which gives the
  * target its v1 web spilled to a temp across texDPInit instead of a
  * memory-resident local; `table = D_8007B680` is assigned at the merge
  * after the frame block (the target materialises its low half there);
  * and the state key is compared as `stateKey != D_800D302C`.
- * 2026-10-07: 62 -> 5. The next frame is frameIndex itself
+ * The next frame is frameIndex itself
  * (`frameIndex++`, clamped in place): that frees v0 for it and shifts
  * textureSize, the flags and the table to t0, t1, t2, and with t2 free
  * through the frame block as1 hoists the table's lui to the first tex block
- * (the "split" high half was as1, from ugen's `la` at the merge). frameIndex
+ * (the "split" high half is as1's, from ugen's `la` at the merge). frameIndex
  * is computed before numTextures (ring order t8, t9); the settings address
- * adds table first as a byte offset. 5 -> 0 (matched): the dead read of
+ * adds table first as a byte offset. The dead read of
  * the lower record's first word into `lowerWord` before the copies enters
  * `tableFlags << 3` into uopt's expression table first, so its web wins the
- * save-3.0 tie for v0 against `tableFlags >> 3` (checklist item 21); uopt
+ * save-3.0 tie for v0 against `tableFlags >> 3`; uopt
  * deletes the read.
  */
 void texDPTextureX(Gfx **dlist, TextureFrameHeader *tex, s32 flags,
@@ -345,17 +344,17 @@ void sprClearIA2ColOverride(void) {
  * asm/nonmatchings/textures/sprDPset.s. Mickey's fields, globals, calls, and
  * compiler output remain authoritative.
  *
- * Matched 2026-10-02: the wrap quotient is its
+ * The source forms the match needs: the wrap quotient is its
  * own local; frameIndex is assigned once after the wrap with an empty test on
  * it (keeps the truncation in the join block); frame counts are read from the
  * sprite at each use; the next-frame wrap is if/else; the colour bytes are
  * named fields; an empty test splits the upper-table tie; the cached table
- * pointer is compared through its typed cast. The last 5 words: frameIndex is
+ * pointer is compared through its typed cast. frameIndex is
  * scaled in place into the current texture base right after
  * `nextFrame = frameIndex + 1`, which kills frameIndex between the increment
  * and its compare, so uopt cannot propagate the expression into the compare
- * and nextFrame stays one a1 web; frameIndex declared at the former
- * currentTexture home and one unused pad keep the 0x90/0x84 and temp slots. */
+ * and nextFrame stays one a1 web; frameIndex's declaration position and one
+ * unused pad keep the 0x90/0x84 and temp slots. */
 void sprDPset(Gfx **dlist, Sprite *sprite, s32 flags, f32 frame, u8 alpha) {
     TextureRenderSettings *settings;
     TextureFrameHeader *texture;
@@ -505,9 +504,9 @@ void sprDPset(Gfx **dlist, Sprite *sprite, s32 flags, f32 frame, u8 alpha) {
  * Gemini's public texLoadSprite object. Mickey's allocation layout, fields,
  * globals, calls, and compiler output remain authoritative.
  *
- * Matched 2026-10-02. The six word
+ * The six word
  * locals are declared in the order of their stack homes (cacheNum 0x5C down
- * to commandOffset 0x48) with the small scalars after them. What closed it:
+ * to commandOffset 0x48) with the small scalars after them. Also needed:
  * the free-slot scan and the ROM table read their globals directly (no node
  * or entry pointer locals); the triangle pointer is newSprite +
  * triangleOffset, reloaded from its home; the display-list and texture
@@ -515,7 +514,7 @@ void sprDPset(Gfx **dlist, Sprite *sprite, s32 flags, f32 frame, u8 alpha) {
  * with sizeof, whose unsigned terms are their own IR names and give
  * vertexOffset/commandOffset the a3/t0 registers; and cacheFull is cleared
  * beside cacheNum, between the two cache scans, not in the first loop's
- * init. That last one is an as1 fact read from its scheduler trace: the
+ * init. That last one is an as1 fact: the
  * first loop's preheader needs both of its remaining instructions to cover
  * the count load's latency, so as1 can only lift the clear into the bounds
  * test's delay slot when it comes from the second scan's block. */
@@ -811,7 +810,7 @@ void func_80035ADC(SpriteAsset *spriteAsset, Sprite *sprite, s32 frameId) {
         triangle[1].vi0 = curVertIndex + 4;
         triangle[1].vi1 = curVertIndex + 3;
         triangle[1].vi2 = curVertIndex + 1;
-        /* Inert IDO allocation cue found by the bounded permuter. */
+        /* No-op pair; IDO's register allocation depends on it. */
         triangle++;
         triangle--;
         triangle[1].uv0U = 1;
@@ -869,8 +868,7 @@ void func_80035E88(TextureFrameHeader *tex, Gfx *displayList) {
  * Mickey's 4-bit line width, swapped-load LoadBlock (dxt 0), field offsets
  * and compiled bytes are authoritative.
  *
- * Matched 2026-10-02 (from 371 masked at -84): the donor body written with
- * the standard gbi macros on a local cursor, the tile line inlined at both
+ * The donor body is written with the standard gbi macros on a local cursor, the tile line inlined at both
  * uses, and fourteen locals laid out so the four switch-assigned sizes land
  * at the target's homes (two before them, one between them and imgFmt).
  */
@@ -993,8 +991,7 @@ void func_80035F48(u8 **dlist, TextureFrameHeader *tex, s32 rtile,
 }
 extern f32 D_80082670;
 
-/* Matched 2026-10-02, from the m2c body at size delta +80: the
- * mode bits are read from *flags at each use (a local copy let uopt
+/* The source forms the match needs: the mode bits are read from *flags at each use (a local copy let uopt
  * rematerialise every mask at its use; reading the flags word keeps the
  * three masks in v1/a0/a2 from the top, which is why the sprite, speed and
  * frame arguments live in their homes); the three masks, the cleared result

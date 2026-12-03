@@ -12,9 +12,9 @@
  * `dir_table` at 0x5C. The two 32-byte arrays between 0xC and 0x4C are what
  * makes those offsets come out where they do.
  *
- * PROVENANCE: names, layout and constants follow the N64 SDK header as
- * published in public decomp trees (JFG's `include/PR/os_pfs.h`), a permitted
- * source under docs/CLEANROOM.md; see docs/modules.md section 1.3.
+ * PROVENANCE: names, layout and constants follow the N64 SDK header as published
+ * in public decomp trees (JFG's `include/PR/os_pfs.h`), a permitted source under
+ * docs/CLEANROOM.md; see docs/modules.md, "Borrowed names and their disclosure".
  */
 
 #include "PR/ultratypes.h"

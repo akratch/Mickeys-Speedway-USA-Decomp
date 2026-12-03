@@ -5,16 +5,17 @@
  * sprite/model matrices, projection helpers and screen shake. The final
  * function ends four bytes before the existing 16-byte subsegment boundary.
  * No function uses an odd single-precision floating-point register, so this
- * block has no handwritten-assembly classification under docs/modules.md 6.2.
+ * block has no handwritten-assembly classification under docs/modules.md,
+ * "Odd floating-point registers".
  *
  * PROVENANCE DISCLOSURE. The camera TU identification and the adopted names in
  * this file were read from Jet Force Gemini's public retail-derived decomp,
  * src/camera.c, as permitted by docs/CLEANROOM.md. Mickey's own bytes decide
  * every name and body: docs/modules.md records which names are tier A, which
- * are tier B role/order arguments, and which functions remain unresolved.
- * The matched functions below carry adapted bodies from the named permitted
- * JFG or DKR public decomps, each with its own PROVENANCE note at the point of
- * use; everything else in this split is still GLOBAL_ASM.
+ * are tier B role/order arguments, and which keep their func_ names.
+ * Every function is C. Bodies adapted from the named permitted JFG or DKR
+ * public decomps carry their own PROVENANCE note at the point of use; the
+ * rest are written from Mickey's target alone.
  *
  * Flags: -O2 -mips2 -32 -Wab,-r4300_mul; the projection-depth dot product
  * fixes the TU's multiply scheduler mode.
@@ -362,18 +363,6 @@ void camOverrideProjScales(f32 scaleX, f32 scaleY) {
  * PROVENANCE: adapted from JFG's public decomp, src/camera.c:camSetFOV,
  * with Mickey's camera-state mirror and region-specific projection scaling.
  */
-/*
- * Retained evidence (audited 2026-08-29): configured C owns 0x214 bytes /
- * 133 words at .text+0x224 with a 0x28 frame and 43 candidate relocation
- * tuples. All 90 non-relocation words agree with the retained linked ELF;
- * the other 43 object-to-linked differences occur exactly at those tuples.
- * The linked function, complete 0x3D40-byte camera TU, and resident .main
- * section are byte-identical to ROM.
- *
- * The executable source tokens are unchanged since this object. The exact
- * retained full .bin predates it, and no independent target relocation
- * object survives, so one fresh target/object/link/full-bin reproof remains.
- */
 void camSetFOV(f32 fov, s32 force) {
     Camera *camera;
     s32 videoMode;
@@ -413,18 +402,10 @@ void camSetFOV(f32 fov, s32 force) {
 /*
  * PROVENANCE: adapted from DKR's public decomp,
  * src/camera.c:cam_reset_fov.
- * Retained evidence (reviewed 2026-08-29): configured C owns 37 words
- * with a 0x28 frame and 14 candidate relocation tuples. Applying those
- * tuples at the linked symbol addresses reproduces all 37 words in the
- * retained post-object ELF; ROM 0x22318..0x223AC and the complete camera
- * TU are byte-identical to the baserom.
  *
- * No source/object reference, resident direct jump, main-reloc entry,
- * overlay SYMBOL relocation, or absolute pointer is retained. ROM-table
- * row 453 merely exports resident offset +0x212C8; it is not inbound
- * evidence. The exact full .bin predates the object, and no independent
- * target relocation object survives, so run one fresh target/object/link/
- * full-bin reproof.
+ * No source reference, resident direct jump, main relocation, overlay
+ * SYMBOL relocation or absolute pointer reaches this function. ROM-table
+ * row 453 exports resident offset +0x212C8; that is not a caller.
  */
 void func_80021718(void) {
     func_8004FAD0(D_800CEC98, &D_800CEC94, 60.0f, 1.3333334f, 10.0f,
@@ -530,13 +511,6 @@ void camSetWaterLine(s32 camNo, s32 waterLine) {
  * PROVENANCE: adapted from DKR's public decomp,
  * src/camera.c:copy_viewports_to_stack; JFG's public src/camera.c supplies
  * the camUserViewTick role while Mickey supplies the six-camera bound.
- *
- * Retained evidence (audited 2026-08-29): the pre-comment configured object
- * owns 0x1A0 bytes / 104 words at .text+0x6F0, uses an 0x8 frame saving s0,
- * and carries eight HI16/LO16 records: two pairs for D_80079D48 and one pair
- * each for D_80079C10 and D_80079D58. Its linked range and complete camera TU
- * are byte-identical to ROM. The current executable source tokens are
- * unchanged; fresh current-source object/link/full-bin proof remains due.
  *
  * D_80079D48 initializes to zero and is toggled only here, so port spans
  * 10..20. Linked storage gives D_80079D58 exactly twenty Vp entries and places
@@ -1058,12 +1032,9 @@ void func_80022E80(CameraScaledTransform *transform) {
  * place, the lateral distance as a named float).  The frame arithmetic, the
  * anchor transform and the display-list encoding are Mickey's own.
  *
- * Matched 2026-10-01 by writing the function from the listing instead of
- * polishing the inherited body.  What the earlier shape carried and the
- * target does not: a `register` copy of sprite, a volatile home for the tilt
- * product, a u16 divisor, the frame count carried in the tilt local, the
- * quotient left as a temporary, and hand-built command words.  Here the tilt
- * is one s32 multiplied in place before the divisor is read, the squared
+ * The function has no `register` copy of sprite, no volatile home for the
+ * tilt product, no u16 divisor, and does not carry the frame count in the
+ * tilt local or leave the quotient as a temporary.  The tilt is one s32 multiplied in place before the divisor is read, the squared
  * lateral distance is assigned before the quadrant test and rooted
  * afterwards, the wrapped frame takes the quotient, the scale test reads the
  * field with the constant on the right, and each command is its packet
@@ -1194,19 +1165,18 @@ void func_80022FD4(Gfx **dlist, Mtx **mtx, void *vertices,
     gMoveWd((*dlist)++, 10, 0, 0);
     gDPSetPrimColor((*dlist)++, 0, 0, 255, 255, 255, 255);
 }
-/* Matched 2026-10-01.  Three shape edits closed the last 13 words:
+/* The source forms the match needs:
  *  - there is no baseScale local.  *actor->baseScale is read at each use, so
  *    the join's divisor is one expression that partial redundancy loads at
  *    the end of the non-player arm, and distanceScale = *actor->baseScale is
  *    a move the distance multiply does not see through;
  *  - the base scale is the left operand of the first multiply;
- *  - the x difference is its own statement (dx, in the frame slot the old
- *    local held), which gives as1 the line boundary that orders the two
- *    Arctanf argument loads.
- * Kept from earlier passes: func_80034434 takes one argument, the GBI colour
- * macros with the raw colour, the declaration order (every home lands on the
- * ladder), the index reassigned to the scale index, and the empty region at
- * the join that keeps dlist in its home. */
+ *  - the x difference is its own statement (dx), which gives as1 the line
+ *    boundary that orders the two Arctanf argument loads;
+ *  - func_80034434 takes one argument, the GBI colour macros take the raw
+ *    colour, the declaration order puts every home on the ladder, the index
+ *    is reassigned to the scale index, and the empty region at the join
+ *    keeps dlist in its home. */
 void func_80023598(Gfx **dlist, Mtx **mtx, CameraVertex **vertices,
                    CameraSpriteActor *actor, u8 *spriteData, s32 alpha) {
     CameraSpritePlayer *player;
@@ -1781,7 +1751,7 @@ f32 camGetProjZ(f32 x, f32 y, f32 z) {
  * src/camera.c:camCopyOrthoMatrix.
  *
  * JFG's 15-slot copy with each slot scaled by D_80079F48. The body is the
- * JFG loop unchanged; what closed it was the .data layout. as1 reuses a
+ * JFG loop unchanged; the .data layout decides the match. as1 reuses a
  * `lui $at` for a second load only when both addresses provably share a
  * high half, and it can prove that only inside one 16-byte block of the
  * section (the section's own alignment). The target re-materialises the

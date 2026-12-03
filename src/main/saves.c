@@ -3,9 +3,8 @@
  *
  * PROVENANCE -- the translation-unit identity and the descriptive names used
  * below are adapted from Jet Force Gemini's public decompilation, src/saves.c.
- * Mickey's function order, sizes and call graph establish the correspondence;
- * adapted C bodies are identified in docs/modules.md; all remaining functions
- * stay as Mickey GLOBAL_ASM.
+ * Mickey's function order, sizes and call graph establish the correspondence.
+ * Every function is C; adapted bodies carry a point-of-use PROVENANCE note.
  */
 
 #include "PR/ultratypes.h"
@@ -428,12 +427,10 @@ SavesBitWriter *func_8002C60C(s32 size, s32 clear) {
     }
     return writer;
 }
-/* Matched 2026-09-17, 8 -> 0 masked words at delta 0,
- * frameless, zero relocations, unforced. L145/L160: delete the nextCursor
- * and cursor walking-pointer locals and write the byte stores as
- * writer->cursor[0] so IDO generates the pointer. L146: on that shape the
- * bit advance belongs before the mask store (a regression to 11 on the old
- * pointer-carrier body). The valueBit/isSet copy pair is still load-bearing.
+/* Frameless, with no relocations. L145/L160: there are no walking-pointer
+ * cursor locals; the byte stores are written as writer->cursor[0] so IDO
+ * generates the pointer. L146: on that shape the bit advance comes before
+ * the mask store. The valueBit/isSet copy pair is needed for the match.
  * The unsigned initial shift is defined for the writer's 1..32-bit count
  * domain (observed direct counts: 4, 5, 18); zero remains a no-op. */
 void func_8002C69C(SavesBitWriter *writer, s32 value, s32 bitCount) {
@@ -548,10 +545,9 @@ void func_8002C8B4(s32 controller, s32 address, void *buffer, s32 length) {
 }
 /* Mickey-derived serialization of one 0x94-byte save window. */
 /* The inner walk is a `for` whose initialiser sets the entry cursor from the
- * slot (2026-10-09). That replaced a permuter `if (1)` block around
- * the cursor assignment; like the block, the loop initialiser
- * settles the callee-saved slot/counter tie-break as shipped. The same `for`
- * applied to the outer loop as well changes the function's size. */
+ * slot. The loop initialiser settles the callee-saved slot/counter tie-break
+ * as shipped; an `if (1)` block around the cursor assignment does the same.
+ * The same `for` applied to the outer loop changes the function's size. */
 void func_8002C94C(s32 saveIndex) {
     SavesBitWriter *writer;
     s32 inner;
@@ -785,7 +781,7 @@ typedef struct SavesGlobalFlags {
  * packLoadGlobalFlagsEprom, packSaveGlobalFlagsEprom: alloc, fill, checksum,
  * write if not reset, free). Mickey's EEPROM path, preserved flag bits, and
  * 0x200 combined image remain authoritative.
- * Matched by replacing the inherited shape with plain locals: no write-state
+ * The body uses plain locals: no write-state
  * struct, no parameter reuse, no `if (1)` region; the three copies are the
  * donor's `while (n--)` loops, the preserved bit is a bitfield, and the two
  * footer words go through one `u32 *`. The two pad locals place the homes. */
@@ -905,10 +901,9 @@ s32 packClose(s32 controllerIndex) {
     osContStartReadData(D_800D21C0);
     return 0;
 }
-/* Matched 2026-09-16, 29 -> 0 masked words at delta 0 in one
- * measured batch of six cells, no colour force. The whole residual was one
- * ten-register ring rotation from the pak-pattern test onward: the target
- * spends one ring draw more before that load (L149). `pakPattern` is a
+/* No colour force is needed. From the pak-pattern test onward the target's
+ * ten-register ring is rotated by one: it spends one ring draw more before
+ * that load (L149). `pakPattern` is a
  * memory `u8`, so masking it again before the bit test draws a temp for an
  * `andi` that as1 folds into the `lbu` with the draw still spent; every
  * later temp then sits one ring position later, which is the target. A cast
@@ -916,7 +911,7 @@ s32 packClose(s32 controllerIndex) {
  * word; the unread `osPfsIsPlug` result and DKR's nested `ret` form with its
  * empty `if` are inert or worse. The folded preheader line, the bit
  * recurrence before the index increment and the indexed motor-success
- * status address are lane g1's and still load-bearing. */
+ * status address are also needed for the match. */
 /* PROVENANCE: body adapted from Diddy Kong Racing's public decomp,
  * src/save_data.c:init_controller_paks, with Mickey's globals and helpers. */
 void packInit(void) {

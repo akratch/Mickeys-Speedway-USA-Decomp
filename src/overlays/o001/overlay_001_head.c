@@ -35,14 +35,13 @@ typedef struct O1PathOffsetOwner { u8 pad00[0x398]; f32 pathOffset; } O1PathOffs
  * the target, so the reference has to stay undefined in this object. */
 extern f32 splinePos(f32 a, f32 b, f32 c, f32 d, f32 t);
 
-/* The last two words were one spill slot: `originalWhole` homed at sp+0x38
- * against the target's sp+0x40, with all 83 instructions, the 0x68 frame and
- * every allocator lane already identical.  uopt's `spilltemps` lays each
- * register temporary at `frame_top - 4*(k+1)` for its slot index k, so the
- * home is a function of how many pooled temporaries precede it, and no
- * declaration permutation moves it -- all 90 were flat, and all 196 legal
- * statement orders reach only the two adjacent slots 0x38 and 0x3C.  Two edits
- * compose (neither works alone, L88): computing the integral position before
+/* 83 instructions and a 0x68 frame; the target homes `originalWhole` at
+ * sp+0x40.  uopt's `spilltemps` lays each register temporary at
+ * `frame_top - 4*(k+1)` for its slot index k, so the home is a function of
+ * how many pooled temporaries precede it.  No declaration permutation moves
+ * it, and statement order alone reaches only the adjacent slots 0x38 and
+ * 0x3C.  Two source forms compose (neither works alone, L88): computing the
+ * integral position before
  * the four control-point addresses gives its web the earlier of the two slots,
  * and spelling the fraction as the expression at both call sites instead of a
  * tenth declared local removes one cell from the pool ahead of it, which lifts
@@ -134,11 +133,11 @@ void overlay1ResolveMotionPoint(O1PathOwner *owner, s32 path, f32 *outX,
 
 extern f32 overlay1EvaluateCurve(f32, f32, s32, s32, f32);
 extern f32 sqrtf(f32);
-/* Matched 2026-09-12. The residual was never statement shape: it was the
- * parameter model. The four integer controls have to be reloaded from their
+/* The parameter model decides this body, not statement shape. The four
+ * integer controls have to be reloaded from their
  * argument homes at every call WITHOUT carrying volatile scheduling edges,
  * and `volatile` gives the reloads and the edges together -- as1's trace
- * chains every volatile reference in a block to the next, which pinned the
+ * chains every volatile reference in a block to the next, which pins the
  * call-result copy fourth where the target places it first. Taking each
  * control's address instead makes it memory class, so every read is a load
  * from its home, and no edge is emitted; the copy then ties at aftercycles 0
@@ -238,8 +237,8 @@ extern f32 func_overlay_001_F0000F84_184D364(
     f32 x0, f32 y0, f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3,
     s32 scale);
 
-/* Matched 2026-10-02. Written from the listing in the overlay's while (i--)
- * and record-walk shape, with identities from the runtime relocation table.
+/* Written in the overlay's while (i--) and record-walk shape, with
+ * identities from the runtime relocation table.
  * The lines below the body are padding: later functions in this file match
  * on their physical line numbers. */
 
@@ -465,8 +464,7 @@ large:
     }
 }
 /*
- * The last six words were the two running-maximum updates. The shipped code
- * reads the count through a held address and stores it by name, which is
+ * The two running-maximum updates: the shipped code reads the count through a held address and stores it by name, which is
  * overlay1AssignRecordIndex's statement group: a pointer read, the candidate
  * in its own local, a copy of it, then the store. The closing average reuses
  * sourceA and scale so the frame keeps its 23 cells.

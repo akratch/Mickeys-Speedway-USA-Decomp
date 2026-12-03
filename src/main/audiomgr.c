@@ -117,13 +117,12 @@ extern void func_80002134(void);
  * and the DMA buffer chain); Jet Force Gemini efd5abb's amCreateAudioMgr is
  * still GLOBAL_ASM but has the same 0x150 frame. Mickey's config, heap sizes,
  * DMA stride and queue depth come from the ROM.
- * Matched 2026-10-02, 153 masked words at size delta -24 ->
- * 0, by rewriting the inherited shape from the listing: frameSize read and
- * written as its global (no int carrier), one allocation cursor `mem` for all
- * three heap blocks, the DMA chain as an indexed for loop over the array with
- * the trailing `[i].ptr` store, and the 0x108-byte effect parameters declared
- * at function scope after the three scalars (L99: that puts them at sp+0x3C
- * in the 0x150 frame; in an inner block they sit at 0x40 in 0x158). */
+ * The source forms the match needs: frameSize read and written as its global
+ * (no int carrier), one allocation cursor `mem` for all three heap blocks, the
+ * DMA chain as an indexed for loop over the array with the trailing `[i].ptr`
+ * store, and the 0x108-byte effect parameters declared at function scope after
+ * the three scalars (L99: that puts them at sp+0x3C in the 0x150 frame; in an
+ * inner block they sit at 0x40 in 0x158). */
 void func_80001740(AudioManagerSynConfig *c, s32 pri, OSSched *audSched) {
     s32 i;
     f32 fsize;
@@ -224,19 +223,17 @@ s32 func_80001BE8(void) {
  * Jet Force Gemini efd5abb's __amHandleFrameMsg is still GLOBAL_ASM but is the
  * same code. Mickey's manager fields, schedule state and task layout come from
  * the ROM. */
-/* Rewritten from the listing on 2026-10-02 (350 masked words
- * at +144 -> 161 at delta 0) and matched the same day by:
- * - the large-mode test's `D_80078DDC ^ 1` computed into a local BEFORE the
+/* Three source forms decide the match:
+ * - the large-mode test's `D_80078DDC ^ 1` is computed into a local BEFORE the
  *   outer mode test, so it is a web (v0) and not a ring temporary, which
- *   also puts the ring in phase for the rest of the function (161 -> 70);
- * - one cursor, `buffer`, for both the output buffers and the DMA buffers,
+ *   also puts the ring in phase for the rest of the function;
+ * - one cursor, `buffer`, serves both the output buffers and the DMA buffers,
  *   as func_80001740 uses one `mem`: its web then spans the two-argument
- *   calls, is denied a0/a1 and takes a2, and the two address webs follow
- *   (70 -> 30);
+ *   calls, is denied a0/a1 and takes a2, and the two address webs follow;
  * - statement order, which is as1's schedule: the alt command lists are
  *   copied before `D_80078DE4 = 12`, the frame-sample store precedes the
  *   D_80078DD8 store, taskID precedes msgQ, and the yield fields follow
- *   data_size (30 -> 0). */
+ *   data_size. */
 typedef struct AudioManagerFrameState {
     u8 pad000[0x280];
     u8 *acmdList[2];
@@ -388,8 +385,7 @@ void func_80001BF4(void) {
 }
 /* PROVENANCE: control-flow and audio-completion intent cross-checked against Jet Force Gemini's
  * public src/audiomgr.c::__amHandleDoneMsg; Mickey's ROM-derived globals remain authoritative. */
-/* Matched 2026-09-17, 9 -> 0 masked words at delta 0,
- * frame 0x18, seven relocations, unforced. L131: two pointer names for
+/* Frame 0x18, seven relocations. L131: two pointer names for
  * &D_80078EFC split the address range so the load is a folded %hi/%lo and
  * the store rematerializes through $at. One name CSEs and keeps a pointer. */
 extern volatile s32 D_80078EFC;

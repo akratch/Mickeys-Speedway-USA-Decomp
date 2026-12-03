@@ -93,8 +93,8 @@ void overlay84InitializeAndUpdate(Overlay84Object *object, s32 arg) {
 
 /* The blendTimer decrement carries the author's `& 0xFF`: IDO folds the mask
  * into the byte store, but the spent temp draw is what puts the subtract and
- * everything after it on the shipped $t registers (matching-complete:docs/LANE_BRIEF.md L149, checklist
- * 16). -Wab,-r4300_mul is applied for this object like its siblings. */
+ * everything after it on the shipped $t registers (L149).
+ * -Wab,-r4300_mul is applied for this object like its siblings. */
 static void func_overlay_084_F0000314_18D07F4(Overlay84Object *object,
                                               Overlay84State *state,
                                               s32 updateRate) {
@@ -315,11 +315,7 @@ s32 overlay84GetActive(void) {
  * func_8005055C, and overlay84ReleaseResource -> animseqStartPath. The getter
  * consumes only the path index; this widened prototype deliberately preserves
  * choice/object in a1/a2 for the exact allocator topology. */
-/* Matched 2026-08-28 by a bounded decomp-permuter pass after the prior hand
- * and flag probes plateaued on the state-pointer spill home. The untouched
- * IDO output preserves the 72-word body, 0x28 frame, and five relocation
- * sites. Evidence re-reviewed 2026-08-29: the owned range, complete Overlay 84
- * image, and preserved full ROM are byte-identical to retail. */
+/* 72 words, frame 0x28, five relocation sites. */
 void overlay84LoadCurrent(s32 kind)
 {
   Overlay84State *state;
@@ -423,7 +419,7 @@ void overlay84AdvanceCurrent(s32 direction)
       }
       while (found == 0);
       /* A second name for gOverlay84Object: with one name IDO reuses the
-       * first load and the body no longer matches. */
+       * first load and the body does not match. */
       object = gOverlay84ObjectWrite;
       /* The volatile read forces the reload of `current` the target has. */
       node = state->nodes[*((volatile s8 *) (&state->current))];

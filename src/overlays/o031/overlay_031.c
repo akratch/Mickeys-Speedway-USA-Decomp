@@ -19,7 +19,7 @@ static Overlay31Config *overlay31CreateConfig(s32 value0, void *source,
 static Overlay31Record *overlay31CreateRecords(s32 count);
 static Overlay31PoolRecord *overlay31CreatePool(s32 count);
 
-/* Matched 2026-10-02 from an 86-word plateau. What it took: plain counted
+/* The matching shape: plain counted
  * loops with every vertex index written as an expression of the loop index
  * (uopt builds the level + i cursors itself); the triangle row bound held in
  * a local, which keeps the signed compare the target tests; the record
@@ -429,11 +429,10 @@ static Overlay31Record *overlay31CreateRecords(s32 count) {
 }
 
 /* DKR v77/v80 and JFG contain no exact donor for this pool allocator. */
-/* Matched 2026-09-17, 11 -> 0 masked words at delta 0,
- * frame 0x38, four relocations, unforced. An inner-loop OR-zero on a
+/* Frame 0x38, four relocations. An inner-loop OR-zero on a
  * last-declared s32 is an L109 probe: it creates a phantom a0 web
  * (save 100.5) so record is forbidden c3 and takes a1, and i takes a2.
- * Declaration order is load-bearing (`s32 i; s32 j;` first, `zero` last).
+ * Declaration order matters (`s32 i; s32 j;` first, `zero` last).
  * The inert OR-zero is tracked in docs/cleanup-queue.md. */
 static Overlay31PoolRecord *overlay31CreatePool(s32 count) {
     s32 i;

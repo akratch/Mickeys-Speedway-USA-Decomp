@@ -235,12 +235,10 @@ typedef struct Overlay43Transform {
  * Overlay 43 ("clone.c"): build the per-node projection records for one
  * clone and size its 64x64 image, then hand the records to the renderer.
  *
- * Matched from 494 masked words at -4 by rewriting the inherited m2c shape
- * from the listing and the relocation records:
+ * The source shape follows the listing and the relocation records:
  *  - the record array and the queue are their own array symbols (the queue
  *    store is `symbol(index)`, not a base register), and the fallback's
- *    alpha is a direct store to element 0 by its own name, which is the
- *    word the old candidate was short;
+ *    alpha is a direct store to element 0 by its own name;
  *  - the fallback record is read back from records[0] into a local before
  *    the identity call, so the copy that survives the call is a register
  *    move; alpha is stored before the count;
@@ -285,15 +283,13 @@ extern void mtxf_transform_point(MtxF matrix, f32 x, f32 y, f32 z,
  * intensity image.  The two trace calls carry the source file name and the
  * original line numbers 596 and 675.
  *
- * Matched 2026-10-02 by rewriting the inherited m2c shape from the listing:
- * one GBI packet macro per command on the address-taken list cursor, a
- * counted loop over the entries indexed from the top, the K0-to-physical
- * conversion as libultra's subtraction, and the per-file -mips1 override
- * removed (the target fills no load-delay slots, so it is MIPS II).  The
- * last ring draw was the display-list start: the target holds it in a
- * register local (`start`) and copies it into the cursor, so the trace
- * call's argument draws nothing.  The frame's two extra cells are `start`
- * and one unused local below the matrices.
+ * The body uses one GBI packet macro per command on the address-taken list
+ * cursor, a counted loop over the entries indexed from the top, and the
+ * K0-to-physical conversion as libultra's subtraction.  It builds as MIPS II,
+ * not MIPS I: the target fills no load-delay slots.  The display-list start
+ * is a register local (`start`) copied into the cursor, so the trace call's
+ * argument draws nothing.  The frame's two extra cells are `start` and one
+ * unused local below the matrices.
  *
  * PROVENANCE: no code adapted.  The GBI macro bodies follow the published
  * libultra gbi.h encodings (F3D movewords as gImmp21) that the shipped words

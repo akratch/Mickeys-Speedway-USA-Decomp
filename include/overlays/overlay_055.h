@@ -66,8 +66,10 @@ typedef struct Overlay55DisplayCommand {
     u32 w1;
 } Overlay55DisplayCommand;
 
-/* Module data. The initialized image is still a raw blob (phase 3 of
- * matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md), so these are declarations only. */
+/* Module data. No C file defines these objects: overlay_undefined_syms.us.txt
+ * gives each name the module-data offset its references store
+ * (docs/reloc-surface.md, "Which names get a value"), so these are
+ * declarations only. */
 extern s16 gOverlay55SetupBase[];
 extern u8 gOverlay55SourceBase[];
 extern s16 gOverlay55ExternalSetupTarget[];

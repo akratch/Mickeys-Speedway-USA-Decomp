@@ -81,7 +81,7 @@ typedef struct Overlay75UpdateLocals {
  * once in the annulled slot and once on the fall-through. Moving the flags
  * behind the test hands the load to the join block and the duplication follows.
  *
- * Order inside the moved group is load-bearing to 273 words: the saved entity
+ * Order inside the moved group matters as well: the saved entity
  * is read before the tick conversion, and the three flags are cleared in
  * reverse declaration order. Only two of the 120 orders of those five
  * statements are exact.

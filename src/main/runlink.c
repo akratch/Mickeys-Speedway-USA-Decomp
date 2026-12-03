@@ -31,11 +31,10 @@
  *     counter initialised to 15, read off Mickey's `addiu a0, zero, 0xF` at
  *     ROM 0x32ED8, not JFG's ARRAY_COUNT-driven while loop.
  *   - The struct layouts in include/game/runlink.h are re-derived from
- *     Mickey's instruction offsets; only OverlayHeader carries fields this
- *     project has not yet touched, and the header says which those are.
+ *     Mickey's instruction offsets; only OverlayHeader carries fields no
+ *     code here touches, and the header says which those are.
  *
- * ProcessRelocationEntry was the last function here without that backstop.
- * It matched on 2026-10-02. Its provenance note is attached to it directly.
+ * ProcessRelocationEntry's provenance note is attached to it directly.
  *
  * Flags: -O2 -mips2 -32. The -O2 is the project default; the -mips2 is a
  * measured deviation and the first evidence about how GAME code (as opposed to
@@ -249,15 +248,14 @@ void PatchInstruction(MipsInstruction *instr, u32 address, u8 patchOp) {
  * 0xFFC clamp is `>=`. The section bases are Mickey's text and data base
  * globals.
  *
- * Matched 2026-10-02 by the following changes, from 126
- * masked words at size +4:
+ * The source forms the match needs:
  *  - The record is read through the plain word bitfield (RelocationEntry
  *    u.f, the format tools/overlay_tables.py decodes). `op` is saved on
  *    entry, cleared for a data-section record, and written back on each
- *    exit. The inherited body's `flags & 0xFFF0` expressions were IDO's
- *    bitfield insert. They were never source.
- *  - The locals are declared in JFG's order, with the unused pad. That alone
- *    removed s1 and reached 6 words at size delta 0.
+ *    exit. The `flags & 0xFFF0` operations in the target are IDO's bitfield
+ *    insert, not source expressions.
+ *  - The locals are declared in JFG's order, with the unused pad, which
+ *    keeps s1 out of the function.
  *  - The section base is cast to u32 before the offset is added. The cast is
  *    a node (L52), so the base is drawn before the offset, as in the target.
  */
@@ -914,9 +912,9 @@ void runlinkSuspendCode(s32 overlayIndex) {
  * asm/nonmatchings/runLink/runlinkResumeCode.s and its documented role in
  * src/runLink.c. Mickey's allocation tag, packed relocation records, and
  * resident section anchors determine the C body.
- * Workbench: frame-layout/constant residual; six stack operands differ first +0x0, with opcode, register, and relocation surfaces exact.
- * Tried stack-home levers 26/32, frame-local variants, and the 119-combination flag lattice.
- * Remains: target reserves 0x50 and homes pendingLoad at sp+0x44; the candidate reserves 0x48 and uses sp+0x40.
+ * pendingLoad is a struct with a pad word: that gives the target's 0x50
+ * frame and pendingLoad's home at sp+0x44. A plain pointer local gives a
+ * 0x48 frame and sp+0x40.
  */
 void runlinkResumeCode(s32 overlayIndex) {
     OverlayHeader *overlay;
@@ -1088,9 +1086,8 @@ void runlinkResumeAll(void) {
  * (`sw a1,0x4(sp)`, `sw a2,0x8(sp)` at ROM 0x33C50) with no frame of its own,
  * which is what IDO does for a parameter narrower than int; with s32 or u32
  * parameters both stores disappear and the function is two instructions
- * short. Found by a six-variant decomp-workbench campaign over the parameter
- * types -- u16 was instruction-words-identical, s16 left 14 register
- * differences, u8 left a structural one.
+ * short. s16 parameters change the register allocation and u8 parameters
+ * change the structure; only u16 reproduces the target.
  */
 void SetLinkSlot(s32 slot, u16 tag, u16 useCount) {
     linkSlotTable[slot].tag = tag;

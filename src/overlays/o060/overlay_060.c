@@ -45,47 +45,25 @@ static void overlay60DrawLine(s32 left, s32 top, s32 right, s32 bottom);
 static void overlay60ReassignChoiceSlots(void);
 
 
-/* Workbench: mixed structure/schedule/register, 17 words, first +0x108.
- * A fidelity-clean allocator trace could not attribute source webs or stack
- * homes, and coordinate carriers regressed the frame.
+/* Three source facts decide the schedule.
  *
- * 2026-09-10: 21 -> 17 in two independent edits, both of them
- * ordinary C.
+ * The counter and the object cursor are initialised together in the `for`
+ * header (L59's structural form). Sharing a source line is the tie-break as1
+ * reaches last, so the two hoisted address materialisations complete before
+ * the counter is zeroed, as in the target. The shared line matters, not the
+ * loop shape: `i = 0, objects = ...;` as one statement before a guarded `do`
+ * does not match, and neither does putting the cursor first in the header.
  *
- * The first is L59's structural form. The counter and the object cursor were
- * initialised on two statements ahead of a guarded `do`; moving BOTH into one
- * `for` header makes them share a source line, which is the tie-break as1
- * reaches last, and the two hoisted address materialisations then complete
- * before the counter is zeroed as they do in the target. That alone is 21 ->
- * 19. The bound was already register-resident, so this is not the counted-`for`
- * rewrite the earlier closure measured at 28 -- what pays here is the shared
- * line, not the loop shape: `i = 0, objects = ...;` on one statement before an
- * unchanged `do` scores 22, and putting the cursor first in the header scores
- * 27.
+ * The descriptor store order follows the target, which stores z, pad0C,
+ * alpha, pad0A in that sequence with one of objectId/size last. Of the orders
+ * that keep that block, this is the one closest to declaration order.
  *
- * The second is the descriptor store order, worth 19 -> 17. The residual is
- * schedule-sensitive to it: 23,649 orders of the nine loop-body statements
- * were measured and the floor is 17. The retained order is corroborated
- * independently of the search -- the target stores z, pad0C, alpha, pad0A in
- * that sequence, which is the contiguous block every 17-scoring order carries,
- * and one of objectId/size has to sit last. Nine orders reach 17; this is the
- * one closest to declaration order.
- *
- * 2026-09-11: 17 -> 0, byte-exact. The closure above held ONE
- * variable fixed while it varied the rest: the coordinate index was always
- * spelled as an integer add on a `(u32)` cast (or `i * 2` in the indexed
- * form, which is -4 bytes). The ring told the story: with objectId and size
- * stored first the target's coordinate shift takes the ring slot AFTER the one
- * the candidate gives it, so the target spends one pop that emits nothing
- * between the size store and the address. `&gOverlay60CoordsD8[i << 1]` is
- * that pop -- the doubled index folds into the one shift and still costs a
- * temp (L65's phantom, on a shift rather than a mask). With the ring phase
- * right, the named `inner` local takes v1 at save 20 / nocs 1 with no frame
- * growth, which is the "one more coloured pool web" the closure had correctly
- * seen and wrongly refuted: every refutation named `inner` while the phase was
- * still one behind, so the tail shifted and read as a 71-84 word regression.
- * The 0x68 frames it measured came from that same `(u32)` address spelling,
- * not from the sixth declaration. */
+ * The coordinate is addressed as `&gOverlay60CoordsD8[i << 1]`. With objectId
+ * and size stored first, the target's coordinate shift takes the ring slot
+ * one later than an integer add on a `(u32)` cast gives it: the doubled index
+ * folds into the one shift and still costs a temp (L65's phantom, on a shift
+ * rather than a mask). With that ring phase the named `inner` local takes v1
+ * at save 20 / nocs 1 with no frame growth. */
 void func_overlay_060_F0000000_18B9DD8(void) {
     Overlay60Object **objects;
     Overlay60SpawnDesc desc;
@@ -165,28 +143,28 @@ void func_overlay_060_F0000000_18B9DD8(void) {
 
 /* Tier B: the call sites and runtime relocation records identify these
  * resident interfaces. The local views below use Mickey's menu, save-record,
- * and RCP field layouts; unknown fields retain their offsets. */  /* (was on typedef RcpTextureInfo) */
+ * and RCP field layouts; unknown fields retain their offsets. */  /* (describes RcpTextureInfo in include/overlays/overlay_060.h) */
 /* Resident globals reached through the module's runtime relocation table.
  * Each is spelled with a per-module placeholder: the runtime SYMBOL records
  * that bind these sites store small section-relative addends, so the linker
  * must value each name from those stored addends rather than from the
- * resident definition (see docs/reloc-surface.md). The resident identity is
- * the address in the name; D_800D3128 is the settings block. */  /* (was on extern D_8007BF14_o060Reloc) */
+ * resident definition (docs/reloc-surface.md, "Per-module placeholders").
+ * The resident identity is the address in the name; D_800D3128 is the settings block. */  /* (describes D_8007BF14_o060Reloc in include/overlays/overlay_060.h) */
 /* Tier B/D: the shared menu view names language and stereo mode. The
  * remaining fields below are identified by their bit positions: their reads
- * and byte-preserving writes belong to the same resident settings word. */  /* (was on typedef Overlay60SettingsBits) */
+ * and byte-preserving writes belong to the same resident settings word. */  /* (describes Overlay60SettingsBits in include/overlays/overlay_060.h) */
 /* Tier B: overlay-local identities come from overlay 60's LOCAL records.
- * Data and BSS are distinct even where their stored addends coincide. */  /* (was on extern gOverlay60Data020) */
+ * Data and BSS are distinct even where their stored addends coincide. */  /* (describes gOverlay60Data020 in include/overlays/overlay_060.h) */
 /* Tier B: the sixteen-byte display list at data +0xB0. The runtime table
  * binds both halves of its address as LOCAL data records, and the shipped
  * words carry the physical-address bias (the module's KSEG0 base plus
  * 0x80000000 wraps to its physical address), so the DMA command takes the
- * list's address plus that bias, folded into the relocation addend. */  /* (was on extern gOverlay60Data0B0) */
+ * list's address plus that bias, folded into the relocation addend. */  /* (describes gOverlay60Data0B0 in include/overlays/overlay_060.h) */
 #define O60_TEXT(offset) D_8007C0B8[(offset) / 4]
 
 /* Tier B/D: menu update and drawing reconstructed from Mickey's call graph,
  * field accesses, and ten-case dispatch. Matched: linked byte-identical. */
-/* Declaration order and variable identity below are load-bearing.
+/* Declaration order and variable identity below decide the match.
  *
  * Tier D (frame census): IDO reserves a home for every declared local in
  * declaration order from the top of the local block down, so the list's
@@ -199,7 +177,7 @@ void func_overlay_060_F0000000_18B9DD8(void) {
  * keeps the table address plus index live across the two calls and
  * rematerialises the folded `data + 0x12C` constant at the compare, exactly
  * as the target; a pointer spelling makes the table address a CSE web that
- * takes s5 from `previewMode` (97 words). `row` also carries the wide-adjust
+ * takes s5 from `previewMode`. `row` also carries the wide-adjust
  * value in the screen-mode panel (a0, no copy). The records panel advances
  * the save block as byte arithmetic on the named blur index (`slots + i * 32`
  * gives the base-first addu; a scaled pointer add puts the index first) and
@@ -1058,7 +1036,7 @@ void overlay60ReleaseResources(void) {
 
 /* Cross-overlay call through the loader's relocation surface: the shipped
  * word is the 0xF0000000 addend (a SYMBOL record, not a JUMP), so the
- * callee must be named by its o060 placeholder, as overlay60Prefix does. */  /* (was on extern overlay82IsActive_o060Reloc) */
+ * callee must be named by its o060 placeholder, as overlay60Prefix does. */  /* (describes overlay82IsActive_o060Reloc in include/overlays/overlay_060.h) */
 /* One display-list append the way the SDK's packet macros write it: a
  * block-scoped pointer per expansion, on one physical line. */
 
@@ -1070,18 +1048,17 @@ void overlay60ReleaseResources(void) {
 #define OVERLAY60_SHIFTL(value, shift, width) \
     (((u32)(value) & ((1U << (width)) - 1U)) << (shift))
 
-/* Matched 2026-09-16, 222/222 words, frame 0xC0, from 84 in six
- * measured cycles, no colour forced. What each edit bought, measured alone:
- *  - the first append through the block-scoped macro (84 -> 78): the target
+/* Frame 0xC0, no colour forced. The source facts it depends on:
+ *  - the first append through the block-scoped macro: the target
  *    loads three appends into v0 and the loop's last into v1, which one
  *    declared symbol web cannot do;
- *  - OVERLAY60_SHIFTL on the raw colour bytes (78 -> 19): each folded mask is
+ *  - OVERLAY60_SHIFTL on the raw colour bytes: each folded mask is
  *    a spent ring draw, and the target's arm-1 ring skips t2/t5/t8 exactly
  *    where the three byte reads sit; arm 2 needs it on red only;
- *  - no `offset` local, `(f32)(x - left)` strength-reduced in the loop
- *    (19 -> 7): x's web then outranks the display-list address web
+ *  - no `offset` local, `(f32)(x - left)` strength-reduced in the loop:
+ *    x's web then outranks the display-list address web
  *    (61/3 against 62/3 with the declared offset) and takes s0;
- *  - `axis` declared and `topFloat` inlined (7 -> 0): every declared local,
+ *  - `axis` declared and `topFloat` inlined: every declared local,
  *    live or dead, takes a frame slot in declaration order, and the reduced
  *    form reserves one temp word more, so color's home at 0x9C needs six
  *    slots above it and one fewer below at frame 0xC0.
@@ -1196,11 +1173,10 @@ static void overlay60DrawLine(s32 left, s32 top, s32 right, s32 bottom) {
 
 /* The four-entry resident player block. Two pass names keep the two
  * address-materialization lifetimes; the pass-2 end sentinel is a distinct
- * symbol so the back-edge comparison keeps End first (overlay 57's form). */  /* (was on extern D_800D3058_o060Reloc) */
-/* Matched 2026-09-17, 35 -> 0 masked words at delta 0,
- * frame 0x20, eight relocations, unforced. L160: delete the walking choice
- * pointer and subscript the player block from a while-index so IDO generates
- * the cursor. available[14] holds the index home at the 0x20 frame. */
+ * symbol so the back-edge comparison keeps End first (overlay 57's form). */  /* (describes D_800D3058_o060Reloc in include/overlays/overlay_060.h) */
+/* Frame 0x20, eight relocations, unforced. There is no walking choice
+ * pointer (L160): the player block is subscripted from a while-index so IDO
+ * generates the cursor. available[14] holds the index home at the 0x20 frame. */
 static void overlay60ReassignChoiceSlots(void) {
     s32 i;
     u8 available[14];

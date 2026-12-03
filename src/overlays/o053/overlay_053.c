@@ -87,9 +87,9 @@ static void overlay53CopyOffsetEntries(Overlay53Entry *source,
  * The loops reuse `player` and `i` as overlay52TailB does, the digit rows
  * and the clock row are indexed at each use, and the declarations are the
  * shipped frame (icon[2] fills the slots below hudOffset). Three statement
- * orders were measured decisive: the lap compare reads racer->lap first, the
+ * orders are decisive: the lap compare reads racer->lap first, the
  * screen-mode arm stores x before y, and the split icon arm stores x before
- * y (403 masked at frame 0xF8 to 0). */
+ * y. */
 void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
     s32 i;
     s32 player;

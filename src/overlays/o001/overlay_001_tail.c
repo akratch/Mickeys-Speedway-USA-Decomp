@@ -150,18 +150,16 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
 
 #define CHOICE_WORLD ((O1ChoiceState *)gOverlay1ActiveState_o001Reloc)
 
-/* Matched 2026-10-01 by discarding the inherited shape, from
- * 139 (B3-o001) through 63 to 0. Kept from B3: the -1.2f/400.5f/0.1f
- * literals (as externs the object loop hoists three address webs) and the
- * `loopValue` copies of the old count. What closed it:
+/* The -1.2f/400.5f/0.1f values are literals (as externs the object loop
+ * hoists three address webs), and `loopValue` copies the old count.
  *  - the selection maximum lives in `step`, not in `value`: one variable for
- *    the object-loop index and the maximum was one web, which took a0 where
- *    the target has the index in a0 and the maximum in a1 (63 to 4, together
- *    with FindType47ByAngle's result going to `object`).
+ *    the object-loop index and the maximum is one web, which takes a0 where
+ *    the target has the index in a0 and the maximum in a1. FindType47ByAngle's
+ *    result goes to `object` for the same reason.
  *  - the score initialiser and the two loops after the object loop are
  *    `for (i = 7; ; )` with an `if (loopValue == 0) break` tail; as
  *    `do`/`while` the `i = 7` store lands ahead of the hoisted loads in the
- *    preheader (4 to 0).
+ *    preheader.
  *  - the object loop is indexed (`object = objects[i]`), the score decay's
  *    absolute value is a ternary, MeasureChoice's argument is inline, the
  *    transition step reads `gOverlay1TickRate_o001Reloc * 8` twice, and the selection loop is a
@@ -169,11 +167,11 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
  *  - callee identities are the shipped ones: FindType47ByAngle takes only
  *    the progress, the wave is func_8002A8BC, the object list
  *    func_80005750, and the submit call is overlay 36's CallModeZero.
- * Relocation order (2026-10-22): the control table is read as
+ * Relocation order: the control table is read as
  * gOverlay1EndPathRecord_o001Reloc at every use, with no `table` carrier and no second alias for it.
  * Its load before the score loops is then a hoisted invariant, ordered after
- * the gOverlay1ActiveState_o001Reloc reload as in the shipped table; `pad1` moves up to keep the
- * frame homes the `table` slot held. Bytes are unchanged. */
+ * the gOverlay1ActiveState_o001Reloc reload as in the shipped relocation table; `pad1` holds the
+ * frame home a `table` carrier would take. */
 void overlay1ChoosePath(f32 *outX, f32 *outZ) {
     s32 i;
     s32 selected;
@@ -689,7 +687,7 @@ extern void *LOCAL_BSS_1D9C;
  * join), the speed-limit blends as `(work = speedLimit) + ...`, the slope
  * factor read as a tuning-head field (the product evaluates first), and the
  * reverse timer tested without `!= 0` (its updateRate reload takes a0).
- * Shard: matching-complete:docs/matching-triage-handoffs/overlay1UpdateObjectPhysics.md. */
+ * Measurements: matching-complete:docs/matching-triage-handoffs/overlay1UpdateObjectPhysics.md. */
 void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
     f32 absAngle;
     Overlay8TuningRecord *tuning;
@@ -1300,12 +1298,10 @@ typedef struct Overlay1CallbackObject {
     Overlay1CallbackState *state;
 } Overlay1CallbackObject;
 
-/* Fresh pinned DKR v77/v80 and JFG scans found no Overlay 1 donor.
- * The pre-promotion natural baseline and rejected diagnostic are historical.
- * The canonical permuter promotion subsequently proved 56 words and all 13
- * relocation identities, including the empty post-callback mode-mask test.
- * That exact but non-natural reread remains cleanup work; see
- * docs/cleanup-queue.md. Do not repeat the eliminated lifetime spellings. */
+/* DKR v77/v80 and JFG have no donor for this function.
+ * The body matches all 56 words and all 13 relocation identities, including
+ * the empty post-callback mode-mask test. Its form is not natural C and is
+ * listed in docs/cleanup-queue.md. */
 extern s32 overlay1ActivateObject(void *object);
 
 void overlay1StartTimerCallbacks(Overlay1CallbackObject *object, s32 amount)
@@ -1902,16 +1898,15 @@ typedef struct Overlay1RangeObject {
 extern Overlay1RangeObject **overlay1GetObjectListReloc(s32 *count);
 extern void overlay1InitializeModeState(s32 value);
 
-/* Matched 2026-10-01 by discarding the inherited shape; the 2-word closure
- * (u8 angle carrier, u16 test carriers, a ring-order argument over them) was
- * true of that shape only. What closed it:
+/* The source forms the match needs:
  *  - the angle offset is a named `s16` holding `config->angleHigh << 8`, added
- *    as `angle = angleOffset + angle` after the call: in a 160-cell product
- *    (ten angle spellings, four offset types, two arm shapes, frame pad) it
- *    is the only exact cell; `angle += angleOffset` is 1, the u8 carrier 2.
+ *    as `angle = angleOffset + angle` after the call. Of ten angle spellings,
+ *    four offset types and two arm shapes, only this one matches;
+ *    `angle += angleOffset` differs in one word, a u8 carrier in two.
  *  - both switch arms read and write `otherState->flags` directly, no carrier.
  *  - an unused `s32 pad` after `count` keeps the 0x70 frame (count at 0x68).
- *  - `while (count--)`; the range squared stays a named `f32` (inline, 25). */
+ *  - `while (count--)`; the range squared is a named `f32` (inlined, it
+ *    differs in 25 words). */
 void overlay1UpdateRangeFlags(Overlay1RangeObject *object, s32 updateRate) {
     Overlay1RangeConfig *config;
     s32 count;
@@ -2023,13 +2018,13 @@ typedef struct Overlay1NearbyObject {
     void *state;
 } Overlay1NearbyObject;
 
-/* Matched 2026-10-01 by dropping the inherited `volatile` counter. The target
+/* The counter is not `volatile`. The target
  * loads the counter into a scratch temp at the guard and at the latch and
  * decrements from that temp; uopt does that only where it has not promoted
  * the address-taken counter to a register for the block, and it declines to
  * promote in any block that holds an indirect load. A `volatile` counter
- * reloads too, but through a coloured cfe temporary, which was the whole
- * 31-word residual. Three source facts reproduce the target instead:
+ * reloads too, but through a coloured cfe temporary, which the target does
+ * not use. Three source facts reproduce the target instead:
  *  - a plain `s32 count` and `while (count--)`;
  *  - a load through a pointer stored to a local that is never read, once
  *    between the getter and the loop and once at the end of the body. uopt
@@ -2539,8 +2534,7 @@ Overlay1PoolRecord *overlay1AllocateRecord(void) {
 extern void *overlay1AllocateRecordReloc(u32 *source);
 
 /* DKR v77/v80 and JFG have generic copy loops, but no exact donor. */
-/* Exact C: all 23 instruction words, the -24 frame, relocation identity, and
- * linked overlay range match after bounded permutation. */
+/* 23 words with a 0x18-byte frame. */
 void *overlay1CloneRecord(u32 *source)
 {
   u32 *destination;
@@ -2571,9 +2565,8 @@ void *overlay1CloneRecord(u32 *source)
 
 
 
-/* Matched 2026-08-29 after a bounded permuter found the zero-valued counter
- * expression that preserves IDO's target caller-saved web order. The stock
- * mixed-TU object is exact for all 120 words and both local relocations. */
+/* The zero-valued counter expression `remaining * 0` in the first loop's
+ * return preserves the target's caller-saved web order. */
 s32 overlay1UpdateValueCache(s16 keyA, s16 keyB, f32 value) {
     register s32 searchKeyA = keyA;
     register s32 searchKeyB = keyB;
@@ -2628,7 +2621,7 @@ extern s32 overlay1UpdateValueCache(s16 x, s16 y, f32 value);
 
 /* Exact C: 106 words, the 0x28 frame, and all eight relocation records. The
  * anchor block reuses `dx` and `dy` and reads the two anchor globals directly
- * at every site. Both halves are load-bearing and neither works alone: a named
+ * at every site. Both halves are needed and neither works alone: a named
  * `anchorX` cache adds a pool web that pushes the anchor colour off v1, and a
  * fresh delta local adds another that costs the ring phase, while reusing the
  * two already-declared deltas puts each value back in the web IDO gave it in
@@ -2668,14 +2661,14 @@ void overlay1AppendPathPoint(Overlay1PathState *state, s16 x, s16 y,
 
 extern s32 mathDiffAngle(s16 first, s16 second);
 
-/* Matched 2026-10-01 from a plain rewrite; four things closed the last 19:
+/* Four source forms decide the allocation:
  *  - `if (index)` rather than `index != 0`. The boolean test reads the u8
  *    parameter itself, so its promoted value is first needed inside the arms
  *    and uopt materialises it once per arm (the target's two copies), and the
  *    parameter keeps its incoming register across the first call with a byte
- *    spill to its own home. No probe is needed for either.
- *  - one index local `i` serves both the previous and the next point; the
- *    separate currentIndex/previousIndex/nextIndex trio was the colour cycle.
+ *    spill to its own home.
+ *  - one index local `i` serves both the previous and the next point;
+ *    separate current/previous/next index locals rotate the colours.
  *  - the previous and next addresses are written index-first
  *    (`i + path->points`), the current one array-style.
  *  - the path getter takes an int-width selector, so the call site adds no
@@ -2766,10 +2759,10 @@ extern s32 func_overlay_002_F0001A94_185888C(f32 x, f32 y, f32 anchorX, f32 anch
                                   u8 primary, u8 secondary);
 extern Overlay1PathEntry *overlay1PathEntryReloc(u16 index);
 
-/* Matched 2026-10-01: 81 to 0 by declaring the bit-field instead of spelling
- * its masks by hand. `state->mode &= 1` and `|= 2` draw the scratch temps the
- * hand-written `(flags & ~3) | (halfword & 1)` form never drew, which was the
- * ring rotation behind most of the residual. The result is a plain struct,
+/* The mode bits are a declared bit-field, not masks spelled by hand.
+ * `state->mode &= 1` and `|= 2` draw the scratch temps that the hand-written
+ * `(flags & ~3) | (halfword & 1)` form does not, and the target's ring
+ * rotation depends on them. The result is a plain struct,
  * the narrow primary arguments are casts of its fields, and the two branch
  * tests compare `base` first. */
 s32 overlay1AdvancePath(Overlay1PathBits *state) {
@@ -2841,8 +2834,8 @@ s32 overlay1AdvancePath(Overlay1PathBits *state) {
  * leave a3 for `group`, while ugen schedules the pair by line, so joining the
  * two statements emits the group load ahead of the countdown li. Splitting
  * them costs the two-instruction swap; reversing them costs the two colours.
- * The dead `value = 0` is load-bearing: it reserves the a1 pool colour that a
- * genuinely absent store would not, and removing it costs fifteen words. */
+ * The dead `value = 0` is needed: it reserves the a1 pool colour that a
+ * genuinely absent store would not, and without it fifteen words differ. */
 Overlay1PoolRecord *overlay1FindBestRecord(void) {
     Overlay1PoolRecord *record;
     Overlay1PoolRecord *result;

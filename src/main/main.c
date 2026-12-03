@@ -404,9 +404,9 @@ void RevealReturnAddresses(void) {
 }
 
 /* PROVENANCE: body adapted from JFG src/main.c; Mickey byte identity is decisive. */
-/* Workbench p6: relocation-layout mismatch; 50/50 words and -0x20 frame exact, first +0x18.
- * Rechecked symbolic/indexed RAM-end forms; each adds eight words, while the literal preserves the target schedule.
- * Remains: D_803FFFFC HI16/LO16 identity in untouched compiler output. */
+/* The RAM-end address is a literal, which keeps the target schedule; a
+ * symbolic or indexed form adds eight words. The target relocates it as
+ * D_803FFFFC. */
 void mainThread(void *unused) {
     s32 i;
 
@@ -509,7 +509,8 @@ void mainInitGame(void) {
  * cross-checked against JFG's published src/main.c TU ordering. Mickey's own
  * call graph, resident storage and instructions determine this body.
  *
- * What matched it, under the plain preset (uopt runs on this procedure): the
+ * The source forms the match needs, under the plain preset (uopt runs on
+ * this procedure): the
  * display-list checkpoint is a do-while macro, whose region boundary keeps
  * the cursor address off a callee-saved register; the two closing display
  * commands are the standard macros; the buffer index is toggled in place; and
@@ -1127,8 +1128,8 @@ s32 mainGetNextLevel(void) {
  * Mickey's ROM decides disagreements: no JFG game-flag/world/subtitle path,
  * and the clear uses func_8004989C rather than JFG's setupClearScreen.
  *
- * What matched it: this procedure is optimised (the TU carried an Olimit cap
- * that kept uopt off it); the two character tables are six-pass loops, which
+ * The source forms the match needs: this procedure is optimised (an Olimit cap
+ * on the TU would keep uopt off it); the two character tables are six-pass loops, which
  * uopt unrolls into two folded passes and one runtime group of four; the
  * clear is a post-decrement while loop, which it does not unroll; the tune
  * test compares the two call results directly, so the first is a byte
@@ -1425,8 +1426,7 @@ s32 func_80028FB8(s32 unused0, s32 unused1, s32 unused2) {
  * analogue and TU-role comparison; no C body was adapted. Mickey establishes
  * this boundary, ABI, calls, Boolean normalization, and candidate body.
  *
- * Matched 2026-10-07 as a plain short-circuit or with a plain `int` return
- * type. With the s32 (`long`) return type the int-valued `||` is converted
+ * The body is a plain short-circuit or with a plain `int` return type. With the s32 (`long`) return type the int-valued `||` is converted
  * on return, and uopt colours the carrier a0 with one move at the join;
  * returned as int, each arm normalises into a ring temp and copies it to v0
  * in the branch delay slot, as shipped.

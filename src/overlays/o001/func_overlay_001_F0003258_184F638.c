@@ -1,26 +1,21 @@
 #include "overlays/overlay_001.h"
 
-/* Matched 2026-10-02, 182 masked words at size -48 -> 0.
- *
- * Written from the listing in the shape of its matched sibling
- * func_overlay_001_F0002B4C_184EF2C (the overlay's `while (i--)` loops, the
- * resident rank order and weight tables, the per-object state).  What the
- * inherited candidate lacked, in order of what each was worth:
+/* Written in the shape of its sibling func_overlay_001_F0002B4C_184EF2C (the
+ * overlay's `while (i--)` loops, the resident rank order and weight tables,
+ * the per-object state).  The source forms the match needs:
  *  - the order search is one `for` whose test carries the match
  *    (`j < count && state->index != gO1RankOrder[j]`); a do/while with the
- *    test split across an if left the loop strength-reduced and 16 bytes short
- *    (-16 -> 0, 177 -> 85);
+ *    test split across an if leaves the loop strength-reduced and 16 bytes
+ *    short;
  *  - the placing loop reuses `j`, so its index is a web of its own and not
- *    the sort's `i` (85 -> 36);
+ *    the sort's `i`;
  *  - the time ratio is its own local (`ratio`, f2), and the dispatch call and
- *    the `initialized = 1` store are one comma statement (36 -> 25);
+ *    the `initialized = 1` store are one comma statement;
  *  - the score and state arrays have six entries (one per racer, like the race
  *    state's), with the locals declared around them in the target's home
- *    order; that lands every home and the 0xD8 frame (25 -> 0).
- * The -666.0f sentinel is a literal in this TU's pool; the retained overlay
- * data already holds it at rodata-relative +0xE4.  Neither inherited flag
- * override (-Wab,-r4300_mul, -O2 -Wo,-loopunroll,0) was load-bearing: the
- * object is byte-identical without them. */
+ *    order; that lands every home and the 0xD8 frame.
+ * The -666.0f sentinel is a literal in this TU's pool; the overlay data holds
+ * it at rodata-relative +0xE4.  The object needs no per-file flag override. */
 
 typedef struct O1RankState {
     s8 index;

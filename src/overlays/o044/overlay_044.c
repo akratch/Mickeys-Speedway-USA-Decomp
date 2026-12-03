@@ -137,8 +137,8 @@ void overlay44ReleaseHandles(Overlay44AnimationState *state) {
 
 /* Mickey-local reconstruction, tier A: stock object and linked ROM exact.
  * A shared source offset preserves the frame without unused padding. The
- * frame-source reads need no volatile view in the whole module (measured at
- * the fold, 2026-10-23); neither does the allocator's. */
+ * frame-source reads need no volatile view anywhere in the module; neither
+ * does the allocator's. */
 void overlay44UpdateFrameCache(Overlay44AnimationState *state,
                                s32 updateRate) {
     s32 sourceOffset;
@@ -249,7 +249,7 @@ void overlay44UpdateFrameCache(Overlay44AnimationState *state,
  * Overlay 44: draw the animation's two 16-bit frames as one two-tile
  * texture rectangle per TMEM-sized strip.
  *
- * Rewritten 2026-10-02 from the listing: libultra-style
+ * Written with libultra-style
  * gDPLoadMultiBlockS / gSPTextureRectangle packet macros on (*dl)++, the
  * strip loop as in JFG screen.c's screenDraw (a semantic relative, no code
  * adapted), the frame-source fields read through the global at each use,

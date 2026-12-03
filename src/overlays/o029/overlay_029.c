@@ -109,29 +109,22 @@ static void overlay29Sample(Overlay29SampleObject *object, f32 *out0, f32 *out1,
         gOverlay29Selected2->y, gOverlay29Selected3->y, fraction);
 }
 
-/* Matched 2026-09-12. Fifteen words to zero, two edits.
+/* Two source forms decide the entry block.
  *
- * 1. The `object` field was `volatile`, which gives the reloads AND as1's
- *    scheduling edges [L144]; the target needs only the reloads. Taking the
- *    address at each of the four reads keeps all four loads -- the count is
- *    observable, the ROM has four -- and drops the edges, and the entry block
- *    then collapses from a mixed structure/schedule/register residual (15) to
- *    a pure schedule one (9, category schedule-only, the instruction multiset
- *    already exact). Every prior probe on this function held the `volatile`
- *    fixed and asked which statement order would reach the target's stream;
- *    with the edges in place no order can, which is why eight positions of the
- *    source assignment measured 15 to 22 and never below.
- * 2. With the edges gone the order is the lever, and it is the natural one:
- *    the two pointer producers first, then position x/y/z, then offset x/y/z.
- *    Measured over all 1,120 interleavings that keep position and offset each
- *    in x/y/z order, with the contact and source assignments at every
- *    position: exactly two score 0, this one and the mirror with `source`
- *    ahead of `contact`; the next best is 2 and the median is 12.
+ * 1. The `object` field is not `volatile`: volatile gives the reloads AND
+ *    as1's scheduling edges [L144], and the target needs only the reloads.
+ *    Taking the address at each of the four reads keeps all four loads --
+ *    the count is observable, the ROM has four -- and drops the edges. With
+ *    the edges in place no statement order reaches the target's schedule.
+ * 2. Without the edges the statement order decides the schedule, and it is
+ *    the natural one: the two pointer producers first, then position x/y/z,
+ *    then offset x/y/z. Of the 1,120 interleavings that keep position and
+ *    offset each in x/y/z order, with the contact and source assignments at
+ *    every position, only this one and the mirror with `source` ahead of
+ *    `contact` match.
  *
- * The prior closure's named decision variable -- uopt's web-creation order in
- * the entry block -- was the wrong level. The block is one basic block, so
- * every one of those forms produced the same webs; what differed was as1's
- * scheduling, and the volatile edges were holding it fixed.
+ * The entry block is one basic block, so every statement order produces the
+ * same uopt webs; the order acts through as1's scheduling only.
  */
 void func_overlay_029_F000042C_187D6DC(Overlay29Object *object,
                                        Overlay29Init *init) {
@@ -178,8 +171,7 @@ void func_overlay_029_F000042C_187D6DC(Overlay29Object *object,
     overlay29UpdateRatio((Overlay29RatioObject *)object, (Overlay29Ratio *)contact);
 }
 
-/* Matched 2026-10-02, rewritten from the listing (360 before).
- * The four record updates go through x/y/z locals in the order y, vel.y, x,
+/* The four record updates go through x/y/z locals in the order y, vel.y, x,
  * z, the three position adds, then the angles, with the gravity literals
  * inline: the three locals tie on save and take f0/f2/f12 in first-use
  * order, and updateRateF, the acceleration, the step and zero land in
@@ -534,59 +526,23 @@ void func_overlay_029_F0000EE0_187E190(s32 unused, Vec3f *output, Vec3f *axis, f
         next_;                                                             \
     } while (0)
 
-/* Exact size (1028 bytes / 257 words), exact 0x48 frame, all 22 relocation
- * offsets and types.  253 of 257 words agree and the four that do not are one
- * fact: the CSE web for `verticalAngle + 0x2000` -- defined in the second
- * block, spilled to the compiler temp at sp+0x2C and reloaded by the third and
- * fourth -- takes `v0` here and `a2` in the target.  The four words are
- * +0x13C, +0x148, +0x150 and +0x164, which is exactly that web's load, add,
- * store and spill; its temp slot, its schedule, its spill point and every
- * other register in the function agree.  ugen emits the register itself
- * (`addu $2, $2, 8192` in its listing), so this is ugen's allocation, not a
- * scheduling artefact of as1.
+/* 1028 bytes (257 words), a 0x48 frame and 22 relocations.  The CSE web for
+ * `verticalAngle + 0x2000` is defined in the second block, spilled to the
+ * compiler temp at sp+0x2C and reloaded by the third and fourth.  It takes
+ * a2 in the target; the INITIALIZE_RECORD_THEN line placement above is what
+ * moves it there from v0.  ugen chooses this
+ * register itself, so it is ugen's allocation, not an as1 scheduling effect.
  *
- * The declaration list is closed on both sides.  A sixth local costs 22 words
- * at best in any of six positions and any of seven types -- the frame law is
+ * The declaration list is closed on both sides.  A sixth local in any
+ * position or type does not match: the frame law is
  * frame = align8(below + S) with below = 0x38 and S = 0x10, so 0x48 admits
- * exactly these five.  The obvious composition -- drop `state` to make room,
- * then name the shared value -- does not work either: the named carrier is
- * free, but spelling `object->state` at its six uses is nine words SHORTER
- * (248/257), so `state` is load-bearing as a local and the list cannot be
- * traded.  That closes the L88 "name the value to add a pool colour" route.
+ * exactly these five.  `state` is needed as a local: spelling
+ * `object->state` at its six uses makes the body nine words shorter.
  *
- * The double mask in the first block is load-bearing: a single `& 0xFFFFU`, a
- * `(u16)` cast or no mask at all is 72 words, first difference +0x30.  It
- * costs no instruction (ugen emits a bare `addu $t3, $2, 12288`), so it is a
- * pure web-structure edit.  Both `volatile` casts in INITIALIZE_RECORD are
- * load-bearing at eight words each.
- *
- * What is exhausted, all flat at four words.  Earlier passes: statement order
- * and record placement across all four blocks (3,888); physical line grouping
- * within and across blocks (1,203); mask spelling per block (1,110); macro
- * body order (576); the record-pointer spelling lattice (256); local and
- * prototype types (163); inner-block scope placement and declaration
- * permutation (136); `register` hints and a sixth local (50); naming the
- * shared value (48); signature return type and extra parameters (12); the
- * driver flag lattice (13 -- `-Wab,-r4300_mul` confirmed).  Added here: all
- * 4,096 identity-operation forms of the three `verticalAngle + 0x2000` sites
- * (`^ 0`, `| 0`, `+ 0`, `- 0`, `* 1`, `-(-x)`, `(s16)`, `(u16)`, single and
- * double mask, reversed operands), of which 1,868 keep the size and every one
- * scores four; all 721 statement orders of block 2; the `angles` array
- * respelled as a two-field struct with either field order and three argument
- * spellings; a 96-cell prototype lattice over the four relocated callees'
- * return and parameter types; and per-phase optimisation levels through
- * `ido-phases.py` (uopt/ugen/as1 at -O3, uopt at -O1).
- *
- * The one genuinely new fact is a reachability bound.  A 4,000-point
- * randomised cross of macro body order, both `volatile` casts, and the mask
- * spelling of all five angle expressions moves this carrier to `v0` (2,745
- * cells), `v1` (603), `t6` (250), `t7` (177), `t5` (107), `t8` (82) and `t9`
- * (29) -- and never once to `a0`-`a3`, at any score.  The 96-cell prototype
- * lattice and the 721 statement orders are also uniformly `v0`.  So the
- * target's `a2` is not in this candidate's reachable allocation set: the next
- * lever has to change the allocation regime, not the spelling or the
- * schedule.  Note the permuter is not usable here -- its scratch scores this
- * body 135 against a measured 4. */
+ * The double mask in the first block is needed: a single `& 0xFFFFU`, a
+ * `(u16)` cast or no mask at all changes the code from +0x30 on.  It costs no
+ * instruction (ugen emits a bare add), so it only changes the web structure.
+ * Both `volatile` casts in INITIALIZE_RECORD are needed as well. */
 void func_overlay_029_F00010C4_187E374(Overlay29EffectObject *object, s32 mode) {
     Overlay29Record *record;
     Overlay29State *state;

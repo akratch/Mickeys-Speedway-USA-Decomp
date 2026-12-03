@@ -417,10 +417,10 @@ static void func_overlay_043_F0000BE4_188ABB4(Overlay43RenderInput *input,
     }
 }
 
-/* Matched by writing the scale as the float literal it is. The shipped load
+/* The scale is written as the float literal it is. The shipped load
  * reads the overlay's own constant pool, so the two uses are one value the
  * compiler may keep across the intervening stores; read through a data
- * symbol it has to be carried in a local, and that carrier is what took the
+ * symbol it has to be carried in a local, and that carrier would take the
  * divisor's register. The saved direction components are plain locals and
  * one unreferenced leading local supplies the frame cell the carrier held.
  */
@@ -555,9 +555,7 @@ static void overlay43SubmitChildren(Overlay43Owner *owner,
  * A function-specific structural scan found JFG assembly-only
  * func_overlay_4_000015A8_1EF7898 as a 0.574 masked-skeleton relative; it
  * supplies no donor C. */
-/* Matched 2026-09-11.  The 16-word residual was the colouring of the row,
- * column, sum and post-decrement scratch webs plus one schedule pair, and
- * one edit closed all of it: the outer and word loops are TOP-tested
+/* The outer and word loops are TOP-tested
  * `while (n--)` with the count one higher, not `do { } while (n--)`.  Only
  * the top-tested form numbers the dead loop-exit copy (the old value of the
  * post-decrement) below the counter (L93), and this function's colouring is

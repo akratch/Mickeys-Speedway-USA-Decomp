@@ -61,9 +61,8 @@ void func_overlay_026_F0000000_187A3F8(O26Object *object, O26Config *config) {
     }
 }
 
-/* Matched 2026-10-02. Written from the listing in the shape of the matched
- * overlay 29 update: one x/y/z set shared by the records, the heading deltas
- * and the final distance. What closed the last words: func_80008128 takes
+/* Written in the shape of the overlay 29 update: one x/y/z set shared by
+ * the records, the heading deltas and the final distance. func_80008128 takes
  * three floats and is passed plain 0 (three separate immediate loads rather
  * than one shared float zero); the wobble term goes through the call result
  * in x and the s16 delta, whose narrowing assignment orders the conversion

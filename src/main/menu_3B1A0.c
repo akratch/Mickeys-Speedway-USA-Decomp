@@ -48,9 +48,8 @@ extern Menu3B1A0KeyGroup D_8007C0E8[];
 extern Menu3B1A0KeyGroup D_8007C11C[];
 extern char D_80082714[];
 
-/* Matched 2026-09-12.  The target walks the tables by INDEX,
- * not with an explicit cursor/end pointer pair, and that one difference is the
- * whole of the nine-word residual the note below described.
+/* The target walks the tables by INDEX, not with an explicit cursor/end
+ * pointer pair.
  *
  * With `i` as the only induction variable uopt strength-reduces `D_8007C0E8[i]`
  * into the walking pointer, strength-reduces `i * 8` into the byte offset the
@@ -66,12 +65,9 @@ extern char D_80082714[];
  * LOOP TAIL.  Address-constant webs are numbered above every symbol web, so it
  * is coloured last and takes a1 while the cursor takes v0, and it is hoisted
  * last into the preheader, which also puts the two `%lo` materializations in
- * the wrong order.  All six declaration orders, all six initialization orders,
- * all four physical-line groupings and both comparison operand orders were
- * measured against that shape and every one is 9 or worse -- the web numbering
- * is not reachable from any of those axes, only from removing the pointer
- * pair.  Forcing the two colours confirmed the price: 9 -> 4, and the last
- * four words were the `%lo` order and the compare's operands.
+ * the wrong order.  No declaration order, initialization order, physical-line
+ * grouping or comparison operand order of that shape fixes it: the web
+ * numbering is reachable only by removing the pointer pair.
  *
  * The `for` loop is not unrolled despite this TU using the default unroller:
  * the four interior `return`s make the body multi-exit.
@@ -142,9 +138,9 @@ s32 func_8003A700(u8 character) {
     }
 }
 /* Clears ten 0x28-byte records: each record's half26, byte07 and bytes20[],
- * then the next record's byte00..byte03.  Matched 2026-09-11; three edits
- * closed the last twelve words and each is a measured reconstruction, not
- * recovered source (see docs/compiler/ido-learnings.md):
+ * then the next record's byte00..byte03.  Three source forms are measured
+ * reconstructions, not recovered source (see docs/compiler/optimizer.md,
+ * "Exit test normalization"):
  *  - `zero`: the inner counter starts from a local copy of 0.  uopt's EQ_INEQ
  *    pass rewrites a basic induction variable's `i < 6` into `i != 6` with the
  *    6 hoisted to a register, and it runs BEFORE copy propagation; a
@@ -202,12 +198,11 @@ void func_8003A754(void) {
 /* PROVENANCE: no donor counterpart -- JFG's src/menu.c has no function of
  * this shape, so this is ordinary matching against Mickey's own bytes.
  * The target's 4x-unrolled accumulation loop is the compiler's, not the
- * source's: this TU's -Wo,-loopunroll,0 was removed (it was byte-inert for
- * every function the TU still compiles) and the plain `for` then unrolls to
- * the target's exact 44 words.  The guard and the final test read
+ * source's: this TU uses the default unroller, and the plain `for` unrolls
+ * to the target's exact 44 words.  The guard and the final test read
  * `state->count` again rather than the local: IDO CSEs all three reads onto
  * one carrier and copies it into the second, which is what puts the -1
- * compare on the original and the increment on the copy (lever 45). */
+ * compare on the original and the increment on the copy. */
 s32 func_8003A7D0(Menu3B1A0Object *object) {
     Menu3B1A0State *state;
     s32 total;

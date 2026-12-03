@@ -2,12 +2,13 @@
  * Character and camera control -- ROM 0x1C790-0x20020
  * (VRAM 0x8001BB90-0x8001F420).
  *
- * The yaml boundaries were originally splat's aligned file-boundary
- * candidates. The content now supports the TU assignment independently: the
- * first routines follow JFG's camera-control cluster, exact skeleton anchors
- * identify func_8001C2D4 and controlSetPlayerSetup inside the block, the tail
- * is the same player-setup set/get/clear sequence, and the next yaml block
- * starts with a tier-A JFG models.c function. See docs/modules.md section 3.4.
+ * The yaml boundaries are splat's aligned file-boundary candidates, and the
+ * content supports the TU assignment independently: the first routines follow
+ * JFG's camera-control cluster, exact skeleton anchors identify func_8001C2D4
+ * and controlSetPlayerSetup inside the block, the tail is the same
+ * player-setup set/get/clear sequence, and the next yaml block starts with a
+ * tier-A JFG models.c function. See docs/resident.md, "Sprite animation and
+ * player control".
  *
  * PROVENANCE -- Jet Force Gemini's public decomp src/charControl.c,
  * src/charControl.h, built charControl.c object, public symbol map, and
@@ -281,16 +282,16 @@ void rumbleStart(s32 playerIndex, s32 strength, f32 duration);
 f32 func_8001BB90(s32 cameraIndex) {
     return D_800CB380[cameraIndex].blend;
 }
-/* Matched from a 38-word plateau in four edits, three of which are why the body reads oddly.
- * (1) Declaring surfaceValid ahead of level gives the declared block a fifth carrier and closes the
- *     0x30 frame onto the target's 0x38, retiring 16 stack-displacement words. Homes descend from the
- *     frame top in declaration order and which locals become carriers is emergent, so the fix is to
- *     reorder rather than to add.
+/* Four source facts decide the code; three of them are why the body reads oddly.
+ * (1) Declaring surfaceValid ahead of level gives the declared block a fifth carrier and makes the
+ *     frame the target's 0x38 rather than 0x30. Homes descend from the frame top in declaration
+ *     order and which locals become carriers is emergent, so the frame is set by reordering
+ *     declarations, not by adding them.
  * (2) The surface scan runs EIGHT iterations, not seven: the target tests the counter and decrements
  *     in the back-edge delay slot.
  * (3) Reading the halfword directly rather than through an `angle` local spends the ring pop the
- *     target spends there (L88), retiring a uniform -1 rotation over nine downstream webs.
- * (4) The last two words were the dead loop-exit copy ordered against the pointer advance. Carrying
+ *     target spends there (L88), which keeps nine downstream webs in the target's rotation.
+ * (4) The dead loop-exit copy is ordered against the pointer advance. Carrying
  *     the decrement in `mask` and advancing `surface` below it -- so the test reads +0x112 rather than
  *     +0x114 -- emits them in the target's order.
  */
@@ -321,8 +322,8 @@ void func_8001BBB4(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
                 /* Both callees take an f32 third argument, which the O32 ABI
                  * passes in a2 because the first is not floating point. The
                  * prototypes produce the shipped calls from updateRate itself;
-                 * without one the float is promoted to double, which is why
-                 * these calls were once spelled `*(s32 *) &updateRate`. */
+                 * without one the float is promoted to double, and the calls
+                 * would have to pass `*(s32 *) &updateRate`. */
                 func_overlay_009_F00010B4_186772C(D_800CB300, actor, updateRate);
             } else {
                 func_overlay_008_F00042A8_1862000(D_800CB300, actor, updateRate);
@@ -566,14 +567,14 @@ void controlPlayerReInit(ControlActor *actor, f32 x, f32 y, f32 z, s16 rotationX
     player->unk45D = saved45D;
 }
 /* PROVENANCE: JFG's corresponding character-control initialization role supplied the control-flow lead; fields and body are reconstructed from Mickey. */
-/* Matched (was 121 masked words). The target reuses one i and one j across
- * the loops, which is what puts player and actor in s5/s6. On top of that:
- * the character model's first pointer is read through stateCursor before the
- * character data (the target holds it in v0, which removes a ring draw); the
- * point copy starts its byte offset inside the guard with i cleared outside;
- * the slot byte is `i << 3`, which uopt does not strength-reduce; and
- * unk10, unkFE, unk4C, unk3BA and the spawn packet's owner are written in
- * the target's store order, with `i = 0` folded onto the line its tie needs. */
+/* The target reuses one i and one j across the loops, which is what puts
+ * player and actor in s5/s6. On top of that: the character model's first
+ * pointer is read through stateCursor before the character data (the target
+ * holds it in v0, which removes a ring draw); the point copy starts its byte
+ * offset inside the guard with i cleared outside; the slot byte is `i << 3`,
+ * which uopt does not strength-reduce; and unk10, unkFE, unk4C, unk3BA and the
+ * spawn packet's owner are written in the target's store order, with `i = 0`
+ * folded onto the line its tie needs. */
 /* Existing readonly scalar cells, in their owning function order. */
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081844.s")
 
@@ -809,17 +810,17 @@ void func_8001CB0C(ControlTransform *transform, ControlPlayer *player) {
  * controlSquashCheckPost-adjacent character-control routine, but publishes
  * assembly only; this body is reconstructed from Mickey's fields, calls,
  * and branch conditions. */
-/* Frame law used here (see docs/compiler/ido-learnings.md): declared locals occupy the
- * TOP of the local region in declaration order, first-declared highest; every
- * value written as an expression instead of a named local is homed in the
- * compiler-temp region below them.  decayFactor/levelInfo/character keep their positions
- * because those are the target's own displacements. */
-/* bounce is ONE scratch float reused twice, and that is what closed this
- * function.  Naming the ballistic step keeps it in a coloured web where the
- * inline expression spent floating-point ring temps, which cost 40 register
- * words; declaring a *new* local for it instead of reusing bounce pushed
- * every compiler temp 4 bytes down the frame and cost 25 displacement words.
- * Both halves are needed: 53 -> 39 -> 0. */
+/* Frame rule used here (docs/compiler/stack-frames.md, "Declared locals"):
+ * declared locals occupy the TOP of the local region in declaration order,
+ * first-declared highest; every value written as an expression instead of a
+ * named local is homed in the compiler-temp region below them.
+ * decayFactor/levelInfo/character keep their positions because those are
+ * the target's own displacements. */
+/* bounce is ONE scratch float reused twice. Naming the ballistic step keeps
+ * it in a coloured web, where the inline expression spends floating-point
+ * ring temps; declaring a *new* local for it instead of reusing bounce
+ * pushes every compiler temp 4 bytes down the frame. Both halves are
+ * needed. */
 /* Existing readonly scalar cells, in their owning function order. */
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081848.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_8008184C.s")
@@ -1025,11 +1026,6 @@ void func_8001CB84(ControlActor *actor, s32 updateRate) {
         amSndSetXYZ(player->unkA4, actor->x, actor->y, actor->z);
     }
 }
-/*
- * Workbench: structure-mismatch, 96/95 instructions, 40 raw/9 normalized differences, first +0xE0; frame exact.
- * Levers tried: prior flags/commutative/volatile/prototype forms plus fresh pointer scope, lvalue, and typed-stride forms.
- * Remains: candidate CSE hoists the global base address before the camera-count call; target keeps it split.
- */
 void func_8001D2A0(ControlActor *actor, s32 updateRate)
 {
   s32 cameraIndex;
@@ -1203,9 +1199,9 @@ s16 dAngle(s16 angle, s16 target, f32 factor) {
 }
 /* PROVENANCE -- role and signature follow JFG's charControl controlMakeV,
  * which the donor carries as assembly only; the body is written from
- * Mickey's listing. Matched with one reused index, each argument reduced to
- * its fraction in place, the table read by subscript, and the difference
- * accumulated into `v`. */
+ * Mickey's listing. It uses one reused index, reduces each argument to its
+ * fraction in place, reads the table by subscript, and accumulates the
+ * difference into `v`. */
 f32 func_8001D880(f32 valueA, f32 valueB, f32 *table, f32 divisor) {
     s32 i;
     f32 base;
@@ -1251,9 +1247,6 @@ typedef struct ControlFlameParticle {
     s16 value24;
 } ControlFlameParticle;
 
-/* Workbench verdict: register-only residual, 16 differing words, first mismatch +0x164. */
-/* Candidate: 220/220 instructions, frame -0x60 on both sides, all six relocations
- * at the target's own instruction indexes, and every stack displacement equal. */
 /* Four source facts recovered from the target:
  *  - the loop counter is ONE variable spilled to its own home each iteration,
  *    not an m2c sp5C/var_v0 pair; declaring it first is what puts its home at
@@ -1417,22 +1410,21 @@ void func_8001DCD0(s16 rotation, ControlVector3 *vector, s16 *pitch, s16 *yaw);
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_8008185C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081860.s")
 
-/* Matched 2026-10-07 from the natural rewrite (224
- * -> 150). What closed it: `bit` as a u8 (the target splits it across the
- * 0x24 block's calls and spills it to a compiler temp); vec, acc, down, end
- * and hit as f32[3] arrays (no dot copy); no `mask` or `scale` locals (the
- * collision result is masked and shifted in place), which with `bit`
- * declared beside `count` gives the target's homes and temps; nx divided
+/* Source facts that decide the code: `bit` as a u8 (the target splits it
+ * across the 0x24 block's calls and spills it to a compiler temp); vec, acc,
+ * down, end and hit as f32[3] arrays (no dot copy); no `mask` or `scale`
+ * locals (the collision result is masked and shifted in place), which with
+ * `bit` declared beside `count` gives the target's homes and temps; nx divided
  * before nz and the dot nx-term first; the halving tail as unk88, unk181,
  * unk4, unk8; `hitResult |= 1` inside the non-bounce arm (the bounce arm
  * branches past it), which also stops the hit address being hoisted into s4;
- * and `(s32) timer + (s32) updateRate` for the add's operand order. The
- * float cells above are this function's literal pool; written as literals
- * the compiler would place them after every GLOBAL_ASM cell of the TU, so
- * they stay externs. That costs two things the literals gave for free: the
- * bounce scale is held in `speed` (as in func_8001E5C4) so the three tied
- * float webs keep f2/f12/f14, and the 0.9 cell is read once into `d` so it is
- * held in f22 across the two Powerf calls as the hoisted literal was. */
+ * and `(s32) timer + (s32) updateRate` for the add's operand order. The float
+ * cells above are this function's literal pool; written as literals the
+ * compiler would place them after every GLOBAL_ASM cell of the TU, so they
+ * stay externs. Two source forms make up for that: the bounce scale is held in
+ * `speed` (as in func_8001E5C4) so the three tied float webs keep f2/f12/f14,
+ * and the 0.9 cell is read once into `d` so it is held in f22 across the two
+ * Powerf calls, as a hoisted literal would be. */
 s32 func_8001DD70(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
     CharControlGroundRecord *record;
     s32 i;
@@ -1621,24 +1613,20 @@ s32 func_8001DD70(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081874.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081878.s")
 
-/* Rewritten from the listing (2026-10-02): 408 at -16 to 157
- * at size delta 0, frame 0xD0 as the target. What moved it: the sixteen-word
- * clear as `while (n--)`; the collision state read through a pointer local
+/* Source facts that decide the code (frame 0xD0, as the target's): the
+ * sixteen-word clear as `while (n--)`; the collision state read through a pointer local
  * taken at entry (each read is then a by-name load, re-read after every
  * store through `player`); the three flag bytes set by OR; `(u8) flags & 1`,
  * whose deleted mask is the ring draw the target spends; `!player->unk198`,
  * which keeps the count in one register; and the six scalar locals placed in
- * the six cells the target leaves unused.
- * 2026-10-07: the scale written to unk80 and copied to unk84
- * from the field (157 -> 93 at delta 0); the dot web then splits at the
- * speed sqrtf as shipped.
- * Later the same day (resumed): forward and offset as f32[3] arrays, which
- * removes the dot copy (the target computes the dot straight into its
- * symbol), the dot written nx-term first, nz divided after nx, unk78 stored
- * after unk74, and the halving tail as unk88, unk181, unk4, unk8 (93 -> 8).
- * Matched 2026-10-07 by holding the bounce scale in `speed` (reused): the
- * scale web then numbers after -side and 2*-side, so the three tied float
- * webs take f2, f12, f14 as shipped. */
+ * the six cells the target leaves unused; the scale written to unk80 and
+ * copied to unk84 from the field, so the dot web splits at the speed sqrtf
+ * as shipped; forward and offset as f32[3] arrays, which removes the dot copy
+ * (the target computes the dot straight into its symbol); the dot written
+ * nx-term first, nz divided after nx, unk78 stored after unk74, and the
+ * halving tail as unk88, unk181, unk4, unk8; and the bounce scale held in
+ * `speed` (reused), so the scale web numbers after -side and 2*-side and the
+ * three tied float webs take f2, f12, f14 as shipped. */
 s32 func_8001E5C4(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
     ControlCollisionState *state = &D_800CB2C0;
     s32 *p;
@@ -1807,18 +1795,18 @@ s32 func_8001E5C4(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
 /* PROVENANCE -- JFG's public charControl.c identifies the corresponding
  * controlSquashCheckPrior routine, but publishes assembly only; this body is
  * reconstructed from Mickey's fields, calls, branch conditions, and stores. */
-/* Matched by rewriting from the listing in the shape of the matched overlay
- * 26 sibling (func_overlay_026_F0000B18_187AF10). What decided it: the point
- * is read through pos-> at each use, so the three loads and the two shared
- * products are uopt's own temporaries (the stack cells at 0x4C..0x5C); the
- * projection is built in dx/dy/dz and normalised in place; the collision
+/* Written in the shape of the overlay 26 sibling
+ * (func_overlay_026_F0000B18_187AF10). Source facts that decide the code: the
+ * point is read through pos-> at each use, so the three loads and the two
+ * shared products are uopt's own temporaries (the stack cells at 0x4C..0x5C);
+ * the projection is built in dx/dy/dz and normalised in place; the collision
  * state is written through a pointer local taken at entry; Arctanf returns
- * int, so the (s16) cast is the shipped sign extension; and in the last
- * branch `len` carries the plane offset while `delta` keeps a copy for after
- * the calls. `len` is overwritten by the square root, so that copy cannot be
- * propagated: the offset is a one-block web that takes f0 and `delta` lives
- * in its home, which is what pushes the three point temporaries to f18, a
- * split f0 and a split f12. */
+ * int, so the (s16) cast is the shipped sign extension; and in the last branch
+ * `len` carries the plane offset while `delta` keeps a copy for after the
+ * calls. `len` is overwritten by the square root, so that copy cannot be
+ * propagated: the offset is a one-block web that takes f0 and `delta` lives in
+ * its home, which is what pushes the three point temporaries to f18, a split
+ * f0 and a split f12. */
 /* Existing readonly scalar cells, in their owning function order. */
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_8008187C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081880.s")

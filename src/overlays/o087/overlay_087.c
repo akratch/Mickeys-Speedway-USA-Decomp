@@ -30,10 +30,10 @@ void overlay87InitializeObject(Overlay87Object *object,
     func_8005AD64(object, 2, -1, (f32)mathRnd(0, 0x63) / 100.0f);
 }
 
-/* Matched: f32 0 passed as the integer literal 0, func_80008128 returning s32
- * (as its other callers declare it), verticalDelta reused as the divisor term
- * in the lift test, dx reused for the X step, newAngle/crossed reused for the
- * turn delta, and two unused s32 locals that place the frame homes. */
+/* The f32 0 is passed as the integer literal 0, func_80008128 returns s32
+ * (as its other callers declare it), verticalDelta is reused as the divisor
+ * term in the lift test, dx is reused for the X step, newAngle/crossed are
+ * reused for the turn delta, and two unused s32 locals place the frame homes. */
 void func_overlay_087_F0000128_18D3090(Overlay87Object *object,
                                        s32 updateRate) {
     Overlay87MotionState *state;

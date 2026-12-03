@@ -382,7 +382,7 @@ class CaptureDeadlineTests(unittest.TestCase):
     """Defined clock advances test budgets, not real compiler performance."""
 
     def setUp(self):
-        import permute_batch as batch
+        import compile_recipe as batch
         self.batch = batch
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -413,7 +413,7 @@ class CaptureDeadlineTests(unittest.TestCase):
         self.addCleanup(stack.close)
         stack.enter_context(mock.patch.object(batch, "ROOT", self.root))
         stack.enter_context(mock.patch.object(batch, "checked_tool_identity"))
-        stack.enter_context(mock.patch.object(batch, "sweep_tool_identity", return_value={"compiler": "fixture"}))
+        stack.enter_context(mock.patch.object(batch, "tool_identity", return_value={"compiler": "fixture"}))
         stack.enter_context(mock.patch.object(batch, "bounded_capture", side_effect=self.command))
         stack.enter_context(mock.patch.object(batch, "source_dependencies", side_effect=self.dependencies))
         stack.enter_context(mock.patch.object(provenance, "producer_link_context", return_value={"inputs": {}}))
@@ -1251,8 +1251,8 @@ class LiteralArrayEndTests(unittest.TestCase):
                 rows=[dict(name="first",const=False,literal="x"),dict(name="second",const=False,literal="yz")]
                 with mock.patch.object(provenance,"literal_profile_inputs",side_effect=tool_inputs), \
                      mock.patch.object(provenance,"literal_array_facts",return_value=rows), \
-                     mock.patch("permute_batch.checked_tool_identity", return_value={"fixture": True}), \
-                     mock.patch("permute_batch.source_dependencies",return_value={}), \
+                     mock.patch("compile_recipe.checked_tool_identity", return_value={"fixture": True}), \
+                     mock.patch("compile_recipe.source_dependencies",return_value={}), \
                      mock.patch.object(provenance,"run_owned",side_effect=cpp) as ran_cpp:
                     with self.assertRaisesRegex(provenance.MetadataProofError, "context changed"):
                         provenance.prove_literal_arrays(raw,source,root,
@@ -1833,7 +1833,7 @@ class EncodedAddressObjectTests(unittest.TestCase):
 class EncodedAddressOrdinaryReplayTests(unittest.TestCase):
     def setUp(self):
         import runlink_pack as rp
-        import permute_batch as batch
+        import compile_recipe as batch
         import runlink_metadata_link as link
         import shlex
         from test_runlink_pack import ObjBuilder, GLOBAL, OBJECT
@@ -2064,7 +2064,7 @@ class EncodedAddressCaptureTests(unittest.TestCase):
         provenance.static_anchor_module(EncodedAddressSourceTests.ROOT)
         import runlink_pack as rp
         import postprocess_audit as audit
-        import permute_batch as batch
+        import compile_recipe as batch
         self.rp=rp
         self.actual_replay=False
         self.real_replay=provenance.replay_encoded_word_link
@@ -2158,7 +2158,7 @@ class EncodedAddressCaptureTests(unittest.TestCase):
             self.skipTest('configured GNU ld absent')
         import shlex
         import runlink_metadata_link as link
-        import permute_batch as batch
+        import compile_recipe as batch
         self.actual_replay=True
         text='\n'.join(['SECTIONS','{',' .overlay_073 0xF0000000 : AT(0) SUBALIGN(4)',' {',
             '  '+provenance.ENCODED_WORD_TARGET+'(.text);','  overlay_073_DATA_START = .;',

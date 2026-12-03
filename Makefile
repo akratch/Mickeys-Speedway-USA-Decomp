@@ -25,14 +25,10 @@
 #   gmake check-reference-builds  prove that farm is the one the names came from
 #   gmake scoreboard        regenerate README.md's progress block from the tree
 #   gmake check-scoreboard  fail if that block has gone stale
-#   gmake forced-floor-census  regenerate docs/forced-floor-census.md from the handoffs
-#   gmake system-health     read-only campaign load/memory/process summary
-#   gmake check-tooling     focused safety/provenance/tooling regressions
-#   gmake small-delta-census  insertion-pair census -> docs/small-delta-census.md
+#   gmake check-tooling   the tools' own tests
+#   gmake check-docs      re-derive the counts and references the docs state
 #   gmake promotion-proof SYMBOL=name  strict post-promotion exactness receipt
 #   gmake check-promotion-proofs  promotion-proof over every promoted function (cached; -j via PROMOTION_CENSUS_ARGS)
-#   gmake release-gate      serial, niced release checks with compact output
-#   gmake public-release    dry-run reconciliation/preflight; never pushes
 #   gmake clean      remove build/
 #   gmake distclean  also remove splat's generated output
 
@@ -411,9 +407,6 @@ hooks:
 cleanroom:
 	bash $(TOOLS_DIR)/cleanroom_check.sh $(CLEANROOM_ARGS)
 
-system-health:
-	$(HOST_PYTHON) $(TOOLS_DIR)/system_health.py $(SYSTEM_HEALTH_ARGS)
-
 # Discovers and runs every tools/test_*.py and tests/test_*.py file, so a
 # new test file is never silently excluded. Special-cased interpreters and
 # class restrictions (a build-needing class skipped, a venv-only import)
@@ -422,14 +415,6 @@ system-health:
 # explicit test invocations here runs the same suites twice.
 check-tooling:
 	$(PYTHON) $(TOOLS_DIR)/run_tool_tests.py $(CHECK_TOOLING_ARGS)
-
-# Insertion-pair reading of every 0 < |size_delta| <= 12 ranking row, written
-# to docs/small-delta-census.md. Needs the extracted tree and, for ownership,
-# the instrumented IDO toolchain; one configured and one traced compile per TU.
-.PHONY: small-delta-census
-small-delta-census:
-	@$(MAKE) --no-print-directory $(SPLAT_STAMP)
-	$(PYTHON) $(TOOLS_DIR)/small_delta_census.py
 
 # Ownership-only inventory; does not count padding/scaffolds as matched C.
 .PHONY: check-raw-asm
@@ -446,21 +431,6 @@ promotion-proof:
 # on any failure. Parallel runs are safe: each proof is --no-build.
 check-promotion-proofs:
 	$(PYTHON) $(TOOLS_DIR)/promotion_proof_census.py $(PROMOTION_CENSUS_ARGS)
-
-release-gate:
-	$(HOST_PYTHON) $(TOOLS_DIR)/release_gate.py $(RELEASE_GATE_ARGS)
-
-# Public release reconciliation has no push operation.  The default rerenders
-# derived artifacts through their read-only checks, computes exact deltas from
-# the explicitly named remote-tracking branch, scans every outgoing commit
-# tree/message, and composes the ordinary release gate.  Explicit
-# --write-derived invokes only the documented in-tree artifact generators and
-# leaves their output for review; a clean dry-run must follow the commit.
-#
-#   gmake public-release \
-#     PUBLIC_RELEASE_ARGS="--remote public --branch master"
-public-release:
-	$(PYTHON) $(TOOLS_DIR)/public_release.py $(PUBLIC_RELEASE_ARGS)
 
 # Asserts that no clean-room decoder is inventing words -- that every stage
 # which exists to DECODE something contributes nothing to a tree whose content
@@ -682,26 +652,12 @@ check-reference-builds:
 # the next review. The jump-table count needs asm/, so it is skipped (not
 # failed) before `gmake extract`.
 check-docs:
-	$(PYTHON) $(TOOLS_DIR)/raw_reference_gate.py --check --base HEAD
-	$(PYTHON) $(TOOLS_DIR)/lane_status.py --check-reopen-schema
-	$(PYTHON) $(TOOLS_DIR)/check_donor_claims.py
 	$(PYTHON) $(TOOLS_DIR)/check_isa_overrides.py
 	$(PYTHON) $(TOOLS_DIR)/check_paths.py
 	$(PYTHON) $(TOOLS_DIR)/check_derived_numbers.py
 	$(PYTHON) $(TOOLS_DIR)/overlay_donor_scan.py --check
 	$(PYTHON) $(TOOLS_DIR)/postprocess_audit.py --check-redefines
 	$(PYTHON) $(TOOLS_DIR)/postprocess_audit.py --check-credit
-	$(PYTHON) $(TOOLS_DIR)/nm_ranking.py --check-doc
-	$(PYTHON) $(TOOLS_DIR)/nm_ranking.py --check-retired
-	$(PYTHON) $(TOOLS_DIR)/plateau_handoff_audit.py --check
-	$(PYTHON) $(TOOLS_DIR)/check_shard_metrics.py
-
-# Proved colour floors recorded in plateau handoffs, summarised. Reads the
-# handoff shards, source PLATEAU-HANDOFF blocks and the ranking; no build.
-# tools/triage.py computes the same census live and withholds the
-# colour-exhausted rows from colour routing; this file is the tracked summary.
-forced-floor-census:
-	$(HOST_PYTHON) $(TOOLS_DIR)/forced_floor_census.py --write docs/forced-floor-census.md
 
 # Keep the shared linked-ELF prerequisite quiet for progress consumers while
 # retaining complete compiler/linker diagnostics on disk.
@@ -1785,7 +1741,7 @@ $(TARGET).z64: $(TARGET).bin $(CRC)
 	fi
 	@ls -l $@
 
-.PHONY: default all setup hooks extract prune-asm verify runlink-raw runlink-raw-objects runlink-ort check-runlink-tables runlink-residuals check-runlink-kit check-trap-names trap-names cleanroom system-health check-tooling forced-floor-census promotion-proof check-promotion-proofs release-gate public-release audit-decoders overlay-tables overlay-atlas overlay-atlas-write overlay-syms check-overlay-syms objdiff-config check-objdiff-config overlay-donors overlay-donors-write overlay-donors-scan-check check-fixtures check-docs reference-builds check-reference-builds progress scoreboard check-scoreboard clean distclean
+.PHONY: default all setup hooks extract prune-asm verify runlink-raw runlink-raw-objects runlink-ort check-runlink-tables runlink-residuals check-runlink-kit check-trap-names trap-names cleanroom check-tooling promotion-proof check-promotion-proofs audit-decoders overlay-tables overlay-atlas overlay-atlas-write overlay-syms check-overlay-syms objdiff-config check-objdiff-config overlay-donors overlay-donors-write overlay-donors-scan-check check-fixtures check-docs reference-builds check-reference-builds progress scoreboard check-scoreboard clean distclean
 .SECONDARY:
 SHELL = /bin/bash -e -o pipefail
 

@@ -1095,64 +1095,11 @@ def report_diagnostics(diag):
     return 0
 
 
-# ------------------------------------------------- permuter target annotation
-#
-# decomp-permuter scores a candidate object against a *target object* it
-# assembles from splat's .s.  For an overlay function that comparison is
-# invalid, and the reason is the same one section 1 gives: the shipped image
-# stores addends, not addresses, so splat's .s assembles with no relocations
-# at all.  Every cross-module call reads back as `jal <whatever symbol sits at
-# module offset 0>` (the SYMBOL records all store immediate zero) and every
-# address materialization as a bare `lui`/`addiu` pair carrying the stored
-# addend.  The candidate object, compiled from C, carries an honest
-# `R_MIPS_26` / `%hi`+`%lo` reference to a placeholder extern instead.
-#
-# The scorer's own symbol-difference rule cannot bridge that: it ignores a
-# field mismatch only when the candidate's field looks like a symbol *and*
-# the target line carries a relocation (scorer.py `field_matches_any_symbol(nf)
-# and old_line.has_symbol`), and the target line carries none.  So a candidate
-# that differs from the shipped ROM by two words scored 700 -- one insertion
-# plus one deletion penalty for every relocation site in the function.
-#
-# The fix is not to relax the scorer but to give the target the relocations
-# the shipped module says are there.  The module's own reloc1/reloc2 tables
-# name every site and its type, and for a SYMBOL record they name the callee
-# (overlay + offset) outright; that is a *stable identity*, independent of any
-# name this tree happens to have chosen.  So:
-#
-#   * annotate every owned runtime site, pairing by runtime table order and
-#     retaining standalone LO records, even without any candidate relocations;
-#   * for each relocation the candidate's base object carries inside the
-#     function, map its object offset to a module offset and look the site up
-#     in the module's table.  A site the table does not name is not a
-#     relocation site in the shipped image and is left alone (section 2);
-#   * derive a corroborated candidate name for the *base symbol* --
-#     `__ovcall_o<overlay>_<offset>` for a SYMBOL call, `__ovjump_<offset>`
-#     for an intra-module JUMP, `__ovval_<value>` for a HI/LO site whose
-#     value the ROM spells at the site -- subtracting whatever addend the
-#     object already carries, exactly as `synthesize()` does;
-#   * rewrite the target .s line to reference that name symbolically, and
-#     rename the candidate's placeholder to the same name with
-#     `objcopy --redefine-sym`.
-#
-# Both sides then render identically at every corroborated site, so the score
-# reflects only real codegen difference -- and a candidate that calls the
-# *wrong* placeholder still scores a penalty, because the canonical name comes
-# from the ROM's record, not from the candidate's own symbol table.
-#
-# Nothing here writes ROM-derived content anywhere: the rewritten .s lives in
-# the permuter's gitignored scratch, exactly like the label rename
-# permute_batch.py already performs.
-
-# splat's disassembly line: `/* <rom> <vma> <word> */  mnemonic operands`.
-ASM_LINE_RE = re.compile(
-    r"^(?P<pre>\s*/\* (?P<rom>[0-9A-Fa-f]+) (?P<vma>[0-9A-Fa-f]{8}) (?P<word>[0-9A-Fa-f]{8}) \*/\s*)"
-    r"(?P<mnem>\S+)(?P<sp>\s*)(?P<ops>.*?)\s*$")
-_MEM_OPERAND_RE = re.compile(r"^(?P<disp>.*)\((?P<reg>\$\w+)\)$")
+# -------------------------------------------------------- text symbol lookup
 
 
 class AnnotationError(Exception):
-    """The target .s could not be annotated; the caller falls back."""
+    """An object does not define the requested symbol in its .text."""
 
 
 def _function_text_symbol(elf, names):
@@ -1169,343 +1116,6 @@ def _function_text_symbol(elf, names):
             return by_name[name]
     raise AnnotationError("none of %s is defined in the object's .text"
                           % ", ".join(names))
-
-
-def _annotation_identity(record):
-    op = record.get("op_name")
-    if op not in {"SYMBOL", "LOCAL", "JUMP", "DATA"}:
-        raise AnnotationError("unsupported runtime operation")
-    index = record.get("symbol_index")
-    if type(index) is not int or index < 0:
-        raise AnnotationError("malformed runtime symbol index")
-    target = ()
-    if op == "SYMBOL":
-        target = (record.get("target_overlay"), record.get("target_symbol_offset"))
-        if any(type(value) is not int or value < 0 for value in target):
-            raise AnnotationError("malformed runtime SYMBOL identity")
-    return (op, index, *target)
-
-
-def _annotation_register(value):
-    names = ("zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 "
-             "s0 s1 s2 s3 s4 s5 s6 s7 t8 t9 k0 k1 gp sp fp ra").split()
-    value = value.strip().removeprefix("$")
-    if value == "s8":
-        return 30
-    if value in names:
-        return names.index(value)
-    if value.startswith("f"):
-        value = value[1:]
-    if value.isdecimal() and 0 <= int(value) < 32:
-        return int(value)
-    raise AnnotationError("unsupported relocation register operand")
-
-
-def _annotation_operand(match, rtype):
-    """Validate opcode/register shape before replacing only its address field."""
-    word = int(match.group("word"), 16)
-    opcode, rt, rs = word >> 26, (word >> 16) & 31, (word >> 21) & 31
-    mnemonic = match.group("mnem")
-    fields = [field.strip() for field in match.group("ops").split(",")]
-    if rtype == R_MIPS_26:
-        if mnemonic not in {"j", "jal"} or opcode != {"j": 2, "jal": 3}[mnemonic] or len(fields) != 1:
-            raise AnnotationError("unsupported R_MIPS_26 operand/opcode")
-    elif rtype == R_MIPS_HI16:
-        if mnemonic != "lui" or opcode != 15 or rs or len(fields) != 2 or _annotation_register(fields[0]) != rt:
-            raise AnnotationError("unsupported HI16 operand/opcode")
-    elif rtype == R_MIPS_LO16:
-        memory = {"lb": 32, "lh": 33, "lwl": 34, "lw": 35, "lbu": 36,
-                  "lhu": 37, "lwr": 38, "sb": 40, "sh": 41, "swl": 42,
-                  "sw": 43, "swr": 46, "ll": 48, "lwc1": 49, "ldc1": 53,
-                  "sc": 56, "swc1": 57, "sdc1": 61}
-        if mnemonic in {"addi", "addiu"}:
-            valid = (opcode == {"addi": 8, "addiu": 9}[mnemonic] and len(fields) == 3
-                     and _annotation_register(fields[0]) == rt and _annotation_register(fields[1]) == rs)
-        else:
-            operand = _MEM_OPERAND_RE.match(fields[-1])
-            valid = (mnemonic in memory and opcode == memory[mnemonic] and len(fields) == 2
-                     and operand is not None and _annotation_register(fields[0]) == rt
-                     and _annotation_register(operand.group("reg")) == rs)
-        if not valid:
-            raise AnnotationError("unsupported LO16 operand/opcode")
-    else:
-        raise AnnotationError("unsupported owned runtime relocation type %s" % rtype)
-
-
-def _annotation_target_sites(records, line_of, lines, overlay, rom, text_start):
-    """Decode the runtime table's own HI/LO order, including standalone LOs."""
-    result, pairs = {}, set()
-    selected = [record for record in records if record["target_offset"] in line_of]
-    selected.sort(key=lambda record: (record["table"], record["index"]))
-    cursor = 0
-    while cursor < len(selected):
-        record = selected[cursor]
-        site, kind = record["target_offset"], record["mode"]
-        identity = _annotation_identity(record)
-        _annotation_operand(ASM_LINE_RE.match(lines[line_of[site]]), kind)
-        members = [(site, {R_MIPS_HI16: "hi", R_MIPS_LO16: "lo", R_MIPS_26: "26"}[kind])]
-        if kind == R_MIPS_HI16:
-            if cursor + 1 >= len(selected):
-                raise AnnotationError("incomplete target: runtime HI16 has no owned LO16")
-            low = selected[cursor + 1]
-            if low["mode"] != R_MIPS_LO16 or _annotation_identity(low) != identity:
-                raise AnnotationError("ambiguous target runtime HI16/LO16 identity")
-            lo_site = low["target_offset"]
-            _annotation_operand(ASM_LINE_RE.match(lines[line_of[lo_site]]), R_MIPS_LO16)
-            value = ((stored_field(rom, text_start + site, kind) << 16)
-                     + sext16(stored_field(rom, text_start + lo_site, R_MIPS_LO16))) & 0xFFFFFFFF
-            members.append((lo_site, "lo"))
-            pairs.add((site, lo_site))
-            cursor += 1
-        elif kind == R_MIPS_LO16:
-            value = sext16(stored_field(rom, text_start + site, kind)) & 0xFFFFFFFF
-        else:
-            value = stored_field(rom, text_start + site, kind) << 2
-        if kind == R_MIPS_26 and identity[0] == "SYMBOL" and value == 0:
-            name = "__ovcall_o%d_%X" % (record["target_overlay"], record["target_symbol_offset"])
-        elif kind == R_MIPS_26 and identity[0] == "JUMP":
-            name = "__ovjump_%06X" % value
-        elif kind in {R_MIPS_HI16, R_MIPS_LO16} and identity[0] in {"SYMBOL", "LOCAL", "DATA"}:
-            name = "__ovtarget_o%d_%s_v%08X" % (overlay, "_".join(str(x) for x in identity), value)
-        else:
-            raise AnnotationError("unsupported target runtime operation/type or call addend")
-        for offset, form in members:
-            result[offset] = (form, name, 0, value, identity)
-        cursor += 1
-    return result, pairs
-
-
-def permuter_annotation(target_s_text, base_o: Path, func_names, overlay: int,
-                        rom: bytes, records=None):
-    """Annotate a permuter target .s with the module's own relocation sites.
-
-    Returns ``(annotated_text, renames, notes)``:
-
-      annotated_text  the .s with every owned runtime site rewritten to a
-                      symbolic operand (unchanged if there are no records);
-      renames         {candidate symbol: canonical name} to hand
-                      `objcopy --redefine-sym`;
-      notes           human-readable diagnostics (site/rename counts, and any
-                      symbol whose sites disagree about its identity).
-
-    Raises AnnotationError when the inputs cannot be mapped at all.
-    """
-    lines = target_s_text.split("\n")
-    starts = [i for i, line in enumerate(lines) if re.fullmatch(
-        r"\s*glabel\s+(?:" + "|".join(map(re.escape, func_names)) + r")\s*", line)]
-    ends = [i for i, line in enumerate(lines) if re.fullmatch(
-        r"\s*endlabel\s+(?:" + "|".join(map(re.escape, func_names)) + r")\s*", line)]
-    if len(starts) != 1 or len(ends) != 1 or starts[0] >= ends[0]:
-        raise AnnotationError("target lacks one unique symbol-owned glabel/endlabel range")
-    line_of, addresses = {}, set()
-    for i, raw in enumerate(lines):
-        m = ASM_LINE_RE.match(raw)
-        if m:
-            offset = int(m.group("vma"), 16) - SYNTHETIC_VMA
-            if offset < 0 or offset % 4 or offset in addresses:
-                raise AnnotationError("duplicate or invalid addressed target offset")
-            addresses.add(offset)
-            if starts[0] < i < ends[0]:
-                line_of[offset] = i
-    if not line_of:
-        raise AnnotationError("no addressed instruction lines in the target .s")
-    fn_start = min(line_of)
-    fn_end = max(line_of) + 4
-    if sorted(line_of) != list(range(fn_start, fn_end, 4)):
-        raise AnnotationError("target does not have one contiguous owned instruction range")
-
-    mods = ot.build_modules(ot.read_headers(rom))
-    if not 1 <= overlay <= len(mods):
-        raise AnnotationError(f"overlay {overlay} is out of range")
-    module = mods[overlay - 1]
-    if fn_end > module["text_size"]:
-        raise AnnotationError("addressed target exceeds module text ownership")
-    if records is None:
-        records = ot.read_module_relocations(rom, module, ot.read_rom_table(rom))
-    table, seen = {}, set()
-    for r in records:
-        offset = r.get("target_offset")
-        if (type(offset) is not int or offset < 0 or offset % 4
-                or offset + 4 > module["text_size"] + module["data_size"]):
-            raise AnnotationError("malformed or out-of-module runtime relocation site")
-        if offset in line_of:
-            if offset in seen:
-                raise AnnotationError("duplicate owned runtime relocation site")
-            if type(r.get("table")) is not int or type(r.get("index")) is not int:
-                raise AnnotationError("runtime record lacks authoritative table/index order")
-            seen.add(offset)
-            _annotation_identity(r)
-        table.setdefault((r["target_offset"], r["mode"]), r)
-    text_start = module["rom_start"]
-    for offset, index in line_of.items():
-        match = ASM_LINE_RE.match(lines[index])
-        if (int(match.group("rom"), 16) != text_start + offset
-                or text_start + offset + 4 > len(rom)
-                or int(match.group("word"), 16) != struct.unpack_from(">I", rom, text_start + offset)[0]):
-            raise AnnotationError("addressed target ROM/word evidence disagrees with owned ROM")
-    targets, target_pairs = _annotation_target_sites(records, line_of, lines, overlay, rom, text_start)
-
-    elf = Elf(base_o)
-    syms = elf.symbols()
-    obj_text = elf.section_bytes(".text")
-    fn_off, fn_size = _function_text_symbol(elf, func_names)
-
-    sites = []
-    for _sec, off, rtype, symidx in elf.relocations():
-        if not (fn_off <= off < fn_off + fn_size) or symidx >= len(syms):
-            continue
-        name = syms[symidx][0]
-        if not name:
-            continue
-        sites.append({"symbol": name, "obj_off": off, "type": rtype,
-                      "module_off": fn_start + (off - fn_off)})
-
-    # Pass 1: name each corroborated site by its stored link base. Equal
-    # stored bases are not runtime identities: pass 2 qualifies collisions
-    # with the authoritative operation/index tuple before any rename. An `R_MIPS_26`
-    # SYMBOL site stores immediate zero (docs/reloc-surface.md section 1), so
-    # its value carries no identity at all and the record's own ROM-table
-    # entry -- the callee's overlay and offset -- names it instead.
-    proposals, annotations = [], {offset: row[:3] for offset, row in targets.items()}
-    for hi, lo in _pairs(sites):
-        anchor = hi or lo
-        members = [s for s in (hi, lo) if s is not None]
-        recs = [table.get((s["module_off"], s["type"])) for s in members]
-        if any(r is None for r in recs) or any(s["module_off"] not in targets for s in members):
-            continue  # not a relocation site in the shipped image
-        rec = recs[0]
-        if hi is not None and lo is not None:
-            if (hi["module_off"], lo["module_off"]) not in target_pairs:
-                continue  # target pairing is runtime-owned, never guessed from candidate order
-            have = ((stored_field(obj_text, hi["obj_off"], R_MIPS_HI16) << 16)
-                    + sext16(stored_field(obj_text, lo["obj_off"], R_MIPS_LO16)))
-            full = ((stored_field(rom, text_start + hi["module_off"],
-                                  R_MIPS_HI16) << 16)
-                    + sext16(stored_field(rom, text_start + lo["module_off"],
-                                          R_MIPS_LO16)))
-            value = (full - have) & 0xFFFFFFFF
-            base = "__ovval_%08X" % value
-            where = [(hi["module_off"], "hi"), (lo["module_off"], "lo")]
-        elif anchor["type"] == R_MIPS_26:
-            # `jal sym` carries no addend the assembler can spell back, so a
-            # site whose object word is not a bare zero is left alone.
-            if stored_field(obj_text, anchor["obj_off"], R_MIPS_26):
-                continue
-            have = 0
-            if rec["op_name"] == "SYMBOL":
-                base = "__ovcall_o%d_%X" % (rec["target_overlay"],
-                                            rec["target_symbol_offset"])
-            elif rec["op_name"] == "JUMP":
-                base = "__ovjump_%06X" % (
-                    stored_field(rom, text_start + anchor["module_off"],
-                                 R_MIPS_26) << 2)
-            else:
-                continue
-            value = targets[anchor["module_off"]][3]
-            where = [(anchor["module_off"], "26")]
-        else:
-            continue  # a lone HI16/LO16 or an R_MIPS_32: nothing to pair with
-        proposals.append((anchor["symbol"], base, have, where, _annotation_identity(rec), value))
-
-    # Pass 2: a symbol whose sites do not agree on one name has no canonical
-    # candidate identity; its target sites retain runtime-only annotations.
-    # Renaming it either way
-    # would make the target disagree with the candidate at the sites that
-    # wanted the other name -- worse than leaving it alone, and silently so.
-    proposed = collections.defaultdict(set)
-    for symbol, base, _have, _where, identity, _value in proposals:
-        proposed[symbol].add((base, identity))
-    conflicts = ["%s: candidate identity ambiguous (%s); not renamed; target remains annotated"
-                 % (symbol, ", ".join(str(name) for name in sorted(names)))
-                 for symbol, names in sorted(proposed.items()) if len(names) > 1]
-    renames = {symbol: next(iter(names))[0]
-               for symbol, names in proposed.items() if len(names) == 1}
-    # One coincident pair cannot bind a symbol whose other sites have moved
-    # onto different runtime operations. Such a rename changes the whole
-    # candidate symbol, not just its corroborated pair.
-    for symbol in list(renames):
-        identity = next(iter(proposed[symbol]))[1]
-        owned_sites = [site for site in sites if site["symbol"] == symbol]
-        if any((site["module_off"], site["type"]) not in table
-               or site["module_off"] not in targets
-               or targets[site["module_off"]][4] != identity for site in owned_sites):
-            del renames[symbol]
-            conflicts.append(symbol + ": incomplete candidate runtime correspondence; not renamed")
-    destination_identities = collections.defaultdict(set)
-    for symbol, destination in renames.items():
-        destination_identities[destination].add(next(iter(proposed[symbol]))[1])
-    for symbol, destination in list(renames.items()):
-        if len(destination_identities[destination]) > 1:
-            identity = next(iter(proposed[symbol]))[1]
-            # No dots: the vendor MIPS scorer treats dotted operands as
-            # generic symbols. Keep distinct runtime identities score-visible.
-            renames[symbol] = destination + "_o%d_" % overlay + "_".join(map(str, identity))
-    stored_bases = {}
-    for symbol, _base, have, where, _identity, value in proposals:
-        if symbol not in renames:
-            continue
-        base = renames[symbol]
-        if base in stored_bases and stored_bases[base] != value:
-            raise AnnotationError("ambiguous corroborated stored base")
-        stored_bases[base] = value
-        for module_off, kind in where:
-            annotations[module_off] = (kind, base, have)
-
-    # A shared-HI standalone LO does not establish a new candidate identity.
-    # It may reuse an already corroborated one only when runtime identity and
-    # the actual stored low field both agree with that existing base/addend.
-    for site in sites:
-        offset, symbol = site["module_off"], site["symbol"]
-        if site["type"] != R_MIPS_LO16 or offset not in targets or symbol not in renames:
-            continue
-        _original_base, identity = next(iter(proposed[symbol]))
-        base = renames[symbol]
-        if not base.startswith("__ovval_") or identity != targets[offset][4] or targets[offset][0] != "lo":
-            continue
-        if annotations[offset][1] == base:
-            continue  # retain a paired LO's complete (not merely signed-low) addend
-        have = sext16(stored_field(obj_text, site["obj_off"], R_MIPS_LO16))
-        value = stored_bases[base]
-        if (value + have) & 0xFFFF == targets[offset][3] & 0xFFFF:
-            annotations[offset] = ("lo", base, have)
-
-    for module_off, (kind, base, have) in annotations.items():
-        index = line_of.get(module_off)
-        if index is None:
-            continue
-        m = ASM_LINE_RE.match(lines[index])
-        spelled = base if not have else ("%s+0x%X" % (base, have) if have > 0 else "%s-0x%X" % (base, -have))
-        if kind == "26":
-            operands = spelled
-        else:
-            prefix = "%hi" if kind == "hi" else "%lo"
-            fields = [f.strip() for f in m.group("ops").split(",")]
-            mem = _MEM_OPERAND_RE.match(fields[-1])
-            if mem:
-                fields[-1] = "%s(%s)(%s)" % (prefix, spelled, mem.group("reg"))
-            else:
-                fields[-1] = "%s(%s)" % (prefix, spelled)
-            operands = ", ".join(fields)
-        lines[index] = m.group("pre") + m.group("mnem") + m.group("sp") + operands
-
-    notes = ["%d relocation sites annotated, %d placeholder symbols renamed"
-             % (len(annotations), len(renames))]
-    notes.append("target coverage: %d/%d owned runtime records; candidate renames require independent corroboration"
-                 % (len(annotations), len(seen)))
-    values = {}
-    for offset, (_kind, base, have) in annotations.items():
-        value = (stored_bases[base] if base in stored_bases
-                 else (targets[offset][3] - have) & 0xFFFFFFFF)
-        if base in values and values[base] != value:
-            raise AnnotationError("ambiguous stored-value assignment for annotated target")
-        values[base] = value
-    notes.append("target-proof: " + json.dumps({"values": values,
-        "records": sorted([[offset - fn_start, {"26": R_MIPS_26, "hi": R_MIPS_HI16,
-                                                "lo": R_MIPS_LO16}[annotations[offset][0]]]
-                           for offset in annotations]),
-        "rom_start": text_start + fn_start, "size": fn_end - fn_start}, sort_keys=True))
-    notes += conflicts
-    return "\n".join(lines), renames, notes
 
 
 # -------------------------------------------------------------------- audit
@@ -2601,12 +2211,12 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
     import shlex
     import tempfile
     import time
-    import permute_batch as batch
+    import compile_recipe
     import proof_provenance as pp
-    import sweep_receipts as receipts
+    import input_digests
 
     root = Path(root)
-    if root.resolve() != batch.ROOT.resolve() or os.environ.get("PROMOTION_TRIAL", "") not in ("", "0"):
+    if root.resolve() != compile_recipe.ROOT.resolve() or os.environ.get("PROMOTION_TRIAL", "") not in ("", "0"):
         raise SurfaceComparisonError("unsupported explicit storage compile environment")
     _require_storage_helpers_loaded()
     source = _storage_source_path(root, group["owner_source"])
@@ -2627,7 +2237,7 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
         prefix = ["gmake", "--no-print-directory", "-n"]
         if nonmatching:
             prefix.append("NON_MATCHING=1")
-        dry = batch.bounded_capture(prefix + ["-W", source_rel, target], deadline, check=True).stdout
+        dry = compile_recipe.bounded_capture(prefix + ["-W", source_rel, target], deadline, check=True).stdout
         flat = dry.replace("\\\n", " ").splitlines()
         compiler_lines = [line.strip() for line in flat
                           if target in line and "tools/ido/cc" in line]
@@ -2635,10 +2245,10 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
             raise SurfaceComparisonError("explicit storage compiler recipe is missing or ambiguous")
         command = compiler_lines[0]
         compile_command = command.split(" && ", 1)[0]
-        args = list(batch.compiler_arguments(compile_command, source_rel, target))
+        args = list(compile_recipe.compiler_arguments(compile_command, source_rel, target))
         if "tools/asm-processor/build.py" in compile_command:
             args.extend(("-I", str(source.parent)))
-        dependency_rows = batch.source_dependencies(source, tuple(args), deadline)
+        dependency_rows = compile_recipe.source_dependencies(source, tuple(args), deadline)
         if any(item.startswith("missing:") for item in dependency_rows):
             raise SurfaceComparisonError("explicit storage source dependency is unavailable")
         modes.append({"label": "stock-dnm" if nonmatching else "stock-configured",
@@ -2648,7 +2258,7 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
                       "dependencies": dependency_rows})
 
     def context():
-        storage_freshness.checked_tool_identity(batch, SurfaceComparisonError)
+        storage_freshness.checked_tool_identity(compile_recipe, SurfaceComparisonError)
         if pp.sha256_file(Path(pp.__file__)) != pp._LOADED_METADATA_PROOF:
             raise SurfaceComparisonError("loaded provenance implementation changed")
         current = {
@@ -2661,12 +2271,12 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
             "values": pp.sha256_file(root / "overlay_undefined_syms.us.txt"),
             "symbol_addrs": pp.sha256_file(root / "symbol_addrs.us.txt"),
             "source_dependencies": {row["label"]: row["dependencies"] for row in modes},
-            "source_tree": receipts.tree_digest(source.parent),
-            "include_tree": receipts.tree_digest(root / "include"),
-            "asm_processor": receipts.tree_digest(root / "tools/asm-processor"),
+            "source_tree": input_digests.tree_digest(source.parent),
+            "include_tree": input_digests.tree_digest(root / "include"),
+            "asm_processor": input_digests.tree_digest(root / "tools/asm-processor"),
             "makefiles": {p.relative_to(root).as_posix(): pp.sha256_file(p)
                           for p in [root / "Makefile", *sorted((root / "mk").glob("**/*.mk"))]},
-            "tools": batch.checked_tool_identity(),
+            "tools": compile_recipe.checked_tool_identity(),
             "proof_tools": {rel: pp.sha256_file(root / rel) for rel in
                              ("tools/reloc_surface.py", "tools/overlay_call_context.py",
                              "tools/proof_provenance.py",
@@ -2690,7 +2300,7 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
             raise SurfaceComparisonError("explicit storage raw compiler output is ambiguous")
         raw_path = directory / (row["label"] + ".raw.o")
         words[words.index("-o") + 1] = str(raw_path)
-        output = batch.bounded_capture(words, deadline, check=True)
+        output = compile_recipe.bounded_capture(words, deadline, check=True)
         (directory / (row["label"] + ".compile.log")).write_text(output.stdout)
         _explicit_storage_fidelity(Elf(raw_path), Elf(row["target"]), sections, owner_names)
         configured_elf = Elf(row["target"])
@@ -2741,18 +2351,18 @@ def _capture_explicit_storage_group(root, group, registry_path, registry_sha256)
 def _recheck_explicit_storage_capture(root, group, registry_path,
                                       registry_sha256, capture):
     """Recheck every recorded group input after the identity proof completes."""
-    import permute_batch as batch
+    import compile_recipe
     import proof_provenance as pp
-    import sweep_receipts as receipts
+    import input_digests
 
     root = Path(root)
     inputs = capture["inputs"]
     _require_storage_helpers_loaded()
     tools_identity = storage_freshness.checked_tool_identity(
-        batch, SurfaceComparisonError)
+        compile_recipe, SurfaceComparisonError)
     source = _storage_source_path(root, group["owner_source"])
     dependencies = storage_freshness.source_dependency_snapshot(
-        batch, source, capture["modes"])
+        compile_recipe, source, capture["modes"])
     storage_freshness.require_dependency_snapshot(
         dependencies, inputs["source_dependencies"], SurfaceComparisonError)
     current = {
@@ -2767,9 +2377,9 @@ def _recheck_explicit_storage_capture(root, group, registry_path,
         "values": pp.sha256_file(root / "overlay_undefined_syms.us.txt"),
         "symbol_addrs": pp.sha256_file(root / "symbol_addrs.us.txt"),
         "source_dependencies": dependencies,
-        "source_tree": receipts.tree_digest(source.parent),
-        "include_tree": receipts.tree_digest(root / "include"),
-        "asm_processor": receipts.tree_digest(root / "tools/asm-processor"),
+        "source_tree": input_digests.tree_digest(source.parent),
+        "include_tree": input_digests.tree_digest(root / "include"),
+        "asm_processor": input_digests.tree_digest(root / "tools/asm-processor"),
         "makefiles": {p.relative_to(root).as_posix(): pp.sha256_file(p)
                       for p in [root / "Makefile", *sorted((root / "mk").glob("**/*.mk"))]},
         "tools": tools_identity,
@@ -4058,20 +3668,20 @@ def _capture_reserved_storage_source(root, source, configured, linked):
     and zero-tail trimming are allowed. No supplied object is trusted.
     """
     import proof_provenance as pp
-    import permute_batch as batch
-    import sweep_receipts as receipts
+    import compile_recipe
+    import input_digests
     import shlex
     import tempfile
     import time
     import os
-    if root.resolve() != batch.ROOT.resolve() or os.environ.get("PROMOTION_TRIAL", "") not in ("", "0"):
+    if root.resolve() != compile_recipe.ROOT.resolve() or os.environ.get("PROMOTION_TRIAL", "") not in ("", "0"):
         raise SurfaceComparisonError("unsupported reserved witness compile environment")
     deadline = time.monotonic() + 120
     target = configured.relative_to(root).as_posix()
     source_rel = source.relative_to(root).as_posix()
 
     def recipe():
-        lines = batch.bounded_capture(
+        lines = compile_recipe.bounded_capture(
             ["gmake", "--no-print-directory", "-n", "-W", source_rel, target],
             deadline, check=True).stdout.replace("\\\n", " ").splitlines()
         compilers = [line.strip() for line in lines if target in line and "tools/ido/cc" in line]
@@ -4088,26 +3698,26 @@ def _capture_reserved_storage_source(root, source, configured, linked):
     plan = pp.metadata_filter_plan(postprocess, target, root)
     if any(operation not in {"rename", "trim"} for operation, _ in plan):
         raise SurfaceComparisonError("reserved witness requires unfiltered executable relocations")
-    args = batch.compiler_arguments(command, source_rel, target)
+    args = compile_recipe.compiler_arguments(command, source_rel, target)
     if len(words) > 1 and words[1] == "tools/asm-processor/build.py":
         args += ("-I", str(source.parent))
 
     def context():
-        batch.checked_tool_identity()
+        compile_recipe.checked_tool_identity()
         if pp.sha256_file(Path(pp.__file__)) != pp._LOADED_METADATA_PROOF:
             raise SurfaceComparisonError("loaded provenance implementation changed")
         if recipe() != (command, postprocess):
             raise SurfaceComparisonError("reserved witness recipe changed during capture")
-        dependencies = batch.source_dependencies(source, args, deadline)
+        dependencies = compile_recipe.source_dependencies(source, args, deadline)
         if any(name.startswith("missing:") for name in dependencies):
             raise SurfaceComparisonError("reserved witness dependency unavailable")
         return {
             "source": pp.sha256_file(source), "configured": pp.sha256_file(configured),
             "linked": pp.sha256_file(linked), "command": command, "postprocess": postprocess,
-            "dependencies": dependencies, "source_directory": receipts.tree_digest(source.parent),
-            "include_tree": receipts.tree_digest(root / "include"),
-            "tools": batch.sweep_tool_identity(),
-            "asm_processor": receipts.tree_digest(root / "tools/asm-processor"),
+            "dependencies": dependencies, "source_directory": input_digests.tree_digest(source.parent),
+            "include_tree": input_digests.tree_digest(root / "include"),
+            "tools": compile_recipe.tool_identity(),
+            "asm_processor": input_digests.tree_digest(root / "tools/asm-processor"),
             "makefiles": {p.relative_to(root).as_posix(): pp.sha256_file(p)
                           for p in [root / "Makefile", *sorted((root / "mk").glob("**/*.mk"))]},
             "target_inputs": {p: pp.sha256_file(root / p) for p in
@@ -4125,7 +3735,7 @@ def _capture_reserved_storage_source(root, source, configured, linked):
     directory = Path(tempfile.mkdtemp(prefix="capture-", dir=parent))
     raw = directory / "raw.o"
     words[words.index("-o") + 1] = str(raw)
-    result = batch.bounded_capture(words, deadline, check=True)
+    result = compile_recipe.bounded_capture(words, deadline, check=True)
     (directory / "compile.log").write_text(result.stdout)
     if before != context():
         raise SurfaceComparisonError("reserved witness inputs changed during compilation")

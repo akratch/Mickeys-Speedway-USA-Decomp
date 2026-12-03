@@ -3327,7 +3327,7 @@ class EditedResidentCellTests(unittest.TestCase):
 
     def test_vector_cached_cell_keeps_each_consumer_origin_cpp_and_original_index(self):
         import proof_provenance as pp
-        import permute_batch as batch
+        import compile_recipe as batch
         import dataclasses
         context, original, configured, item = self.fixture()
         context['root'] = Path.cwd()
@@ -3419,7 +3419,7 @@ class EditedResidentCellTests(unittest.TestCase):
                 with self.assertRaises(rp.PackError):rp.edited_module_records(66,{66:obj},selected,exports,context)
 
     def test_fresh_pointer_cell_binds_matching_effective_aggregate_type(self):
-        import permute_batch as batch
+        import compile_recipe as batch
         import proof_provenance as pp
 
         provider_type = b"typedef union { unsigned int words[2]; long long align; } Packet; "

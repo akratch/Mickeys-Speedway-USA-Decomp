@@ -31,7 +31,6 @@ class DiscoveryTests(unittest.TestCase):
         self.assertEqual(set(found), expected)
         self.assertEqual(len(found), len(set(found)))
         relative = {p.relative_to(runner.REPO_ROOT).as_posix() for p in found}
-        self.assertTrue(set(runner.CLASS_RESTRICTIONS) <= relative)
         self.assertTrue(set(runner.INTERPRETER_OVERRIDES) <= relative)
 
 
@@ -47,14 +46,8 @@ class InvocationTests(unittest.TestCase):
         self.assertEqual(self.invocation("tests/test_make_layout.py"),
                          ["host-python", str(runner.REPO_ROOT / "tests/test_make_layout.py")])
 
-    def test_score_symbol_keeps_the_build_free_class_restriction(self):
-        self.assertEqual(self.invocation("tools/test_score_symbol.py"),
-                         ["host-python", str(runner.REPO_ROOT / "tools/test_score_symbol.py"),
-                          "ForcedObjectTests"])
-
-    def test_context_and_fidelity_suites_keep_the_venv_interpreter(self):
-        for name in ("test_raw_asm_census.py", "test_candidate_context.py",
-                     "test_source_fidelity.py"):
+    def test_venv_only_suites_keep_the_venv_interpreter(self):
+        for name in ("test_raw_asm_census.py", "test_candidate_context.py"):
             with self.subTest(name=name):
                 self.assertEqual(self.invocation("tools/" + name),
                                  [str(runner.VENV_PYTHON), str(runner.REPO_ROOT / "tools" / name)])

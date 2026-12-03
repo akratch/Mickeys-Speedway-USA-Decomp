@@ -3153,7 +3153,7 @@ def _guard_data_module_imports(world, exports):
     world.data_import_provider_receipts = {}
     world._end_proved_objects = {}
     world._compiler_end_receipts = {}
-    import permute_batch as batch
+    import compile_recipe
     files = {root / name for name in ("Makefile", "tools/proof_provenance.py",
              "tools/source_module_link_proof.py", "tools/postprocess_audit.py",
              "tools/static_symbols.py", ".venv/bin/python")}
@@ -3164,7 +3164,7 @@ def _guard_data_module_imports(world, exports):
     hold_data_import_inputs(world, {path: hashlib.sha256(path.read_bytes()).hexdigest()
                                     for path in files})
     hold_data_import_inputs(world, {path: digest for path, digest
-                                    in batch._LOADED_IMPLEMENTATIONS.values()})
+                                    in compile_recipe._LOADED_IMPLEMENTATIONS.values()})
     dump = audit.run_make_database()
     guard_own_ro_prefixes(world, dump)
     if provenance.encoded_word_selection(root, dump):
@@ -4674,7 +4674,7 @@ def edited_resident_source_capture(context, item):
     import time
 
     import candidate_context as lexical
-    import permute_batch as batch
+    import compile_recipe
     import proof_provenance as pp
     from proof_artifacts import run_owned
 
@@ -4710,7 +4710,7 @@ def edited_resident_source_capture(context, item):
     else:
         edited_require(replay.read_bytes() == original.data, 'resident trap rename is not byte-inert')
         validate_fresh_data_input(configured, original)
-    args = batch.compiler_arguments(inputs['command'], relative_source, item.file)
+    args = compile_recipe.compiler_arguments(inputs['command'], relative_source, item.file)
     flags = pp._literal_flags(inputs['command'], relative_source)
     result = run_owned(['tools/ido/cc', '-E', *flags, relative_source],
                        cwd=root, capture_output=True, timeout=120)
@@ -4747,7 +4747,7 @@ def edited_check_provider_holds(provider):
 
 def edited_resident_cell(context, name, obj, section, rel, addend):
     import proof_provenance as pp
-    import permute_batch as batch
+    import compile_recipe
     import time
     size = rel.sym.size
     edited_require(section == '.text' and rel.type in (R_MIPS_HI16,R_MIPS_LO16) and addend == 0
@@ -4796,7 +4796,7 @@ def edited_resident_cell(context, name, obj, section, rel, addend):
     consumer_type = pp.resident_cell_declarations(
         cpp, obj['compiler_flags'], context['root'], {name}, definition=False)[name]
     edited_require(edited_sha(obj['source_path']) == obj['source_sha256']
-        and batch.source_dependencies(obj['source_path'], tuple(obj['compiler_flags'])) == obj['source_closure'],
+        and compile_recipe.source_dependencies(obj['source_path'], tuple(obj['compiler_flags'])) == obj['source_closure'],
         'resident cell consumer source/closure changed')
     context['holds'][cpp_path] = hashlib.sha256(cpp).hexdigest()
     if witness is None:

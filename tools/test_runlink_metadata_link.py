@@ -330,7 +330,7 @@ class AuthoredRegistryTests(unittest.TestCase):
         self.path.write_text(json.dumps(document))
     def test_vector_source_copy_and_cpp_stdout_are_observations_not_late_hashes(self):
         import contextlib
-        import permute_batch as batch
+        import compile_recipe as batch
         from test_runlink_pack import EditedInputGroupTests
         original=EditedInputGroupTests().fixture()[0][0].data
         write=link.write_changed
@@ -734,7 +734,7 @@ class EditedReceiptTests(unittest.TestCase):
                          ['build/assets/opaque.bin.o', 'build/src/overlays/o034/unit.c.o'])
 
     def test_publication_rewalk_refuses_new_same_bytes_shadow_header(self):
-        import permute_batch as batch
+        import compile_recipe as batch
         root=link.REPO;(root/'build').mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='static-shadow-',dir=root/'build') as directory:
             folder=Path(directory);source=folder/'source.c';source.write_text('#include <types.h>\n')
@@ -827,7 +827,7 @@ class EditedReceiptTests(unittest.TestCase):
 
     def test_current_receipt_refuses_missing_changed_or_mutating_provider(self):
         import hashlib
-        import permute_batch as batch
+        import compile_recipe as batch
         import check_editable_layout as pilot
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -974,7 +974,7 @@ class EditedCellLifecycleTests(unittest.TestCase):
                     link.edited_cell_readback(final, [item], context)
 
     def test_warm_provider_cpp_lookup_is_checked_twice_and_recovers(self):
-        import hashlib, permute_batch as batch, check_editable_layout as pilot
+        import hashlib, compile_recipe as batch, check_editable_layout as pilot
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);parent=root/'build/edited-runlink';directory=parent/'control-one'
             directory.mkdir(parents=True);(directory/'payload').write_bytes(b'validated')

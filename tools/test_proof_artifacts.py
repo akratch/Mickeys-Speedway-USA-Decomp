@@ -142,7 +142,7 @@ class CaptureArtifactTests(unittest.TestCase):
         program = textwrap.dedent('''
             import os, pathlib, sys
             import proof_artifacts as a
-            import permute_batch as batch
+            import compile_recipe as batch
             root=pathlib.Path(sys.argv[1])
             @a.capture_artifacts
             def capture(*, _artifacts):
@@ -209,7 +209,7 @@ class OwnedProcessTests(unittest.TestCase):
         child = textwrap.dedent("""
             import os,pathlib,sys
             import proof_artifacts as a
-            import permute_batch as b
+            import compile_recipe as b
             root=pathlib.Path(sys.argv[1]); number=sys.argv[2]
             @a.capture_artifacts
             def capture(*, _artifacts):

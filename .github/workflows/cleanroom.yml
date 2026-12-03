@@ -29,6 +29,12 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -u
+          # A tag on a commit master already carries publishes nothing new, and
+          # that history was scanned when it was pushed.
+          if [ "$GITHUB_REF_TYPE" = tag ] && git merge-base --is-ancestor "$HEAD_SHA" origin/master; then
+            echo "tagged commit is already on master: no new commits to scan"
+            exit 0
+          fi
           zero=0000000000000000000000000000000000000000
           base=""
           if [ -n "${BASE:-}" ]; then

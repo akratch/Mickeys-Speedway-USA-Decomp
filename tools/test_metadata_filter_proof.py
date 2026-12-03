@@ -255,7 +255,7 @@ class RecipeTests(unittest.TestCase):
 
 class CaptureTests(unittest.TestCase):
     def test_current_capture_and_changed_inputs(self):
-        import permute_batch as batch
+        import compile_recipe as batch
         for mutation in (None, "source", "header", "wrapper_header", "configured", "linked", "tool", "recipe", "failure", "timeout", "cancel"):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -292,7 +292,7 @@ class CaptureTests(unittest.TestCase):
                         changed_recipe = True
                     return subprocess.CompletedProcess(argv, 0, "compiled")
                 with mock.patch.object(batch, "ROOT", root), mock.patch.object(batch, "bounded_capture", side_effect=execute), \
-                     mock.patch.object(batch, "checked_tool_identity"), mock.patch.object(batch, "sweep_tool_identity", return_value={"compiler": "pinned"}):
+                     mock.patch.object(batch, "checked_tool_identity"), mock.patch.object(batch, "tool_identity", return_value={"compiler": "pinned"}):
                     if mutation is None:
                         raw, _plan, receipt, context = pp.capture_configured_raw(root, paths["source"], paths["configured"], paths["linked"], postprocess)
                         self.assertEqual(raw.read_bytes(), b"fresh raw object")

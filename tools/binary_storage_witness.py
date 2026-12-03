@@ -96,7 +96,7 @@ def layout_proof(rs, root, source, candidate, binding):
     The appended probe must preserve the candidate's executable bytes, text
     relocations and symbols. No guessed source-layout size is accepted.
     """
-    import fast_score
+    import compile_recipe
     if any(key.startswith(("CDX_", "DKWB_")) for key in os.environ):
         raise rs.SurfaceComparisonError("binary layout probe refuses forced/instrumented compiler environment")
     dependencies = rs._callee_build_dependencies(root, source, source.read_text())
@@ -106,7 +106,7 @@ def layout_proof(rs, root, source, candidate, binding):
     paths = set(paths) | {source, Path(candidate.path), Path(__file__)}
 
     def context():
-        args = fast_score.configured_cc_args(source.relative_to(root).as_posix())
+        args = compile_recipe.configured_cc_args(source.relative_to(root).as_posix())
         if Path(args[0]).resolve() != (root / "tools/ido/cc").resolve():
             raise rs.SurfaceComparisonError("binary layout probe requires the stock compiler")
         return {"recipe": args, "inputs": {str(path.resolve()): snapshot(path)
@@ -144,7 +144,7 @@ def layout_proof(rs, root, source, candidate, binding):
     probe = directory / "probe.i"
     probe.write_bytes(preprocessed.stdout + addition)
     obj = directory / "probe.o"
-    compile_args = fast_score.rewrite_io(args, probe, src, obj)
+    compile_args = compile_recipe.rewrite_io(args, probe, src, obj)
     compiled = subprocess.run(compile_args, cwd=root, capture_output=True, timeout=30)
     if compiled.returncode:
         raise rs.SurfaceComparisonError("binary consumer sizeof probe compile failed")

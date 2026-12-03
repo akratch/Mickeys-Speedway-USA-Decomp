@@ -11,28 +11,8 @@ so the set of tests that runs is always the set of tests that exists.
 
 Each discovered file runs in its own process and must report at least one
 unittest case. The Make target uses the project virtual environment. Direct
-invocation can use a different interpreter, with these per-file overrides:
-
-  * `tools/test_score_symbol.py` exercises real compiles in most of its
-    classes, but `ForcedObjectTests` mocks out `compile_configured_tu` and
-    `process_item` entirely, so it alone needs no build. check-tooling is
-    documented (tools/gates.sh) as needing no build, so only that class
-    runs here -- the same restriction the Makefile recipe used to encode as
-    `test_score_symbol.py ForcedObjectTests`.
-
-  * `tools/test_raw_asm_census.py`, `tools/test_candidate_context.py` and
-    `tools/test_source_fidelity.py` run under the venv interpreter
-    (`.venv/bin/python`, `$(PYTHON)` in the Makefile) rather than the interpreter
-    used for the rest of a direct invocation. The latter two import
-    `candidate_context`/`permute_batch`, which reach into
-    `tools/permuter`'s vendored `perm_pycparser`, installed only in the
-    venv. For `test_raw_asm_census.py` it is parity rather than necessity:
-    the module it tests, `raw_asm_census.py`, is itself only ever invoked
-    as `$(PYTHON) tools/raw_asm_census.py --check-overlays` (the
-    `check-raw-asm` target), so the test runs under the same interpreter
-    as production to keep that behaviour honest even though the module's
-    own imports (stdlib plus PyYAML) happen to be satisfied by either
-    interpreter today.
+invocation can use a different interpreter; the files listed in
+INTERPRETER_OVERRIDES need packages installed only in the venv.
 
 Usage:
     tools/run_tool_tests.py                 # run every discovered test file
@@ -56,18 +36,11 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VENV_PYTHON = REPO_ROOT / ".venv" / "bin" / "python"
 
-# relative-to-repo-root path -> extra argv (e.g. a specific TestCase class)
-CLASS_RESTRICTIONS = {
-    "tools/test_score_symbol.py": ["ForcedObjectTests"],
-}
-
 # relative-to-repo-root path -> interpreter to run it with, overriding the
-# default of "whatever interpreter is running this script". See the module
-# docstring for why each of these needs the venv interpreter.
+# default of "whatever interpreter is running this script".
 INTERPRETER_OVERRIDES = {
     "tools/test_raw_asm_census.py": VENV_PYTHON,
     "tools/test_candidate_context.py": VENV_PYTHON,
-    "tools/test_source_fidelity.py": VENV_PYTHON,
     # Imports PyYAML (objdiff_config reads mickey.us.yaml), a venv dependency.
     "tools/test_objdiff_config.py": VENV_PYTHON,
 }
@@ -122,7 +95,7 @@ def parse_unittest_output(output: str) -> tuple[str | None, int | None, int, int
 def run_one(path: Path, default_interpreter: str) -> Result:
     rel = path.relative_to(REPO_ROOT).as_posix()
     interpreter = str(INTERPRETER_OVERRIDES.get(rel, default_interpreter))
-    argv = [interpreter, str(path)] + CLASS_RESTRICTIONS.get(rel, [])
+    argv = [interpreter, str(path)]
     start = time.monotonic()
     proc = subprocess.run(
         argv, cwd=REPO_ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -145,8 +118,6 @@ def describe(path: Path) -> str:
     bits = []
     if rel in INTERPRETER_OVERRIDES:
         bits.append(f"interpreter={INTERPRETER_OVERRIDES[rel]}")
-    if rel in CLASS_RESTRICTIONS:
-        bits.append(f"only={','.join(CLASS_RESTRICTIONS[rel])}")
     return f"{rel}" + (f"  ({'; '.join(bits)})" if bits else "")
 
 

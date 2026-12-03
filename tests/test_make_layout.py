@@ -11,7 +11,6 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 MAKEFILE = ROOT / "Makefile"
 OVERLAY_POLICY = ROOT / "mk" / "overlays.mk"
-NEW_LANE = ROOT / "tools" / "new_lane.sh"
 
 
 class MakeLayoutTests(unittest.TestCase):
@@ -93,21 +92,6 @@ build/%.bin.o: %.bin
     def test_root_owns_the_single_final_link(self) -> None:
         text = MAKEFILE.read_text(encoding="utf-8")
         self.assertEqual(1, len(re.findall(r"^\$\(TARGET\)\.elf:", text, re.MULTILINE)))
-
-    def test_lane_is_marked_before_tracked_checkout(self) -> None:
-        text = NEW_LANE.read_text(encoding="utf-8")
-        noindex = text.index("dest=$display_dest.noindex")
-        worktree = text.index("worktree add -q --no-checkout")
-        marker = text.index(': > "$dest/.metadata_never_index"')
-        read_tree = text.index('read-tree "$base_commit"')
-        checkout = text.index("checkout-index --all")
-        compatibility_link = text.index('ln -s "$(basename "$dest")"')
-        self.assertLess(noindex, worktree)
-        self.assertLess(worktree, marker)
-        self.assertLess(marker, read_tree)
-        self.assertLess(read_tree, checkout)
-        self.assertLess(checkout, compatibility_link)
-
 
 if __name__ == "__main__":
     unittest.main()

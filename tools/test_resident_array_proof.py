@@ -578,7 +578,7 @@ class ResidentArraySourceTests(unittest.TestCase):
             )
 
     def test_provider_capture_files_are_live_checks_only(self):
-        import permute_batch as batch
+        import compile_recipe as batch
         import proof_artifacts
         import runlink_pack as rp
 

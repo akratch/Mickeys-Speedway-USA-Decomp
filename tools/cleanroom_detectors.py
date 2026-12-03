@@ -314,14 +314,6 @@ CONTENT_EXEMPTIONS: "dict[tuple[str, str], str]" = {
         "oversize",
     ): "large authored relocation/source-identity proof code, not extracted data; all other content detectors remain active",
     (
-        "config/lane-reopen-authorizations.us.json",
-        "aggregate-word-budget",
-    ): "schema-validated source/ledger Git pins only; non-pin content still contributes normally",
-    (
-        "config/lane-reopen-authorizations.us.json",
-        "word-table",
-    ): "reopen pins are pairs of full Git commit ids per symbol (source and handoff commits), never ROM words; 80+ pins exceed the digest exemption cap",
-    (
         "Makefile",
         "word-table",
     ): "guarded normalization recipes contain asserted offsets and SHA-256 object hashes, not ROM words",
@@ -1487,46 +1479,6 @@ def check_content(path, data):
         if spread >= AGGREGATE_SPREAD_FLOOR and word_rate >= AGGREGATE_RATE_FLOOR
         else 0
     )
-    # This exemption is not inherited from word-table exemptions. Only declared
-    # hash leaves in the one exact schema/path are accounted for; prose and all
-    # other content detectors remain live. Do not alter the generic normalizer.
-    aggregate_reason = CONTENT_EXEMPTIONS.get((path, "aggregate-word-budget"))
-    if aggregate_reason is not None:
-        try:
-            from lane_status import parse_reopen_authorizations
-
-            def unique_keys(pairs):
-                result = {}
-                for key, value in pairs:
-                    if key in result:
-                        raise ValueError(f"{path}: duplicate JSON key {key!r}")
-                    result[key] = value
-                return result
-
-            json.loads(text, object_pairs_hook=unique_keys)
-            rows = parse_reopen_authorizations(text, label=path)
-            # The parser returns a fresh document, not caller-owned state.
-            for row in rows.values():
-                row["source_commit"] = " " * len(row["source_commit"])
-                if row["ledger_commit"] is not None:
-                    row["ledger_commit"] = " " * len(row["ledger_commit"])
-            residual = json.dumps({"schema_version": 1, "authorizations": rows})
-            residual_values = normalize_words(residual)
-            residual_spread = len({(value >> 24) & 0xFF for value in residual_values})
-            metrics["aggregate_scored"] = (
-                len(residual_values)
-                if residual_spread >= AGGREGATE_SPREAD_FLOOR
-                and len(residual_values) * 1024.0 / size >= AGGREGATE_RATE_FLOOR
-                else 0
-            )
-            print(
-                f"cleanroom: exempt [aggregate-word-budget] {path} -- "
-                f"{aggregate_reason}; raw scored={metrics['scored']}, "
-                f"remaining scored={metrics['aggregate_scored']}",
-                file=sys.stderr,
-            )
-        except (ImportError, RuntimeError, ValueError, RecursionError) as error:
-            out.append(("reopen-authorization-schema", [str(error)]))
     if (
         len(values) >= WORD_TABLE_COUNT_LIMIT
         and spread >= WORD_TABLE_SPREAD_LIMIT
@@ -1737,7 +1689,7 @@ def main():
         unit = contributions.setdefault(label, {})
         key = (kind, ident)
         unit[key] = max(
-            unit.get(key, 0), metrics.get("aggregate_scored", metrics["scored"])
+            unit.get(key, 0), metrics["scored"]
         )
     totals = {label: sum(unit.values()) for label, unit in contributions.items()}
 

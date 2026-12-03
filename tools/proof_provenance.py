@@ -334,31 +334,31 @@ def callback_function_facts(cpp, flags, root, wanted):
     return _callback_facts(cpp, flags, root, wanted)
 
 def _callback_recipe(root, source, deadline):
-    import permute_batch as batch
+    import compile_recipe
     relative = source.relative_to(root).as_posix()
     target = 'build/'+relative+'.o'
-    output = batch.bounded_capture(['gmake', '--no-print-directory', '-n', '-W', relative, target],
+    output = compile_recipe.bounded_capture(['gmake', '--no-print-directory', '-n', '-W', relative, target],
                                    deadline, check=True).stdout.replace('\\\n', ' ').splitlines()
     rows = [line.strip() for line in output if target in line and 'tools/ido/cc' in line]
     if len(rows) != 1:
         raise MetadataProofError('callback source lacks one actual compiler vector')
     command = rows[0]
-    return command, batch.compiler_arguments(command, relative, target), tuple(output)
+    return command, compile_recipe.compiler_arguments(command, relative, target), tuple(output)
 
 
 def _callback_frontend(root, source, directory, deadline):
     """Same configured wrapper frontend/include ordering, held before parsing."""
-    import permute_batch as batch
-    import sweep_receipts as receipts
+    import compile_recipe
+    import input_digests
     root, source = pathlib.Path(root).resolve(), pathlib.Path(source).resolve()
     command, flags, expanded = _callback_recipe(root, source, deadline)
     held = {root/name: digest for name, digest in literal_profile_inputs(root).items()}
     held.update({root/name: digest for name, digest in literal_frontend_inputs(root, command).items()})
     held.update({path: sha256_file(path) for path in (source, root/'Makefile', *sorted((root/'mk').rglob('*.mk')),
                     root/'tools/ido/cc')})
-    include_tree = receipts.tree_digest(root/'include')
-    source_tree = receipts.tree_digest(source.parent)
-    tool_identity = batch.checked_tool_identity()
+    include_tree = input_digests.tree_digest(root/'include')
+    source_tree = input_digests.tree_digest(source.parent)
+    tool_identity = compile_recipe.checked_tool_identity()
     if _all_pragmas(source.read_text()):
         raise MetadataProofError('callback source contains an assembly fallback')
     words = shlex.split(command)
@@ -368,7 +368,7 @@ def _callback_frontend(root, source, directory, deadline):
         options = [x for x in flags if x in {'-g3','-g','-O0','-O1','-O2','-framepointer','-KPIC'}]
         if '-mips2' not in flags:
             options.append('-mips1')
-        transformed = batch.bounded_capture(['.venv/bin/python','tools/asm-processor/asm_processor.py',
+        transformed = compile_recipe.bounded_capture(['.venv/bin/python','tools/asm-processor/asm_processor.py',
             *options,source.relative_to(root).as_posix()], deadline, check=True).stdout.encode()
         actual_flags += ['-I', str(source.parent)]
     else:
@@ -376,7 +376,7 @@ def _callback_frontend(root, source, directory, deadline):
     frontend = directory/'compiler-input.c'
     frontend.write_bytes(transformed)
     held[frontend] = hashlib.sha256(transformed).hexdigest()
-    dependencies = batch.source_dependencies(frontend, tuple(actual_flags), deadline)
+    dependencies = compile_recipe.source_dependencies(frontend, tuple(actual_flags), deadline)
     if any(name.startswith('missing:') for name in dependencies):
         raise MetadataProofError('callback source dependency is missing')
     held.update({root/name: digest for name, digest in dependencies.items()})
@@ -391,7 +391,7 @@ def _callback_frontend(root, source, directory, deadline):
     held.update({root/name: sha256_file(root/name) for name in
                  ('tools/link_overlay_module.py', 'tools/runlink_pack.py', 'tools/callback_source.py')})
     cpp_command = ['tools/ido/cc','-E',*actual_flags,str(frontend)]
-    cpp = batch.bounded_capture(cpp_command, deadline, check=True).stdout.encode()
+    cpp = compile_recipe.bounded_capture(cpp_command, deadline, check=True).stdout.encode()
     cpp_path = directory/'actual-cpp.c'
     cpp_path.write_bytes(cpp)
     held[cpp_path] = hashlib.sha256(cpp).hexdigest()
@@ -399,11 +399,11 @@ def _callback_frontend(root, source, directory, deadline):
         if operation_deadline is None:
             operation_deadline = time.monotonic()+120
         if (sha256_file(pathlib.Path(__file__)) != _LOADED_METADATA_PROOF
-                or batch.checked_tool_identity() != tool_identity
-                or batch.source_dependencies(frontend, tuple(actual_flags), operation_deadline) != dependencies
+                or compile_recipe.checked_tool_identity() != tool_identity
+                or compile_recipe.source_dependencies(frontend, tuple(actual_flags), operation_deadline) != dependencies
                 or _callback_recipe(root, source, operation_deadline) != (command, flags, expanded)
-                or receipts.tree_digest(root/'include') != include_tree
-                or receipts.tree_digest(source.parent) != source_tree
+                or input_digests.tree_digest(root/'include') != include_tree
+                or input_digests.tree_digest(source.parent) != source_tree
                 or any(sha256_file(path) != digest for path,digest in held.items())):
             raise MetadataProofError('callback source/frontend/tool context changed')
         return True
@@ -522,7 +522,7 @@ _OWN_RO_SEAL = object()
 @capture_artifacts
 def capture_own_ro_prefix(source, root, *, _artifacts):
     """Fresh unchanged compiler observation plus zero-storage compiler size checks."""
-    import permute_batch as batch
+    import compile_recipe
     import runlink_pack as rp
     import source_module_link_proof as proof
     root, source = pathlib.Path(root).resolve(), pathlib.Path(source).resolve()
@@ -534,7 +534,7 @@ def capture_own_ro_prefix(source, root, *, _artifacts):
     facts = own_ro_prefix_facts(cpp, flags, root)
     original_path = directory/'original.o'
     command = ['tools/ido/cc', *flags, '-o', str(original_path), str(frontend)]
-    result = batch.bounded_capture(command, deadline, check=True)
+    result = compile_recipe.bounded_capture(command, deadline, check=True)
     (directory/'compile.log').write_text(result.stdout)
     original = rp.Elf(original_path)
     held[original_path] = hashlib.sha256(original.data).hexdigest()
@@ -545,7 +545,7 @@ def capture_own_ro_prefix(source, root, *, _artifacts):
     assertions = ''.join(f'typedef struct {{ unsigned check : (({x})?1:-1); }} {tag}{i};\n' for i,x in enumerate(checks))
     checked_source, checked_path = directory/'layout-input.c', directory/'layout.o'
     checked_source.write_bytes(frontend.read_bytes()+b'\n'+assertions.encode())
-    result = batch.bounded_capture(['tools/ido/cc',*flags,'-o',str(checked_path),str(checked_source)],deadline,check=True)
+    result = compile_recipe.bounded_capture(['tools/ido/cc',*flags,'-o',str(checked_path),str(checked_source)],deadline,check=True)
     (directory/'layout.log').write_text(result.stdout)
     checked = rp.Elf(checked_path)
     if (proof.allocated(original) != proof.allocated(checked) or proof.symbols(original) != proof.symbols(checked)
@@ -558,7 +558,7 @@ def capture_own_ro_prefix(source, root, *, _artifacts):
     held[static_tool] = sha256_file(static_tool)
     static_path = directory/'raw.o'
     static_path.write_bytes(original.data)
-    result = batch.bounded_capture(['.venv/bin/python',str(static_tool),str(static_path)],deadline,check=True)
+    result = compile_recipe.bounded_capture(['.venv/bin/python',str(static_tool),str(static_path)],deadline,check=True)
     (directory/'static.log').write_text(result.stdout)
     held[static_path] = sha256_file(static_path)
     context(operation_deadline=deadline)
@@ -596,7 +596,7 @@ def prove_own_ro_definition_join(root, source, linked_path, map_path):
     import link_overlay_module as lm
     import runlink_pack as rp
     import source_module_link_proof as proof
-    import permute_batch as batch
+    import compile_recipe
     root, source = pathlib.Path(root).resolve(), pathlib.Path(source).resolve()
     relative=source.relative_to(root).as_posix(); target='build/'+relative+'.o'
     graph_path=root/'config/overlays.us.json'
@@ -629,7 +629,7 @@ def prove_own_ro_definition_join(root, source, linked_path, map_path):
             or own[0][4]!=relative or own[0][5]!='--directory' or len(surfaces)>1):
         raise MetadataProofError('own RO lacks its exact selected normalization recipe')
     for words in surfaces:
-        result=batch.bounded_capture([str(replay_path) if x==target else x for x in words],deadline,check=True)
+        result=compile_recipe.bounded_capture([str(replay_path) if x==target else x for x in words],deadline,check=True)
         (replay_dir/'surface.log').write_text(result.stdout)
     replay=rp.Elf(replay_path)
     if _static_parsed_surface(configured)!=_static_parsed_surface(replay):
@@ -710,7 +710,7 @@ def prove_own_ro_definition_join(root, source, linked_path, map_path):
 @capture_artifacts
 def capture_callback_data(raw, source, root, *, _artifacts):
     """Compiler-evaluated layout; original storage/symbols remain unchanged."""
-    import permute_batch as batch
+    import compile_recipe
     import runlink_pack as rp
     import source_module_link_proof as proof
     root = pathlib.Path(root).resolve()
@@ -731,7 +731,7 @@ def capture_callback_data(raw, source, root, *, _artifacts):
     checked_source.write_bytes(frontend.read_bytes()+b'\n'+assertions.encode())
     checked_output = directory/'layout-checked.o'
     command = ['tools/ido/cc',*flags,'-o',str(checked_output),str(checked_source)]
-    result = batch.bounded_capture(command, deadline, check=True)
+    result = compile_recipe.bounded_capture(command, deadline, check=True)
     (directory/'layout.log').write_text(result.stdout)
     checked = rp.Elf(checked_output)
     def rows(elf):
@@ -776,7 +776,7 @@ class CallbackFunctionCapture:
 @capture_artifacts
 def capture_callback_functions(configured, source, root, wanted, *, _artifacts):
     """Only FUNCTION/TEXT evidence; unrelated configured RO is compatibility."""
-    import permute_batch as batch
+    import compile_recipe
     import runlink_pack as rp
     root = pathlib.Path(root).resolve()
     deadline = time.monotonic()+120
@@ -794,7 +794,7 @@ def capture_callback_functions(configured, source, root, wanted, *, _artifacts):
     if words.count('-o') != 1:
         raise MetadataProofError('callback FUNCTION compiler output is ambiguous')
     words[words.index('-o')+1] = str(original_path)
-    result = batch.bounded_capture(words,deadline,check=True)
+    result = compile_recipe.bounded_capture(words,deadline,check=True)
     (directory/'compile.log').write_text(result.stdout)
     original = rp.Elf(original_path)
     held[original_path] = hashlib.sha256(original.data).hexdigest()
@@ -1906,8 +1906,8 @@ def literal_frontend_inputs(root, command):
 
 
 def _literal_preparation_current(prepared, root):
-    import permute_batch as batch
-    if batch.checked_tool_identity() != prepared["dependency_tools"]:
+    import compile_recipe
+    if compile_recipe.checked_tool_identity() != prepared["dependency_tools"]:
         raise MetadataProofError("literal dependency machinery changed")
     expected = prepared["inputs"] | prepared["dependencies"]
     if any(sha256_file(pathlib.Path(root)/name) != digest for name, digest in expected.items()):
@@ -1917,13 +1917,13 @@ def _literal_preparation_current(prepared, root):
 
 def prepare_literal_input(source, root, command):
     """Replay the existing wrapper frontend and discover its actual headers."""
-    import permute_batch as batch
+    import compile_recipe
     root, source = pathlib.Path(root), pathlib.Path(source)
-    dependency_tools = batch.checked_tool_identity()
+    dependency_tools = compile_recipe.checked_tool_identity()
     relative = source.relative_to(root).as_posix()
     flags = _literal_flags(command, relative)
     tools = literal_profile_inputs(root) | literal_frontend_inputs(root, command)
-    for path in (pathlib.Path(batch.__file__), pathlib.Path(batch.sweep_receipts.__file__)):
+    for path in (pathlib.Path(compile_recipe.__file__), pathlib.Path(compile_recipe.input_digests.__file__)):
         if path.is_relative_to(root):
             tools[path.relative_to(root).as_posix()] = sha256_file(path)
     tools[relative] = sha256_file(source)
@@ -1953,9 +1953,9 @@ def prepare_literal_input(source, root, command):
         with tempfile.TemporaryDirectory(prefix="literal-deps-", dir=root/"build") as directory:
             dependency_source = pathlib.Path(directory)/("preprocessed_"+uuid.uuid4().hex+source.suffix)
             dependency_source.write_bytes(compiler_input)
-            dependencies = batch.source_dependencies(dependency_source, tuple(flags))
+            dependencies = compile_recipe.source_dependencies(dependency_source, tuple(flags))
     else:
-        dependencies = batch.source_dependencies(source, tuple(flags))
+        dependencies = compile_recipe.source_dependencies(source, tuple(flags))
     if any(name.startswith("missing:") for name in dependencies):
         raise MetadataProofError("literal include closure has missing inputs")
     prepared = dict(source=relative, source_bytes=loaded, compiler_input=compiler_input,
@@ -2943,9 +2943,9 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
                             module_link=False, producer_map=None, ordinary_provider=False, edited_prefix=None,
                             edited_data=False, preserve_compiler=False, _artifacts):
     """Fresh reproduction only: never authenticate an externally supplied raw object."""
-    import permute_batch as batch
-    import sweep_receipts as receipts
-    if root.resolve() != batch.ROOT.resolve() or os.environ.get("PROMOTION_TRIAL", "") not in ("", "0"):
+    import compile_recipe
+    import input_digests
+    if root.resolve() != compile_recipe.ROOT.resolve() or os.environ.get("PROMOTION_TRIAL", "") not in ("", "0"):
         raise MetadataProofError("unsupported raw-proof root or relaxed trial environment")
     if edited_prefix is not None:
         if not isinstance(edited_prefix, EditedPrefixCapture) or edited_prefix.root != root:
@@ -2956,7 +2956,7 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
     static_lines = []
     keep_observations = {}
     def recipe(operation_deadline):
-        output = batch.bounded_capture(
+        output = compile_recipe.bounded_capture(
             ["gmake", "--no-print-directory", "-n", "-W", source.relative_to(root).as_posix(), target],
             operation_deadline, check=True).stdout.replace("\\\n", " ").splitlines()
         compilers = [line.strip() for line in output if target in line and "tools/ido/cc" in line]
@@ -3016,7 +3016,7 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
             return compilers[0], (metadata[0] if metadata else ""), ""
         return compilers[0], metadata[0], (rebinds[0] if rebinds else "")
     command, expanded_postprocess, surface_rebind = recipe(deadline)
-    args = batch.compiler_arguments(command, source.relative_to(root).as_posix(), target)
+    args = compile_recipe.compiler_arguments(command, source.relative_to(root).as_posix(), target)
     words = shlex.split(command)
     wrapped = len(words) > 1 and words[1] == "tools/asm-processor/build.py"
     dependency_args = args + (("-I", str(source.parent)) if wrapped else ())
@@ -3040,7 +3040,7 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
             operation_deadline = time.monotonic() + 120
         if any(sha256_file(path) != digest for path, digest in keep_observations.items()):
             raise MetadataProofError("kept RO loaded observation changed")
-        batch.checked_tool_identity()
+        compile_recipe.checked_tool_identity()
         if sha256_file(pathlib.Path(__file__)) != _LOADED_METADATA_PROOF:
             raise MetadataProofError("loaded metadata proof implementation changed")
         if recipe(operation_deadline) != (command, expanded_postprocess, surface_rebind):
@@ -3048,11 +3048,11 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
         inputs = {"source": sha256_file(source), "configured": sha256_file(configured),
                   "linked": sha256_file(linked), "command": command, "postprocess": expanded_postprocess, "surface_rebind": surface_rebind,
                   "dependencies": (dict(literal_prepared["dependencies"]) if literal_prepared else
-                                   batch.source_dependencies(source, dependency_args, operation_deadline)),
-                  "wrapper_source_directory": receipts.tree_digest(source.parent) if wrapped else None,
-                  "include_tree": receipts.tree_digest(root / "include"),
-                  "tools": batch.sweep_tool_identity(),
-                  "asm_processor": receipts.tree_digest(root / "tools/asm-processor"),
+                                   compile_recipe.source_dependencies(source, dependency_args, operation_deadline)),
+                  "wrapper_source_directory": input_digests.tree_digest(source.parent) if wrapped else None,
+                  "include_tree": input_digests.tree_digest(root / "include"),
+                  "tools": compile_recipe.tool_identity(),
+                  "asm_processor": input_digests.tree_digest(root / "tools/asm-processor"),
                   "makefiles": {p.relative_to(root).as_posix(): sha256_file(p)
                                 for p in [root / "Makefile", *sorted((root / "mk").glob("**/*.mk"))]},
                   "proof": _LOADED_METADATA_PROOF,
@@ -3108,7 +3108,7 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
     words[words.index("-o") + 1] = str(raw)
     (directory / "inputs.json").write_text(json.dumps(before, sort_keys=True, indent=2))
     try:
-        result = batch.bounded_capture(words, deadline, check=True)
+        result = compile_recipe.bounded_capture(words, deadline, check=True)
     except BaseException as failure:
         (directory / "compile.log").write_text(str(getattr(failure, "output", "")) + "\n" + repr(failure))
         raise
@@ -3134,14 +3134,14 @@ def _capture_configured_raw(root, source, configured, linked, postprocess, *,
         if wrapped:
             frontend = ['.venv/bin/python','tools/asm-processor/asm_processor.py',*options,
                         source.relative_to(root).as_posix()]
-            transformed = batch.bounded_capture(frontend, deadline, check=True).stdout.encode('utf-8')
+            transformed = compile_recipe.bounded_capture(frontend, deadline, check=True).stdout.encode('utf-8')
             cpp_input = directory/'compiler-input.c'
             cpp_input.write_bytes(transformed)
             cpp_flags = list(args)+['-I',str(source.parent)]
         else:
             cpp_input, cpp_flags = source, list(args)
         cpp_command = ['tools/ido/cc','-E',*cpp_flags,str(cpp_input)]
-        cpp = batch.bounded_capture(cpp_command, deadline, check=True).stdout.encode('utf-8')
+        cpp = compile_recipe.bounded_capture(cpp_command, deadline, check=True).stdout.encode('utf-8')
         cpp_path = directory/'actual-cpp.c'
         cpp_path.write_bytes(cpp)
         facts = pointer_scalar_facts(cpp, cpp_flags, root)
@@ -3367,7 +3367,7 @@ def encoded_word_link_inputs(scripts):
 def replay_encoded_word_link(root, linked, map_path, scripts, link_context, *, _artifacts):
     """Replay the actual bound ld invocation; only private output paths differ."""
     import runlink_pack as rp
-    import permute_batch as batch
+    import compile_recipe
     encoded_word_scripts(scripts)
     names = encoded_word_link_inputs(scripts)
     command = list(link_context['command'])
@@ -3419,7 +3419,7 @@ def replay_encoded_word_link(root, linked, map_path, scripts, link_context, *, _
     (directory/'inputs.json').write_text(json.dumps({
         'command':command,'replay':replay,'inputs':{str(p.relative_to(root)):h for p,h in held.items()}},indent=2)+'\n')
     try:
-        result = batch.bounded_capture(replay,time.monotonic()+120,check=True,cwd=root)
+        result = compile_recipe.bounded_capture(replay,time.monotonic()+120,check=True,cwd=root)
     except BaseException as error:
         (directory/'link.log').write_text(str(getattr(error,'output',''))+'\n'+repr(error))
         raise
@@ -3781,7 +3781,7 @@ def encoded_word_readback(compiler, provider, linked, mapping, owner_size):
 def capture_encoded_word(world, dump=None):
     """One canonical role using the existing producer capture and held inventory."""
     import runlink_pack as rp
-    import permute_batch as batch
+    import compile_recipe
     import postprocess_audit as audit
     root=world.paths['build'].parent
     dump=audit.run_make_database() if dump is None else dump
@@ -3827,7 +3827,7 @@ def capture_encoded_word(world, dump=None):
     for source,cap in ((ENCODED_WORD_SOURCE,receipt),(ENCODED_WORD_PROVIDER,provider_receipt)):
         command=cap['inputs']['command']
         flags=_literal_flags(command,source)
-        result=batch.bounded_capture(['tools/ido/cc','-E',*flags,source],time.monotonic()+120,check=True)
+        result=compile_recipe.bounded_capture(['tools/ido/cc','-E',*flags,source],time.monotonic()+120,check=True)
         cpp=result.stdout.encode(); path=root/cap['directory']/'encoded-effective.i';path.write_bytes(cpp)
         cpp_holds[path]=hashlib.sha256(cpp).hexdigest()
         private_artifacts.add(path)

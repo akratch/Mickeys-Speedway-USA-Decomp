@@ -148,7 +148,7 @@ class CensusTests(unittest.TestCase):
                          "config/normalizations/owner.filter.spec", "mickey.us.yaml",
                          "tools/ido/cc", "tools/ido/cfe",
                          "tools/externalize_elf_section.py", "tools/postprocess_guard.py",
-                         "tools/permute_batch.py", "tools/sweep_receipts.py",
+                         "tools/compile_recipe.py", "tools/input_digests.py",
                          "tools/asm-processor/asm_processor.py",
                          "tools/binutils/mips64-elf-ld", "tools/binutils/mips64-elf-objcopy"):
                 path = root / name

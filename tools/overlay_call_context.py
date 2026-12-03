@@ -17,21 +17,21 @@ def callee_build_dependencies(root, source_path, source_text):
     unsupported includes fail closed. Build policy and compiler/metadata tools
     are timestamp prerequisites even where make's object rule omits them.
     """
-    import permute_batch as batch
+    import compile_recipe
     import subprocess
     import time
     root = Path(root)
-    if root.resolve() != batch.ROOT.resolve():
+    if root.resolve() != compile_recipe.ROOT.resolve():
         return None
     try:
         deadline = time.monotonic() + 5
-        recipe = batch.build_recipe_for(source_path, deadline=deadline)
-        if not recipe.from_dry_run or not recipe.compiler_args:
+        arguments = compile_recipe.configured_arguments(source_path, deadline=deadline)
+        if not arguments:
             return None
         # asm-processor appends the original source directory to the real
         # compiler's -I list because its temporary C lives elsewhere.
-        includes = batch.source_dependencies(
-            source_path, recipe.compiler_args + ("-I", str(source_path.parent)), deadline)
+        includes = compile_recipe.source_dependencies(
+            source_path, arguments + ("-I", str(source_path.parent)), deadline)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         return None
     if any(name.startswith("missing:") for name in includes):
@@ -58,7 +58,7 @@ def callee_build_dependencies(root, source_path, source_text):
         if path.is_file():
             dependencies.add(path)
     dependencies.update(root / name for name in includes)
-    return dependencies, (recipe, includes)
+    return dependencies, (arguments, includes)
 
 
 def overlay_call_definition_name(root, name, generated_name_re):

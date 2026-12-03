@@ -459,7 +459,7 @@ _EDITED_PROJECT_PIN = None
 def edited_projection_tools():
     """Pin the installed linker writer before first loading its code."""
     import importlib.util
-    import sweep_receipts
+    import input_digests
     global _EDITED_PROJECT_PIN
     packages = ('splat', 'yaml', 'pylibyaml', 'spimdisasm', 'intervaltree', 'sortedcontainers', 'tqdm', 'colorama')
     if _EDITED_PROJECT_PIN is None:
@@ -472,18 +472,18 @@ def edited_projection_tools():
                               'missing installed linker projection dependency: ' + name)
             path = Path(found.origin)
             paths.append(path.parent if found.submodule_search_locations else path)
-        _EDITED_PROJECT_PIN = {path: (sweep_receipts.tree_digest(path) if path.is_dir() else digest(path)) for path in paths}
-    current = {path: (sweep_receipts.tree_digest(path) if path.is_dir() else digest(path)) for path in _EDITED_PROJECT_PIN}
+        _EDITED_PROJECT_PIN = {path: (input_digests.tree_digest(path) if path.is_dir() else digest(path)) for path in paths}
+    current = {path: (input_digests.tree_digest(path) if path.is_dir() else digest(path)) for path in _EDITED_PROJECT_PIN}
     rp.edited_require(current == _EDITED_PROJECT_PIN, 'loaded linker projection tool changed')
     return {str(path): value for path, value in current.items()}
 
 
 def edited_source_context(root):
     """Conservative real resident source/include/ASM dependency closure."""
-    import sweep_receipts
+    import input_digests
     names = ('src/main', 'src/libultra', 'src/libgcc', 'include', 'tools/asm-processor', 'asm/main', 'asm/libultra',
              'asm/data/main', 'asm/nonmatchings/main', 'asm/nonmatchings/libultra')
-    return {name: sweep_receipts.tree_digest(root / name) if (root / name).is_dir() else None for name in names}
+    return {name: input_digests.tree_digest(root / name) if (root / name).is_dir() else None for name in names}
 
 
 def edited_projection(root, directory, selected=None, generated=None):
@@ -866,7 +866,7 @@ def edited_measure_static_extents(root, directory, label, cpp, flags, compiler, 
 
 def edited_compile(root, directory, label, text, exports, args, commands, *, integer_word_profile=None, capture_only=False):
     """Fresh current source/CPP/compiler/static-symbol/ordinary-link chain."""
-    import permute_batch as batch
+    import compile_recipe
     import link_overlay_module as module_link
     import check_editable_layout as pilot
     import proof_provenance as pp
@@ -882,9 +882,9 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
     source_hash = digest(source)
     if capture_only:
         rp.edited_require(source_hash == hashlib.sha256(text.encode()).hexdigest(), 'vector source copy differs from input text')
-    closure = batch.source_dependencies(source, tuple(args))
+    closure = compile_recipe.source_dependencies(source, tuple(args))
     static_inputs = pp.literal_profile_inputs(root) | {'tools/static_symbols.py': digest(root/'tools/static_symbols.py')} | closure | {source.relative_to(root).as_posix(): source_hash}
-    static_tools = batch.checked_tool_identity()
+    static_tools = compile_recipe.checked_tool_identity()
     flags = list(args)
     flags[flags.index('-o') + 1] = untouched.relative_to(root).as_posix()
     flags[-1] = source.relative_to(root).as_posix()
@@ -985,8 +985,8 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
                         and pp._static_parsed_surface(image) == surface for image,value,surface in observed)
                 and json_bytes(closure) == closure_seal
                 and {name:digest(root/name) for name in static_inputs} == static_inputs
-                and batch.source_dependencies(source, tuple(args)) == closure
-                and batch.checked_tool_identity() == static_tools, 'vector compiler/CPP observation changed')
+                and compile_recipe.source_dependencies(source, tuple(args)) == closure
+                and compile_recipe.checked_tool_identity() == static_tools, 'vector compiler/CPP observation changed')
         capture = dict(raw=prepared, compiler=compiler, source_path=source, compiler_flags=flags,
                        source_closure=closure, source_sha256=source_hash, capture_current=current,
                        symbol_correspondence=correspondence, effective_cpp=effective_cpp)
@@ -998,7 +998,7 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
         rebind=root / 'tools/rebind_elf_relocations.py')
     linked_elf = rp.Elf(linked)
     rp.edited_require(digest(source) == source_hash
-        and batch.source_dependencies(source, tuple(args)) == closure
+        and compile_recipe.source_dependencies(source, tuple(args)) == closure
         and digest(untouched) == compiler_hash
         and hashlib.sha256(prepared.data).hexdigest() == receipt['compiler_sha256']
         and hashlib.sha256(linked_elf.data).hexdigest() == receipt['configured_sha256'],
@@ -1028,7 +1028,7 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
     def source_current():
         rp.edited_require(digest(root/'tools/proof_provenance.py') == pp._LOADED_METADATA_PROOF,
                           'loaded effective source proof helper changed')
-        return ({name: digest(root/name) for name in static_inputs}, batch.checked_tool_identity())
+        return ({name: digest(root/name) for name in static_inputs}, compile_recipe.checked_tool_identity())
     rp.edited_require(source_current() == (static_inputs, static_tools), 'source context changed before CPP')
     command = ['tools/ido/cc', *flags]
     cpp_command = ['tools/ido/cc', '-E', *pp._literal_flags(shlex.join(command), flags[-1]), flags[-1]]
@@ -1165,7 +1165,7 @@ def edited_compile(root, directory, label, text, exports, args, commands, *, int
             and tuple(sorted(static_inputs.items()))==inputs_seal
             and json_bytes(static_tools)==tools_seal and json_bytes(closure)==closure_seal
             and source_current()==(static_inputs,static_tools)
-            and batch.source_dependencies(source,tuple(args))==closure
+            and compile_recipe.source_dependencies(source,tuple(args))==closure
             and tuple(sorted(expected.items()))==expected_seal
             and tuple(tuple(vars(row).items()) for row in module_map)==map_seal
             and all(digest(directory/name)==value for name,value in expected_seal),
@@ -1529,7 +1529,7 @@ def edited_program_selectors(template):
 
 def edited_outside_context(root, selectors):
     """Hold actual source/extracted inputs used by ordinary outside production."""
-    import sweep_receipts
+    import input_digests
     files, assembly = {}, {}
     for selector in selectors:
         require = rp.edited_require
@@ -1542,7 +1542,7 @@ def edited_outside_context(root, selectors):
             if match:
                 name = 'asm/nonmatchings/overlays/' + match[1]
                 directory = root / name
-                assembly[name] = sweep_receipts.tree_digest(directory) if directory.is_dir() else None
+                assembly[name] = input_digests.tree_digest(directory) if directory.is_dir() else None
     return {'files': files, 'assembly': assembly}
 
 
@@ -1579,13 +1579,13 @@ def edited_directory(root, name):
 
 def edited_source_closures_current(products, closures, arguments):
     """Rewalk existing literal lookup results, including newly shadowing files."""
-    import permute_batch as batch
+    import compile_recipe
     try:
         for n, closure in closures.items():
             if arguments[n] and isinstance(arguments[n][0], list):
-                if not all(batch.source_dependencies(products[n][0].with_name(products[n][0].stem+f'-input{i}.c'),
+                if not all(compile_recipe.source_dependencies(products[n][0].with_name(products[n][0].stem+f'-input{i}.c'),
                     tuple(args)) == item for i,(args,item) in enumerate(zip(arguments[n],closure))): return False
-            elif batch.source_dependencies(products[n][0].with_suffix('.c'), tuple(arguments[n])) != closure:
+            elif compile_recipe.source_dependencies(products[n][0].with_suffix('.c'), tuple(arguments[n])) != closure:
                 return False
         return True
     except (OSError, ValueError, RuntimeError):
@@ -1603,7 +1603,7 @@ def edited_compiler_flags(arguments):
 def edited_current(root, parent, variant, request):
     """Return only a current validated edited receipt; never bless fresh hashes."""
     edited_loaded_identity()
-    import permute_batch as batch
+    import compile_recipe
     import check_editable_layout as pilot
     marker = parent / (variant + '-current.json')
     try:
@@ -1620,30 +1620,30 @@ def edited_current(root, parent, variant, request):
         rp.edited_require(pilot.artifact_hashes(directory) == expected, 'edited artifacts changed')
         rp.edited_require(all(digest(root / safe_relative(name)) == value
             for name, value in {**receipt['inputs'], **receipt['provider_holds']}.items()), 'edited inputs changed')
-        rp.edited_require(batch.checked_tool_identity() == receipt['toolchain']
+        rp.edited_require(compile_recipe.checked_tool_identity() == receipt['toolchain']
             and edited_projection_tools() == receipt['projection_toolchain']
             and edited_source_context(root) == receipt['resident_source_context']
             and edited_outside_context(root, receipt['outside_selectors']) == receipt['outside_input_context'],
             'edited toolchain/source changed')
         for label, record in receipt['source_cpp'].items():
             source = directory / record['source']
-            rp.edited_require(batch.source_dependencies(source, tuple(receipt['arguments'][label])) == record['closure'],
+            rp.edited_require(compile_recipe.source_dependencies(source, tuple(receipt['arguments'][label])) == record['closure'],
                               'edited source CPP closure changed')
         for record in receipt.get('provider_cell_cpp', {}).values():
-            rp.edited_require(batch.source_dependencies(root / safe_relative(record['source']),
+            rp.edited_require(compile_recipe.source_dependencies(root / safe_relative(record['source']),
                 tuple(record['arguments'])) == record['closure'], 'resident provider CPP closure changed')
         rp.edited_require(marker.read_bytes() == marker_data
             and (directory / 'receipt.json').read_bytes() == payload
             and pilot.artifact_hashes(directory) == expected
             and all(digest(root / safe_relative(name)) == value
                 for name, value in {**receipt['inputs'], **receipt['provider_holds']}.items())
-            and batch.checked_tool_identity() == receipt['toolchain']
+            and compile_recipe.checked_tool_identity() == receipt['toolchain']
             and edited_projection_tools() == receipt['projection_toolchain']
             and edited_source_context(root) == receipt['resident_source_context']
             and edited_outside_context(root, receipt['outside_selectors']) == receipt['outside_input_context'],
             'edited receipt inputs changed during check')
         for record in receipt.get('provider_cell_cpp', {}).values():
-            rp.edited_require(batch.source_dependencies(root / safe_relative(record['source']),
+            rp.edited_require(compile_recipe.source_dependencies(root / safe_relative(record['source']),
                 tuple(record['arguments'])) == record['closure'], 'resident provider CPP closure changed during check')
         return receipt
     except (OSError, ValueError, KeyError, TypeError, rp.PackError):
@@ -1836,7 +1836,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
         _EDITED_RUN_STARTED = True
     from dataclasses import asdict
     import tempfile
-    import permute_batch as batch
+    import compile_recipe
     import check_editable_layout as pilot
     from runlink import codec, config, rules, compare
     from edited_overlay_providers import capture as capture_overlay_functions, capture_storage
@@ -1856,7 +1856,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     early_paths.update((root / 'tools').glob('*.py'))
     early_paths.update((root / 'tools').glob('*.sh'))
     early = {str(path.relative_to(root)): digest(path) for path in early_paths}
-    tool = batch.checked_tool_identity()
+    tool = compile_recipe.checked_tool_identity()
     project_tools = edited_projection_tools()
     source_context = edited_source_context(root)
     require(all(digest(path) == value for path, value in pilot.LOADED.items()), 'loaded edited implementation changed')
@@ -1891,7 +1891,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     write_changed(parent / 'input-production.log', setup.stdout)
     require(setup.returncode == 0, 'ordinary outside input production failed; see input-production.log')
     require(all(digest(root / name) == value for name, value in early.items())
-            and batch.checked_tool_identity() == tool
+            and compile_recipe.checked_tool_identity() == tool
             and edited_projection_tools() == project_tools
             and edited_source_context(root) == source_context
             and edited_outside_context(root, outside_selectors) == outside_context,
@@ -1904,7 +1904,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
         else:
             arguments[number], recipes[number] = pairs[0]
     require(all(digest(root/name) == value for name,value in early.items())
-            and batch.checked_tool_identity() == tool, 'edited recipe/source changed before warm lookup')
+            and compile_recipe.checked_tool_identity() == tool, 'edited recipe/source changed before warm lookup')
     request = {'outside_rom': safe_relative(outside_rom or 'baseroms/mickey.us.z64').as_posix(),
                'config': 'tools/runlink/configs/msu-us.toml',
                'declaration': declaration_path.relative_to(root).as_posix(), 'declaration_sha256': declaration_hash,
@@ -1917,7 +1917,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     current = edited_current(root, parent, variant, request)
     if current is not None:
         require(all(digest(root/name) == value for name,value in early.items())
-                and batch.checked_tool_identity() == tool, 'edited source/recipe changed during warm lookup')
+                and compile_recipe.checked_tool_identity() == tool, 'edited source/recipe changed during warm lookup')
         registry_current()
         print('edited source build current', variant, current['rom_sha1'], flush=True)
         return current
@@ -2309,7 +2309,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
         require(digest(path) == expected, 'loaded final output changed before publication')
     edited_loaded_identity()
     require(all(digest(root / n) == expected for n, expected in initial.items())
-            and batch.checked_tool_identity() == tool
+            and compile_recipe.checked_tool_identity() == tool
             and edited_projection_tools() == project_tools
             and edited_source_context(root) == source_context
             and edited_source_closures_current(products, closures, arguments)
@@ -2375,7 +2375,7 @@ def edited_build(root, out, variant, outside_rom=None, declarations='config/runl
     rp.edited_check_provider_holds(provider)
     require(all(digest(root / n) == expected for n, expected in initial.items())
             and all(digest(path) == value for path, value in provider['holds'].items())
-            and batch.checked_tool_identity() == tool
+            and compile_recipe.checked_tool_identity() == tool
             and edited_projection_tools() == project_tools
             and edited_source_context(root) == source_context
             and edited_source_closures_current(products, closures, arguments)

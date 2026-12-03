@@ -90,19 +90,15 @@ TOOL_SOURCES = (
     "tools/reloc_surface.py", "tools/reloc_identity.py", "tools/overlay_call_context.py",
     "tools/proof_provenance.py", "tools/proof_artifacts.py",
     "tools/resident_array_proof.py", "tools/overlay_tables.py",
-    "tools/postprocess_audit.py", "tools/function_history.py",
-    "tools/wb_compare.sh", "tools/promotion_proof_census.py",
+    "tools/postprocess_audit.py",     "tools/promotion_proof_census.py",
     "tools/filter_elf_relocations.py", "tools/trim_elf_section.py",
     "tools/static_symbols.py", "tools/link_overlay_module.py",
     "tools/source_module_link_proof.py", "tools/runlink_pack.py", "tools/runlink_metadata_link.py", "tools/rebind_elf_relocations.py",
     "tools/externalize_elf_section.py", "tools/postprocess_guard.py",
     # Fresh raw reproduction also pins these compiler/context implementations.
-    "tools/permute_batch.py", "tools/sweep_receipts.py", "tools/promotion_transaction.py",
+    "tools/compile_recipe.py", "tools/input_digests.py",
     "tools/canonical_data_owner.py", "tools/canonical_bss_view.py",
-    "tools/storage_identity.py", "tools/storage_view.py", "tools/scratch_fidelity.py",
-    "tools/search_local_bindings.py", "tools/search_literal_bindings.py",
-    "tools/source_symbol_fidelity.py", "tools/prepared_macro_context.py",
-    "tools/asm-processor/build.py", "tools/asm-processor/asm_processor.py",
+    "tools/storage_identity.py", "tools/storage_view.py",             "tools/asm-processor/build.py", "tools/asm-processor/asm_processor.py",
 )
 PROOF_INPUTS = (
     "config/overlays.us.json", "overlay_undefined_syms.us.txt",
@@ -278,7 +274,7 @@ def promoted_functions(root: Path = REPO) -> list[Entry]:
 # ----------------------------------------------------------------- proof
 
 # The toolchain trees match the binary dependencies pinned by fresh proofs'
-# permute_batch.sweep_tool_identity, including compiler backends and module ld.
+# compile_recipe.tool_identity, including compiler backends and module ld.
 OWNER_TREES = ("mk", "config", "src", "include", "asm", "tools/ido", "tools/binutils")
 
 

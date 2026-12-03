@@ -20,7 +20,7 @@ import link_overlay_module as module_link
 import runlink_metadata_link as metadata
 import runlink_pack as rp
 import source_module_link_proof as source_proof
-import sweep_receipts
+import input_digests
 import trap_names
 from runlink import codec, compare, config, rules
 
@@ -39,7 +39,7 @@ def require(condition, message):
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
-LOADED = {Path(p.__file__): sha(p.__file__) for p in (rp, codec, compare, config, rules, module_link, source_proof, source_proof.pp, source_proof.rs, metadata, sweep_receipts, trap_names)}
+LOADED = {Path(p.__file__): sha(p.__file__) for p in (rp, codec, compare, config, rules, module_link, source_proof, source_proof.pp, source_proof.rs, metadata, input_digests, trap_names)}
 LOADED[Path(__file__)] = sha(__file__)
 
 def save(path, value):
@@ -746,8 +746,8 @@ def root_catalog_names(root):
     return json.loads((root/metadata.MANIFEST).read_text())["files"]
 
 def tool_context(root):
-    return {"ido":sweep_receipts.tree_digest(root/"tools/ido"),
-            "includes":sweep_receipts.tree_digest(root/"include"),
+    return {"ido":input_digests.tree_digest(root/"tools/ido"),
+            "includes":input_digests.tree_digest(root/"include"),
             "python":sha(sys.executable),"version":sys.version}
 
 def artifact_hashes(directory):

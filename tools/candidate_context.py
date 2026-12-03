@@ -371,7 +371,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("winner", type=Path)
     parser.add_argument("--symbol", required=True)
     args = parser.parse_args(argv)
-    from sweep_receipts import owned_bytes
+    from input_digests import owned_bytes
     try:
         report = compare_context(
             owned_bytes(args.baseline.parent, args.baseline.name, limit=MAX_SOURCE_BYTES),

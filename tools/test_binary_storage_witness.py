@@ -13,7 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import binary_storage_witness as bw
 import reloc_surface as rs
-import fast_score
+import compile_recipe
 
 
 class Elf:
@@ -218,7 +218,7 @@ class CompilerLayoutTests(unittest.TestCase):
             candidate = rs.Elf(obj)
             binding = {"element_type": "Template", "element_count": 16, "symbol": "proxy"}
             with mock.patch.object(rs, "_callee_build_dependencies", return_value=({source, compiler_root / "cc"}, None)), \
-                 mock.patch.object(fast_score, "configured_cc_args", return_value=args):
+                 mock.patch.object(compile_recipe, "configured_cc_args", return_value=args):
                 proof = bw.layout_proof(rs, root, source, candidate, binding)
             self.assertEqual(proof["element_bytes"], 16)
             self.assertEqual(proof["array_bytes"], 256)

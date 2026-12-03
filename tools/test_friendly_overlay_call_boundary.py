@@ -18,7 +18,7 @@ class FriendlyOverlayCallBoundaryTests(unittest.TestCase):
     resolve = Fixture.resolve
 
     def test_extracted_helper_is_pinned_by_search_runner(self):
-        import permute_batch as batch
+        import compile_recipe as batch
         import overlay_call_context
         path, digest = batch._LOADED_IMPLEMENTATIONS['overlay_call_context']
         self.assertEqual(path.resolve(), Path(overlay_call_context.__file__).resolve())

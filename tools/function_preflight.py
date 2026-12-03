@@ -55,12 +55,10 @@ WB_FAILURE_STDERR_MAX_LINES = 12
 
 sys.path.insert(0, str(TOOLS))
 import overlay_tables as ot  # noqa: E402
-import function_history as fh  # noqa: E402
 import proof_provenance as pp  # noqa: E402
 import postprocess_audit as pa  # noqa: E402
 import reloc_identity as ri  # noqa: E402
 import reloc_surface as rs  # noqa: E402
-import finalize_plateau as fp  # noqa: E402
 import source_module_link_proof as mlp  # noqa: E402
 _LOADED_FILTER_PROOF = pp.sha256_file(Path(__file__))
 _LOADED_FILTER_IMPLEMENTATIONS = {str(Path(module.__file__)): pp.sha256_file(Path(module.__file__))
@@ -188,34 +186,6 @@ def _static_overlay_identity(symbol: str, root: Path) -> str | None:
         raise PreflightError(f"atlas has {len(modules)} rows for overlay {overlay}")
     rom = _hex_field(modules[0]["rom"], "start", "overlay ROM range") + value - rs.SYNTHETIC_VMA
     return f"func_overlay_{overlay:03d}_{value:08X}_{rom:X}"
-
-
-def _guarded_resident_fallback(symbol: str, root: Path) -> str | None:
-    """The splat name a descriptive resident candidate's guard falls back to.
-
-    A resident function renamed only in C -- ``ProcessRelocationEntry`` over
-    ``func_80031A30.s`` -- has no alias row (the alias surface is overlay-only)
-    and no ``<symbol>.s``, so `resolve` found no target at all and reported the
-    candidate as promoted. The guard itself is the pairing, exactly as
-    `finalize_plateau.guarded_candidates` and tools/progress.py read it: one
-    ``#ifdef NON_MATCHING`` definition of ``symbol`` whose one ``#else``
-    fallback is a generated resident name. Returns that name only when exactly
-    one source carries such a guard.
-    """
-    found: set[str] = set()
-    for source in (root / "src").rglob("*.c"):
-        text = source.read_text(encoding="utf-8", errors="replace")
-        if symbol not in text or "NON_MATCHING" not in text:
-            continue
-        try:
-            candidates = fp.guarded_candidates(text, symbol)
-        except fp.PlateauError:
-            continue
-        for candidate in candidates:
-            name = Path(candidate.fallback).name
-            if fp.GENERATED_RESIDENT_FALLBACK_RE.fullmatch(name):
-                found.add(name[:-2])
-    return found.pop() if len(found) == 1 else None
 
 
 def _unique(paths: list[Path], description: str) -> Path:
@@ -678,13 +648,6 @@ def resolve(
     root = root.resolve()
     target_symbol, candidate_symbol = _resolve_names(symbol, alias_path, root)
     asm_matches = list((root / "asm" / "nonmatchings").rglob(f"{target_symbol}.s"))
-    if not asm_matches and target_symbol == candidate_symbol:
-        generated = _guarded_resident_fallback(symbol, root)
-        if generated is not None:
-            target_symbol = generated
-            asm_matches = list(
-                (root / "asm" / "nonmatchings").rglob(f"{target_symbol}.s")
-            )
     if not asm_matches:
         return _post_promotion_resolution(
             symbol,
@@ -3173,18 +3136,6 @@ def collect(
         resolution, comparison, workbench
     )
     preflight = _preflight_evidence_status(resolution, comparison)
-    try:
-        source_history = [
-            dataclasses.asdict(row)
-            for row in fh.guarded_body_history(
-                resolution.source, resolution.candidate_symbol, root=REPO
-            )
-        ]
-        source_history_status = "ok"
-    except fh.HistoryError as error:
-        source_history = []
-        source_history_status = f"unavailable: {error}"
-
     result: dict[str, object] = {
         "schema": "mickey-function-evidence-preflight-v1",
         "requested_symbol": resolution.requested_symbol,
@@ -3201,8 +3152,6 @@ def collect(
             resolution.source, resolution.candidate_symbol,
             non_matching=resolution.candidate_build_dir == "build_non_matching",
         ),
-        "source_history": source_history,
-        "source_history_status": source_history_status,
         "linked_symbol": linked_name,
         "linked_section": section,
         "owned_size": target_size,
@@ -3268,14 +3217,6 @@ def _render_human(report: dict[str, object]) -> None:
         f"candidate: {report['source']} [{report['candidate_build_dir']}] "
         f"{report['candidate_signature']}"
     )
-    history = report.get("source_history", [])
-    history_status = report.get("source_history_status", "not collected")
-    print(f"source history (guarded-body changes): {history_status}")
-    if history:
-        for row in history:
-            print(f"  {str(row['commit'])[:10]} {row['subject']}")
-    else:
-        print("  none")
     if context["kind"] == "overlay":
         print(
             f"owned range: overlay:{context['overlay']}:+0x{context['offset']:X}.."

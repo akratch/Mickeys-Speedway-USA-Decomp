@@ -21,14 +21,14 @@ from pathlib import Path
 
 import function_preflight as fp
 import overlay_tables as ot
-import permute_batch as batch
+import compile_recipe
 import proof_provenance as pp
 import reloc_surface as rs
-import sweep_receipts as receipts
+import input_digests
 
 ROOT = Path(__file__).resolve().parent.parent
 LOADED_PROOFS = {Path(module.__file__): pp.sha256_file(Path(module.__file__))
-                 for module in (fp, ot, batch, pp, rs, receipts)}
+                 for module in (fp, ot, compile_recipe, pp, rs, input_digests)}
 LOADED_PROOFS[Path(__file__)] = pp.sha256_file(Path(__file__))
 # Reviewed preprocessed ResolveRelocAddress body. A semantic change requires
 # reviewing the loader rule again, never silently updating this digest.
@@ -75,7 +75,7 @@ def capture(resolution, directory):
     deadline = time.monotonic() + 120
 
     def recipe():
-        lines = batch.bounded_capture(['gmake', '--no-print-directory', '-n', '-W', source_rel, target],
+        lines = compile_recipe.bounded_capture(['gmake', '--no-print-directory', '-n', '-W', source_rel, target],
                                       deadline, check=True).stdout.replace('\\\n', ' ').splitlines()
         compilers = [x.strip() for x in lines if target in x and 'tools/ido/cc' in x]
         metadata = [x.strip() for x in lines if target in x and 'tools/ido/cc' not in x
@@ -86,7 +86,7 @@ def capture(resolution, directory):
     command, postprocess = recipe()
     words = shlex.split(command)
     require(words.count('-o') == 1, 'ambiguous compiler output')
-    args = batch.compiler_arguments(command, source_rel, target)
+    args = compile_recipe.compiler_arguments(command, source_rel, target)
     wrapped = len(words) > 1 and words[1] == 'tools/asm-processor/build.py'
     dependency_args = args + (('-I', str(source.parent)) if wrapped else ())
     plan = pp.metadata_filter_plan(postprocess, target, ROOT) if postprocess else []
@@ -94,13 +94,13 @@ def capture(resolution, directory):
             'storage report does not support this metadata operation')
 
     def context():
-        batch.checked_tool_identity()
+        compile_recipe.checked_tool_identity()
         require(all(pp.sha256_file(path) == digest for path, digest in LOADED_PROOFS.items()),
                 'loaded storage-proof implementation changed')
         require(recipe() == (command, postprocess), 'configured recipe changed')
         require(pp.sha256_file(Path(pp.__file__)) == pp._LOADED_METADATA_PROOF,
                 'loaded provenance implementation changed')
-        dependencies = batch.source_dependencies(source, dependency_args, deadline)
+        dependencies = compile_recipe.source_dependencies(source, dependency_args, deadline)
         require(not any(x.startswith('missing:') for x in dependencies), 'missing compiler dependency')
         assembly = {}
         for pragma in pp._all_pragmas(source.read_text()):
@@ -112,10 +112,10 @@ def capture(resolution, directory):
         return {'source': pp.sha256_file(source), 'configured': pp.sha256_file(configured),
                 'linked': pp.sha256_file(fp.TARGET_ELF), 'command': command, 'postprocess': postprocess,
                 'dependencies': dependencies, 'assembly': assembly,
-                'source_directory': receipts.tree_digest(source.parent),
-                'include_tree': receipts.tree_digest(ROOT / 'include'),
-                'tools': batch.sweep_tool_identity(),
-                'asm_processor': receipts.tree_digest(ROOT / 'tools/asm-processor'),
+                'source_directory': input_digests.tree_digest(source.parent),
+                'include_tree': input_digests.tree_digest(ROOT / 'include'),
+                'tools': compile_recipe.tool_identity(),
+                'asm_processor': input_digests.tree_digest(ROOT / 'tools/asm-processor'),
                 'makefiles': {p.relative_to(ROOT).as_posix(): pp.sha256_file(p)
                               for p in [ROOT / 'Makefile', *sorted((ROOT / 'mk').glob('**/*.mk'))]},
                 'filter_specs': pp.filter_spec_files(postprocess, ROOT),
@@ -132,7 +132,7 @@ def capture(resolution, directory):
     before = context()
     raw = directory / 'raw.o'
     words[words.index('-o') + 1] = str(raw)
-    result = batch.bounded_capture(words, deadline, check=True)
+    result = compile_recipe.bounded_capture(words, deadline, check=True)
     (directory / 'compile.log').write_text(result.stdout)
     require(before == context(), 'inputs changed during compilation')
     replay = directory / 'replayed.o'
@@ -144,7 +144,7 @@ def capture(resolution, directory):
     rs._reserved_witness_fidelity(rs.Elf(replay), rs.Elf(configured))
     unchanged_instruction_bits(rs.Elf(raw), rs.Elf(configured))
     # Retain actual IDO-preprocessed source for reviewed loader semantics.
-    cpp = batch.bounded_capture(['tools/ido/cc', *[a for a in args if a != '-c'], '-E', source_rel],
+    cpp = compile_recipe.bounded_capture(['tools/ido/cc', *[a for a in args if a != '-c'], '-E', source_rel],
                                 deadline, check=True).stdout
     (directory / 'preprocessed.c').write_text(cpp)
     require(before == context(), 'inputs changed during replay/preprocessing')

@@ -72,7 +72,9 @@ def _check_tables(cfg, rom, tables):
     if tables.names is not None:
         blob = names.encode_names(tables.names, cfg)
         a = cfg.name_offsets_rom
-        if blob != rom[a:cfg.names_end]:
+        end = a + len(blob)
+        # The blob may be followed by zero padding up to the configured end.
+        if end > cfg.names_end or blob != rom[a:end] or any(rom[end:cfg.names_end]):
             print("FAIL symbol-name table does not re-encode byte-identically")
             ok = False
         else:

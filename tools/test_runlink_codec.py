@@ -162,6 +162,17 @@ class CodecTests(unittest.TestCase):
             [sys.executable, str(tool), "--config", cfg, "--root", self.tmp.name, "check"],
             capture_output=True, text=True).stdout)
 
+    def test_cli_check_rejects_bytes_after_the_name_blob(self):
+        tool = Path(__file__).resolve().parent / "runlink"
+        cfg = str(Path(self.tmp.name) / "synth.toml")
+        rom = bytearray(self.rom)
+        rom[0x31B] = 1  # inside the zero padding before blob_end
+        (Path(self.tmp.name) / "rom.z64").write_bytes(bytes(rom))
+        p = subprocess.run([sys.executable, str(tool), "--config", cfg, "--root", self.tmp.name, "check"],
+                           capture_output=True, text=True)
+        self.assertNotEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("symbol-name table does not re-encode", p.stdout)
+
     def test_config_by_name_and_errors(self):
         self.assertEqual(config.load("msu-us").module_count, 107)
         self.assertEqual(config.load("jfg-us").module_count, 157)

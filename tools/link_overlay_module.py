@@ -167,7 +167,6 @@ def pointer_scalar_shape(elf):
     owners = sorted((s for s in elf.symbols if s.section == ".data"
                      and s.bind == rp.STB_GLOBAL and s.type == 1 and s.size > 0),
                     key=lambda s: s.value)
-    allocated = {s["name"] for s in elf.sections if s["flags"] & 2 and s["size"]}
     if (len(owners) != 4 or len({s.name for s in owners}) != 4
             or any(not s.name for s in owners) or owners[0].value != 0
             or owners[0].size % 4 or any(s.size != 4 for s in owners[1:])

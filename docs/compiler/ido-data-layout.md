@@ -1,11 +1,11 @@
 # IDO initialized storage and compiler pools
 
-These entries extend the [IDO playbook](ido-learnings.md). Each separates a
+These entries extend the [compiler reference](README.md). Each separates a
 measured compiler mechanism from its source lever and limits. Original object
 semantics, untouched compiler output, relocation identities and real linked
 ownership remain independent requirements.
 
-### Const qualification does not select the initialized section
+## Const qualification does not select the initialized section
 
 - **Symptom:** a named floating constant has the right value but occupies
   `.data`, while the runtime LOCAL records require a separate `.rodata` base.
@@ -26,7 +26,7 @@ ownership remain independent requirements.
   host link consumes it; its physical ownership and runtime base still need
   a linked proof.
 
-### Static const aggregate arrays can split the initialized sections
+## Static const aggregate arrays can split the initialized sections
 
 - **Symptom:** typed tables reproduce their values but the combined initialized
   extent grows and the runtime section bases disagree.
@@ -43,7 +43,7 @@ ownership remain independent requirements.
   initialized/BSS layout proof alone does not establish exact function code
   or configured ownership.
 
-### Real read-only string context can recover a compiler-pool base
+## Real read-only string context can recover a compiler-pool base
 
 - **Symptom:** a compiler table has the right entries but needs an unexplained
   base addend or appears to leave an unmatched alignment suffix.
@@ -65,7 +65,7 @@ ownership remain independent requirements.
   externalization can leave neutral zero-symbol references that require separate
   raw-identity and real linked/runtime proofs.
 
-### First declarations can change BSS order without changing its size
+## First declarations can change BSS order without changing its size
 
 - **Symptom:** text, initialized bytes, function geometry and total BSS size
   agree, but references to genuine BSS objects resolve to different offsets.

@@ -645,7 +645,7 @@ class KeepOnlyRecipeTests(unittest.TestCase):
 
 class EditedPrefixCaptureTests(unittest.TestCase):
     def test_actual_projection_command_and_loaded_holds_are_required(self):
-        import dataclasses, hashlib
+        import dataclasses
         import runlink_pack as rp
         from test_runlink_pack import ObjBuilder, GLOBAL, OBJECT
         link=provenance.metadata_link
@@ -1164,7 +1164,7 @@ class LiteralArrayEndTests(unittest.TestCase):
                 provenance.metadata_filter_plan(command+source,target)
 
     def test_preloaded_parser_or_lexical_then_first_call_disk_mutation_refuses(self):
-        import shutil,subprocess,json
+        import shutil,subprocess
         canonical=pathlib.Path(provenance.__file__).resolve().parent.parent
         for profile in ("literal", "static"):
           for module in ("parser","lexical"):
@@ -1235,7 +1235,6 @@ class LiteralArrayEndTests(unittest.TestCase):
         import runlink_pack as rp
         from types import SimpleNamespace
         import hashlib
-        canonical = pathlib.Path(provenance.__file__).resolve().parent.parent
         for mutation in ("source","raw","parser"):
             with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as directory:
                 root=pathlib.Path(directory);(root/"src").mkdir();(root/"tools/ido").mkdir(parents=True)
@@ -2278,7 +2277,7 @@ class EncodedAddressCaptureTests(unittest.TestCase):
     def test_late_source_script_original_or_optin_loss_clears_old_resolver_and_recovers(self):
         for case in ('source','script','original','optin'):
             self.world.data_import_contexts=[];self.world.data_import_inputs={};self.world._guarded_data_objects={}
-            w=self.capture();resolver=self.rp.Resolver(self.world,self.rp.OrtNames([],{}));resolver.rows_by_ident()
+            self.capture();resolver=self.rp.Resolver(self.world,self.rp.OrtNames([],{}));resolver.rows_by_ident()
             path={'source':self.source,'script':self.script,'original':self.original}.get(case)
             old=path.read_bytes() if path else self.dump
             if path:path.write_bytes(old+b' changed')

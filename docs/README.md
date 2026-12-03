@@ -11,7 +11,7 @@ what is known about PAL and JPN.
 | Find a subsystem, function boundary or name source | [Module map and evidence tiers](modules.md) and [reference builds](references.md) |
 | Follow a module from source to the runtime loader | [Overlay format](overlays.md), [host build flow](CONTRIBUTING.md#overlay-build-flow) and [runlink tools](runlink-toolkit.md) |
 | Resolve a relocation identity | [Relocation surface](reloc-surface.md), [witness diagnostics](relocation-diagnostics.md) and [storage-use evidence](storage-views.md) |
-| Learn how IDO 5.3 behaves | [Matching levers](compiler/matching-levers.md) and [compiler learnings](compiler/ido-learnings.md) |
+| Learn how IDO 5.3 behaves | [The compiler notes](compiler/README.md), starting with [the matching workflow](compiler/matching-workflow.md) |
 | Understand the executable scoreboard | [Executable accounting](executable-accounting.md) and [verified assembly](VERIFIED_ASSEMBLY.md) |
 | Review resource ownership or platform assumptions | [Asset loading](asset-loading.md) and [native boundaries](contracts/native-boundaries.md) |
 | See what is finished and what is open | [Roadmap](ROADMAP.md) and [source review queue](cleanup-queue.md) |

@@ -28,7 +28,7 @@ set -u
 
 repo=$(cd "$(dirname "$0")/.." && pwd) || exit 2
 lock=$repo/tools/reference-builds.lock
-root=${REFS_ROOT:-$HOME/Desktop/dev/decomp-refs}
+root=${REFS_ROOT:-$(dirname "$repo")/decomp-refs}
 mode=check
 # A plain string, not an array: lock section names never contain whitespace,
 # and `${arr[@]}` under `set -u` is an error on the bash macOS ships.
@@ -38,7 +38,7 @@ usage() {
 	cat <<'EOF'
 usage: tools/verify_reference_builds.sh [--root DIR] [--print] [title ...]
 
-  --root DIR   farm location (default $REFS_ROOT, else ~/Desktop/dev/decomp-refs)
+  --root DIR   farm location (default $REFS_ROOT, else decomp-refs beside this checkout)
   --print      print each title's digest instead of comparing it
   title ...    lock section names; default is all of them
 

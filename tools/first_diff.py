@@ -34,11 +34,11 @@ diff_count = args.count
 if args.make:
     check_call(["make", "-j4", "COMPARE=0"])
 
-baseimg = f"baserom.kiosk.z64"
-basemap = f"expected/jfg.kiosk.map"
+baseimg = "baserom.kiosk.z64"
+basemap = "expected/jfg.kiosk.map"
 
-myimg =   f"build/jfg.kiosk.z64"
-mymap = f"build/jfg.kiosk.map"
+myimg =   "build/jfg.kiosk.z64"
+mymap = "build/jfg.kiosk.map"
 
 if not os.path.isfile(baseimg):
     print(f"{baseimg} must exist.")
@@ -116,7 +116,6 @@ def parse_map(map_fname):
     cur_file = "<no file>"
     syms = {}
     prev_sym = None
-    prev_line = ""
     with open(map_fname) as f:
         for line in f:
             if "load address" in line:
@@ -124,8 +123,6 @@ def parse_map(map_fname):
                 rom = int(line[59 : 59 + 18], 0)
                 ram_offset = ram - rom
                 continue
-
-            prev_line = line
 
             if (
                 ram_offset is None
@@ -235,7 +232,7 @@ if diffs > 100:
 
 if args.diff_args:
     if len(found_instr_diff) < 1:
-        print(f"No instruction difference to run diff.py on")
+        print("No instruction difference to run diff.py on")
         exit()
 
     diff_sym = search_rom_address(found_instr_diff[0]).split()[0]

@@ -117,7 +117,7 @@ def edited_words():
     row's translation load and add and store the row sum instead."""
     template = transform_template(translation=True)
     regs = simulate(template)
-    keep, index, t2, r2 = [], {}, [], []
+    index, t2, r2 = {}, [], []
     drop = set()
     for i, (op, srcs, extra) in enumerate(template):
         if op == "store":

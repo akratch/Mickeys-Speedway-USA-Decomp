@@ -5,7 +5,6 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest import mock
 
 import canonical_bss_view as b

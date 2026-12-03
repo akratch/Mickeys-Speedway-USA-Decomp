@@ -1,8 +1,9 @@
 # IDO symbol extents and real storage
 
-Companion to the [IDO playbook](ido-learnings.md). These findings come from
-controlled synthetic compiles, with production-object corroboration where
-stated. They concern object metadata and storage, not new executable credit.
+How IDO 5.3 records symbol sizes and storage in its objects, part of the
+[compiler reference](README.md). These findings come from controlled synthetic
+compiles, with production-object corroboration where stated. They concern object
+metadata and storage, not executable code.
 
 ## Partial aggregate initialization can underreport symbol size
 

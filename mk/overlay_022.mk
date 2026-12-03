@@ -1,10 +1,10 @@
 # Overlay 22 is one TU under the overlay flag set: no trim, and its resident
-# calls take the generated rebinds. What remains is phase-3 scaffolding for
-# rodata the TU does not own yet, none of it touching an instruction word:
-# the update's compiler pool -- 14.4f, 0.8f and 0.03f -- duplicates the
-# module literals at rodata-relative +0x4 that the shipped %hi/%lo pairs
-# encode. Rebind its six references to a pool symbol and discard the
-# digest-checked duplicate (overlay 86's metadata-only form).
+# calls take the generated rebinds. The rest is scaffolding for rodata the TU
+# does not own yet, and none of it touches an instruction word. The update's
+# compiler pool (14.4f, 0.8f and 0.03f) duplicates the module literals at
+# rodata-relative +0x4 that the shipped %hi/%lo pairs encode. Rebind its six
+# references to a pool symbol and discard the digest-checked duplicate, as
+# overlay 86 does.
 O22_OBJ := $(BUILD_DIR)/$(SRC_DIR)/overlays/o022/overlay_022.c.o
 $(O22_OBJ): \
 	$(TOOLS_DIR)/rebind_elf_relocations.py \

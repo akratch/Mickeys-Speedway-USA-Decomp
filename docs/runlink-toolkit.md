@@ -4,7 +4,7 @@
 linker, as shipped in Mickey's Speedway USA (MSU) and Jet Force Gemini (JFG).
 It uses only the standard library and needs no installation. It decodes and
 re-encodes the tables, tests the generation rules against them, regenerates
-them from a build, and classifies every difference. `docs/overlays.md` §5
+them from a build, and classifies every difference. [The overlay system](overlays.md#the-tables)
 describes the format. `docs/runlink-jfg.md` records the measurements on JFG.
 
 ## Running it

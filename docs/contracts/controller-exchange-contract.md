@@ -1,4 +1,4 @@
-# Controller challenge exchange: current source contract
+# Controller challenge exchange: source contract
 
 This bounded record covers the already-C exchange in resident `joy.c` and
 overlay39, plus overlay18's startup caller. The compatible declaration repair
@@ -6,7 +6,7 @@ is `d980981439982276b4d56f4f3a6dc74f7889a32f`. It complements the
 [native boundary map](native-boundaries.md); it supplies neither a native
 implementation nor a cryptographic interpretation of the payload.
 
-## Current API and byte intervals
+## API and byte intervals
 
 [game/joy.h](../../include/game/joy.h) shares the provider declarations with the
 callers. `joyInit` returns `s32`; its startup result is stored in the existing
@@ -26,7 +26,7 @@ They are required accessible spans, not backing-allocation proofs.
 | `overlay39Read(destination)` | Reads shared scratch bytes `[48..64)` and writes `destination[0..16)` in increasing index order. |
 
 Both DMA-start wrappers acquire and release SI access around their requests.
-Their current queue formal is unused by the bodies. Neither wrapper waits for
+Their queue formal is unused by the bodies. Neither wrapper waits for
 completion internally. A byte-copy loop does not establish general overlap
 safety, and this record does not infer a scratch allocation from its pointer.
 
@@ -63,7 +63,7 @@ allowed original-object symbol change is overlay18's undefined response size
 from 1 to 0. The final linked symbol multiset has no exception. All six strict
 function proofs, the full ROM and the ordinary metadata checks pass.
 
-That establishes target output and compatible current declarations. Native
+That establishes target output and compatible declarations. Native
 work still needs actual buffer extents, permitted aliasing, SI/DMA/cache and
 message semantics, scratch alignment and lifetime, and a principled
 representation of the opaque protocol input. Pointer spelling and retail-byte

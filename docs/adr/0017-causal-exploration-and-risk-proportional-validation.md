@@ -1,6 +1,6 @@
 # 0017. Causal exploration and risk-proportional validation
 
-Status: Accepted
+Status: Retired (December 2026, matching complete). See [0033](0033-maintaining-the-finished-decompilation.md).
 Date: 2026-09-06
 
 ## Context

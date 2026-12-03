@@ -313,7 +313,6 @@ class MetadataLinkTests(unittest.TestCase):
 
 class AuthoredRegistryTests(unittest.TestCase):
     def setUp(self):
-        import copy
         self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         source = self.root/'src/overlays/o075/unit.c'; source.parent.mkdir(parents=True)
@@ -509,7 +508,6 @@ class AuthoredRegistryTests(unittest.TestCase):
                 link.source_registry(self.root, self.path, expected)
             parse.assert_not_called()
     def test_loaded_vector_profile_default_and_file_mutations_refuse(self):
-        import copy
         for kind in ('vector', 'lookup', 'profile', 'entry', 'default', 'file'):
             self.write(self.document)
             profiles, exports, default, observed, current = link.source_registry(self.root, self.path)
@@ -640,7 +638,6 @@ class EditedReceiptTests(unittest.TestCase):
             for number in (34, 75):
                 source = root / f'src/overlays/o{number:03d}/unit.c'
                 source.parent.mkdir(parents=True); source.write_text('void entry(void) {}\n')
-            exports = link.rp.OrtNames(['entry34', 'entry75'], {})
             document = {'schema': 'mickey-source-module-abi-v1', 'default_selected': [75],
                 'compatibility': {'exports': [], 'entries': []},
                 'modules': [{'module': n, 'source': f'src/overlays/o{n:03d}/unit.c',
@@ -922,7 +919,7 @@ class EditedCompilationGuardTests(unittest.TestCase):
 
 class EditedCellLifecycleTests(unittest.TestCase):
     def test_final_readback_requires_real_nobits_object_and_exact_map(self):
-        import dataclasses, hashlib
+        import dataclasses
         from test_runlink_pack import EditedResidentCellTests
         rp=link.rp
         context,original,configured,item=EditedResidentCellTests().fixture()
@@ -995,6 +992,7 @@ class EditedCellLifecycleTests(unittest.TestCase):
                                  ({'header.h':'held'},{'new-shadow.h':'changed'})):
                     with mock.patch.object(batch,'source_dependencies',side_effect=observed) as lookup:
                         result=link.edited_current(root,parent,'control',{})
+                    self.assertEqual(lookup.call_count,len(observed))
                     self.assertEqual(result is not None,len(observed)==2 and observed[0]==observed[1])
                 with mock.patch.object(batch,'source_dependencies',return_value={'header.h':'held'}):
                     self.assertEqual(link.edited_current(root,parent,'control',{}),receipt)

@@ -7,9 +7,9 @@ existing evidence rather than establishing new matching results. Already-C
 SDK/engine dependencies and RSP microcode also need platform contracts.
 
 **Authorship/byte identity does not establish a native replacement contract.**
-A current C declaration proves the caller's compiled argument shape, not every
+A C declaration proves the caller's compiled argument shape, not every
 assembly live-in, clobber, memory interval, numerical edge case or private exit.
-Below, **shared** means a current header plus source usage; **call-site** means a
+Below, **shared** means a header plus source usage; **call-site** means a
 local declaration/use; **non-C** means the existing ledger identifies a machine
 entry, private register convention or continuation. These are contract-confidence
 labels, not new matching evidence tiers.
@@ -36,18 +36,18 @@ establish unreachability: data, ORT or assembly references may still enter it.
 
 ## Established C-facing shapes and their limits
 
-| Current entry/exit shape | Evidence | Boundary qualification |
+| Entry/exit shape | Evidence | Boundary qualification |
 |---|---|---|
-| `u32 __osDisableInt(void)`; `void __osRestoreInt(u32)` | [os_internal.h](../../include/PR/os_internal.h#L58), repeated save/restore callers | Shared previous-mask token round trip. Preserve nesting/order; no mutex or thread-local semantics are established by these names. |
-| `OSIntMask osSetIntMask(OSIntMask)` | [n_event.c](../../src/libultra/n_event.c#L14), `OSIntMask` in [os_internal.h](../../include/PR/os_internal.h) | Call-site mask-token contract with paired restoration. Precise CPU/RCP bit effects need audit. |
-| `u32 osGetCount(void)`; `void __osSetCompare(u32)` | [OS declarations](../../include/PR/os_internal.h#L114), [timer declarations](../../include/PRinternal/osint.h#L45), [osGetTime](../../src/libultra/gettime.c) | Target-width wrapping counter/compare domain. Source computes unsigned deltas and extends time separately. Frequency, epoch, interrupt delivery and wrap behavior belong to the provider audit. |
-| `u32 __osGetSR(void)`, `u32 __osGetCause(void)`, `void __osSetSR(u32)`, `u32 __osSetFpcCsr(u32)` | [os_internal.h](../../include/PR/os_internal.h#L91) | Shared widths/returns; exact affected bits and old/new-value meaning must follow the assembly, not a portable state variable assumption. |
+| `u32 __osDisableInt(void)`; `void __osRestoreInt(u32)` | [os_internal.h](../../include/PR/os_internal.h), repeated save/restore callers | Shared previous-mask token round trip. Preserve nesting/order; no mutex or thread-local semantics are established by these names. |
+| `OSIntMask osSetIntMask(OSIntMask)` | [n_event.c](../../src/libultra/n_event.c), `OSIntMask` in [os_internal.h](../../include/PR/os_internal.h) | Call-site mask-token contract with paired restoration. Precise CPU/RCP bit effects need audit. |
+| `u32 osGetCount(void)`; `void __osSetCompare(u32)` | [OS declarations](../../include/PR/os_internal.h), [timer declarations](../../include/PRinternal/osint.h), [osGetTime](../../src/libultra/gettime.c) | Target-width wrapping counter/compare domain. Source computes unsigned deltas and extends time separately. Frequency, epoch, interrupt delivery and wrap behavior belong to the provider audit. |
+| `u32 __osGetSR(void)`, `u32 __osGetCause(void)`, `void __osSetSR(u32)`, `u32 __osSetFpcCsr(u32)` | [os_internal.h](../../include/PR/os_internal.h) | Shared widths/returns; exact affected bits and old/new-value meaning must follow the assembly, not a portable state variable assumption. |
 | `u32 __osProbeTLB(void *)`; `void osUnmapTLBAll(void)`; `void osMapTLBRdb(void)` | [osint.h](../../include/PRinternal/osint.h), [virtualtophysical.c](../../src/libultra/virtualtophysical.c) | Address-translation state, not RAM ownership. Failure values, page/ASID policy and privileged side effects need explicit audit. |
-| Cache range calls `void(void *, s32)`; cache-all `void(void)` | [os.h](../../include/PR/os.h), cache-all declaration in [sched.c](../../src/main/sched.c#L84), [PI provider](../../src/main/pi.c), [runlink](../../src/main/runlink.c) | CPU/RCP/PI visibility and executable-code publication. Ordering is observable; do not assume a no-op contract from coherent host memory. |
-| `void _bcopy(const void *, void *, int)`, `void _bzero(void *, int)`, `int _bcmp(const void *, const void *, int)` | [os_internal.h](../../include/PR/os_internal.h#L116), ledger SDK identity | Shared source/destination/count shapes, no allocation transfer. The [block-memory audit](block-memory-contracts.md) establishes signed-count/zero/negative cases, overlap and access granularity. `_bcmp` returns boolean 0/1; its incoming scratch value cancels as common partial-load filler. Ordinary-RAM extent, address-view and synchronization preconditions remain explicit. |
-| `f32 Powerf(f32, s32)` | [charControl.c](../../src/main/charControl.c#L259), [shadows.c](../../src/main/shadows.c), [resolved arity note](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/matching-complete/docs/NATURALNESS_LEDGER.md) | Integer exponent is authenticated by the existing correction; it must not become a floating exponent. Negative/overflow/FP-status semantics are not supplied by a mathematical name. |
+| Cache range calls `void(void *, s32)`; cache-all `void(void)` | [os.h](../../include/PR/os.h), cache-all declaration (`osWritebackDCacheAll`) in [sched.c](../../src/main/sched.c), [PI provider](../../src/main/pi.c), [runlink](../../src/main/runlink.c) | CPU/RCP/PI visibility and executable-code publication. Ordering is observable; do not assume a no-op contract from coherent host memory. |
+| `void _bcopy(const void *, void *, int)`, `void _bzero(void *, int)`, `int _bcmp(const void *, const void *, int)` | [os_internal.h](../../include/PR/os_internal.h), ledger SDK identity | Shared source/destination/count shapes, no allocation transfer. The [block-memory audit](block-memory-contracts.md) establishes signed-count/zero/negative cases, overlap and access granularity. `_bcmp` returns boolean 0/1; its incoming scratch value cancels as common partial-load filler. Ordinary-RAM extent, address-view and synchronization preconditions remain explicit. |
+| `f32 Powerf(f32, s32)` | [charControl.c](../../src/main/charControl.c), [shadows.c](../../src/main/shadows.c), [resolved arity note](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/matching-complete/docs/NATURALNESS_LEDGER.md) | Integer exponent is authenticated by the existing correction; it must not become a floating exponent. Negative/overflow/FP-status semantics are not supplied by a mathematical name. |
 | `overlay3SelectTarget` and `overlay4FindSearchPosition` | [Shared search declarations](../../include/game/overlay_target_search.h), [O001 forwarding calls](../../src/overlays/o001/overlay_001_tail.c) | The first two arguments are writable `f32` outputs. The next two carry the active state and object. O003 receives the update rate and accepts a sixth word unused by the retail implementation. The active context lifetime is a separate contract. |
-| `void mtxf_transform_point(MtxF, f32, f32, f32, f32 *, f32 *, f32 *)`; `void mtxf_to_mtx(MtxF, Mtx *)` | [camera.c declarations](../../src/main/camera.c#L271), [MtxF](../../include/game/math.h), [Mtx](../../include/n_audio/gbi.h#L999) | Call-site shapes and storage layouts. `MtxF` is 64 bytes of target `f32`; SDK `Mtx` is target s15.16 with separate integer/fraction halves. The [conversion contract](matrix-contracts.md#fixed-point-conversion) establishes current-rounding dependence, packed byte order, disjoint backing and target fault behavior. Point-transform and caller-wide domain/lifetime claims remain separate. |
+| `void mtxf_transform_point(MtxF, f32, f32, f32, f32 *, f32 *, f32 *)`; `void mtxf_to_mtx(MtxF, Mtx *)` | [camera.c declarations](../../src/main/camera.c), [MtxF](../../include/game/math.h), [Mtx](../../include/n_audio/gbi.h) | Call-site shapes and storage layouts. `MtxF` is 64 bytes of target `f32`; SDK `Mtx` is target s15.16 with separate integer/fraction halves. The [conversion contract](matrix-contracts.md#fixed-point-conversion) establishes current-rounding dependence, packed byte order, disjoint backing and target fault behavior. Point-transform and caller-wide domain/lifetime claims remain separate. |
 
 The scalar `sqrtf(f32)->f32` call shape is used throughout the source and backed
 by the stored SDK identity, but its result/exception behavior depends on the FP
@@ -79,7 +79,7 @@ frame to `0x80`, so the matching-source correction remains open.
 ## Nonstandard entries and partial contracts
 
 **Startup and exceptions are machine boundaries.** The
-[entry map](../../mickey.us.yaml#L119) establishes BSS zeroing, stack
+[entry map](../../mickey.us.yaml) (the `entry` segment) establishes BSS zeroing, stack
 installation and transfer to `mainproc`; [boot.c](../../src/main/boot.c)
 then initializes the OS and threads. There is no demonstrated ordinary caller
 return contract for `entrypoint`.
@@ -88,7 +88,7 @@ The nine `exceptasm` labels include exception/vector entries, private message an
 coprocessor handlers, queue primitives, dispatch/yield, and thread cleanup. The
 ledger records `k0/k1`, COP0, interior entries, stack replacement and unsaved
 callee-saved writes in this context. Do not give every label an independent C
-function boundary. [osint.h](../../include/PRinternal/osint.h#L39) exposes
+function boundary. [osint.h](../../include/PRinternal/osint.h) exposes
 only the C-facing queue shapes: enqueue/yield takes `OSThread **`, enqueue takes
 that plus `OSThread *`, pop returns `OSThread *`, and dispatch has no arguments.
 [createthread.c](../../src/libultra/createthread.c) explicitly builds
@@ -103,13 +103,13 @@ continuations still require reconciliation. Adjacency is not a storage or
 safety proof.
 
 **The two Rare interrupt wrappers are not SDK aliases.** The
-[symbol evidence](../../symbol_addrs.us.txt#L397) says the SDK disable/
+[symbol evidence](../../symbol_addrs.us.txt) (the note above `interrupts_disable`) says the SDK disable/
 restore bodies match only their tails; the wrappers have additional prefixes.
 No current C prototype for those wrappers was found. Prefix effects and their
 entry/return tokens need audit before merging them with the shared SDK API.
 
 **The runtime trap is a typed-call-preserving continuation.**
-[overlays.md §5.1](../overlays.md#L9) records that
+[The dangling-jump trap](../overlays.md#the-dangling-jump-trap) records that
 `TrapDanglingJump` saves `a0`–`a3`, `f12`–`f15`, `v0/v1`, recovers the call site
 from the return address, resolves its ORT identity, loads/relocates code, restores
 arguments and jumps to the real callee. The `void TrapDanglingJump(void)` in
@@ -119,7 +119,7 @@ returned values, code-cache publication and unload lifetime must remain tied to
 the actual typed export. No generic varargs dispatcher contract is proved here.
 
 **Animation helpers form a private register cluster.**
-[models_5B300.c](../../src/main/models_5B300.c#L219) declares the outer
+[models_5B300.c](../../src/main/models_5B300.c) declares the outer
 `void func_800591B0(Matrix *, Matrix, ModelRenderInstance *, ModelMatrixNode *,
 void *)` call and the separate `void func_80058FF0(ConvListEntry *, s32)` batch.
 The latter's list contains a matrix pointer and signed-halfword count; its caller
@@ -151,7 +151,7 @@ float frame/flag domains and synchronous CPU inputs. Remaining work is the full
 resource schema, compatible caller APIs and deferred graphics-storage lifetime;
 the unread bytes do not justify repeating the same provider inspection.
 
-Overlay 60 now declares the loader and direct free function with the actual
+Overlay 60 declares the loader and direct free function with the actual
 opaque `struct Sprite *` type. Its erased renderer and deferred release views
 still need the resource-level authority described above. Overlay 101 still
 declares the [sprite loader](../../src/main/textures_354C8.c) through an
@@ -174,15 +174,15 @@ four instruction words. The candidate was not adopted under the exact-output
 standard. The retained unprototyped declaration does not authenticate an
 extra-argument or variadic API.
 
-Overlay 101 now calls `fontUseFont` through its actual `void(s32)`
+Overlay 101 calls `fontUseFont` through its actual `void(s32)`
 contract. Removing two unused extra actuals from the element renderer
 preserves the untouched compiler output, all shared-header consumers,
 the complete overlay and the ROM. This closes that one interface; the
 sprite-loader disagreement and the other erased APIs remain open.
 
-Overlay 101 now uses the actual `void(Gfx **, Mtx **)` camera contract
+Overlay 101 uses the actual `void(Gfx **, Mtx **)` camera contract
 and transports both incoming cursor addresses to the camera calls. Its
-command view is the SDK `Gfx` type. The font-printing contract now carries
+command view is the SDK `Gfx` type. The font-printing contract carries
 the actual five arguments and a `Gfx **` cursor; its mutable byte text
 uses a character view at that API boundary. Untouched compiler output,
 all shared-header consumers, real providers, complete runtime tables and
@@ -239,26 +239,28 @@ sprite-loader disagreement and other erased APIs remain open.
   Port checks should cover wrapped course ranges, mode transitions, and record
   independence across players. The resident export declarations still need
   to agree with the typed O092 definitions.
-  [Object dispatcher](../../src/main/objects.c#L4703) · [Character controller](../../src/main/charControl.c#L317) · [O092 types](../../include/overlays/overlay_092.h) · [O092 update](../../src/overlays/o092/overlay_092.c#L102)
-- **Track/shadows:** [track.c](../../src/main/track.c#L439) and
-  [shadows.c](../../src/main/shadows.c#L130) provide partial local shapes
+  [Object dispatcher](../../src/main/objects.c) (`func_8000AA38`) · [Character controller](../../src/main/charControl.c) (`func_8001BBB4`) · [O092 types](../../include/overlays/overlay_092.h) · [O092 update](../../src/overlays/o092/overlay_092.c) (`func_overlay_092_F0000308_18D6228`)
+- **Track/shadows:** [track.c](../../src/main/track.c) (`getXZCompareMask`, `getYCompareMask`) and
+  [shadows.c](../../src/main/shadows.c) (`shadowBoxPolyOverlap`, `shadowBoundingBox`) provide partial local shapes
   for masks, query/output records and projection helpers. `trackMakePolylist`
-  takes count, start/end vectors, radius storage and two words in current callers.
+  takes count, start/end vectors, radius storage and two words in its callers.
   `shadowBoundingBox` takes count/point storage and four scalar output pointers.
-  The mask APIs currently declare integer coordinates even where callers supply
+  The mask APIs declare integer coordinates even where callers supply
   float expressions: those conversions are part of the compiled source, not
   evidence for silently changing the ABI to float. Counts, scratch/global writes,
   signedness, capacities, mesh strides and mutable aliasing need entry-specific
   audit. No assembly allocation/free ownership is inferred from `void *`.
-- **Lighting/weather/output:** [lights.c](../../src/main/lights.c#L359)
-  has local lighting-table/joint/vertex signatures with scalar-held addresses.
-  For example, the current table builder is declared
+- **Lighting/weather/output:** [lights.c](../../src/main/lights.c)
+  (`lightCreateLightTable`, `lightMakeJointPositions`, `lightSingleLight` and
+  related declarations) has local lighting-table/joint/vertex signatures with scalar-held addresses.
+  For example, the table builder is declared
   `void lightCreateLightTable(s32, s32, s32, void *)`; that is a call-site
-  shape, not a proved table capacity or completed schema. [weather.c](../../src/main/weather.c#L240)
+  shape, not a proved table capacity or completed schema. [weather.c](../../src/main/weather.c)
   declares `snow_update(weather,gfx,count,particles,step)` and an `s32`
   `snow_vertices(camera,gfx,count,particles,matrix,vertices)` result. The caller
   retains particle state and alternates vertex buffers. The two
-  [overlay15 declarations](../../include/overlays/overlay_015.h#L90)
+  [overlay15 declarations](../../include/overlays/overlay_015.h)
+  (`starfieldFastMove`, `rainFastDraw`)
   expose a star mover with twelve trailing `f32` values and a rain drawer with
   framebuffer/dimensions/record/color pointers plus mixed scalar arguments.
   Stack-passed FP words, record stride, clipping, pixel format and output capacity
@@ -269,13 +271,13 @@ sprite-loader disagreement and other erased APIs remain open.
   output cursors, bit state and the allocated Huffman workspace. The wrapper
   starts input at prefix+5 and repeats until the core returns zero, without end
   pointers or decoded-length/error output. The existing
-  [inflater contract](inflater-contract.md) now establishes the raw
+  [inflater contract](inflater-contract.md) establishes the raw
   DEFLATE-family block dialect, continuation flag, workspace lifetime and
   unchecked edge paths. These are not five independent APIs. Producer byte-4
   meaning, a fixed-handler incoming-memory dependency and per-record output/overlap
   limits remain open. The contract establishes a conditional normal-completion
   lookahead bound; it does not prove those preconditions for every asset.
-- **Command cursor views:** overlays 18, 47 and 51 now use the resident SDK `Gfx`
+- **Command cursor views:** overlays 18, 47 and 51 use the resident SDK `Gfx`
   pointer type for their shared cursor; the audited provider first formals in
   overlays 47 and 51 use it too.
   Overlay 47 also uses that actual type for both existing command arrays; their
@@ -292,7 +294,7 @@ sprite-loader disagreement and other erased APIs remain open.
   A host renderer needs to preserve both completion points and the buffer
   lifetimes they protect. Test disabled blur, a frame with no published blur
   list, consecutive submissions, and teardown after completion.
-  [Draw loop](../../src/main/main.c#L520) · [O042 submission](../../src/overlays/o042/overlay_042.c#L197) · [Wait routine](../../src/main/rcpFast3d.c#L215)
+  [Draw loop](../../src/main/main.c) (`func_80026FB4`) · [O042 submission](../../src/overlays/o042/overlay_042.c) (`overlay42Present`) · [Wait routine](../../src/main/rcpFast3d.c) (`rcpWaitDP`)
 - **Font state and glyph storage.** O010 initializes eight windows and
   32 dialogue entries. Resident font code uses the same types and owns
   the current font index, the resource pointer and the glyph cache pointers.
@@ -308,17 +310,17 @@ sprite-loader disagreement and other erased APIs remain open.
   rendering, and copies them back. The fourth cell carries opaque triangle
   storage. The shared header defines the cell types. Caller extents, the
   backing allocations and graphics completion still need separate proof.
-  [Definitions](../../src/main/menu_cursors.c) · [Shared declarations](../../include/game/menu_cursors.h) · [US layout](../../mickey.us.yaml#L1060)
+  [Definitions](../../src/main/menu_cursors.c) · [Shared declarations](../../include/game/menu_cursors.h) · [US layout](../../mickey.us.yaml) (`main/menu_cursors` `.bss` at `0x800D3140`)
 - **O062 sprite call.** The cursor change uses the shared declarations and
   passes the address of `D_800D3148` explicitly. Stock IDO retained 111
   ordered relocations. The ordinary module link produced the same 1,520
   initialized bytes, 32-byte BSS extent and export bindings as the baseline.
-  The full ROM still needs verification. The caller declares the
+  The caller declares the
   third argument as `void *`. The provider takes `CameraVertex **`, uses
   different segment and sprite-data types, and takes a `u8` alpha. A native
   interface needs compatible declarations, verified vertex bounds and a
   lifetime contract for its backing storage.
-  [O062 call and declarations](../../src/overlays/o062/overlay_062.c#L136) · [Provider](../../src/main/camera.c#L1485)
+  [O062 call and declarations](../../src/overlays/o062/overlay_062.c) (`overlay62Update`) · [Provider](../../src/main/camera.c) (`camDo2DSprite`)
 - **Controller challenge exchange:** the [bounded source contract](controller-exchange-contract.md)
   records the shared byte-pointer/queue API, the 16-byte input/output loops,
   the separate 64-byte scratch requests and exact receive/start/copy ordering.
@@ -329,9 +331,9 @@ sprite-loader disagreement and other erased APIs remain open.
 - **Width/endian resources:** o32 pointers/longs are 32 bits; saved OS context
   words can be 64 bits; target float matrices are not host SIMD structs; graphics
   packed words/halfwords and serialized model/mesh records retain target byte
-  order. Current callers rebasing integer fields or passing addresses in `s32`
+  order. Callers rebasing integer fields or passing addresses in `s32`
   do not establish host pointer layouts. Overlay 27's local
-  [physical-address macro](../../src/overlays/o027/overlay_027.c#L4) still subtracts
+  [physical-address macro](../../src/overlays/o027/overlay_027.c) (`OS_K0_TO_PHYSICAL`) subtracts
   the KSEG0 base through a character pointer. Its four command-address uses need
   a defined target-address contract and an exact source correction before host
   compilation. Buffer ownership remains with the
@@ -354,9 +356,9 @@ sprite-loader disagreement and other erased APIs remain open.
 
 These are bounded evidence packets, not implementation assignments or portable
 replacement recommendations. They can be scheduled by disjoint entry/resource
-ownership after the coordinator reviews this map.
+ownership.
 
-Overlay 101 now uses the actual four-argument rectangle renderer contract
+Overlay 101 uses the actual four-argument rectangle renderer contract
 with the shared rectangle type; existing counts and capacities are unchanged.
 The scalar identity consolidation in overlays 11, 46, 63 and 65 preserves
 existing C types, allocation and algorithms. Other ABI and resource contracts

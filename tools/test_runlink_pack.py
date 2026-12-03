@@ -34,7 +34,6 @@ NOTYPE, OBJECT, FUNC = 0, 1, 2
 class PointerScalarCanonicalTests(unittest.TestCase):
     def test_new_source_witness_late_failure_invalidates_old_resolver(self):
         import proof_provenance as pp
-        import link_overlay_module as link
         from test_link_overlay_module import pointer_scalars_fixture
         root=Path(__file__).resolve().parent.parent
         with tempfile.TemporaryDirectory(dir=root/'build') as directory:
@@ -642,7 +641,6 @@ class CompoundFrontendTests(unittest.TestCase):
 
     def test_late_input_parsed_inventory_and_product_mutations_fail_closed(self):
         import dataclasses
-        from runlink.adapters import msu
         compare = rp._compare_loaded
         cases = ('raw-file', 'map-file', 'registry-file', 'symbol-index', 'map-row',
                  'placement', 'ort-map', 'context-membership', 'core-record', 'resolver-cache')
@@ -3315,7 +3313,6 @@ class EditedResidentCellTests(unittest.TestCase):
         return ctx, original, configured, item
 
     def fixture(self):
-        import dataclasses
         original=rp.Elf('original',ObjBuilder().section('.bss',nobits=16)
             .sym('cell',8,4,GLOBAL,OBJECT,'.bss').build())
         configured=rp.Elf('configured',original.data)
@@ -3587,7 +3584,6 @@ class EditedResidentCellTests(unittest.TestCase):
 
 class CallbackWorldTests(unittest.TestCase):
     def test_real_guard_entry_routes_with_held_exports_before_raw_byte_equality(self):
-        from types import SimpleNamespace
         from unittest import mock
         world,exports,raw,p1,p2=self.fixture()
         with mock.patch.object(rp,'validate_callback_data',return_value=2) as callback, p1:

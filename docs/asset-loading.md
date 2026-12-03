@@ -1,6 +1,6 @@
 # Asset-loading contracts
 
-This reference describes the current US loading path for future native work. It
+This reference describes the US loading path for future native work. It
 records existing behavior, including unchecked assumptions; it does not define a
 new loader or promise that malformed input is supported. The authority is
 Mickey's [PI source](../src/main/pi.c), [compression front end](../src/main/gzip.c),
@@ -9,20 +9,20 @@ ROM directory. No asset payload is reproduced here.
 
 ## Address and index domains
 
-Keep these domains separate even though the current ABI represents several with
+Keep these domains separate even though the ABI represents several with
 32-bit integers or pointer types:
 
-| Domain | Meaning and current representation |
+| Domain | Meaning and representation |
 |---|---|
 | Logical file ID | `assetIndex` selects a pair in the top-level directory. It is not a ROM address, a resource type, or a subasset index. |
 | File-relative offset | `assetOffset` selects bytes inside that logical file. Callers often obtain it from another file's offset table. |
 | Physical ROM offset | `D_86760 + offsets[assetIndex] + assetOffset`; this is the PI device address supplied to `romCopy`. |
-| RAM destination | `address`/`ramAddress` is a caller-owned RAM buffer, now expressed as `void *` by the shared section/DMA APIs. Legacy scalar RAM holders convert explicitly at the call boundary. |
+| RAM destination | `address`/`ramAddress` is a caller-owned RAM buffer, expressed as `void *` by the shared section/DMA APIs. Legacy scalar RAM holders convert explicitly at the call boundary. |
 | Decoded pointer/offset | A loaded asset may contain serialized offsets that its consumer later relocates relative to its RAM base. These are not automatically host pointers. |
 
 `piRomGetSectionPtr` returns a `u8 *`-typed **ROM offset value**, without copying or
 mapping the file into CPU-addressable RAM. The
-[audio sequence loader](../src/main/audio_manager_1050.c#L622) uses this value in
+[audio sequence loader](../src/main/audio_manager_1050.c) (`func_8000137C`) uses this value in
 ROM-address arithmetic before calling `piRomLoadSection`; its return type is not
 proof that callers may dereference it.
 
@@ -49,7 +49,7 @@ obligations; the cache extent alone does not establish them.
 
 ## Top-level directory: layout and the boundary discrepancy
 
-[piInit](../src/main/pi.c#L42) copies `[D_86640, D_86760)` into allocator-owned RAM
+[`piInit`](../src/main/pi.c) copies `[D_86640, D_86760)` into allocator-owned RAM
 and stores it in `D_800D2470`. The source view is:
 
 | Field | Location | Interpretation supported by the code |
@@ -93,7 +93,7 @@ those bands are not a replacement for the directory's file boundaries.
 ## Provider APIs and observed checks
 
 These are the definitions in [pi.c](../src/main/pi.c), not a proposed host ABI.
-[pi.h](../include/game/pi.h) now shares all seven PI provider declarations with
+[pi.h](../include/game/pi.h) shares all seven PI provider declarations with
 the canonical callers. The private overlay14 binding has the same load signature.
 RAM destinations are pointer-valued, while file IDs and ROM offsets remain
 integer-valued. Provider return types and the retail boundary behavior remain
@@ -129,13 +129,13 @@ header or sentinel:
 
 | Caller | File/subasset contract visible in source |
 |---|---|
-| [Model initialization/loading](../src/main/models.c#L90) | File `0x26` is an offset table scanned to signed `-1`, then the count is decremented to exclude its terminal offset. Adjacent offsets select compressed records in file `0x27`. Loading rebases many model fields onto the decoded buffer; it also maintains cache/refcount state. |
-| [Screen loading](../src/main/frontend_37680.c#L195) | File `0x14` is another `-1`-terminated offset table with a terminal end offset. Adjacent entries select records in file `0x13`; invalid screen indices fall back to zero. The temporary table is freed after the operation. |
+| [Model initialization/loading](../src/main/models.c) (`modInitModels`, `modLoadModel`) | File `0x26` is an offset table scanned to signed `-1`, then the count is decremented to exclude its terminal offset. Adjacent offsets select compressed records in file `0x27`. Loading rebases many model fields onto the decoded buffer; it also maintains cache/refcount state. |
+| [Screen loading](../src/main/frontend_37680.c) (`func_80036DD0`) | File `0x14` is another `-1`-terminated offset table with a terminal end offset. Adjacent entries select records in file `0x13`; invalid screen indices fall back to zero. The temporary table is freed after the operation. |
 | [Overlay30 initialization](../src/overlays/o030/overlay_030.c) | Files `0x2C` and `0x19` are scanned for signed `-1`; file `0x2E` is viewed as halfwords and scanned backward past zeros. These are consumer-specific conventions. |
-| [Language resources](../src/main/menu.c#L275) | File 7 supplies an inner header and language offsets; a selected interval is copied from file 6 into preallocated RAM. Entries equal to `-1` become null, and other entries become base-relative RAM addresses. Its header is separate from the top-level directory header. |
-| [Object loading](../src/main/objects.c#L994) | Adjacent offsets in a loaded table select sections of file `0x2D`. A pool allocation, with optional fallback, receives the bytes and then has internal fields rebased. |
-| [Texture loading](../src/main/textures_35024.c#L80) | A header flag chooses direct loading or decompression. Compressed texture records have an outer texture prefix: the inflater receives the staged address plus `0x20`, not the record's beginning. Cache/refcount and display-list setup follow decoding. |
-| [Sequence loading](../src/main/audio_manager_1050.c#L622) | File `0x32` supplies a section copied into an existing sequence buffer, then passed to the audio player. Loading does not transfer ownership of that caller-supplied buffer. |
+| [Language resources](../src/main/menu.c) (`setLanguage`) | File 7 supplies an inner header and language offsets; a selected interval is copied from file 6 into preallocated RAM. Entries equal to `-1` become null, and other entries become base-relative RAM addresses. Its header is separate from the top-level directory header. |
+| [Object loading](../src/main/objects.c) (`func_8000486C`) | Adjacent offsets in a loaded table select sections of file `0x2D`. A pool allocation, with optional fallback, receives the bytes and then has internal fields rebased. |
+| [Texture loading](../src/main/textures_35024.c) (`texLoadTexture`) | A header flag chooses direct loading or decompression. Compressed texture records have an outer texture prefix: the inflater receives the staged address plus `0x20`, not the record's beginning. Cache/refcount and display-list setup follow decoding. |
+| [Sequence loading](../src/main/audio_manager_1050.c) (`func_8000137C`) | File `0x32` supplies a section copied into an existing sequence buffer, then passed to the audio player. Loading does not transfer ownership of that caller-supplied buffer. |
 
 A sentinel search in these callers usually has no independent byte bound. A
 trusted terminator, a following end offset, suitable alignment, and compatible
@@ -152,7 +152,7 @@ null, matching the US input at offset `0x7CCB8`. The build derives its
 four-byte extent from the compiler symbol and checks the 12-byte alignment
 suffix before dropping it. The following resident allocation starts at
 `0x7CCBC`. The pointed-to storage comes from the runtime allocator.
-[Shared declaration](../include/game/menu_text.h) · [Initialization](../src/main/menu.c) · [US split](../mickey.us.yaml#L828)
+[Shared declaration](../include/game/menu_text.h) · [Initialization](../src/main/menu.c) · [US split](../mickey.us.yaml) (`main/menu` `.data` at `0x7CCB8`)
 
 `setLanguage` caches the header from file 7. Adjacent offsets select a span
 of file 6, which it copies into the existing buffer. Header word zero gives
@@ -160,12 +160,12 @@ the number of words to rebase at the start of the buffer. A stored `-1`
 becomes null. The other words become addresses by adding the buffer base.
 `frontSetLanguage` can replace the contents of the same allocation, and
 `frontDemoMessage` reloads the selected language before reading its text.
-[Loader](../src/main/menu.c#L266) · [Language selection](../src/main/menu.c#L1121) · [Demo text](../src/main/menu.c#L695)
+[Loader](../src/main/menu.c) (`setLanguage`) · [Language selection](../src/main/menu.c) (`frontSetLanguage`) · [Demo text](../src/main/menu.c) (`frontDemoMessage`)
 
-| Consumers | Access visible in the current source |
+| Consumers | Access visible in the source |
 | --- | --- |
-| Resident menu and key lookup | The loader uses signed words for rebasing. Key lookup returns a string pointer from an indexed slot or the fallback string. [Resident reader](../src/main/menu_3B1A0.c#L80) |
-| O011, O058 and O062 | They index the shared string-pointer table. O062 passes slot 151 to the O045 descriptor constructor and reads slots 152 through 157 during rendering. [O062 reader](../src/overlays/o062/overlay_062.c#L20) · [O045 constructor](../src/overlays/o045/overlay_045.c#L168) |
+| Resident menu and key lookup | The loader uses signed words for rebasing. Key lookup returns a string pointer from an indexed slot or the fallback string. [Resident reader](../src/main/menu_3B1A0.c) (`func_8003A5A0`) |
+| O011, O058 and O062 | They index the shared string-pointer table. O062 passes slot 151 to the O045 descriptor constructor and reads slots 152 through 157 during rendering. [O062 reader](../src/overlays/o062/overlay_062.c) (`overlay62Initialize`, `overlay62Update`) · [O045 constructor](../src/overlays/o045/overlay_045.c) (`overlay45CreateDescriptor`) |
 | O041, O047, O057 and O060 | These overlays use fixed or computed indices into the same table. [O041](../src/overlays/o041/overlay_041.c) · [O047](../src/overlays/o047/overlay_047.c) · [O057](../src/overlays/o057/overlay_057.c) · [O060](../src/overlays/o060/overlay_060.c) |
 
 For native use, validate the chosen header indices, the source interval and
@@ -174,7 +174,7 @@ interval, then validate offsets and termination for entries consumed as
 strings. Audit which callers retain pointers across a language reload. O045
 uses the input text during construction and writes formatted text into its own
 allocation. The other consumers need their own lifetime checks.
-[Copy interface](#provider-apis-and-observed-checks) · [O045 text write](../src/overlays/o045/overlay_045.c#L234)
+[Copy interface](#provider-apis-and-observed-checks) · [O045 text write](../src/overlays/o045/overlay_045.c) (`overlay45CreateDescriptor`)
 
 ### Font scratch buffers
 
@@ -184,13 +184,13 @@ subsequently uses that buffer for text expansion. `D_800D6644` holds
 converted text during width measurement. The resident renderer and O045
 use `D_800D6648` for the control stream produced by `func_8004D39C`.
 Those streams borrow their buffers. A later conversion can overwrite them.
-[Initialization](../src/overlays/o010/overlay_010.c#L145) · [Resident renderer](../src/main/font.c) · [O045 consumer](../src/overlays/o045/overlay_045.c)
+[Initialization](../src/overlays/o010/overlay_010.c) (`overlay10Initialize`) · [Resident renderer](../src/main/font.c) · [O045 consumer](../src/overlays/o045/overlay_045.c)
 
 The five cells in `font_scratch.c` are the three pointers and two mode
 bytes. They occupy 16 bytes including alignment, immediately before the
 PI state. The pointed-to buffers are allocated separately. The resident
 renderer and O045 use `D_800D664C` to reduce a nonzero advance by one.
-[C owner](../src/main/font_scratch.c) · [Shared declarations](../include/game/font.h#L65)
+[C owner](../src/main/font_scratch.c) · [Shared declarations](../include/game/font.h) (`D_800D6640` through `D_800D664D`)
 
 ## Compression framing and allocation
 
@@ -198,10 +198,10 @@ Compression selection belongs to the chosen API and consumer. `piRomLoad`
 copies bytes unchanged; model, screen and texture loaders select compressed
 records within files rather than imposing one container on every file ID.
 
-[byteswap32](../src/main/gzip.c#L94) assembles four bytes in little-endian order
+[`byteswap32`](../src/main/gzip.c) assembles four bytes in little-endian order
 and returns `s32`. Despite its name, it reads a serialized integer rather than
 conditionally swapping a native word.
-[func_8004D7A8](../src/main/gzip.c#L104) fetches eight bytes from a file section into
+[`func_8004D7A8`](../src/main/gzip.c) fetches eight bytes from a file section into
 shared scratch and applies that reader. It does not validate the section's span
 or report a failed fetch.
 
@@ -215,7 +215,7 @@ The contract visible at the compression front end is:
 | Output | Starts at the caller's supplied buffer; no capacity/end pointer is passed. |
 | Return/termination | The core returns `1 - finalBlock`; the wrapper repeats while nonzero, then returns the original output pointer. This is continuation, not an error or decoded-length result. |
 
-[func_8004D7E0](../src/main/gzip.c#L109) resets shared bit-state globals and sets
+[`func_8004D7E0`](../src/main/gzip.c) resets shared bit-state globals and sets
 shared input/output cursors. The source has Huffman-table construction and named
 stored/fixed/dynamic inflate routines, but the core remains the assembly segment
 identified in [mickey.us.yaml](../mickey.us.yaml) and
@@ -254,14 +254,14 @@ the asset family's trusted layout.
 
 ## DMA, queues and lifetime
 
-[romCopy](../src/main/pi.c#L154) invalidates destination data cache, submits
+[`romCopy`](../src/main/pi.c) invalidates destination data cache, submits
 `OS_READ` transfers of at most `0x400` bytes, and blocks for a completion message
 after each chunk. Only after completion does it advance addresses and optionally
 call `mainPreNMI`. No decompression or endian conversion occurs in this provider.
 
-[piInit](../src/main/pi.c#L42) prepares a command queue with capacity `0x20` and a
+[`piInit`](../src/main/pi.c) prepares a command queue with capacity `0x20` and a
 one-message completion queue. The manager is established by
-[func_8004D5E0](../src/main/gzip.c#L43); it binds PI events, access serialization,
+[`func_8004D5E0`](../src/main/gzip.c); it binds PI events, access serialization,
 raw DMA entry points and its worker thread. The
 [submission routine](../src/libultra/pidma.c) can fail when the manager is inactive
 or its nonblocking command enqueue fails. The
@@ -285,14 +285,14 @@ outlive the load call. The loading API does not prove when those users are done.
 Full loads return allocator-owned storage; section loads use caller-owned
 storage; ROM address accessors return no allocation. Only the original allocation
 base is owned: an interior compressed staging pointer is not a second allocation
-to free. [mmFree](../src/main/memory.c#L285) may release immediately or enqueue a
+to free. [`mmFree`](../src/main/memory.c) may release immediately or enqueue a
 delayed free, with reclamation advanced by `mmFreeTick`; a free call does not
 promise immediate reuse. The directory is retained by PI state, with no release
 path in `pi.c`.
 
-[Main initialization](../src/main/main.c#L484) initializes memory, allocates the
+[Main initialization](../src/main/main.c) (`mainInitGame`) initializes memory, allocates the
 shared `0x2800` Huffman workspace through
-[func_8004D750](../src/main/gzip.c#L86), then initializes PI before ordinary asset
+[`func_8004D750`](../src/main/gzip.c), then initializes PI before ordinary asset
 loads. That workspace allocation is unchecked and its release is not shown in the
 front end. Shared decoder cursors, bit state and workspace make independent
 per-stream lifetime or concurrency an unresolved requirement, not a feature of
@@ -306,7 +306,7 @@ the existing API.
 | What does prefix byte 4 mean to the producer? | The consumer skips it; sampled compressed prefixes all contain nine. Trace producer evidence rather than infer a meaning from the value. Framing, continuation and unchecked core behavior are recorded in the [inflater contract](contracts/inflater-contract.md). |
 | Which tail-overlap and output-size constraints are sufficient? | For one owned caller family, prove its staging interval against allocation bounds and the core's maximum read-ahead/write behavior. This reference establishes no universal margin. |
 | Which serialized fields are offsets, indices or native runtime pointers? | Recover one family's bounded header/record schema and every rebase step before defining a native representation. Models, textures, screens and language resources have distinct evidence. |
-| What errors and concurrent use must a future provider expose? | Follow manager submission/completion failures and all calls sharing the request, completion queue and decoder globals. Current APIs provide neither a complete error channel nor per-stream state. |
+| What errors and concurrent use must a future provider expose? | Follow manager submission/completion failures and all calls sharing the request, completion queue and decoder globals. The APIs provide neither a complete error channel nor per-stream state. |
 | Which declarations and address views remain outside the PI repair? | PI declarations are shared and its RAM-buffer contract is pointer-valued. Audit compression declarations with differing return/pointer types, scalar address holders and the ROM-address-valued pointer return before defining host interfaces. |
 
 No host implementation, adapter, payload conversion, emulator run or new test

@@ -5,7 +5,6 @@ Every instruction word here is assembled field by field from the encoders
 below; nothing is read from, or derived from, the ROM or any reference build.
 """
 import os
-import re
 import struct
 import tempfile
 import unittest

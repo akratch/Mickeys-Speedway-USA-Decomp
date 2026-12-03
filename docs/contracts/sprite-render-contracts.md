@@ -11,9 +11,9 @@ replacement or new executable credit is claimed.
 ## Argument fields and limits
 
 The character-preview branch in
-[overlay60](../../src/overlays/o060/overlay_060.c#L850) passes initialized module
-storage at `0x178` to
-[camDo2DSprite](../../src/main/camera.c#L1485). Its final read reaches byte `0x2B`;
+[overlay60](../../src/overlays/o060/overlay_060.c) (`func_overlay_060_F0000334_18BA10C`)
+passes initialized module storage at `0x178` (`gOverlay60Data178`) to
+[`camDo2DSprite`](../../src/main/camera.c). Its final read reaches byte `0x2B`;
 the separately referenced four-pointer table begins at module offset `0x1A4`.
 The actual retained input covers **60 bytes**, comprising this 44-byte region
 and the following 16-byte table. There is no independently sized 44-byte ELF
@@ -35,22 +35,22 @@ forward or retain this argument pointer. Its local `CameraObjectSegment`
 contains incomplete byte views; names such as `pad18` are not proof of padding.
 
 Mickey's
-[CircularParticle](../../include/game/particles.h#L432) has a matching prefix with
+[`CircularParticle`](../../include/game/particles.h) has a matching prefix with
 real transform flags, scale velocity, velocity components and texture frame.
-Its [update paths](../../src/main/particles.c#L1758) consume those fields. However,
-standalone [menu](../../src/main/menu.c#L1073),
-[object](../../src/main/objects.c#L3751),
-[overlay62](../../src/overlays/o062/overlay_062.c#L114) and
-[overlay101](../../src/overlays/o101/overlay_101.c#L1351) render packets initialize
+Its [update paths](../../src/main/particles.c) (`func_80040878`) consume those fields. However,
+standalone [menu](../../src/main/menu.c) (`frontDrawObj`),
+[object](../../src/main/objects.c) (`func_80009220`),
+[overlay62](../../src/overlays/o062/overlay_062.c) (`overlay62Update`) and
+[overlay101](../../src/overlays/o101/overlay_101.c) (`overlay101DrawTransformed`) render packets initialize
 only the consumed fields, leaving the same interior uninitialized. Shared
 offsets establish an access view, not permission to give O60 particle semantics.
 
 ## Frame, resource and flag domains
 
 The actual chain is `camDo2DSprite` →
-[sprDPset](../../src/main/textures_354C8.c#L384). O60 supplies flags zero and alpha
+[`sprDPset`](../../src/main/textures_354C8.c). O60 supplies flags zero and alpha
 255 with a CPU sprite returned by
-[texLoadSprite](../../src/main/textures_354C8.c#L547). Its six sprite IDs are
+[`texLoadSprite`](../../src/main/textures_354C8.c). Its six sprite IDs are
 selected through the existing bounded preview-mode path; this audit does not
 validate those resources' contents.
 
@@ -74,7 +74,7 @@ Flags zero at the call does not establish resource flags zero. Positive frame
 count, finite representable frame input, coherent texture/display-list tables
 and sufficient output capacity remain trusted preconditions. The providers do
 not establish malformed-resource handling. The separate
-[texAnimateSprite](../../src/main/textures_354C8.c#L1030) updates this float domain
+[`texAnimateSprite`](../../src/main/textures_354C8.c) updates this float domain
 by speed × ticks / 60; O60 does not invoke it on the static argument.
 
 ## Matrix dependency and actual ABI
@@ -82,7 +82,7 @@ by speed × ticks / 60; O60 does not invoke it on the static argument.
 The camera provider's outer declaration uses `Gfx **`, `Mtx **`,
 `CameraVertex **`, `CameraObjectSegment *`, a byte-pointer sprite view, `s32`
 flags and `u8` alpha, returning void. O60's
-[local declaration](../../include/overlays/overlay_060.h#L192) erases several pointer
+[local declaration](../../include/overlays/overlay_060.h) of `camDo2DSprite` erases several pointer
 types and declares alpha as `s32`. Its observed value agrees, but the declarations
 are not a completed compatible C API. A future header cleanup must authenticate
 and migrate the actual consumer closure rather than weakening the provider.
@@ -121,7 +121,7 @@ vertex, fixed-matrix, texture-command and nested display-list storage.
 Camera encodes target 32-bit vertex/matrix addresses with explicit KSEG0 bias;
 the sprite blend path separately biases texture-command addresses. The
 nonblend path uses SDK
-[gSPDisplayList/gDma1p](../../include/n_audio/gbi.h#L1548), which casts a selected
+[`gSPDisplayList`/`gDma1p`](../../include/n_audio/gbi.h), which casts a selected
 pointer into a command word without itself proving a generic CPU-to-physical
 conversion. CPU pointers, encoded command addresses and microcode/segment
 interpretation must remain separate domains in a future provider.

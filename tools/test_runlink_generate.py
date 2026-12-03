@@ -223,7 +223,6 @@ class CurrentModuleRecipeTests(unittest.TestCase):
     def setUp(self):
         import hashlib
         import json
-        from runlink.elf import Elf
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         root = self.root = Path(self.temp.name)

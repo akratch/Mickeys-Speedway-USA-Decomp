@@ -595,7 +595,6 @@ def prove_own_ro_definition_join(root, source, linked_path, map_path):
     """Fresh same-input owner proof, independent of ROM operands or export rows."""
     import link_overlay_module as lm
     import runlink_pack as rp
-    import source_module_link_proof as proof
     import compile_recipe
     root, source = pathlib.Path(root).resolve(), pathlib.Path(source).resolve()
     relative=source.relative_to(root).as_posix(); target='build/'+relative+'.o'
@@ -2730,7 +2729,6 @@ class EditedPrefixCapture:
 
 def bind_edited_prefix(root, provider, directory, command, prefix, commands, input_hashes):
     """Bind the existing freshly produced projection, never an arbitrary ELF path."""
-    import runlink_pack as rp
     root, directory = pathlib.Path(root), pathlib.Path(directory)
     expected = ['tools/binutils/mips64-elf-ld', '-r', '-T',
                 str((directory/'providers.ld').relative_to(root)), '-Map',

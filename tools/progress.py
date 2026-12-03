@@ -1255,8 +1255,8 @@ def main(args):
         print(f"#   asm/ tree:      {os.path.relpath(asm_dir, ROOT_DIR)}")
         print(f"#   symbol_addrs:   {os.path.relpath(symbol_addrs_path, ROOT_DIR)}")
         print(
-            f"#   total functions = STT_FUNC symbols in the linked ELF with "
-            f"real (nonzero) size in a real section, minus reviewed alignment identities"
+            "#   total functions = STT_FUNC symbols in the linked ELF with "
+            "real (nonzero) size in a real section, minus reviewed alignment identities"
         )
         print(
             f"#     ({len(abs_placeholders)} zero-size *ABS* placeholder symbols "
@@ -1271,8 +1271,8 @@ def main(args):
             f"resident address when an overlay addend masks it)"
         )
         print(
-            f"#   executable extents = physical ELF/atlas extents minus "
-            f"config/nonexecutable-ranges.us.json; credited bytes unchanged"
+            "#   executable extents = physical ELF/atlas extents minus "
+            "config/nonexecutable-ranges.us.json; credited bytes unchanged"
         )
         print(
             f"#   matched = total functions minus every name that still "

@@ -230,7 +230,6 @@ class RecipeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "tools").mkdir()
-            log = root / "log.txt"
             (root / "tools/step.py").write_text(
                 "import sys\nopen(sys.argv[1], 'a').write(' '.join(sys.argv[2:]) + '\\n')\n")
             (root / "raw.o").write_text("")

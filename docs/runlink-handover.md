@@ -412,7 +412,7 @@ python3 tools/runlink --config jfg-us --root "$JFG" generate --mode oracle
 `objects` obtains identities from build inputs.
 `oracle` borrows shipped identities to isolate other failures.
 The default generation mode is `hybrid`; specify `objects` for an object-only measurement.
-`check-build` and `parity` currently support MSU only.
+`check-build` and `parity` support MSU only.
 
 For resident identity recovery, rebuild the affected C targets with `BUILD_DIR=build_unpatched PATCH_SYMBOLS=:`.
 For example, the target spelling is `build_unpatched/src/NAME.c.o`.
@@ -652,8 +652,8 @@ Typed resident `u16 *` cell evidence is available for its admitted consumers.
 Static DATA/BSS recovery, COMMON allocations, and other unsupported provider classes remain outside that proof.
 Unmerged experiments are excluded from this handover's supported interface.
 
-MSU's source ownership campaign, code cleanup, and native-port contracts remain separate unfinished work.
-JFG can use this kit before those campaigns finish.
+MSU's source ownership, code cleanup, and native-port contracts remain separate unfinished work.
+JFG can use this kit before that work is finished.
 They do not supply a completed general JFG builder.
 
 ## 9. Complete the general builder

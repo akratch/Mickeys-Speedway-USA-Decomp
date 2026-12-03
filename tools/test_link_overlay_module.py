@@ -551,7 +551,6 @@ class OwnRoProjectionTests(unittest.TestCase):
 
     def test_wrapper_publishes_only_validated_buffer_and_recovers(self):
         import hashlib
-        import json
         from types import SimpleNamespace
         import proof_provenance as pp
         with tempfile.TemporaryDirectory() as directory:

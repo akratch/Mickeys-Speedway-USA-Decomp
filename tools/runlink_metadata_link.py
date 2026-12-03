@@ -1283,7 +1283,6 @@ def edited_compile_group(root, directory, label, declaration, exports, arguments
     """Original C captures -> one ordinary ld-r group -> one operand preparation."""
     import link_overlay_module as module_link
     import proof_provenance as pp
-    import check_editable_layout as pilot
     require = rp.edited_require
     captures, closures, expected, capture_holds = [], [], {}, []
     require(len(arguments) == len(declaration['inputs']), 'input recipe vector changed')

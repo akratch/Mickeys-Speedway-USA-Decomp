@@ -132,8 +132,8 @@ for i, line in enumerate(read("docs/modules.md"), 1):
 
 # --- 3. docs/modules.md's top-level ROM map: size column ---------------------
 # | `0x087000`-`0x16B0000` | 22.16 MiB | ... |   -- hex sizes and MiB both.
-# Scoped to section 2. Section 3's table looks identical but its second column
-# is VRAM, not a size, and it is checked by rule 2 instead.
+# Scoped to the "Top-level ROM map" section. The anchor table looks identical
+# but its second column is VRAM, not a size, and rule 2 checks it instead.
 MAP_ROW = re.compile(
     r"^\|\s*`" + HEX + r"`[-–]`" + HEX + r"`\s*\|\s*([^|]+?)\s*\|"
 )
@@ -141,7 +141,7 @@ map_total = 0
 in_map = False
 for i, line in enumerate(read("docs/modules.md"), 1):
     if line.startswith("## "):
-        in_map = line.startswith("## 2.")
+        in_map = line.rstrip().endswith("Top-level ROM map")
     if not in_map:
         continue
     m = MAP_ROW.match(line)
@@ -170,11 +170,15 @@ for i, line in enumerate(read("docs/modules.md"), 1):
                f"size column {size!r} is neither a hex size nor a MiB figure; "
                "this table's units are checked, so keep them uniform")
 
-if map_total and map_total != 0x2000000:
+if not map_total:
+    problems.append(
+        "docs/modules.md: no rows found under the 'Top-level ROM map' heading; "
+        "the size checks would otherwise pass without checking anything")
+elif map_total != 0x2000000:
     problems.append(
         f"docs/modules.md: the top-level ROM map's rows sum to 0x{map_total:X}, "
         f"not the image's 0x2000000 -- a row is missing, overlapping, or wrong")
-elif map_total:
+else:
     checked += 1
 
 
@@ -388,12 +392,25 @@ if tu_blocks:
     # Summary rows look like:
     #   | Jet Force Gemini | `c82affff` | ... | 391 | **84** | **187** | 84 | — |
     refs = read("docs/references.md")
-    seen_rows = 0
+    seen_rows = totals_seen = 0
     for i, line in enumerate(refs, 1):
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
-        key = cells[0]
+        key = cells[0].replace("*", "")
+        if key == "Totals for this pass":
+            got = [c.replace("*", "") for c in cells[6:8]]
+            totals_seen += 1
+            checked += 2
+            if got[0] != str(len(tu_blocks)):
+                report("docs/references.md", i,
+                       f"totals row claims {got[0]} adopted TUs; "
+                       f"symbol_addrs.us.txt has {len(tu_blocks)}")
+            if got[1] != str(sum(names.values())):
+                report("docs/references.md", i,
+                       f"totals row claims {got[1]} names; symbol_addrs.us.txt "
+                       f"has {sum(names.values())}")
+            continue
         if key not in TITLES:
             continue
         slug = TITLES[key]
@@ -410,6 +427,9 @@ if tu_blocks:
             report("docs/references.md", i,
                    f"{key} row claims {got[1]} names; symbol_addrs.us.txt has "
                    f"{names.get(slug, 0)}")
+    if totals_seen != 1:
+        problems.append("docs/references.md: the summary's totals row is gone "
+                        "or reshaped -- this check stopped checking it")
     if seen_rows != len(TITLES):
         problems.append(
             f"docs/references.md: found {seen_rows} of {len(TITLES)} per-title "

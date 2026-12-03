@@ -8,9 +8,10 @@ whether that baserom's checksum was verified, what the build actually achieved,
 and what it yielded when mined.
 
 **None of this lives in this repository.** The checkouts, their baseroms and
-their build outputs are at `~/Desktop/dev/decomp-refs/`; DKR v80 is additionally
-cross-checked from `~/Desktop/dev/Diddy-Kong-Racing/`. They are outside the tree
-and are never committed. `docs/CLEANROOM.md` is the governing document: these five named
+their build outputs live in a farm directory outside the tree, by default
+`decomp-refs` beside this checkout (set `REFS_ROOT` to move it). DKR v80 is
+additionally cross-checked from a Diddy Kong Racing checkout beside this one
+(`DKR_PATH`). None of it is ever committed. `docs/CLEANROOM.md` is the governing document: these five named
 published retail-derived decompilations are permitted sources for names and,
 with point-of-use `PROVENANCE` disclosure, for adapted bodies. Nothing else is.
 
@@ -20,7 +21,7 @@ with point-of-use `PROVENANCE` disclosure, for adapted bodies. Nothing else is.
 
 **Read this before quoting any number below.** The repo URLs, pinned commits,
 baserom checksums, build outcomes and object counts on this page describe an
-out-of-tree build farm at `~/Desktop/dev/decomp-refs/`. No byte of it is in
+out-of-tree build farm. No byte of it is in
 this repository and none ever will be; `docs/CLEANROOM.md` requires that.
 
 What is committed instead is the recipe and the checksums:
@@ -34,7 +35,7 @@ What is committed instead is the recipe and the checksums:
   needs, build.
 - **`gmake check-reference-builds`** re-derives each title's digest from a farm
   on this machine and compares it to the lock. A farm that matches is the farm
-  the 190 tier-A names were mined from. One that does not is a different farm,
+  the tier-A names were mined from. One that does not is a different farm,
   and this page's yield columns do not describe it.
 
 The digest covers what the mining pass reads out of each object, not the object
@@ -62,9 +63,6 @@ The same distinction runs through the yield columns below: the *adoption* and
 
 ## Three different things, counted separately
 
-An earlier version of this page ran them together and produced a headline
-("168 of 171 translation units adopted") that nothing in the repo supported.
-
 - **Adopted**: the whole-`.text` match produced a **new named subsegment** in
   `mickey.us.yaml`, i.e. a measured file boundary this tree did not have. This
   is the yield. **Recomputable** from the `//` block headers in
@@ -86,7 +84,7 @@ An earlier version of this page ran them together and produced a headline
 | Perfect Dark | `169ed48b` | MD5 (no SHA1 published) | near-full: code links clean with authentic IDO, asset-compression bytes differ | 2546 | 467 | **3** | **3** | 52 | 25 |
 | Banjo-Kazooie | `6eaae281` | yes | **full match** | 1232 | 1105 | **0** | **0** | 73 | 2 |
 | Conker's Bad Fur Day | `3adf2291` | yes | partial: every source file compiles, final link blocked | 1446 | 705 | **0** | **0** | 65 | 8 |
-| **Totals for this pass** | | | | | **2891** | **87** | **190** | *(not recomputable)* | **26 TUs** |
+| **Totals for this pass** | | | | | **2891** | **87** | **195** | *(not recomputable)* | **26 TUs** |
 
 "Objects mined" counts objects with a non-empty `.text` after filtering out
 asset blobs; see *Empty `.text` objects* below for why that filter exists.
@@ -108,7 +106,7 @@ a different claim from adoption and has its own column.
   branch of the published https://github.com/DavidSM64/Diddy-Kong-Racing
   decompilation)
 - Pinned commit: `38d7f9ba39642e2b5311a76e0b83fb3fe2733262`
-- Canonical checkout: `~/Desktop/dev/decomp-refs/diddy-kong-racing/`
+- Farm checkout: `diddy-kong-racing/`
 - Version: US v77. Baserom SHA1
   `0cb115d8716dbbc2922fda38e533b9fe63bb9670`, matching the project's published
   v77 checksum.
@@ -133,7 +131,7 @@ as identification. Negative results are useful here: they show that the games
 share systems and source organization more heavily than they share unchanged
 overlay object code.
 
-Epoch 3 also checked DKR at source level after that exact scan. Its
+A source-level comparison complements that exact scan. DKR's
 `libultra/src/audio/bnkf.c` contains the same bank/instrument/sound/wavetable
 patch graph as Mickey overlay 5 and identifies the required `-O3 -mips2` flag
 family. DKR compiles the graph as one translation unit and inlines calls that
@@ -150,14 +148,14 @@ them. The exhaustive per-overlay evidence is in
 `config/overlay-donors.us.json` and reproduced by
 `gmake overlay-donors-scan-check`.
 
-The Epoch 3 reproducibility pass ran that scan from the pinned farm rather than
-accepting the committed report. It reproduced all 107 rows for DKR v77, DKR
-v80, and JFG after the derived atlas fingerprint was refreshed.
+`gmake overlay-donors-scan-check` reruns that scan from a pinned farm instead
+of trusting the committed report, and reproduces all 107 rows for DKR v77,
+DKR v80 and JFG.
 
 In the resident re-run, DKR whole-matches 84 of the corridor's 95 named
 subsegments. Every name it supports is already in the tree, and the 16 corridor
 translation units it does *not* whole-match are exactly the ones Jet Force
-Gemini does. See `docs/modules.md` §4.1.
+Gemini does. See [the corridor](modules.md#the-corridor).
 
 ## Jet Force Gemini: the highest-value reference
 
@@ -172,9 +170,10 @@ Gemini does. See `docs/modules.md` §4.1.
   167 asset blobs). 391 mined after filtering.
 
 **Why it was worth more than the other non-DKR donors put together.** JFG and Mickey share
-an engine lineage, a four-module layout, the runtime linker and, it turns
-out, a libultra build. Of the 87 translation units this pass adopted, **84 are
-JFG's**, carrying 187 of the 190 names, and they include all sixteen of the corridor drift runs DKR could not explain,
+an engine lineage, a four-module layout, the runtime linker and a libultra
+build. JFG supplied all but three of the translation units this pass adopted (see the
+summary table), including all sixteen of the corridor drift runs DKR could not
+explain,
 the entire `n_audio` synthesis library, the Controller Pak filesystem, the
 exception-handler island, and five pieces of shared engine code (`gsSnd`,
 `lights2`, `trapDanglingJump`, `refractOutputAssembler`, `osBootRamTest`, plus
@@ -233,7 +232,7 @@ pieces of evidence.
   named from DKR or JFG, or was rejected: `src/SM/code_46C0.c.o` at 0x4FC20 offers
   only the placeholder `func_8038AAB0` at an address already rejected in Phase
   1, and `src/mgu/mtxxfmf.o` at 0x2A2B0 is a clean match whose boundary is
-  deliberately not declared (see `docs/modules.md` §4.3). BK's `ultralib` is a
+  deliberately not declared (see [rejected placements](modules.md#rejected-placements)). BK's `ultralib` is a
   different, later ultralib than Mickey's; its game code is a different engine.
 
 ## Conker's Bad Fur Day
@@ -254,7 +253,7 @@ pieces of evidence.
   705 mined.
 - **Yield: zero adopted names.** Conker **corroborates 8** of the 87 adopted
   TUs, **re-confirms 65** subsegments Phase 1 had already named, and supplies
-  **three** of the seven rejections (`docs/modules.md` §4.3):
+  **three** of the seven [rejected placements](modules.md#rejected-placements):
   `src/init_3920.c.o` at 0x20008 places only a placeholder;
   `src/libultra/audio/n_synaddplayer.c.o` at 0x63B40 is subsumed by the whole
   TU at 0x63AD0; and `asm/libultra/libc/ldiv.s.o` at 0x76C80 is a partial
@@ -295,8 +294,7 @@ gmake overlay-donors-scan-check   # DKR v77/v80 + JFG against all overlays
 `<ref-build-dir>` must contain only compiled code objects. The tool globs
 `**/*.o` under one directory and has no exclude option, so restricting a run to
 "libultra only" means building a filtered tree of symlinks outside the repo
-first, noted in `matching-complete:docs/workbench-improvement-log.md` as friction worth fixing.
-The overlay scanner defaults to the farm paths documented above; alternate
+first. The overlay scanner defaults to the farm paths documented above; alternate
 object roots can be supplied with `DKR_V77_OBJECTS`, `DKR_V80_OBJECTS`, and
 `JFG_OBJECTS`.
 
@@ -341,137 +339,6 @@ farm that matches the lock is a farm that mines to the same names.
 section headers, so it runs wherever a farm is and does not need a MIPS
 cross-toolchain to check one.
 
-## Auditing a Jet Force Gemini advance: count pragmas, not commits
-
-A donor-evidence reopen on 2026-09-08 justified itself by running
-`git log <old>..<new> -- src/<tu>.c` in the JFG checkout and treating a
-non-empty result as "this counterpart advanced". That is wrong, and it
-overstated the evidence for several translation units.
-
-The `c82afff..efd5abb` range in that repository is largely a **symbol rebase**:
-assembly placeholders were renamed from `func_<kioskVram>` to
-`func_<usVram>_<usRom>` with uniform per-file deltas. Every renamed pragma is a
-commit touching the file, so a commit count reports a rename wave as new
-matched work.
-
-Measured properly, by `#pragma GLOBAL_ASM` count at each end plus added C
-definitions, those four files gained nothing at all:
-
-| JFG file | GLOBAL_ASM at c82afff | at efd5abb | real gain |
-|---|---:|---:|---:|
-| `src/fx.c` | 74 | 74 | 0 |
-| `src/particles.c` | 42 | 42 | 0 |
-| `src/shadows.c` | 12 | 12 | 0 |
-| `src/anim.c` | 34 | 34 | 0 |
-
-The files that genuinely gained matched C in that range are `joy.c` and
-`runLink.c` and `subtitles.c` (each from all-assembly to fully matched),
-`weather.c` (3 C bodies to 19), `camera.c` and `level.c` (both to fully
-matched, and both already swept here).
-
-So: audit a donor advance with the pragma count and the added function
-definitions. A commit count is not evidence, and a reopen that cites one is
-citing a rename.
-
-### The stronger check: does the counterpart contain any C at all?
-
-Auditing the *advance* still assumes there is something to advance from. On
-the same day, a sweep of all 83 donor-citing reopen authorizations found 20 of
-them — every one in `src/main/fx.c` — pointing at a counterpart that has never
-had a single C body in it. JFG's `src/fx.c` is 156 lines, of which 74 are
-`GLOBAL_ASM` pragmas and **zero** are function bodies. `src/spranim.c` is the
-same shape: 90 lines, 43 pragmas, no bodies. So is every one of JFG's 315
-overlay translation units.
-
-A lane handed "re-derive from that donor" for one of those spends its budget
-proving a negative before it can start. One did, and reported back that "the
-JFG donor lever is empty here" as a finding.
-
-The cheap discriminator is a count of lines that are exactly `}` in column
-zero. A function body closes that way; an aggregate initializer closes `};`
-and does not. Against known files it is exact — `camera.c` 58 bodies / 0
-pragmas, `level.c` 26 / 0, `joy.c` 19 / 0, against `fx.c` 0 / 74.
-
-`matching-complete:tools/check_donor_claims.py` ran this over every donor-citing
-claim while matching was open. It reported per translation unit rather
-than per symbol: whether *this specific function* has a donor body needs a
-symbol correspondence the tool does not have, but whether the file it would
-come from contains any C at all is enough to catch the whole failure class.
-The reference farm lives outside the repository, so a clone without it skips
-the check rather than failing, as `check-fixtures` does without a baserom.
-
-Run it with `--list` for the inverse and more useful view — where the donor
-lever is *strong*. `camera.c`, `saves.c` (42 bodies), `level.c`, `font.c`,
-`gameVi.c`, `memory.c`, `sched.c`, `runlink.c`, `joy.c`, `weather.c` and
-`diprint.c` are all counterparts that are fully or nearly fully matched
-upstream. Those are where a donor lane is worth opening; `anim.c` (3 bodies
-against 34 pragmas), `audiomgr.c` and `rcpFast3d.c` (2 each) are not.
-
-## Jet Force Gemini PR #37: a complete `menu.c`, and a `runLink.c` regression
-
-Evaluated 2026-09-09 at PR head `d45123d1c528955d5e12ddad805076267a690d76`
-("Fix"), **open, not merged**. Fetched into the reference farm as the ref
-`pr-37`; the farm's working tree stays on `efd5abb`, so
-`matching-complete:tools/check_donor_claims.py` continues to measure against upstream main
-unless a lane checks the PR ref out deliberately.
-
-Measured, not asserted, with the body/pragma count `docs/references.md`
-already prescribes:
-
-| JFG file | at `efd5abb` | at `pr-37` | verdict |
-|---|---|---|---|
-| `src/menu.c` | 19 bodies, 29 pragmas | **48 bodies, 0 pragmas** | fully matched; a real advance |
-| `src/runLink.c` | 19 bodies, 0 pragmas | 13 bodies, 9 pragmas | **behind main** |
-
-So the PR is **not uniformly ahead**, and the per-file check matters as much
-here as it did for the `efd5abb` audit. Take `menu.c` from the PR; keep main
-for `runLink.c`.
-
-**Why the menu advance is worth having.** The new bodies carry names this tree
-already adopted — `frontDemoMessage`, `frontDrawRectangle`, `frontDrawRectangles`,
-`frontGet2PlayerSplit`, `frontGetLevelScreenMode`, `frontSetScreenMode` — which
-is independent evidence that the correspondence is real rather than assumed.
-Against them we hold 8,616 bytes unmatched in the same family:
-`src/main/frontend_37D50.c` (7 functions, 5,028 B), `src/main/menu.c` (4, 2,632 B),
-`src/main/menu_3B1A0.c` (3, 524 B) and `src/main/frontend_37680.c` (1, 432 B).
-
-**Disclosure.** An unmerged PR is published code in a permitted repository, so
-`docs/CLEANROOM.md`'s exception applies — but it is not part of JFG's canonical
-history and may still change or be rejected. A `PROVENANCE` note adapted from
-it must therefore cite the pull request **and** the head SHA above, not a
-branch name, so the citation stays reproducible. Mickey's ROM decides every
-disagreement, as always.
-
-### PR #15: one function, and a lesson about reading a PR's diffstat
-
-Evaluated the same day at head `0f0917190cebb3e8dbd35f637dc89d58cf0029b2`
-("Match killLight"), fetched as the farm ref `pr-15`. Its diffstat against
-`efd5abb` is alarming — 276 changed C files, 4,084 insertions against **14,022
-deletions** — and means nothing: the branch is simply old, so most of the diff
-is main's later work appearing as removal.
-
-Audited per file by body count, only **two** files gain anything at all:
-
-| JFG file | at `efd5abb` | at `pr-15` |
-|---|---|---|
-| `src/lights.c` | 15 bodies, 14 pragmas | 16 bodies, 14 pragmas |
-| `src/overlays/o1/overlay_1.c` | 0 bodies, 8 pragmas | 1 body, 8 pragmas |
-
-So it is a single-function PR, exactly as its head commit says. That is worth
-having anyway: `killLight` lands in a TU where this tree holds **2,824 bytes**
-unmatched across four functions in `src/main/lights.c`, and we already carry a
-dozen adopted light names (`addObjectLight`, `changeLightColour`,
-`camlightUpdate`, …).
-
-**The reusable point:** a PR's diffstat is not evidence of donor value in
-either direction. PR #37 looked modest at 8 changed C files and was a whole
-translation unit; PR #15 looked enormous and is one function. Count bodies per
-file, as this document has said since the `efd5abb` audit.
-
-This PR was closed under the upstream project's AI policy. That policy governs
-what upstream chooses to merge and has no bearing on whether the code is
-readable and adaptable here; `docs/CLEANROOM.md`'s permitted-source exception
-applies to it as published code in a permitted repository, with the same
-disclosure rules — cite the pull request and the head SHA, and let Mickey's ROM
-decide every disagreement. Contributors whose work is adapted are credited in
-`README.md`.
+The working records of the matching effort's donor audits, including the
+Jet Force Gemini pull-request evaluations, are in
+`matching-complete:docs/references.md`.

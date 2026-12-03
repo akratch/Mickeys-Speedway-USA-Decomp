@@ -3,8 +3,8 @@
 Only the US ROM builds today. The PAL and JPN splat configs and symbol files
 date from the 2023 upstream import (`eee6f89ab`): stub yamls, `.sha1` files,
 and two-entry `symbol_addrs.*.txt`. They were never modernised. This note
-records where each version stands, so a regional campaign can start from
-measurements rather than from scratch.
+records where each version stands, so work on either can start from
+measurements.
 
 ## Build status
 
@@ -91,7 +91,7 @@ PAL and 99.0% in JPN. Of the 249 resident file boundaries, 242 (PAL) and 243
    - JPN: about 2–4 weeks; overlay 101 is the long pole.
    - PAL: the frame-rate macro handles the 83 constant-only functions in
      days. The remaining ~115 functions (about 170 KB) are roughly 4–8 weeks
-     of lane work.
+     of work.
 
 The measurement scripts are kept outside the repository. Their intermediate
 outputs hold ROM-derived data and must never be tracked.

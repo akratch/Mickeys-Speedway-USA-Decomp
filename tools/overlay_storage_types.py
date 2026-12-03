@@ -77,7 +77,6 @@ def parse_explicit_storage_registry(registry, error_type, header_count):
     common_keys = {"id", "kind", "overlay", "candidate_sources", "owner_source",
                    "owner_source_sha256", "owner_section", "section_size",
                    "original_namespace", "original_base", "bindings"}
-    scalar_owners = None
     array_layout = {
         "D_3E0": ("o8EffectBit4LeftTriggerMasks", 0x000, "s32", 4),
         "D_420": ("o8EffectBit8RightTriggerMasks", 0x040, "s32", 4),

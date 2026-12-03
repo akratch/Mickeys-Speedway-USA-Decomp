@@ -1,7 +1,7 @@
 # Model animation and matrix-batch boundaries
 
-Read-only contract audit at `2334e49040b9e9a1fb8d1e0675eacab38f88ed6a`,
-2026-10-23. Six verified-assembly entries form two outer callable boundaries.
+Read-only contract audit at `2334e49040b9e9a1fb8d1e0675eacab38f88ed6a`.
+Six verified-assembly entries form two outer callable boundaries.
 Their existing linked ranges (5,892 bytes) and complete ROM were byte-identical
 at that pin. This audit used source, bindings and linked-code inspection; it
 performed no new build, numerical execution or game execution. No assembly
@@ -10,9 +10,9 @@ See the [boundary map](native-boundaries.md) for the wider scope.
 
 ## Outer animation call
 
-The actual C caller is [func_8005AF14](../../src/main/models_5B300.c#L609). It calls `func_800591B0(outputMatrices, rootMatrix, instance, hierarchyNodes, optionalPatchStream)`. Arguments one through four enter in `a0`–`a3`; the fifth is at entry `sp+0x10`, read at `sp+0x80` after the 112-byte frame. No numerical FP register is a hidden input. `v0` is scratch, not an authenticated result/status; the caller uses this as `void`.
+The actual C caller is [`func_8005AF14`](../../src/main/models_5B300.c). It calls `func_800591B0(outputMatrices, rootMatrix, instance, hierarchyNodes, optionalPatchStream)`. Arguments one through four enter in `a0`–`a3`; the fifth is at entry `sp+0x10`, read at `sp+0x80` after the 112-byte frame. No numerical FP register is a hidden input. `v0` is scratch, not an authenticated result/status; the caller uses this as `void`.
 
-The frame saves/restores `ra`, `s0`–`s7`, `fp`, and each single-precision value in `f20`–`f31`. The outer routine restores its saved integer registers and stack through the common epilogue at `8005A4F0`. It uses all FP registers, caller-saved integer state, and HI/LO; floating arithmetic can change FP exception/condition state. It does not write FP control through `ctc1`. The word-wise FP save proves preservation of the single-precision values used here, not arbitrary 64-bit contents of those registers. As in the earlier matrix audit, odd-register arithmetic belongs to the runtime FP-register mode, not a portable paired-register assumption.
+The frame saves/restores `ra`, `s0`–`s7`, `fp`, and each single-precision value in `f20`–`f31`. The outer routine restores its saved integer registers and stack through the common epilogue at `8005A4F0`. It uses all FP registers, caller-saved integer state, and HI/LO; floating arithmetic can change FP exception/condition state. It does not write FP control through `ctc1`. The word-wise FP save proves preservation of the single-precision values used here, not arbitrary 64-bit contents of those registers. As in the matrix audit, odd-register arithmetic belongs to the runtime FP-register mode, not a portable paired-register assumption.
 
 The private readers preserve the outer numerical FP live values; the patcher writes no FP registers. The patcher destroys saved-register work values, and the outer routine deliberately establishes its next working bases/constants afterward. There are no external trig/matrix calls inside this cluster: lookup and composition are inline. Replacing a private helper with an ordinary C call would require an explicit boundary redesign.
 
@@ -28,7 +28,7 @@ The instance fields actually consumed by the entry are:
 | `0x3C` | signed 16-bit target frame index in transition mode |
 | `0x3E` | signed byte; zero selects normal mode |
 
-These fields are read; the entry mutates the pointed-to workspace and output, not those instance fields. The caller subsequently stores `2` at instance byte `0x3F` and consumes the generated float matrices before queueing conversion. Current `ModelRenderInstance` and `ModelAnimationState` declarations expose different partial views of the same prefix: names such as `animated`, `scale`, `offset`, and padding are not an authenticated complete schema.
+These fields are read; the entry mutates the pointed-to workspace and output, not those instance fields. The caller subsequently stores `2` at instance byte `0x3F` and consumes the generated float matrices before queueing conversion. The `ModelRenderInstance` and `ModelAnimationState` declarations expose different partial views of the same prefix: names such as `animated`, `scale`, `offset`, and padding are not an authenticated complete schema.
 
 ## Frame representation and memory effects
 
@@ -50,7 +50,7 @@ For `n` nodes, the persistent workspace is:
 | `[12,12+16n)` | four `f32` orientation values per node |
 | `[12+16n,12+28n)` | three `f32` scale values per node |
 
-[func_8001FC50](../../src/main/models.c#L429) independently allocates `12 + 28 * matrixCount` bytes for this mode data, places its pointer at instance `+0x24`, clears the containing allocation, and allocates two 64-byte-per-node matrix lists. This is real allocation support for the observed workspace layout. It does not prove descriptor node count equals the source's signed-byte matrix count for every resource.
+[`func_8001FC50`](../../src/main/models.c) independently allocates `12 + 28 * matrixCount` bytes for this mode data, places its pointer at instance `+0x24`, clears the containing allocation, and allocates two 64-byte-per-node matrix lists. This is real allocation support for the observed workspace layout. It does not prove descriptor node count equals the source's signed-byte matrix count for every resource.
 
 The orientation formula is quaternion-like: half-angle table lookups, a four-component dot product, hemisphere sign selection, and linear blending. The blended four values are stored without a square-root normalization. Matrix construction then uses `2 / normSquared` when the norm is positive, otherwise zero. Calling this slerp or promising normalized stored quaternions would be inaccurate. Unsigned scale `0x8000` denotes 1.0; interpolation uses `1/32768`. Translation and scale have ordinary linear interpolation/approach behavior with the actual instruction association.
 
@@ -69,9 +69,9 @@ The node loops execute before testing their decremented count. Node count zero i
 
 The patcher reads a big-endian halfword tag: high nibble `0` means add the next signed halfword to an angle element in both A/B arrays; `0x1000` means add the next unsigned halfword to both scale arrays, retaining low 16 bits; `0x2000` terminates via `8005A6F0`. Low 12 bits select a halfword index. Other tags consume one word and continue. No index, stream length, or termination bound is checked. Safe array membership requires an appropriate index below 144, and ordinary node membership further depends on the actual node count. These are source-resource audit questions, not additional C function declarations.
 
-A bounded Mickey-only resource/source audit connects object asset 0's first model slot to model 18/clip 0: 17 nodes, 16 looped frames and a type-1 player allocation of `0x460` bytes. The [constructor](../../src/main/charControl.c#L580) initializes its patch terminator and selects clip 0/value 0. [O9](../../src/overlays/o009/overlay_009.c#L73) can render that first model directly. Its earlier helper's legacy `D_0` and the entry's named cursor independently resolve to the same module-9 BSS cell. That helper appends two angular patches before the entry's two patches and terminator. If the remaining pre-write callees preserve the reset cursor, these writes span 18 bytes at player+`0x1B8`; all four indices fit this model's 51 angular halfwords.
+A bounded Mickey-only resource/source audit connects object asset 0's first model slot to model 18/clip 0: 17 nodes, 16 looped frames and a type-1 player allocation of `0x460` bytes. The [constructor](../../src/main/charControl.c) (`func_8001C4C0`) initializes its patch terminator and selects clip 0/value 0. [O9](../../src/overlays/o009/overlay_009.c) (`func_overlay_009_F0000000_1866678`) can render that first model directly. Its earlier helper's legacy `D_0` and the entry's named cursor independently resolve to the same module-9 BSS cell. That helper appends two angular patches before the entry's two patches and terminator. If the remaining pre-write callees preserve the reset cursor, these writes span 18 bytes at player+`0x1B8`; all four indices fit this model's 51 angular halfwords.
 
-This is not complete cursor/lifetime or O8 patch-family safety. Later [frame selection](../../src/main/models_5B300.c#L522) still admits normalized endpoint 1 and, conditionally, transition target 16; this clip has no sentinel frame. Actual animation-stream binding and update-before-direct-render ordering remain unproved, so the initial value 0 does not establish later index safety or justify a clamp.
+This is not complete cursor/lifetime or O8 patch-family safety. Later [frame selection](../../src/main/models_5B300.c) (`func_8005AD64`) still admits normalized endpoint 1 and, conditionally, transition target 16; this clip has no sentinel frame. Actual animation-stream binding and update-before-direct-render ordering remain unproved, so the initial value 0 does not establish later index safety or justify a clamp.
 
 ## Matrix batch conversion and lifetime
 
@@ -81,12 +81,12 @@ Each matrix occupies 64 bytes. The routine loads all twelve input affine floats 
 
 It clobbers `at`, `a0`–`a3`, `t0`, `t8`, `t9`, and single FP values `f0`–`f12` and `f19`; no saved integer registers or globals are touched by this leaf. It leaves the FP control setting in place but arithmetic/conversion can change exception state.
 
-The [queue/flush wrappers](../../src/main/models_5B300.c#L258) append pointer/count entries to `D_800D78F0`, then flush through this leaf and reset `D_800D7CF0`. The queue backing is 1,024 bytes, hence 128 entries. Append has no capacity check and narrows its `s32` count to `s16`. [main.c](../../src/main/main.c#L614) flushes after display-list construction; a level-reset path simply drops the count. Matrix pointers must stay alive until flush; float consumers must finish before conversion. Duplicate/overlapping queued ranges would be converted twice. The audited model path double-buffers its matrix lists, but complete renderer/RSP ownership and duplicate-queue exclusion were not proved here.
+The [queue/flush wrappers](../../src/main/models_5B300.c) (`camConvertMatrixList`, `func_8005A770`) append pointer/count entries to `D_800D78F0`, then flush through this leaf and reset `D_800D7CF0`. The queue backing is 1,024 bytes, hence 128 entries. Append has no capacity check and narrows its `s32` count to `s16`. [main.c](../../src/main/main.c) (`func_80026FB4`) flushes after display-list construction; a level-reset path simply drops the count. Matrix pointers must stay alive until flush; float consumers must finish before conversion. Duplicate/overlapping queued ranges would be converted twice. The audited model path double-buffers its matrix lists, but complete renderer/RSP ownership and duplicate-queue exclusion were not proved here.
 
 ## Bounded next packets
 
-1. **Source/resource schema:** reconcile only the real model-instance animation prefix and descriptor/node fields across the constructor, frame selector, renderer, and decoder boundary. Preserve exact object/relocation output. Keep the private labels internal. Current partial C views are a source-contract debt; the verified assembly itself remains resolved.
+1. **Source/resource schema:** reconcile only the real model-instance animation prefix and descriptor/node fields across the constructor, frame selector, renderer, and decoder boundary. Preserve exact object/relocation output. Keep the private labels internal. The partial C views are a source-contract debt; the verified assembly itself remains resolved.
 2. **Resource metadata validation, read-only:** bound one loaded animation record via sections `0x28..0x2B` and the existing cache loader; prove `1 <= nodeCount <= 48`, node-count agreement, widths/refill domain, frame extent/stride, and parent ordering/ranges. The loader allocates the exact adjacent-offset difference and retains/refcounts its blob; the selector points into that blob using its signed descriptor offset. Bind optional patch termination/index limits separately through its actual source owner. The type-1 player path uses dynamic `ControlPlayer` state, not the ROM descriptor suggested by the partial `ModelRenderAsset` name; its initialized terminator does not prove every later patch write is bounded. Do not export payloads. Broaden only if the first bounded record produces useful new information.
-3. **Render lifetime:** follow queue append/flush, matrix double-buffer selection, cache writeback/task submission, and instance free/reset to prove queue capacity, positive counts, no duplicate conversion, and the last float/fixed consumers. This informs native providers; it does not justify a host matrix/decoder replacement in the decomp campaign.
+3. **Render lifetime:** follow queue append/flush, matrix double-buffer selection, cache writeback/task submission, and instance free/reset to prove queue capacity, positive counts, no duplicate conversion, and the last float/fixed consumers. This informs native providers; it does not justify a host matrix/decoder replacement in the decompilation.
 
 No matching target was reopened, no donor source was read, no portable implementation was designed, and no speculative safety behavior was added. The bounded ABI/memory questions have settled enough to stop; unresolved facts require resource/lifetime authority rather than more instruction inspection.

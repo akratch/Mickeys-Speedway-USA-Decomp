@@ -22,7 +22,6 @@ import bisect
 import collections
 import hashlib
 import json
-import math
 import os
 import re
 import struct
@@ -38,7 +37,8 @@ MICKEY_ROM = os.path.join(REPO, "baseroms", "mickey.us.z64")
 MICKEY_SYMS = os.path.join(REPO, "symbol_addrs.us.txt")
 
 JFG_ROOT = os.path.expanduser(
-    os.environ.get("JFG_ROOT", "~/Desktop/dev/decomp-refs/jfg")
+    os.environ.get("JFG_ROOT", os.path.join(
+        os.environ.get("REFS_ROOT", os.path.join(os.path.dirname(REPO), "decomp-refs")), "jfg"))
 )
 JFG_SYMS_US = os.path.join(JFG_ROOT, "jfg_us_syms_full.txt")
 JFG_SYMS_KIOSK = os.path.join(JFG_ROOT, "jfg_kiosk_syms_full.txt")

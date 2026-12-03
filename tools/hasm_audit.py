@@ -98,7 +98,7 @@ EXPECTED_ROUTINES = 107
 SCHEMA = "hasm-audit/1"
 MASK32 = 0xFFFFFFFF
 DEFAULT_REFS = os.environ.get(
-    "REFS_ROOT", os.path.join(os.path.expanduser("~"), "Desktop", "dev", "decomp-refs"))
+    "REFS_ROOT", os.path.join(os.path.dirname(ROOT_DIR), "decomp-refs"))
 
 # --------------------------------------------------------------------------
 # Register numbering.  GPRs are 0-31 and FPRs 32-63 in one bitmask, so a
@@ -2737,7 +2737,7 @@ def main(argv=None):
     ap.add_argument("--version", default="us")
     ap.add_argument("--refs-root", default=DEFAULT_REFS,
                     help="reference farm checkout root (default $REFS_ROOT, else "
-                         "~/Desktop/dev/decomp-refs)")
+                         "decomp-refs beside this checkout)")
     ap.add_argument("--expected", type=int, default=EXPECTED_ROUTINES)
     ap.add_argument("--no-references", action="store_true",
                     help="skip the reference farm (mechanism evidence only)")

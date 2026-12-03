@@ -1,9 +1,11 @@
 # IDO buffer contracts and float diagnostics
 
-Companion to the [generic IDO playbook](ido-learnings.md); the same evidence and
-source/relocation/ROM acceptance rules apply.
+Measured IDO 5.3 behaviour at call and buffer boundaries: pointer and integer
+argument contracts, address representation, BSS definition order and one float
+diagnostic. It extends the [compiler reference](README.md), and the same proof
+requirements apply.
 
-### Pointer-valued buffer contracts preserve argument affinity
+## Pointer-valued buffer contracts preserve argument affinity
 
 - **Symptom:** correcting a prototype or converting a pointer to an integer
   call argument can add an argument move or change nearby scheduling, even
@@ -24,7 +26,7 @@ source/relocation/ROM acceptance rules apply.
   raw output, ordered relocation identities and linked ROM after migration.
   This does not establish host-width compatibility or malformed-input safety.
 
-### Pointer return spellings can change loop unrolling
+## Pointer return spellings can change loop unrolling
 
 - **Symptom:** typing a table as string pointers can change the emitted body
   of a lookup even when each branch still loads the same slot.
@@ -35,7 +37,7 @@ source/relocation/ROM acceptance rules apply.
   depends on a word that can represent a target pointer. A native
   implementation can return the pointer directly.
 
-### A finite maximum float can still produce a range diagnostic
+## A finite maximum float can still produce a range diagnostic
 
 - **Symptom:** the configured toolchain warns on a decimal spelling of the
   largest finite single-precision value even when its emitted pool value
@@ -53,7 +55,7 @@ source/relocation/ROM acceptance rules apply.
   arrays, establish another compiler's behavior, or prove general floating-point
   input and exception contracts.
 
-### An unused variadic tail can change the provider prologue
+## An unused variadic tail can change the provider prologue
 
 - **Symptom:** adding an unused trailing ellipsis makes a provider larger even
   though its body never calls `va_start` or `va_arg`.
@@ -76,7 +78,7 @@ source/relocation/ROM acceptance rules apply.
   matching proof. A different compiler mode needs independent target evidence
   and the ordinary flag-impact review.
 
-### Pointer representation can preserve a physical-address operand shape
+## Pointer representation can preserve a physical-address operand shape
 
 - **Symptom:** replacing a cached-segment pointer adjustment with unsigned
   integer arithmetic changes address materialization and register allocation,
@@ -100,7 +102,7 @@ source/relocation/ROM acceptance rules apply.
   matching local expression does not establish a matching function.
 
 
-### Preserve the captured pointer when recovering its real pointee type
+## Preserve the captured pointer when recovering its real pointee type
 
 - **Symptom:** replacing a command-word view with a genuine typed member
   access can add a copy and shift later code, even when both forms read the
@@ -120,7 +122,7 @@ source/relocation/ROM acceptance rules apply.
   compiler IR was available; the mechanism is a compiled-dataflow explanation.
 
 
-See also [storage width and callable return width](ido-learnings-later.md#storage-width-does-not-establish-callable-return-width).
+See also [return types](types-and-calls.md#return-types).
 
 ## Inspect BSS definition placement before trusting aggregate size
 
@@ -138,7 +140,7 @@ See also [storage width and callable return width](ido-learnings-later.md#storag
   fake storage, padding, attributes or unrelated source changes to force layout;
   retain independent linked-address and byte-identity proof.
 
-### Complete-word counts from a bounded byte span
+## Complete-word counts from a bounded byte span
 
 - **Symptom:** an explicit signed byte-distance division by eight adds code
   compared with scaled pointer subtraction.

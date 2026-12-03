@@ -88,7 +88,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE_REGS = (4, 6, 8, 10, 16, 18)
 DEFAULT_REFS = os.environ.get(
-    "REFS_ROOT", os.path.join(os.path.expanduser("~"), "Desktop", "dev", "decomp-refs"))
+    "REFS_ROOT", os.path.join(os.path.dirname(ROOT_DIR), "decomp-refs"))
 O3_HELPERS = ("ujoin", "uld", "usplit", "umerge")
 SP = 29
 

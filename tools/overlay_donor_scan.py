@@ -30,6 +30,8 @@ import sys
 
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REFS_ROOT = os.environ.get("REFS_ROOT", os.path.join(os.path.dirname(REPO), "decomp-refs"))
+DKR_PATH = os.environ.get("DKR_PATH", os.path.join(os.path.dirname(REPO), "Diddy-Kong-Racing"))
 ATLAS = os.path.join(REPO, "config", "overlays.us.json")
 REPORT = os.path.join(REPO, "config", "overlay-donors.us.json")
 MATCHER = os.path.join(REPO, "tools", "find_known_objects.py")
@@ -46,7 +48,7 @@ DEFAULT_REFERENCES = (
         "object_root": os.path.expanduser(
             os.environ.get(
                 "DKR_V77_OBJECTS",
-                "~/Desktop/dev/decomp-refs/diddy-kong-racing/build",
+                os.path.join(REFS_ROOT, "diddy-kong-racing", "build"),
             )
         ),
         "role": "primary same-lineage donor; pinned 100% matching revision",
@@ -63,7 +65,7 @@ DEFAULT_REFERENCES = (
         "object_root": os.path.expanduser(
             os.environ.get(
                 "DKR_V80_OBJECTS",
-                "~/Desktop/dev/Diddy-Kong-Racing/build",
+                os.path.join(DKR_PATH, "build"),
             )
         ),
         "role": "secondary revision cross-check",
@@ -78,7 +80,7 @@ DEFAULT_REFERENCES = (
         "version": "us",
         "baserom_sha1": "493ced9008dbe932d6e91179b68e8630cf23a023",
         "object_root": os.path.expanduser(
-            os.environ.get("JFG_OBJECTS", "~/Desktop/dev/decomp-refs/jfg/build")
+            os.environ.get("JFG_OBJECTS", os.path.join(REFS_ROOT, "jfg", "build"))
         ),
         "role": "same runtime-linker family and overlay-layout donor",
         "expected_commit": "c82affffe8f11cb5b440cfa918f4582ad8573279",

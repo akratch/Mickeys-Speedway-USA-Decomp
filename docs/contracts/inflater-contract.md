@@ -77,7 +77,7 @@ reads express an established replacement contract.
 
 A table lookup refills to its root/subtable width before discovering how many
 bits the selected symbol consumes. Each refill fetches one byte. For a completed
-normal wrapper traversal, a conditional bound is now established: after the
+normal wrapper traversal, a conditional bound is established: after the
 final Huffman end-of-block, at most one whole byte has been fetched beyond the
 byte containing the last logically consumed bit. A positive-length final stored
 block fetches exactly its aligned header and payload, without that extra byte.
@@ -146,7 +146,7 @@ Before choosing a native decoder, settle these bounded questions:
 - Trace producer evidence before assigning byte 4 a meaning.
 - Preserve the unified wrapper declaration in
   [gzip.h](../../include/game/gzip.h): `u8 *(u8 *, u8 *)`. The PI, model, screen,
-  texture and overlay-35 callers now include that header. They ignore its
+  texture and overlay-35 callers include that header. They ignore its
   returned output pointer; buffer capacity and lifetime remain caller duties.
 
 These are format, ABI and lifetime tasks. They do not require a new decoder,

@@ -1,8 +1,8 @@
 # IDO linker spans and address reuse
 
-Companion to the [IDO playbook](ido-learnings.md). This is a measured source
-maintenance result with exact untouched compiler output and a real linked-image
-proof; it earns no new executable credit.
+How IDO 5.3 treats arithmetic on linker boundary symbols, part of the
+[compiler reference](README.md). The result comes from a source-maintenance
+change that kept untouched compiler output and the linked image exact.
 
 - **Symptom:** replacing a linker-boundary pointer difference with explicit
   integer-address subtraction changes address reuse across allocation/copy

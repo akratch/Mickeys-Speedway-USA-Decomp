@@ -1,6 +1,6 @@
 # Graphics arena and cursor contracts
 
-This records the current target program's allocation, cursor and completion
+This records the target program's allocation, cursor and completion
 contracts. The source and relocation joins establish the roles below; they do
 not establish a native implementation, complete C storage ownership or safety
 for every failure path. The SDK command view in overlay 18 is compatible with
@@ -32,7 +32,7 @@ C types compatible.
 ## Modes, allocation and partition order
 
 [overlay18InitializeBuffers](../../src/overlays/o018/overlay_018.c) initially
-selects mode 3. The current runtime caller of `overlay18Reconfigure` is main's
+selects mode 3. The runtime caller of `overlay18Reconfigure` is main's
 transition path. [levelGetGfxIndex](../../src/main/level.c) returns camera count
 minus one, except that a valid level's nonzero graphics flag selects mode 4
 when there is one camera. It does not return the raw level flag.
@@ -77,7 +77,7 @@ partition counts preserve sufficient alignment for the target's eight-byte
 state. Allocation rounding is not additional element capacity.
 
 The delay token is an integer policy value, not an owned pointer. Overlay 18's
-current `mmGetDelay` and delay-restoration declarations disagree with the actual
+`mmGetDelay` and delay-restoration declarations disagree with the actual
 `s32 mmGetDelay(void)` and `void mmSetDelay(s32)` providers. That API debt remains
 open and is separate from the command cursor view.
 

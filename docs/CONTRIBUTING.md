@@ -69,7 +69,7 @@ of `tail`. `tools/gates.sh` keeps each gate's status and log apart. Never pass
   `PROVENANCE` note at the point of use ([clean-room policy](CLEANROOM.md)).
 - **Counts are recomputed**, never copied forward. `gmake check-docs`
   re-derives the mechanical ones.
-- **Compiler knowledge** goes in [ido-learnings](compiler/ido-learnings.md)
+- **Compiler knowledge** goes in [the compiler notes](compiler/README.md#adding-a-rule)
   once an exact result or a controlled experiment proves it.
 - **Unnatural C** that is needed for a match is commented at the point of use
   and listed in the [source review queue](cleanup-queue.md).
@@ -88,7 +88,7 @@ decision with a new record rather than by working around it.
 | `gmake audit-decoders` | the clean-room content detectors aren't inventing words that aren't there (run after touching `tools/cleanroom_detectors.py`, not instead of `cleanroom`) | no | manual |
 | `gmake check-fixtures` | the other direction: real ROM in every encoding at every wrap width is *still caught*, which `audit-decoders` is structurally blind to. Fixtures are synthesized from `baseroms/mickey.us.z64` at run time and never written to disk, so it can never run in CI. Run it with `audit-decoders`, not instead of it | no (needs a baserom) | manual |
 | `gmake check-reference-builds` | a local reference-decomp farm still hashes to the digests `tools/reference-builds.lock` pins, i.e. is the farm the 190 tier-A names were mined from. Needs the farm, which is out of tree by design, so it can never run in CI. `gmake reference-builds` rebuilds one from the pins; see [`references.md`](references.md) | no (needs the farm and its baseroms) | manual |
-| `gmake overlay-tables` | decodes the four overlay ROM blocks and re-asserts the layout `docs/modules.md` §5.3 states: the reloc count word, 370 of 375 call sites holding a real `jal`, the 107-fold module gap arithmetic. Needs a baserom, so it can never run in CI | no (needs a baserom) | manual |
+| `gmake overlay-tables` | decodes the four overlay ROM blocks and re-asserts the layout [the overlay system](overlays.md#where-the-tables-are-in-rom) states: the reloc count word, 370 of 375 call sites holding a real `jal`, the 107-fold module gap arithmetic. Needs a baserom, so it can never run in CI | no (needs a baserom) | manual |
 | `gmake overlay-atlas` | regenerates the canonical 107-module manifest and 106 generated yaml code segments in memory and fails on drift | no (needs a baserom) | manual |
 | `gmake overlay-donors` | validates complete DKR v77/v80 and JFG results for all 107 overlays against pinned metadata; does not need the farm | no | `check-docs` |
 | `gmake overlay-donors-scan-check` | reruns those object comparisons and fails if the committed donor ledger differs | no (needs the reference farm and Mickey baserom) | manual before overlay adoption |
@@ -201,7 +201,7 @@ They do **not** catch:
 
 Detecting arbitrarily-encoded data is undecidable, and these rules are
 calibrated for mistakes rather than adversaries. [`CLEANROOM.md`](CLEANROOM.md)
-lists the limits with their measurements, and names what is load-bearing: the
+lists the limits with their measurements, and names the structural guarantees: the
 path rules, the ROM path and binary rules, the
 tool-level ledger redaction, this policy, and `protect-master`.
 

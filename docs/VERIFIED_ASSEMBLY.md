@@ -5,7 +5,7 @@ either C that rebuilds it byte-identically, or one of 107 routines the original
 developers wrote by hand in assembly. This document is the case for the second
 group. It says what is claimed, how each routine is proved, where the proof is
 thinnest, and how to check all of it yourself. The README's Progress block
-carries the byte totals; the tables in §8 are generated from the ROM by
+carries the byte totals; the tables in §7 are generated from the ROM by
 `tools/hasm_audit.py` and carry every per-routine number.
 
 ## 1. What is claimed, and what is not
@@ -70,7 +70,7 @@ Banjo-Kazooie and Conker's Bad Fur Day. Each is pinned by commit and by object
 digest in `tools/reference-builds.lock`, and the audit flags identity
 evidence from any build whose digests have drifted as not reproducible.
 
-Class counts and bytes are in the generated tables in §8. Class 1 carries
+Class counts and bytes are in the generated tables in §7. Class 1 carries
 most of the bytes, almost all of them in Rare's shared hand-written libraries
 (the maths, lighting, inflate and trap routines) and in libultra.
 
@@ -86,7 +86,7 @@ mechanism. That claim is measured.
   no assembly and no `GLOBAL_ASM`, and was not built by GCC.
 - **The rule.** A shape is usable as evidence only if it fires in none of
   those functions.
-- **The result.** The table in §8 gives the per-corpus counts. Every shape
+- **The result.** The table in §7 gives the per-corpus counts. Every shape
   used as evidence has zero hits, among them:
   - odd single-precision FP registers;
   - trapping signed add/sub;
@@ -158,8 +158,8 @@ fixed before any verdict was read.
   - Each carries its own mechanism: a trapping signed add in the first; odd
     single-precision operands and a non-leaf frame below 0x18 in the second.
     The ledger therefore files them at class 3 by a routine declaration.
-  - This subsegment was previously described as DKR's whole `math_util.s`
-    object. That was wrong (§7).
+  - DKR's `math_util.s` matches only 15 of these routines. JFG's is the
+    reference.
 
 **libultra (20 subsegments, 29 routines).** Each is identical as a whole
 object to the hand-written SDK `.s` object in one or more of BK's ultralib,
@@ -178,7 +178,7 @@ match JFG's revision only (DKR's `exceptasm` differs).
 
 These seventeen routines have no byte-identical counterpart in any permitted
 build. Each one carries, by itself, at least one shape the baseline finds in
-no IDO-compiled function. The generated table in §8 lists each mechanism per
+no IDO-compiled function. The generated table in §7 lists each mechanism per
 routine with its count. In summary:
 
 - **`main/trackasm`, four routines.** All four use trapping signed add/sub (46,
@@ -292,51 +292,12 @@ total 168 bytes, 0.018% of the program, and the resolved figure would still
 round to 99.98%. Every other routine carries byte identity to a hand-written
 reference, or a mechanism the baseline finds in no compiled function, or both.
 
-## 7. What this audit corrected (2026-10-21)
-
-The fact-check found the ledger's conclusions right and some of its stated
-evidence wrong. The evidence is fixed in `verified_asm.us.txt`,
-`mickey.us.yaml`, `symbol_addrs.us.txt`, `docs/modules.md` and
-`docs/resident.md`.
-
-- **`main/math_util` was attributed to DKR's whole `math_util.s` object.**
-  DKR's object matches only 15 of its routines. The true reference is JFG's
-  `math_util.s`: 37 of 39 routines, in four runs. The two routines JFG lacks
-  are now filed at class 3 on their own mechanisms.
-- **Masking.** The ledger said only call and HI/LO address fields were masked.
-  `main/lights2` also masks four PC-relative branch fields that its
-  reference's relocations cover.
-- **Mechanism wording that IDO contradicts:**
-  - `refractOutputAssembler`'s "frame opened five instructions in" is not
-    evidence: IDO does that routinely, as the baseline table in §8 counts.
-    Its evidence is the leaf `$ra` save.
-  - `func_800591B0`'s "FP saved one word at a time" is not evidence, because
-    IDO does that at `-mips1`, the default for this program's C. Its evidence
-    is the out-of-order FP pair.
-- **`func_8002B040`'s note said a compiler "reschedules the rows".** It does
-  not: the schedule is identical and only register numbers differ, which is
-  what the allocator model explains.
-- **Smaller items:**
-  - stale odd-FP counts;
-  - `gzip_asm`'s object size: 0xA80, including three alignment words;
-  - "the helpers jump between each other's interiors": only one jump crosses a
-    routine boundary;
-  - the shadows counting method.
-
-Three independent passes produced the corrections, and they agree on every
-routine:
-
-- the audit tool, which re-derives everything from the bytes and does not read
-  the yaml notes;
-- a reference reviewer with its own ELF parser and comparison;
-- a mechanism reviewer with its own disassembly and a separately measured IDO
-  baseline.
-
-## 8. Checking it yourself
+## 7. Checking it yourself
 
 You need a legally dumped ROM at `baseroms/mickey.us.z64`, a build, and the
 reference builds checked out at the commits in `tools/reference-builds.lock`
-(the audit reads `$REFS_ROOT`, defaulting to the documented location).
+(the audit reads `$REFS_ROOT`, by default `decomp-refs` beside this
+checkout).
 `fp_queue_model.py --validate` also covers IDO 7.1 at `-O3` when `$IDO71_DIR`
 names a complete 7.1 recomp set; without one, it says what it skipped.
 
@@ -559,3 +520,6 @@ Baseline: every detector over IDO-compiled functions (`tools/hasm_audit.py --bas
 | `__osGetCause` | `libultra/getcause` | 1 | 0x73c80 | 12 | identical to `banjo-kazooie/lib/ultralib/build/I/libultra_rom/src/os/getcause.o` (handwritten-source), 2 words, 0 masked; COP0/TLB/cache/system instruction x1 | supported |
 | `__osSetCompare` | `libultra/setcompare` | 1 | 0x75e10 | 12 | identical to `banjo-kazooie/lib/ultralib/build/I/libultra_rom/src/os/setcompare.o` (handwritten-source), 2 words, 0 masked; COP0/TLB/cache/system instruction x1 | supported |
 <!-- hasm-audit:end -->
+
+The review history of this ledger, including the corrections an independent
+audit made to its stated evidence, is in `matching-complete:docs/VERIFIED_ASSEMBLY.md`.

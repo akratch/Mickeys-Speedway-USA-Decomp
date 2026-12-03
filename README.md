@@ -155,7 +155,7 @@ load modules and apply relocations.
 C compiles with `-O2 -mips1 -32` by default. Anything else is a per-file
 override in the root Makefile for resident code or `mk/overlays.mk` for overlay
 code, justified in the source file's header comment. Measured per-file flags are in
-[`docs/modules.md`](docs/modules.md) §6.1.
+[measured flags](docs/modules.md#measured-flags).
 
 ## Status
 

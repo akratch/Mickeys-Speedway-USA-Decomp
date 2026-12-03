@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
-import time
 from types import SimpleNamespace
 
 import overlay_tables as ot

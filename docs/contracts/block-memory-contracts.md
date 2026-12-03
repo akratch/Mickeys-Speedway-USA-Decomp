@@ -9,7 +9,7 @@ assembly classification and matching credit are unchanged. See the wider
 
 ## Callable signatures and actual users
 
-The shared [os_internal.h](../../include/PR/os_internal.h#L121) declares:
+The shared [os_internal.h](../../include/PR/os_internal.h) declares:
 
 ```c
 void _bcopy(const void *src, void *dst, int len);

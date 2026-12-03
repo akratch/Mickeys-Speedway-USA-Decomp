@@ -3223,7 +3223,6 @@ def _render_human(report: dict[str, object]) -> None:
             f"+0x{context['offset'] + report['owned_size']:X} "
             f"(ROM 0x{context['rom_start']:X}..0x{context['rom_end']:X})"
         )
-        owner = context["owner"]
         next_owner = context["next_owner"]
         if next_owner:
             print(

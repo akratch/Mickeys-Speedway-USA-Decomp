@@ -3,8 +3,8 @@
 # checkout. The build and ROM verification check the actual compiler output.
 set -eu
 
-DKR="${DKR_PATH:-$HOME/Desktop/dev/Diddy-Kong-Racing}"
 cd "$(dirname "$0")"
+DKR="${DKR_PATH:-$(cd .. && pwd)/../Diddy-Kong-Racing}"
 
 # Check the executables needed by the Makefile. IDO also needs its companion
 # programs and libraries from the same compiler distribution.

@@ -1,8 +1,9 @@
 # Optimized-debug source identity control
 
-This controlled experiment tests whether debug metadata can supply local names
-without changing ordinary optimized compilation. It is a tooling diagnostic,
-not a new compiler configuration for matching.
+This controlled experiment tests whether IDO 5.3 debug metadata can supply
+local names without changing ordinary optimized compilation. It belongs to the
+[compiler reference](README.md) and is a tooling diagnostic, not a compiler
+configuration for matching.
 
 Use the project's pinned IDO 5.3 on this synthetic input:
 
@@ -35,7 +36,7 @@ therefore does not make the names a valid annotation of the stock object.
 A second diagnostic changed only the frontend's actual `-Xg0` argument to
 `-Xg3`, leaving UOPT and UGEN at `-g0`. It also exposes the four names and
 fails executable fidelity. This localizes the changed lowering to the
-frontend/debug-input route; simply restoring backend flags is insufficient.
+frontend/debug-input route; restoring the backend flags alone is not enough.
 The pass binaries and emitted instructions were not modified. This route
 remains diagnostic and must never be substituted for the configured build.
 
@@ -44,9 +45,7 @@ passes, but the captured frontend arguments contain a later `-Xg0` and the
 local names remain absent. This is an overridden option, not successful
 source attribution. Always inspect the actual invocation.
 
-The private captures preserve source, compiler identities, pass inputs,
-arguments, objects and fidelity reports. These results establish one concrete
-counterexample to importing debug names indiscriminately. They do not prove
+These results establish one concrete counterexample to importing debug names indiscriminately. They do not prove
 all functions change under debug mode, nor do they establish correspondence
 between an identifier and an optimizer or generator temporary.
 

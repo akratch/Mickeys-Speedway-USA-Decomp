@@ -46,9 +46,9 @@ Consequently:
   an established API contract.
 
 The actual literal left-input aliases occur in
-[overlay 43](../../src/overlays/o043/overlay_043.c#L327) and
-[overlay 98](../../src/overlays/o098/overlay_098.c#L229). Current camera calls use
-distinct named matrix buffers; the earlier camera citation was incorrect.
+[overlay 43](../../src/overlays/o043/overlay_043.c) (`func_overlay_043_F0000324_188A2F4`) and
+[overlay 98](../../src/overlays/o098/overlay_098.c) (`overlay98RenderReflections`). Camera calls use
+distinct named matrix buffers.
 
 ## Transform construction and the private trig contract
 
@@ -138,8 +138,8 @@ Tiny normal inputs scale upward and may round to integer zero; they are distinct
 from subnormal inputs. Host casts, flush modes or saturation are not established
 replacements.
 
-[osInitialize](../../src/libultra/initialize.c#L56) and
-[osCreateThread](../../src/libultra/createthread.c#L75) initialize FCSR to
+[`osInitialize`](../../src/libultra/initialize.c) and
+[`osCreateThread`](../../src/libultra/createthread.c) initialize FCSR to
 flush-results, Invalid-enabled, nearest, with Inexact/Underflow/Overflow disabled.
 The converter can update arithmetic exception state. The retail-text audit also
 found compiler-generated temporary FCSR changes: the inspected bounded
@@ -159,8 +159,9 @@ join the current source: camera, overlays 43/47/56, and overlay 98's reflection
 renderer. Main-thread creation and `mainThread -> mainChangeLevel -> camInit`
 establish one actual initialized-thread call path. Complete callback/thread
 reachability, caller-wide numeric ranges and scheduler FP backing remain open.
-Overlay 98 still exposes erased pointer/byte-matrix views; this audit does not
-repair its API or prove destination allocation, alignment and graphics lifetime.
+Outside its reflection renderer, overlay 98 keeps erased byte views, such as
+the `u8 *context` of `overlay98CheckObject`. This audit does not repair that API
+or prove destination allocation, alignment and graphics lifetime.
 
 ## Formats, lifetime and remaining source work
 
@@ -175,10 +176,9 @@ call chain. Allocator capacity, frame completion/free and concurrent camera
 scratch use are not settled by this audit.
 
 The stack-matrix source repair is integrated in `2334e4904`:
-[func_8005B644](../../src/main/models_5B300.c) now declares the genuine 64-byte
+[func_8005B644](../../src/main/models_5B300.c) declares the genuine 64-byte
 matrix at stack `[0x40,0x80)` in its `0x88`-byte frame and passes its actual
-base. The earlier pointer eight bytes before its declared object is gone;
-whole-object bytes/identities and ROM remain exact. This closes that local
+base. Whole-object bytes/identities and ROM remain exact. This closes that local
 backing error, not the model renderer's wider contracts.
 
 Overlay 56's value-domain repair is integrated in `5b92f8e46`: three genuine
@@ -189,7 +189,7 @@ graphics-pointer view, erased export declaration, related overlay 18 globals,
 frame capacity and alternate reset/free lifetime still need review. This repair
 does not establish the complete renderer API.
 
-Overlay 98's reflection renderer now uses genuine `MtxF` locals and camera
+Overlay 98's reflection renderer uses genuine `MtxF` locals and camera
 projection input, separate SDK `Mtx` context views and a typed fixed-matrix
 cursor. The [typed export](../../include/game/reflection.h) agrees with its actual
 track caller; one cursor step remains one 64-byte record. The two context slots

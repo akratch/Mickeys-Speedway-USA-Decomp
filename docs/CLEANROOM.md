@@ -44,7 +44,7 @@ dp64's own naming is not covered by this exception.
   **(b)** Mickey's own ROM decides every disagreement; a borrowed body
   is a starting point to be matched against this game's bytes, never an
   authority over them. `src/main/runlink.c` is the worked example, and
-  `docs/modules.md` section 1.3 states how the disclosure is written.
+  [Borrowed names and their disclosure](modules.md#borrowed-names-and-their-disclosure) states how the disclosure is written.
   A **decomp.me scratch** for one of these five games counts as the same
   source under the same two conditions, whether or not it has landed on
   the project's main branch: it is the same retail-derived matching work
@@ -173,16 +173,11 @@ current detectors.
   `ledger_redaction._sweep`: it covers target-naming keys in any case at any
   depth in any container, but it does not read string *contents*, so target
   code under an innocuous key name or as a bare list element survives).
-- **Absolute filesystem paths in historical workbench manifests.** Earlier
-  campaign manifests recorded machine-local paths in their identity inputs,
-  and the schema allowed them. Those manifests are no longer tracked: the
-  2026-10-23 tree has no entries under `.decomp-workbench/`. This is a
-  historical failure, not a current publication blocker. Paths participate in
-  the manifest digest and directory identity, so replacing a path in a saved
-  manifest does not preserve the original campaign record. Keep that record
-  private or rerun the campaign from a neutral root. The repository's existing
-  [path rule](../AGENTS.md) prohibits absolute workstation paths in tracked
-  files; the content detectors do not establish compliance with that rule.
+- **Absolute filesystem paths.** The content detectors do not look for them.
+  The [path rule](../AGENTS.md) prohibits absolute workstation paths in
+  tracked files. Workbench manifests record machine-local paths in their
+  identity inputs, which is one more reason `.decomp-workbench/` is never
+  tracked.
 
 The pattern across all of these: **content detection here is calibrated for
 accidents, and the accident case is well covered. Against someone trying, the
@@ -190,7 +185,7 @@ per-file rule dies to any transform that flattens `spread`, and the aggregate
 dies to padding.** Both are one-line changes. Do not read the list above as a
 perimeter.
 
-### What is actually load-bearing
+### The structural guarantees
 
 The guarantees that do not depend on out-guessing an encoding are structural:
 
@@ -349,7 +344,7 @@ anything still works.
 
 `audit-decoders` runs over tracked files by default (a few seconds) and can
 also inspect every blob reachable from every ref with `AUDIT_ARGS=--all`; that
-scope grows with campaign history and may take several minutes. It is deliberately
+scope grows with the repository's history and may take several minutes. It is deliberately
 **not** wired into `gmake cleanroom` or the git hooks: those run on every
 commit, must stay fast, and must fail only for clean-room reasons. This check
 answers a different question (*is the detector still measuring reality?*) and

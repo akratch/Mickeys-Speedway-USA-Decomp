@@ -2,7 +2,7 @@
 
 This audit covers the nine accepted `libultra/exceptasm` entries in
 [VERIFIED_ASSEMBLY.md](../VERIFIED_ASSEMBLY.md). It uses Mickey's retained linked
-bytes, its ROM and its current C callers/headers. A read-only comparison of the
+bytes, its ROM and its C callers/headers. A read-only comparison of the
 nine recorded entry extents, 2,476 bytes, is exact against the same ROM ranges.
 Their handwritten classification and matching credit are unchanged. This is a
 target contract audit, not a host scheduler implementation or a complete native
@@ -12,7 +12,7 @@ readiness claim.
 
 | Entry | Authenticated role and boundary |
 |---|---|
-| `__osExceptionPreamble` | A 16-byte vector trampoline, copied to four CPU vector locations by [osInitialize](../../src/libultra/initialize.c#L63). It transfers to the handler using kernel scratch registers; it is not an ordinary C call. |
+| `__osExceptionPreamble` | A 16-byte vector trampoline, copied to four CPU vector locations by [`osInitialize`](../../src/libultra/initialize.c). It transfers to the handler using kernel scratch registers; it is not an ordinary C call. |
 | `__osException` | Saves the interrupted thread, decodes exception/interrupt state, delivers events and chooses a context to dispatch. It has no ordinary caller return or stack frame. |
 | `send_mesg` | Private event delivery: its input is a byte offset into the event-state table, not an `OSMesgQueue *`. It keeps its return continuation in `s2` and does not preserve incoming `s2`; the enclosing exception has already saved it. |
 | `handle_CpU` | Private exception continuation requiring the handler's thread pointer and Cause value. Coprocessor-1 unusable enables CU1 in the saved status, sets the thread's FP flag and retries the same saved PC through dispatch. Other coprocessor numbers take the fault path. |
@@ -22,8 +22,9 @@ readiness claim.
 | `__osDispatchThread` | Pops the run queue, installs the running pointer/state, restores a context and returns from exception to its saved PC. It replaces the stack and execution state; it does not return through its C caller's current return address. |
 | `__osCleanupThread` | Installed as a new thread's saved return address. Calls the actual `osDestroyThread(NULL)` and relies on current-thread destruction dispatching without return. |
 
-The ordinary queue declarations are in
-[osint.h](../../include/PRinternal/osint.h#L31). They do not turn vector entries or
+The ordinary queue declarations (`__osEnqueueAndYield`, `__osEnqueueThread`,
+`__osPopThread` and `__osDispatchThread`) are in
+[osint.h](../../include/PRinternal/osint.h). They do not turn vector entries or
 interior continuations into independently callable C functions. The kernel
 scratch registers, private continuation registers, interrupt state and context
 memory are part of this family boundary.
@@ -38,7 +39,7 @@ or a promise about host pointer size.
 
 | Interval | Actual use |
 |---|---|
-| `0x00..0x20` | Queue/active-list links, signed priority, state/flags, ID, FP-used flag and profiling pointer. The [shared prefix](../../include/PR/os_internal.h#L20) agrees. |
+| `0x00..0x20` | Queue/active-list links, signed priority, state/flags, ID, FP-used flag and profiling pointer. The [shared prefix](../../include/PR/os_internal.h) (`OSThread`) agrees. |
 | `0x20..0x108` | Saved integer registers: `at`, value/argument/temporary/saved registers, `gp`, `sp`, frame pointer and return address. Kernel scratch registers are excluded. |
 | `0x108..0x118` | LO and HI. The exception path saves them; voluntary yield does not promise to preserve caller-saved computation state. |
 | `0x118..0x130` | Six 32-bit fields: status, saved PC, Cause, BadVAddr, RCP mask and FCSR. BadVAddr is captured on the fault path. Cause/BadVAddr are diagnostic fields, not restored CPU registers. |
@@ -56,7 +57,7 @@ restores the selected image, including status/PC and, when enabled, FCSR/FP
 slots. This is a suspension/resumption protocol rather than a full snapshot at
 every C call.
 
-[osCreateThread](../../src/libultra/createthread.c#L45) initializes selected fields,
+[`osCreateThread`](../../src/libultra/createthread.c) initializes selected fields,
 not every saved register. It sign-extends the 32-bit argument/stack/cleanup
 addresses into GPR slots, reserves 16 bytes below the supplied stack top, starts
 stopped with FP-used zero and CU1 clear, and initializes FCSR to the source's
@@ -64,7 +65,7 @@ flush/invalid-enable/round-nearest setting. The caller supplies storage and
 stack lifetime; initialization does not allocate or zero the whole image.
 
 The saved status sets FR for ordinary IDs, but clears it for negative IDs.
-This second path is real: [the audio manager creates ID -4](../../src/main/audiomgr.c#L182).
+This second path is real: [the audio manager creates ID -4](../../src/main/audiomgr.c) in `func_80001740`.
 The manufacturer-defined FR1 mapping and the documented FR0 limit are set out
 below. The ordinary header's SDK version default does not establish one uniform
 SDK revision or FP mode for this family.
@@ -101,10 +102,10 @@ The negative audio argument is an explicit mode selector: creation stores ID
 4 while clearing FR; priority is a separate argument. Its rationale beyond
 that source-proved effect is not documented here. A no-FP precondition is not
 established for the audio lifetime. The real
-[audio loop](../../src/main/audiomgr.c#L187) processes a frame through
-[`n_alAudioFrame`](../../src/main/audiomgr.c#L356), then receives its completion
+[audio loop](../../src/main/audiomgr.c) (`func_80001A84`) processes a frame through
+[`n_alAudioFrame`](../../src/main/audiomgr.c) (called from `func_80001BF4`), then receives its completion
 message with blocking enabled. The synthesizer's conditional client-update
-path calls [_n_timeToSamplesNoRound](../../src/libultra/n_synthesizer.c#L279),
+path calls [`_n_timeToSamplesNoRound`](../../src/libultra/n_synthesizer.c),
 which uses CPU FP; the existing linked provider confirms that direct call and
 FP instructions. Whether the client path runs and the completion queue is
 empty are runtime conditions, not observations from this static audit.
@@ -128,13 +129,13 @@ The public `OSThread` contains a `0x20`-byte prefix and `context[0x18C]`, a
 a complete representation of the provider's conditional `0x230`-byte image.
 
 There is real larger backing in some consumers: the two
-[boot thread bases](../../src/main/boot.c#L14) are `0x230` apart, and
-[the scheduler](../../include/game/sched_internal.h#L40) explicitly reserves
+[boot thread bases](../../src/main/boot.c) (`D_800CD5C0` and `D_800CD7F0`) are `0x230` apart, and
+[the scheduler](../../include/game/sched_internal.h) (`OSSched`) explicitly reserves
 `threadAndPad[0x230]`. That does not prove every thread allocation.
 
 ### VI backing and live stack
 
-The [VI manager](../../src/libultra/vimgr.c#L18) has a measured `0x320`-byte
+The [VI manager](../../src/libultra/vimgr.c) (`viThread` and the statics after it) has a measured `0x320`-byte
 compiler BSS section. Its debug anchors, C declarations and the next owned
 BSS section agree on this layout. Intervals below are relative to `viThread`
 and exclude their upper endpoint:
@@ -150,11 +151,12 @@ and exclude their upper endpoint:
 
 These are separate source objects. Being inside the same NOBITS section does
 not allocate a larger thread object. The next owner is
-[SP-task scratch](../../src/libultra/sptask.c#L21); queue, message and counter
-storage are already used by [VI creation and the loop](../../src/libultra/vimgr.c#L45),
+[SP-task scratch](../../src/libultra/sptask.c) (`tmp_task`); queue, message and counter
+storage are already used by [VI creation and the loop](../../src/libultra/vimgr.c)
+(`osCreateViManager`, `viMgrMain`),
 not spare thread capacity. The thread also enters the active/run/message
 queues through the ordinary scheduler. The diagnostic
-[thread dump](../../src/main/diCpu.c#L234) already reads a `0x230`-byte image;
+[thread dump](../../src/main/diCpu.c) (`func_80045BBC`) already reads a `0x230`-byte image;
 that consumer does not establish ownership of extra storage.
 
 Creation supplies stack top `thread + 0x2B0`; `osCreateThread` reserves 16
@@ -172,7 +174,7 @@ unchanged ROM-exact providers gives these conditional call intervals:
 
 The deepest inspected normal chain remains within the declared stack. This
 is not a general stack-capacity proof for arbitrary callbacks or exception
-hooks. More importantly, the overlapping first `0x80` stack bytes are not
+hooks. Also, the overlapping first `0x80` stack bytes are not
 all dead capacity: the swap frame has live saved `s0`, `s1`, `s2` and return
 address words at `+0x220..+0x230`, exactly inside FP slots 30 and 31. Deeper
 message/start paths also place live frames inside the conditional image.
@@ -183,7 +185,7 @@ The conditional kernel behavior must remain separate from that measured
 layout. ID zero starts VI in FR1 with FP-used clear. Interrupt save and
 voluntary yield skip FP transfers while that flag is clear. The normal VI
 call graph's observed CPU-FP block is the Y-scale conversion in
-[__osViSwapContext](../../src/libultra/viswapcontext.c#L38), guarded by state bit
+[`__osViSwapContext`](../../src/libultra/viswapcontext.c), guarded by state bit
 `0x4`. On first use, the lazy coprocessor path sets FP-used and dispatch
 **reads** the full FP image before retrying; it does not itself prove that a
 save overwrites a live stack value. Once FP-used is set, full exception saves
@@ -192,7 +194,7 @@ blocking-receive suspension, the receive frame's saved integer words are
 above `+0x230`; the overlap there includes unused argument-home space. That
 does not establish safety at an interrupt inside another active frame.
 
-[VI initialization](../../src/libultra/vi.c#L22), mode changes, black/buffer
+[VI initialization](../../src/libultra/vi.c) (`__osViInit`), mode changes, black/buffer
 updates and the other inspected context writers do not set state bit `0x4`.
 At source pin `8854964f5`, an allocated-input audit resolves every relocation
 from 752 actual input objects, plus all 18,542 overlay runtime records.
@@ -231,13 +233,13 @@ node's first eight bytes, writes the inserted node's next/queue fields and
 updates one predecessor link or the four-byte head cell. Its machine scratch
 set is `at` and `t6..t9`; pop writes `v0` and `t9`. Neither leaf changes FP or
 privileged state, saves a frame, or provides synchronization. The
-[tail sentinel](../../src/libultra/thread.c#L9) has only a null next pointer and
+[tail sentinel](../../src/libultra/thread.c) (`__osThreadTail`) has only a null next pointer and
 priority -1. Valid nonnegative priorities and a sentinel-terminated acyclic
 queue are preconditions; the primitive does not validate them.
 
 `__osPopThread` requires a real head when the consumer needs a runnable thread.
 Dispatching an empty/sentinel-only queue is not a supported idle mechanism.
-[Boot](../../src/main/boot.c#L35) supplies an idle-priority thread that eventually
+[Boot](../../src/main/boot.c) (`thread1_main`) supplies an idle-priority thread that eventually
 loops forever. The inspected normal setup supports that invariant; arbitrary
 queue corruption or removal of every runnable thread is not covered.
 
@@ -252,7 +254,7 @@ single serialized kernel-state assumption, not an established host mutex or
 thread-local interpretation of the globals.
 
 The exception's private event helper uses the
-[registered event table](../../src/libultra/seteventmesg.c#L13), 16 entries of two
+[registered event table](../../src/libultra/seteventmesg.c) (`__osEventStateTab`), 16 entries of two
 target words. Its actual callers supply aligned byte offsets within that
 span. It reads a registered queue/message pair; null registration or a full
 queue silently drops delivery. Otherwise it appends one four-byte opaque
@@ -260,7 +262,7 @@ message value to the circular buffer, increments the count, and moves at most
 one blocked receiver to the run queue. It does not deep-copy a resource or
 transfer buffer ownership.
 
-The [queue layout](../../include/PR/os_message.h#L22) is 24 target bytes. Valid
+The [queue layout](../../include/PR/os_message.h) (`OSMesgQueue`) is 24 target bytes. Valid
 positive capacity, a `capacity * 4` writable message buffer, bounded count and
 first index, and a nonoverflowing index sum are caller preconditions. Retail
 creation/delivery does not provide general validation. Queue storage, message
@@ -308,12 +310,12 @@ proved. Private live-ins and callback-stack capacity remain
 required before using either path as a host interrupt interface.
 
 Cleanup's actual call target is
-[osDestroyThread](../../src/libultra/destroythread.c#L10), with a null argument.
+[`osDestroyThread`](../../src/libultra/destroythread.c), with a null argument.
 It selects the running thread, unlinks its active-list membership and dispatches
 when destroying that thread. Dispatch returns to a selected context, not to
 cleanup. If this invariant failed and destruction returned, execution would
 cross one alignment word into the next provider,
-[osCreateThread](../../symbol_addrs.us.txt#L208). That is not a valid cleanup return
+`osCreateThread` ([symbol entry](../../symbol_addrs.us.txt)). That is not a valid cleanup return
 or a second entry to creation. No storage or stack is freed by these routines;
 allocator ownership and safe reuse must be decided after the thread is no
 longer running, queued, active or referenced by another subsystem.

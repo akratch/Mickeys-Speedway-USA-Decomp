@@ -42,16 +42,12 @@ run() {
 
 repo=$(cd "$(dirname "$0")/.." && pwd) || exit 2
 lock=$repo/tools/reference-builds.lock
-root=${REFS_ROOT:-$HOME/Desktop/dev/decomp-refs}
-roms=${REFS_ROM_DIR:-$HOME/Documents/Minerva_Myrient/No-Intro/Nintendo - Nintendo 64 (BigEndian)}
+root=${REFS_ROOT:-$(dirname "$repo")/decomp-refs}
+roms=${REFS_ROM_DIR:-}
+dkr_checkout=${DKR_PATH:-$(dirname "$repo")/Diddy-Kong-Racing}
 jobs=2
 titles=
 
-# Jet Force Gemini's US dump is not in the No-Intro BigEndian set above, which
-# carries only the Europe and Kiosk builds.  Point this at any archive or raw
-# ROM holding the US one; the SHA1 in the lock is what decides.
-jfg_rom=${REFS_JFG_ROM:-$HOME/Desktop/dev/Diddy-Kong-Racing/Jet Force Gemini (USA).zip}
-dkr_rom=${REFS_DKR_ROM:-$roms/Diddy Kong Racing (USA) (En,Fr).zip}
 
 # The IDO compilers.  Each of these four repos ships or builds its own IDO
 # static recompilation and each of them assumes Linux; decompals publishes
@@ -68,7 +64,7 @@ usage() {
 usage: tools/setup_reference_builds.sh [options] [title ...]
 
   --root DIR      where the farm lives (default $REFS_ROOT, else
-                  ~/Desktop/dev/decomp-refs)
+                  decomp-refs beside this checkout)
   --rom-dir DIR   your own ROM archive (default $REFS_ROM_DIR)
   --jobs N        make parallelism (default 2)
   title ...       section names from tools/reference-builds.lock; default all
@@ -123,6 +119,13 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
+# Each title's ROM is read from your own archive (--rom-dir), named as in the
+# No-Intro set. REFS_JFG_ROM and REFS_DKR_ROM point at a different archive or
+# raw ROM for those titles. The SHA1 in the lock decides either way.
+[ -n "$roms" ] || die "no ROM archive: pass --rom-dir DIR or set REFS_ROM_DIR"
+jfg_rom=${REFS_JFG_ROM:-$roms/Jet Force Gemini (USA).zip}
+dkr_rom=${REFS_DKR_ROM:-$roms/Diddy Kong Racing (USA) (En,Fr).zip}
+
 # ---------------------------------------------------------------------------
 # Guards and prerequisites
 # ---------------------------------------------------------------------------
@@ -134,7 +137,7 @@ mkdir -p "$root" || die "cannot create $root"
 root=$(cd "$root" && pwd) || die "cannot enter $root"
 case "$root/" in
 "$repo"/*) die "refusing to build the farm inside $repo (see docs/CLEANROOM.md)" ;;
-"$HOME/Desktop/dev/Diddy-Kong-Racing"/*) die "refusing to build the farm inside the DKR checkout" ;;
+"$dkr_checkout"/*) die "refusing to build the farm inside the DKR checkout" ;;
 esac
 
 [ -f "$lock" ] || die "no lock at $lock"

@@ -1,6 +1,6 @@
 # 0020. Maintenance of already-exact source
 
-Status: Accepted
+Status: Superseded by [0033](0033-maintaining-the-finished-decompilation.md)
 Date: 2026-10-23
 
 ## Context

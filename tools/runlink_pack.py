@@ -1805,7 +1805,6 @@ def source_bss_identity(world, name):
     match = re.fullmatch(r"\.overlay_(\d{3})_bss",symbol.section)
     if not match:
         raise PackError("data address is not an allocated overlay NOBITS export")
-    ov = int(match.group(1))
     try:
         identity = proof.canonical_bss_export(world.elf,symbol,0,world.shipped.rom,world.shipped.modules)
     except provenance.MetadataProofError as error:
@@ -3669,7 +3668,7 @@ def render_manifest(man):
                 for fi, (fk, fv) in enumerate(fields):
                     fcomma = "," if fi + 1 < len(fields) else ""
                     if fk == "entries":
-                        lines.append(f'      "entries": [')
+                        lines.append('      "entries": [')
                         for ei, e in enumerate(fv):
                             lines.append("        " + json.dumps(e) + ("," if ei + 1 < len(fv) else ""))
                         lines.append("      ]" + fcomma)
@@ -4748,7 +4747,6 @@ def edited_check_provider_holds(provider):
 def edited_resident_cell(context, name, obj, section, rel, addend):
     import proof_provenance as pp
     import compile_recipe
-    import time
     size = rel.sym.size
     edited_require(section == '.text' and rel.type in (R_MIPS_HI16,R_MIPS_LO16) and addend == 0
         and rel.sym.shndx == SHN_UNDEF and rel.sym.bind == STB_GLOBAL

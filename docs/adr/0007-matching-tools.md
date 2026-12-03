@@ -1,6 +1,6 @@
 # 0007. Matching tools
 
-Status: Accepted
+Status: Retired (December 2026, matching complete). See [0033](0033-maintaining-the-finished-decompilation.md).
 Date: 2026-08-24
 
 ## Context

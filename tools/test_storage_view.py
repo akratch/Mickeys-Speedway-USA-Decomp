@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Synthetic regression fixtures for report-only storage view evidence."""
 import copy
-import hashlib
 import json
 import struct
 import tempfile

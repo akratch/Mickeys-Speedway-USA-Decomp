@@ -7,8 +7,6 @@
 /*
  * Overlay 48: one translation unit (ADR 0006), a scripted title sequence:
  * five caption entries fading in and out under a short control script.
- * DKR v77/v80 and JFG have no exact donor for any function here; the release
- * loop has generic fixed-handle cleanup relatives in DKR.
  */
 
 typedef struct Overlay48Entry {

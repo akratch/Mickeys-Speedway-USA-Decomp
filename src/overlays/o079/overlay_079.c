@@ -386,7 +386,6 @@ void func_overlay_079_F0000134_18CD0D4(Overlay79Object *object,
     }
 }
 
-/* DKR v77/v80 and JFG exact-object scans are negative for this radius query. */
 static Overlay79Object *overlay79FindNearby(Overlay79Vector *point, f32 radiusSquared) {
     Overlay79Object **entries;
     Overlay79Object *entry;
@@ -513,8 +512,7 @@ void overlay79SetLink(Overlay79TimerObject *object, Overlay79LinkConfig *entry) 
  * The C object emits all 15 shipped runtime tuples; the assembled target has
  * 13 static records because the runtime table adds the already-zero flags
  * pair. ORT 1297 and resident relocation 139 establish func_8000AEEC+0x43C
- * as the sole inbound; no cross-overlay inbound exists. DKR v77/v80 and JFG
- * have no donor for this function. */
+ * as the sole inbound; no cross-overlay inbound exists. */
 void func_overlay_079_F0001290_18CE230(Overlay79SpawnerObject *object, s32 unused1)
 {
   Overlay79Node *node;
@@ -583,7 +581,6 @@ void overlay79InitState(Overlay79TimerObject *object, Overlay79Config *entry) {
     object->angle = entry->angle;
 }
 
-/* DKR v77/v80 and JFG checks found only broad timer/update semantics. */
 void overlay79UpdateTimers(Overlay79TimerObject *object, s32 step) {
     s32 *timers = object->timers;
 

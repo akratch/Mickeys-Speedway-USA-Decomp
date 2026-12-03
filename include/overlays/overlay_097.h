@@ -3,7 +3,6 @@
 
 #include "PR/ultratypes.h"
 #include "game/math.h"
-/* DKR obj_init_scenery shares only the scale-prefix semantics, not this body. */
 typedef struct Overlay97State {
     f32 direction[3];
     f32 offset;
@@ -38,7 +37,6 @@ typedef struct Overlay97Config {
 
 
 
-/* DKR source/object scans found no corresponding routine. */
 typedef struct Overlay97Angles {
     s16 x, y, z;
 } Overlay97Angles;
@@ -48,7 +46,6 @@ typedef struct Overlay97AngleInit {
     s16 z, y, x;
 } Overlay97AngleInit;
 
-/* DKR source/object scans found no corresponding routine. */
 typedef struct Overlay97Transform {
     s16 angle;
     u8 pad2[0x82];
@@ -68,10 +65,9 @@ extern s32 gOverlay97TransformContext;
 extern void SetLinkSlot(s32 context, s32, s32,
                                          Overlay97Transform *transform);
 
-/* Radius initializer; exact DKR and JFG scans are negative. */
+/* Radius initializer. */
 typedef struct Overlay97InitData { u8 pad0[0xA]; u8 radius; } Overlay97InitData;
 
-/* DKR source/object scans found no corresponding resource initializer. */
 typedef struct Overlay97Resource {
     u16 first;
     u16 second;
@@ -112,7 +108,6 @@ extern void amCreateAudioPoint(u16 first, f32 x, f32 y, f32 z,
 
 extern void func_80006EA0(Overlay97ResourceObject *object);
 
-/* DKR source/object scans found no corresponding routine. */
 typedef struct Overlay97Selection {
     s16 index;
     u8 pad2[2];
@@ -141,12 +136,9 @@ typedef struct Overlay97SelectionTable {
 
 extern Overlay97SelectionTable *trackGetTrack(void);
 
-/* DKR v77/v80 source checks found no matching state-allocation wrapper. */
-
 
 extern void *addRomdefLight(Overlay97Object *object, void *entry);
 
-/* DKR source/object scans found no corresponding routine. */
 typedef struct Overlay97Descriptor {
     u8 flags;
     s8 kind;
@@ -246,7 +238,6 @@ typedef struct Overlay97ScaleEntry {
     u8 angle;
 } Overlay97ScaleEntry;
 
-/* DKR source/object scans found no corresponding bounds initializer. */
 typedef struct Overlay97Bounds {
     f32 first;
     f32 topA;
@@ -289,7 +280,6 @@ typedef struct Overlay97BoundsInit {
 
 extern void func_8001C054(void);
 
-/* DKR source/object scans found no corresponding routine. */
 typedef struct Overlay97Plane {
     f32 x, y, z;
     f32 distance;

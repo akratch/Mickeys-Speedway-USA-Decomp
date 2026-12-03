@@ -143,23 +143,23 @@ void func_overlay_060_F0000000_18B9DD8(void) {
 
 /* Tier B: the call sites and runtime relocation records identify these
  * resident interfaces. The local views below use Mickey's menu, save-record,
- * and RCP field layouts; unknown fields retain their offsets. */  /* (describes RcpTextureInfo in include/overlays/overlay_060.h) */
+ * and RCP field layouts; unknown fields retain their offsets. */
 /* Resident globals reached through the module's runtime relocation table.
  * Each is spelled with a per-module placeholder: the runtime SYMBOL records
  * that bind these sites store small section-relative addends, so the linker
  * must value each name from those stored addends rather than from the
  * resident definition (docs/reloc-surface.md, "Per-module placeholders").
- * The resident identity is the address in the name; D_800D3128 is the settings block. */  /* (describes D_8007BF14_o060Reloc in include/overlays/overlay_060.h) */
+ * The resident identity is the address in the name; D_800D3128 is the settings block. */
 /* Tier B/D: the shared menu view names language and stereo mode. The
  * remaining fields below are identified by their bit positions: their reads
- * and byte-preserving writes belong to the same resident settings word. */  /* (describes Overlay60SettingsBits in include/overlays/overlay_060.h) */
+ * and byte-preserving writes belong to the same resident settings word. */
 /* Tier B: overlay-local identities come from overlay 60's LOCAL records.
- * Data and BSS are distinct even where their stored addends coincide. */  /* (describes gOverlay60Data020 in include/overlays/overlay_060.h) */
+ * Data and BSS are distinct even where their stored addends coincide. */
 /* Tier B: the sixteen-byte display list at data +0xB0. The runtime table
  * binds both halves of its address as LOCAL data records, and the shipped
  * words carry the physical-address bias (the module's KSEG0 base plus
  * 0x80000000 wraps to its physical address), so the DMA command takes the
- * list's address plus that bias, folded into the relocation addend. */  /* (describes gOverlay60Data0B0 in include/overlays/overlay_060.h) */
+ * list's address plus that bias, folded into the relocation addend. */
 #define O60_TEXT(offset) D_8007C0B8[(offset) / 4]
 
 /* Tier B/D: menu update and drawing reconstructed from Mickey's call graph,
@@ -1012,7 +1012,6 @@ void func_overlay_060_F0000334_18BA10C(s32 ticks) {
     }
 }
 
-/* DKR v77/v80 and JFG contain only generic resource-cleanup idioms. */
 void overlay60ReleaseResources(void) {
     void **resource;
     void **end;
@@ -1036,7 +1035,7 @@ void overlay60ReleaseResources(void) {
 
 /* Cross-overlay call through the loader's relocation surface: the shipped
  * word is the 0xF0000000 addend (a SYMBOL record, not a JUMP), so the
- * callee must be named by its o060 placeholder, as overlay60Prefix does. */  /* (describes overlay82IsActive_o060Reloc in include/overlays/overlay_060.h) */
+ * callee must be named by its o060 placeholder, as overlay60Prefix does. */
 /* One display-list append the way the SDK's packet macros write it: a
  * block-scoped pointer per expansion, on one physical line. */
 
@@ -1148,7 +1147,6 @@ static s32 func_overlay_060_F0002F54_18BCD2C(s32 left, s32 bottom, s32 width,
                            OVERLAY60_SHIFTL(upperLeftY, 2, 10);             \
     }
 
-/* DKR v77/v80 and JFG have no exact donor; DKR borders.c confirms the idiom. */
 static void overlay60DrawBorder(s32 left, s32 top, s32 right, s32 bottom) {
     OVERLAY60_FILL_RECTANGLE(D_800D3140++, left, top, right,
                              top + 1);
@@ -1160,7 +1158,6 @@ static void overlay60DrawBorder(s32 left, s32 top, s32 right, s32 bottom) {
                              bottom);
 }
 
-/* DKR v77/v80 and JFG have no exact donor; DKR borders.c confirms the idiom. */
 static void overlay60DrawLine(s32 left, s32 top, s32 right, s32 bottom) {
     if (left == right) {
         OVERLAY60_FILL_RECTANGLE(D_800D3140++, left, top, right + 1,
@@ -1173,7 +1170,7 @@ static void overlay60DrawLine(s32 left, s32 top, s32 right, s32 bottom) {
 
 /* The four-entry resident player block. Two pass names keep the two
  * address-materialization lifetimes; the pass-2 end sentinel is a distinct
- * symbol so the back-edge comparison keeps End first (overlay 57's form). */  /* (describes D_800D3058_o060Reloc in include/overlays/overlay_060.h) */
+ * symbol so the back-edge comparison keeps End first (overlay 57's form). */
 /* Frame 0x20, eight relocations, unforced. There is no walking choice
  * pointer (L160): the player block is subscripted from a while-index so IDO
  * generates the cursor. available[14] holds the index home at the 0x20 frame. */

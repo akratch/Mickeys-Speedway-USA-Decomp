@@ -36,7 +36,7 @@ void overlay81Init(Overlay81Object *object, Overlay81Init *init, s32 unused) {
     collision->flags |= 2;
 }
 
-/* Trigger/update path; exact DKR and JFG scans are negative. */
+/* Trigger/update path. */
 void overlay81Update(Overlay81Object *object, s32 updateRate) {
     Overlay81State *state;
     f32 savedY;
@@ -81,7 +81,7 @@ void overlay81Update(Overlay81Object *object, s32 updateRate) {
     }
 }
 
-/* Small state helpers; the exact DKR and JFG donor scans are negative. */
+/* Small state helpers. */
 void overlay81SetMaskBit(s32 bit) {
     sTriggerMask |= 1 << bit;
 }
@@ -93,7 +93,7 @@ void overlay81InitState(Overlay81Object *object, Overlay81Init *init) {
     state->index = init->valueC.index;
 }
 
-/* Radius query; exact DKR and JFG scans are negative. */
+/* Radius query. */
 void overlay81CheckNearby(Overlay81Object *object, s32 unused) {
     Overlay81NearbyState *state;
     Overlay81NearbyObject **nearby;

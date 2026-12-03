@@ -522,7 +522,6 @@ static s32 func_overlay_035_F0000B40_1882820(O35CollisionSegment *s) {
     return counter;
 }
 
-/* DKR v77/v80 and JFG have no exact flagged-record height selector. */
 static void overlay35SelectHeight(Overlay35State *state) {
     s32 index;
     Overlay35Record *record;

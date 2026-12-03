@@ -7,7 +7,6 @@ static void overlay63UpdateSequence(s32 delta);
 
 #pragma weak gO63ChainReload = gO63Chain
 
-/* Pinned DKR v77/v80 and JFG donor scans classify overlay 63 as none. */
 /*
  * The separate typed alias plus the address-preserving integer round trip
  * restores the second relocation pair of the chain.
@@ -203,7 +202,6 @@ void overlay63Release(void) {
     overlay63ReleaseReloc(gOverlay63Block);
 }
 
-/* Pinned DKR v77/v80 and JFG donor scans classify overlay 63 as none. */
 static void overlay63UpdateSequence(s32 delta) {
     s32 pressedButtons;
 

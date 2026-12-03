@@ -1,5 +1,4 @@
 #include "overlays/overlay_009.h"
-#include "tools/m2c/m2c_macros.h"
 
 #undef NULL
 #define NULL 0
@@ -23,20 +22,6 @@ static void func_overlay_009_F0000CE4_186735C(O9IntegrateOutput *,
 static void func_overlay_009_F0000F6C_18675E4(O9Point *, Overlay9ParameterState *, s32);
 static void overlay9Ignore(void *object, void *state, f32 steps);
 
-/* Tier D: field widths and offsets from this caller's loads and stores. */
-typedef struct O9Entry {
-    void *data;
-    u8 pad04[4];
-    s16 count;
-    s16 index;
-    void *items[1];
-} O9Entry;
-
-typedef struct O9Model {
-    u8 pad00[0x1E];
-    s8 flags[1];
-} O9Model;
-
 static s16 *sPacketCursor;
 
 Overlay9ParameterState gOverlay9ParameterState = {
@@ -45,9 +30,7 @@ Overlay9ParameterState gOverlay9ParameterState = {
     0.0f, 0, 0, 0.0f, 0, 0, 0.0f,
 };
 
-/* PROVENANCE: Mickey-derived from the assigned overlay assembly range; no donor body was imported.
- *
- * The parameter block is reached through
+/* The parameter block is reached through
  * a pointer local, so every field access is an indirect one with its own
  * high half: stores through the packet cursor then force the angle reloads,
  * the angle stores force the cursor reloads, and no address web forms.
@@ -55,8 +38,8 @@ Overlay9ParameterState gOverlay9ParameterState = {
  * the selector ahead of the cursor's address and gives them v1 and t0. The
  * step conversion is written at both calls, the model flag and the entry's
  * item are array subscripts, and the locals are declared in home order. */
-void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
-    void *state;
+void func_overlay_009_F0000000_1866678(O9Object *object, s32 steps) {
+    O9ControlState *state;
     Overlay9ParameterState *params = &gOverlay9ParameterState;
     f32 vector[3];
     s16 angles[3];
@@ -69,60 +52,60 @@ void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
     f32 rate;
     s32 remaining;
 
-    state = M2C_FIELD(object, void **, 0x64);
-    sPacketCursor = (s16 *)((u8 *)state + 0x1B8);
-    M2C_FIELD(object, s32 *, 0x80) = 0;
-    savedEntry = *M2C_FIELD(object, void ***, 0x68);
-    controlReadJoypad(state, M2C_FIELD(state, s8 *, 0));
+    state = object->state;
+    sPacketCursor = state->packets;
+    object->unk80 = 0;
+    savedEntry = *object->entries;
+    controlReadJoypad(state, state->controller);
     D_800CB304 = 0.1f;
 
-    if (M2C_FIELD(state, f32 *, 4) < -30.0f) {
-        M2C_FIELD(state, f32 *, 4) = -30.0f;
+    if (state->analogX < -30.0f) {
+        state->analogX = -30.0f;
     }
-    if (M2C_FIELD(state, f32 *, 4) > 30.0f) {
-        M2C_FIELD(state, f32 *, 4) = 30.0f;
+    if (state->analogX > 30.0f) {
+        state->analogX = 30.0f;
     }
-    if (M2C_FIELD(state, f32 *, 8) < -30.0f) {
-        M2C_FIELD(state, f32 *, 8) = -30.0f;
+    if (state->analogY < -30.0f) {
+        state->analogY = -30.0f;
     }
-    if (M2C_FIELD(state, f32 *, 8) > 30.0f) {
-        M2C_FIELD(state, f32 *, 8) = 30.0f;
+    if (state->analogY > 30.0f) {
+        state->analogY = 30.0f;
     }
 
     controlFSUvels(object, state);
-    angles[0] = -M2C_FIELD(state, s16 *, 0xF0);
-    angles[1] = -M2C_FIELD(object, s16 *, 2);
-    angles[2] = -M2C_FIELD(object, s16 *, 4);
+    angles[0] = -state->angle;
+    angles[1] = -object->pitch;
+    angles[2] = -object->yaw;
     vector[2] = 0.0f;
     vector[0] = 0.0f;
     vector[1] = -1.0f;
     mathOneFloatYPR(angles, vector);
-    M2C_FIELD(state, f32 *, 0x60) = vector[0];
-    M2C_FIELD(state, f32 *, 0x64) = vector[1];
-    M2C_FIELD(state, f32 *, 0x5C) = vector[2];
+    state->downX = vector[0];
+    state->downY = vector[1];
+    state->downZ = vector[2];
 
-    if ((func_8001357C(M2C_FIELD(object, f32 *, 0xC),
-                      M2C_FIELD(object, f32 *, 0x14),
-                      (u8 *)state + 0x68, 0x10000, 0) & 0x10000) &&
-        ((M2C_FIELD(object, f32 *, 0x10) - 16.0f) <
-         M2C_FIELD(state, f32 *, 0x68))) {
-        M2C_FIELD(state, f32 *, 0x6C) =
-            M2C_FIELD(state, f32 *, 0x68) -
-            (M2C_FIELD(object, f32 *, 0x10) - 16.0f);
+    if ((func_8001357C(object->x,
+                      object->z,
+                      &state->groundHeight, 0x10000, 0) & 0x10000) &&
+        ((object->y - 16.0f) <
+         state->groundHeight)) {
+        state->groundClearance =
+            state->groundHeight -
+            (object->y - 16.0f);
     } else {
-        M2C_FIELD(state, f32 *, 0x6C) = 0.0f;
+        state->groundClearance = 0.0f;
     }
 
-    switch (M2C_FIELD(state, u8 *, 0x16C)) {
+    switch (state->mode) {
         case 0:
         case 1:
-            func_overlay_009_F0000744_1866DBC(object, state, params, steps);
+            func_overlay_009_F0000744_1866DBC((O9OutputRecord *)object, (O9InputControl *)state, params, steps);
             break;
     }
-    func_overlay_009_F0000CE4_186735C(object, state, params, (f32)steps);
+    func_overlay_009_F0000CE4_186735C((O9IntegrateOutput *)object, (O9IntegrateControl *)state, params, (f32)steps);
     overlay9Ignore(object, state, (f32)steps);
-    func_overlay_009_F0000F6C_18675E4(object, params, steps);
-    func_overlay_009_F0000540_1866BB8(object, state, params, steps);
+    func_overlay_009_F0000F6C_18675E4((O9Point *)object, params, steps);
+    func_overlay_009_F0000540_1866BB8((O9Angle *)object, state, params, steps);
 
     params->angle20 = (s16)(params->angle20 +
         (((s32)(3072.0f * params->magnitude) + 0x400) * steps));
@@ -135,16 +118,16 @@ void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
     params->angle2A = (s16)(params->angle2A + (steps << 8));
     *sPacketCursor++ = 0x2000;
 
-    if ((M2C_FIELD(object, O9Model **, 0x40)
-             ->flags[M2C_FIELD(object, u8 *, 0x93)] == 0) &&
-        (savedEntry != NULL) && (M2C_FIELD(savedEntry, s16 *, 8) != 0)) {
-        entryData = M2C_FIELD(savedEntry, void **, 0);
-        savedY = M2C_FIELD(object, f32 *, 0x10);
-        current = M2C_FIELD(state, f32 *, 4);
+    if ((object->model
+             ->flags[object->modelIndex] == 0) &&
+        (savedEntry != NULL) && (((O9Entry *)savedEntry)->count != 0)) {
+        entryData = ((O9Entry *)savedEntry)->data;
+        savedY = object->y;
+        current = state->analogX;
         if ((current < -2.0f) ||
-            (M2C_FIELD(state, s32 *, 0x42C) < -0x14) ||
+            (state->inputX < -0x14) ||
             (current > 2.0f) ||
-            (M2C_FIELD(state, s32 *, 0x42C) >= 0x15)) {
+            (state->inputX >= 0x15)) {
             target = 0.0f;
             rate = 0.03f;
         } else {
@@ -159,44 +142,42 @@ void func_overlay_009_F0000000_1866678(void *object, s32 steps) {
             } while (remaining--);
             params->bobOffset = current;
         }
-        M2C_FIELD(object, f32 *, 0x10) +=
+        object->y +=
             params->bobOffset * func_8002A8C0(params->angle2A);
         func_8005AF14(savedEntry, entryData, object);
-        lightObject(object, savedEntry, M2C_FIELD(object, void **, 0x50),
+        lightObject(object, savedEntry, object->unk50,
                       ((O9Entry *)savedEntry)->items[((O9Entry *)savedEntry)->index]);
-        M2C_FIELD(savedEntry, s16 *, 8) = 0;
-        M2C_FIELD(object, f32 *, 0x10) = savedY;
+        ((O9Entry *)savedEntry)->count = 0;
+        object->y = savedY;
     }
 
-    M2C_FIELD(state, s8 *, 0x186) = 0;
+    state->unk186 = 0;
     func_8001D960(object, state, NULL, NULL, steps);
-    if (M2C_FIELD(state, u8 *, 0x349) != 0) {
-        if (M2C_FIELD(state, u8 *, 0x16C) == 1) {
-            handle = M2C_FIELD(state, void **, 0xB8);
-            M2C_FIELD(state, u8 *, 0x16C) = 0;
-            M2C_FIELD(state, s8 *, 0x16E) = 8;
+    if (state->unk349 != 0) {
+        if (state->mode == 1) {
+            handle = state->soundHandle;
+            state->mode = 0;
+            state->soundDelay = 8;
             if (handle != NULL) {
                 amSndStopXYZ(handle);
             }
-            amSndPlayXYZ(6, M2C_FIELD(object, f32 *, 0xC),
-                        M2C_FIELD(object, f32 *, 0x10),
-                        M2C_FIELD(object, f32 *, 0x14), 4,
-                        (void **)((u8 *)state + 0xB8));
+            amSndPlayXYZ(6, object->x,
+                        object->y,
+                        object->z, 4,
+                        &state->soundHandle);
         } else {
-            if (M2C_FIELD(state, s8 *, 0x16E) > 0) {
-                M2C_FIELD(state, s8 *, 0x16E) =
-                    M2C_FIELD(state, s8 *, 0x16E) - steps;
+            if (state->soundDelay > 0) {
+                state->soundDelay =
+                    state->soundDelay - steps;
             }
         }
     } else {
-        M2C_FIELD(state, s8 *, 0x16E) = 0;
+        state->soundDelay = 0;
     }
     partUpdateTriggers(object, steps);
 }
 
-/* PROVENANCE: Mickey-derived from the assigned overlay assembly range; no donor body was imported.
- *
- * The three thresholds are float literals, not globals:
+/* The three thresholds are float literals, not globals:
  * their runtime records are LOCAL against this module's rodata base at
  * +0xC/+0x10/+0x14, which is this function's slice of the TU's own literal
  * pool. Written as literals they are constant webs like the two sixteens, so

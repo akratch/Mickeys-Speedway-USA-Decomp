@@ -190,7 +190,6 @@ void func_overlay_058_F0000000_18AF1E8(void) {
     D_8007BF6C_o058Reloc++;
 }
 
-/* DKR v77/v80 and JFG checks found only generic resource cleanup. */
 void overlay58ReleaseResources(void) {
     void *resource;
 
@@ -202,8 +201,6 @@ void overlay58ReleaseResources(void) {
 }
 
 /*
- * Mickey-only reconstruction (no permitted donor counterpart).  Exact.
- *
  * What the shipped code fixes about the source:
  *   - Plain `-O2`: the first `jal` carries the parameter home store in its
  *     delay slot, which `-g3` never schedules.
@@ -565,7 +562,6 @@ void func_overlay_058_F00005FC_18AF7E4(s32 updateRate) {
     }
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this node-update routine. */
 static void overlay58SetNodeValue(s32 id, s32 argument, f32 value) {
     Overlay58Node *node;
 
@@ -2112,7 +2108,6 @@ static void overlay58DrawLargePointQuad(s32 x, s32 y, s32 z) {
     D_800D3148++;
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no matching donor. */
 static void overlay58RefreshRankSet(void) {
     Overlay58RankSet *set;
     Overlay58RankSet *sets;
@@ -2169,7 +2164,6 @@ static void overlay58RefreshRankSet(void) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no matching donor. */
 static void overlay58EnsureResource(void) {
     if (D_8007A1FC == NULL) {
         D_8007A1FC = overlay68CheckKind(gOverlay58ResourceId);

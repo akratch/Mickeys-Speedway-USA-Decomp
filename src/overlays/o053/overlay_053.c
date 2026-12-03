@@ -6,7 +6,6 @@
 static void overlay53PatchIndices();
 static void overlay53CopyOffsetEntries();
 
-/* Pinned DKR v77/v80 and JFG scans classify Overlay 53 as no donor. */
 void overlay53Initialize(void) {
     Overlay53Config *configA;
     Overlay53Config *configB;
@@ -34,7 +33,7 @@ void overlay53Initialize(void) {
     gOverlay53GlobalHandleReloc = levelGetNumber();
 }
 
-/* This exact six-overlay Mickey family has no exact DKR v77/v80 or JFG donor. */
+/* The same routine appears in six overlays. */
 static void overlay53PatchIndices(OverlayPatchIndexEntry *entry) {
     while (entry->first != 0) {
         entry->first = (s32) D_800D31C8[entry->first];
@@ -45,7 +44,6 @@ static void overlay53PatchIndices(OverlayPatchIndexEntry *entry) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG scans classify Overlay 53 as no donor. */
 static void overlay53CopyOffsetEntries(Overlay53Entry *source,
                                 Overlay53Entry *destination, s32 selection,
                                 s32 index) {

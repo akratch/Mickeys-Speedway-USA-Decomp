@@ -551,10 +551,6 @@ static void overlay43SubmitChildren(Overlay43Owner *owner,
     } while (index < state->childCount);
 }
 
-/* PROVENANCE: no code adapted. The pinned DKR/JFG exact-donor scan is negative.
- * A function-specific structural scan found JFG assembly-only
- * func_overlay_4_000015A8_1EF7898 as a 0.574 masked-skeleton relative; it
- * supplies no donor C. */
 /* The outer and word loops are TOP-tested
  * `while (n--)` with the count one higher, not `do { } while (n--)`.  Only
  * the top-tested form numbers the dead loop-exit copy (the old value of the

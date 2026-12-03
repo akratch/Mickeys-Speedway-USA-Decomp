@@ -54,8 +54,6 @@ void overlay75Init(Overlay75Object *object, Overlay75InitData *init, s32 skip) {
     gOverlay75SlotFlags[state->slot] = 0;
 }
 
-/* DKR v77/v80 and JFG scans found no exact moving-object donor. */
-
 typedef struct Overlay75UpdateLocals {
     s32 moved;
     s32 eventId;
@@ -219,8 +217,6 @@ cache_position:
     state->cachedY = locals.position->y;
     state->cachedZ = locals.position->z;
 }
-
-/* DKR v77 object and semantic-source searches found no exact donor. */
 
 void overlay75MarkSlot(s32 slot) {
     if (slot < 5) {

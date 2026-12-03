@@ -6,8 +6,7 @@
 #include "n_audio/mbi.h"
 
 /* Overlay 83: a batch of light streaks. Each entry keeps an eight-record
- * history ring and two double-buffered line-vertex buffers. Pinned DKR
- * v77/v80 and JFG object scans found no exact donor. */
+ * history ring and two double-buffered line-vertex buffers. */
 
 typedef struct Overlay83Command {
     u32 w0;

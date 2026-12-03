@@ -1,7 +1,6 @@
 #include "overlays/overlay_090.h"
 #include "game/math.h"
 
-/* DKR v77/v80 and JFG contain no exact donor for this state initializer. */
 void overlay90Initialize(Overlay90Owner *owner, Overlay90Config *config) {
     Overlay90State *state;
 

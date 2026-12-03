@@ -109,7 +109,6 @@ static void overlay52PatchIndices();
 static void overlay52CopyOffsetEntries();
 
 
-/* Independently reconstructed from Mickey-local evidence; no DKR/JFG donor. */
 /* The bounds stores keep the target's source-line grouping (as1 pairs
  * statements by line); the 4A0 pair is one store per line. */
 void func_overlay_052_F0000000_189A670(void) {
@@ -193,7 +192,7 @@ void func_overlay_052_F0000000_189A670(void) {
     o52_bss_4D0 = 0;
 }
 
-/* This exact six-overlay Mickey family has no exact DKR v77/v80 or JFG donor. */
+/* The same routine appears in six overlays. */
 static void overlay52PatchIndices(OverlayPatchIndexEntry *entry) {
     while (entry->first != 0) {
         entry->first = (s32) D_800D31C8[entry->first];
@@ -641,10 +640,6 @@ void func_overlay_052_F000063C_189ACAC(s32 updateRate) {
     camSetNo(0);
 }
 
-/*
- * DKR us.v77/us.v80 and JFG object scans found no exact donor. Their resource
- * cleanup code shares only the generic release-and-clear pattern used here.
- */
 void overlay52Cleanup(void) {
     s32 *slot;
     s32 *end;

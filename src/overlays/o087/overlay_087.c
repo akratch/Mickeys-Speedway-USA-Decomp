@@ -2,7 +2,6 @@
 
 static s32 overlay87HasNearby(void *unused, Overlay87MotionState *query);
 
-/* DKR v77/v80 and JFG exact-object scans are negative for this initializer. */
 void overlay87InitializeObject(Overlay87Object *object,
                                Overlay87Config *config, s32 preserveState) {
     Overlay87MotionState *state;
@@ -213,7 +212,6 @@ void func_overlay_087_F0000128_18D3090(Overlay87Object *object,
     object->angle = state->angle + 0x4000;
 }
 
-/* DKR v77/v80 and JFG checks found only generic null-guarded release logic. */
 void overlay87ReleaseCurrent(void) {
     void *resource = gOverlay87Current;
 
@@ -222,7 +220,6 @@ void overlay87ReleaseCurrent(void) {
     }
 }
 
-/* DKR v77/v80 and JFG exact-object scans are negative for this radius query. */
 static s32 overlay87HasNearby(void *unused, Overlay87MotionState *query) {
     Overlay87Object **entries;
     Overlay87Object *entry;

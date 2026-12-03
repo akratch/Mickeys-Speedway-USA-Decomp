@@ -372,7 +372,6 @@ void func_overlay_022_F0000A7C_1878B84(
     }
 }
 
-/* DKR v77/v80 and JFG have no exact donor. */
 /* Frame 0x28, 12 relocations. A loop-local node carrier makes
  * ugen reuse v0 for the search load (L145). An empty `if (i)` after the
  * compact is an L100 occurrence that drops i's save below the cursor so

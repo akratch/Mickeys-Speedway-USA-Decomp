@@ -5,7 +5,7 @@
 #include "game/math.h"
 
 /* Overlay 89: a flickering light effect with a drifting aim and a particle
- * burst. Pinned DKR v77/v80 and JFG object scans found no exact donor. */
+ * burst. */
 
 /* The effect state, also read as the rule by overlay89Evaluate and as the
  * motion record by overlay89Update. */

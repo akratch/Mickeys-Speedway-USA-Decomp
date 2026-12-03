@@ -46,7 +46,6 @@ s32 gOverlay66BssControl;
  * records. */
 static void func_overlay_066_F00004E0_18C6948(Gfx **displayList, u16 *framebuffer, void *segmentBase);
 
-/* Pinned DKR v77/v80 and JFG scans contain no exact donor. */
 void overlay66Select(s32 selection) {
     if (selection != gOverlay66Current) {
         gOverlay66Flag = 0;

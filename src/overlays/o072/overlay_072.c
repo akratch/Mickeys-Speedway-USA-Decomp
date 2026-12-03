@@ -2,7 +2,7 @@
 
 const f32 gOverlay72ComponentScale = 0.1f;
 
-/* Overlay 72 +0x000. Fresh DKR v77/v80 and JFG scans are negative. */
+/* Overlay 72 +0x000. */
 void overlay72Init(Overlay72InitObject *object, Overlay72Config *config) {
     Overlay72State *state = object->state;
     Overlay72Component *component;
@@ -20,7 +20,7 @@ void overlay72Init(Overlay72InitObject *object, Overlay72Config *config) {
     }
 }
 
-/* Overlay 72 +0x0B4. Fresh DKR v77/v80 and JFG scans are negative. */
+/* Overlay 72 +0x0B4. */
 void overlay72Update(Overlay72QueryObject *object, s32 updateRate) {
     Overlay72Bounds *bounds = object->bounds;
     s32 count;

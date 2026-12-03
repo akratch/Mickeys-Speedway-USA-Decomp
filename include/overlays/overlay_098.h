@@ -120,7 +120,6 @@ extern O98VisibleEntry gOverlay98AcceptedEntries[0x50];
 
 extern u8 gO98SpecialVertices[];
 
-/* Exact O98 +0x0848 owner; DKR v77/v80 and JFG donor scans are negative. */
 typedef struct Vec3f { f32 x, y, z; } Vec3f;
 
 typedef struct O98NodeData {

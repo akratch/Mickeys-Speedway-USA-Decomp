@@ -53,7 +53,6 @@ void overlay33InitializeBuffers(void) {
     }
 }
 
-/* DKR v77/v80 has the generic optional-release idiom, but no exact donor. */
 void overlay33ReleaseGlobal(void) {
     if (gOverlay33Handle != 0) {
         mmFree((void *)gOverlay33Handle);
@@ -61,7 +60,6 @@ void overlay33ReleaseGlobal(void) {
     }
 }
 
-/* Pinned DKR scans found only generic zero-argument wrappers. */
 void overlay33CallA(void) {
     overlay33CallReloc();
 }
@@ -155,7 +153,6 @@ void overlay33PresentAndSwap(void) {
     D_8007A3EC = 1;
 }
 
-/* Pinned DKR scans found only generic zero-argument wrappers. */
 void overlay33CallB(void) {
     overlay33CallReloc();
 }

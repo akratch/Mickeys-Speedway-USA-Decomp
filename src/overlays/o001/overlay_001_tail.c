@@ -345,7 +345,6 @@ typedef struct Overlay1SampleState {
     u8 selector;
 } Overlay1SampleState;
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
 extern void overlay1InterpolatePath(f32 *x, f32 *y, s32 selector, f32 scale);
 
 s32 overlay1AngleBetweenSamples(f32 unusedX, f32 unusedY) {
@@ -370,8 +369,6 @@ typedef struct Overlay1Position {
     u8 pad10[4];
     f32 y;
 } Overlay1Position;
-
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
 
 s32 overlay1RelativeAngleA(f32 x, f32 y) {
     s32 angle;
@@ -1237,7 +1234,6 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
 /* ---- overlay1InitTimedState ---- */
 
 
-/* DKR v77/v80 contains only generic object-state initialization patterns. */
 typedef struct Overlay1TimedState {
     u8 pad0[0x193];
     u8 field193;
@@ -1273,8 +1269,6 @@ typedef struct Overlay1TimerState {
     u16 timer;
 } Overlay1TimerState;
 
-/* Fresh pinned DKR v77/v80 and JFG object scans found no exact donor. */
-
 void overlay1ConsumeTimer(void) {
     if (((Overlay1TimerState *)gOverlay1ActiveState_o001Reloc)->timer <=
         gOverlay1TickRate_o001Reloc) {
@@ -1298,8 +1292,7 @@ typedef struct Overlay1CallbackObject {
     Overlay1CallbackState *state;
 } Overlay1CallbackObject;
 
-/* DKR v77/v80 and JFG have no donor for this function.
- * The body matches all 56 words and all 13 relocation identities, including
+/* The body matches all 56 words and all 13 relocation identities, including
  * the empty post-callback mode-mask test. Its form is not natural C and is
  * listed in docs/cleanup-queue.md. */
 extern s32 overlay1ActivateObject(void *object);
@@ -1412,7 +1405,6 @@ active:
 /* ---- overlay1ReturnZero ---- */
 
 
-/* DKR v77/v80 and JFG have no overlay-1 donor; this is a generic leaf. */
 s32 overlay1ReturnZero(void) {
     return 0;
 }
@@ -1648,7 +1640,6 @@ typedef struct Overlay1CountdownObject {
 
 extern void overlay1CountdownReloc(void *, s32);
 
-/* DKR v77/v80 and JFG contain no exact donor for this countdown update. */
 void overlay1UpdateCountdown(void) {
     u8 *object;
     s32 amount;
@@ -1819,7 +1810,6 @@ typedef struct Overlay1SoundModeObject {
 
 extern void overlay1ModeSoundReloc(void *, s32);
 
-/* DKR v77/v80 and JFG contain no exact donor for this mode-gated wrapper. */
 void overlay1UpdateModeSound(void) {
     Overlay1SoundModeObject *object;
 
@@ -1836,7 +1826,6 @@ void overlay1UpdateModeSound(void) {
 /* ---- overlay1CopyBytes ---- */
 
 
-/* DKR v77/v80 contains only generic byte-copy initialization patterns. */
 typedef struct Overlay1ByteState {
     u8 values[6];
 } Overlay1ByteState;
@@ -1958,7 +1947,6 @@ void overlay1UpdateRangeFlags(Overlay1RangeObject *object, s32 updateRate) {
 /* ---- overlay1InitMotion ---- */
 
 
-/* No corresponding DKR/JFG source or object match was found. */
 typedef struct Overlay1MotionState {
     f32 magnitude;
     s32 mode;
@@ -2075,7 +2063,7 @@ void overlay1ConsumeNearbyPending(Overlay1NearbyObject *object, s32 updateRate) 
 /* ---- overlay1InitRange ---- */
 
 
-/* Compact range initializer; exact DKR and JFG scans are negative. */
+/* Compact range initializer. */
 typedef struct Overlay1InitRangeState { s16 a, b; s32 value; u8 c, d; } Overlay1InitRangeState;
 typedef struct Overlay1InitRangeObject { u8 pad0[0x64]; Overlay1InitRangeState *state; } Overlay1InitRangeObject;
 typedef struct Overlay1RangeInit { u8 pad0[0xA]; u8 a, b, value, c, d; } Overlay1RangeInit;
@@ -2182,7 +2170,6 @@ typedef struct Overlay1MaskedObject {
 
 extern void _bzero(void *, int);
 
-/* DKR v77/v80 and JFG contain no exact donor for this table-mask selector. */
 s32 overlay1SelectMaskedMode(Overlay1MaskedObject *object, s32 index) {
     Overlay1MaskedState *state;
 
@@ -2533,7 +2520,6 @@ Overlay1PoolRecord *overlay1AllocateRecord(void) {
 
 extern void *overlay1AllocateRecordReloc(u32 *source);
 
-/* DKR v77/v80 and JFG have generic copy loops, but no exact donor. */
 /* 23 words with a 0x18-byte frame. */
 void *overlay1CloneRecord(u32 *source)
 {
@@ -2734,8 +2720,6 @@ extern void *overlay1CloneRecord(u32 *source);
 extern void overlay1AppendPathPoint(Overlay1PathState *state, s16 x, s16 y,
                                     u8 primary, u8 secondary);
 
-/* DKR v77/v80, JFG, and the five-reference skeleton scan found no credible
- * donor for this bounded path advance. */
 /* The count byte and the two mode bits are one 16-bit bit-field unit. Only
  * this function needs that view: the target reads the two bits through the
  * halfword and writes them through the low byte, which is what IDO emits for
@@ -2826,8 +2810,7 @@ s32 overlay1AdvancePath(Overlay1PathBits *state) {
 /* ---- overlay1FindBestRecord ---- */
 
 
-/* Mickey-only reconstruction; pinned DKR v77/v80 and JFG scans have no exact
- * byte donor. Exact C: all 30 instruction words, frameless, and both gOverlay1PathPoolGroup_o001Reloc
+/* Exact C: all 30 instruction words, frameless, and both gOverlay1PathPoolGroup_o001Reloc
  * relocation sites. The countdown and the group cache share one physical
  * source line: uopt numbers the pool webs by first surviving definition in
  * source statement order, so `remaining` must be written first to take a2 and

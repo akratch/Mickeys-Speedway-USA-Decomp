@@ -31,7 +31,6 @@ typedef char O38AddressWordWidth[(sizeof(void *) == 4 && sizeof(s32) == 4) ? 1 :
 
 /* Emit one burst of particles for an object, seeding each with a random
  * horizontal offset, speed and pitch.
- * PROVENANCE: Mickey-derived; no external C is adapted here.
  *
  * Three source facts are needed together:
  *

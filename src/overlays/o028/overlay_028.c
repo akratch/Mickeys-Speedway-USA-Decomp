@@ -34,7 +34,6 @@ Overlay28Triangle gOverlay28Triangles[16] = {
 
 /* Overlay 28, ADR 0006 consolidation: one translation unit in ROM order. */
 
-/* DKR v77/v80 have only generic double-buffered particle reset relatives. */
 void overlay28ResetBuffer(state, count)
 Overlay28ResetState *state;
 s32 count;

@@ -4,7 +4,6 @@
 #include "PR/ultratypes.h"
 #include "PR/os_internal.h"
 #include "game/math.h"
-/* Exact DKR and JFG scans are negative. */
 typedef struct Overlay92State { s16 x, y, z, w; u16 a, b; s8 mode; } Overlay92State;
 
 typedef struct Overlay92Object { s16 x, y, z; u8 pad6[0x5E]; Overlay92State *state; } Overlay92Object;

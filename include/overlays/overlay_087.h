@@ -4,8 +4,7 @@
 #include "PR/ultratypes.h"
 #include "game/math.h"
 
-/* Overlay 87: a lifting, turning object that reacts to a nearby racer.
- * Pinned DKR v77/v80 and JFG object scans found no exact donor. */
+/* Overlay 87: a lifting, turning object that reacts to a nearby racer. */
 
 typedef struct Overlay87MotionState {
     /* 0x00 */ f32 liftOffset;

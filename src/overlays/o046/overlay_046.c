@@ -19,7 +19,6 @@ static s32 func_overlay_046_F0000874_188EC6C(s32 updateRate);
 static void overlay46InitializeBuffers(void);
 static void func_overlay_046_F0001228_188F620(s32 updateRate);
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 void overlay46InitializeState(void) {
     Overlay46Descriptor descriptor;
     Overlay46Resource *resource;
@@ -206,7 +205,6 @@ void overlay46ReleaseState(void) {
     frontSetScreenMode(frontRecallScreenMode());
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 /*
  * IDO 5.3 uses the loop opener's source-line boundary when scheduling the
  * independent resource-table address and loop count initializations. Keeping
@@ -266,9 +264,7 @@ void overlay46InitializeParticles(void) {
     gOverlay46InitialTimer_o046Reloc = 0x3C;
 }
 
-/* Pinned DKR v77/v80 and JFG skeleton scans found no close donor.
- *
- * The source follows what the relocation records name:
+/* The source follows what the relocation records name:
  * - the three per-state step factors and the two captions are literals in
  *   this TU's own pool (LOCAL records against the module rodata), not
  *   globals, so each step is a hoisted invariant and the state-2 step shares
@@ -476,7 +472,6 @@ static s32 func_overlay_046_F0000874_188EC6C(s32 updateRate) {
     return result;
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this state initializer. */
 void overlay46InitState(void) {
     gOverlay46Enabled = 1;
     gOverlay46Limit = 0x5A;
@@ -486,7 +481,6 @@ void overlay46InitState(void) {
     gOverlay46Selection = 0;
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no donor inside this owner. */
 void overlay46UpdateTransition(s32 updateRate) {
     s32 finished;
 
@@ -534,7 +528,6 @@ void overlay46Submit(void) {
     freeFrontEndList(gOverlay46SubmitBlock);
 }
 
-/* Pinned DKR v77/v80 and JFG searches found no exact donor. */
 static void overlay46InitializeBuffers(void) {
     Overlay46ColorEntry *color;
     Overlay46BufferSlot *slot;

@@ -4,8 +4,7 @@
 #include "ultra64.h"
 
 /*
- * Overlay 85: shared module header. Neither function has a donor in DKR
- * (v77 or v80) or JFG.
+ * Overlay 85: shared module header.
  *
  * Overlay85State is overlay85Configure's large per-effect state block.
  * Overlay85ObjectState is a different structure: the small per-object status

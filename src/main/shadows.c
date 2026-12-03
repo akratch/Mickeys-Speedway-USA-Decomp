@@ -803,8 +803,8 @@ typedef struct ShadowGenQuery {
 } ShadowGenQuery;
 
 void func_80017140(ShadowGenQuery *arg0, f32 *arg1, ShadowCollSector *arg2, s32 arg3) {
-    ShadowClipPoint sp100[8];
-    s32 spAC;
+    ShadowClipPoint clipPoints[8];
+    s32 batchIndex;
     s32 curFacesOffset;
     s32 nextFacesOffset;
     ShadowTriangle *triangles;
@@ -813,25 +813,25 @@ void func_80017140(ShadowGenQuery *arg0, f32 *arg1, ShadowCollSector *arg2, s32 
     s32 minY;
     s32 foundIndex;
     s32 maxY;
-    s32 temp_t6;
-    s32 sp88;
+    s32 planeOffset;
+    s32 shade;
     s32 someCount;
     s32 i2;
     s32 i;
     s32 flags;
 
-    for (spAC = 0; spAC < arg2->numberOfBatches; spAC++) {
-        flags = arg2->batches[spAC].flags;
+    for (batchIndex = 0; batchIndex < arg2->numberOfBatches; batchIndex++) {
+        flags = arg2->batches[batchIndex].flags;
         if (!(flags & 0x08013880)) {
-            vertices = &arg2->vertices[arg2->batches[spAC].verticesOffset];
-            curFacesOffset = arg2->batches[spAC].facesOffset;
-            nextFacesOffset = arg2->batches[spAC + 1].facesOffset;
-            sp88 = (arg2->batches[spAC].flags >> 24) & 7;
+            vertices = &arg2->vertices[arg2->batches[batchIndex].verticesOffset];
+            curFacesOffset = arg2->batches[batchIndex].facesOffset;
+            nextFacesOffset = arg2->batches[batchIndex + 1].facesOffset;
+            shade = (arg2->batches[batchIndex].flags >> 24) & 7;
             for (; curFacesOffset < nextFacesOffset; curFacesOffset++) {
-                temp_t6 = arg2->collisionFacets[curFacesOffset].basePlaneIndex * 4;
+                planeOffset = arg2->collisionFacets[curFacesOffset].basePlaneIndex * 4;
                 if (((arg2->faceMasks[curFacesOffset] & arg3) & 0xFFFF) &&
                     ((arg2->faceMasks[curFacesOffset] & arg3) & 0xFFFF0000) &&
-                    (arg2->collisionPlanes[temp_t6 + 1] > 0.5f)) {
+                    (arg2->collisionPlanes[planeOffset + 1] > 0.5f)) {
                     triangles = &arg2->triangles[curFacesOffset];
                     maxY = minY = vertices[triangles->verticesArray[1]].y;
                     for (i = 1; i < 3; i++) {
@@ -845,27 +845,27 @@ void func_80017140(ShadowGenQuery *arg0, f32 *arg1, ShadowCollSector *arg2, s32 
                     if (arg0->upperY18 >= minY) {
                         if (maxY >= arg0->lowerY16) {
                             for (i = 0; i < 3; i++) {
-                                sp100[i].x = vertices[triangles->verticesArray[i + 1]].x;
-                                sp100[i].z = vertices[triangles->verticesArray[i + 1]].z;
-                                sp100[i].unkE = -1;
+                                clipPoints[i].x = vertices[triangles->verticesArray[i + 1]].x;
+                                clipPoints[i].z = vertices[triangles->verticesArray[i + 1]].z;
+                                clipPoints[i].unkE = -1;
                             }
                             if (shadowBoxPolyOverlap(arg0->bounds40[0], arg0->bounds40[1],
                                                      arg0->bounds40[2], arg0->bounds40[3], 3,
-                                                     sp100) != 0) {
-                                arg0->plane4 = &arg2->collisionPlanes[temp_t6];
+                                                     clipPoints) != 0) {
+                                arg0->plane4 = &arg2->collisionPlanes[planeOffset];
                                 if (arg0->height24 > 0.0f) {
-                                    func_80018544(arg0, sp100);
+                                    func_80018544(arg0, clipPoints);
                                 }
-                                someCount = func_80017660(arg0, 3, sp100, 4, (s32) arg1);
+                                someCount = func_80017660(arg0, 3, clipPoints, 4, (s32) arg1);
                                 if (someCount >= 3) {
                                     ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].flags = 0;
                                     for (i2 = 0; i2 < someCount; i2++) {
-                                        if (sp100[i2].unkE < 0) {
+                                        if (clipPoints[i2].unkE < 0) {
                                             foundIndex = -1;
                                             i = 0;
                                             while ((i < D_800C9D40) && (foundIndex == -1)) {
-                                                if ((((ShadowVertexSlot *) D_800C9D48)[i].x == sp100[i2].x) &&
-                                                    (((ShadowVertexSlot *) D_800C9D48)[i].z == sp100[i2].z)) {
+                                                if ((((ShadowVertexSlot *) D_800C9D48)[i].x == clipPoints[i2].x) &&
+                                                    (((ShadowVertexSlot *) D_800C9D48)[i].z == clipPoints[i2].z)) {
                                                     foundIndex = i;
                                                 }
                                                 i++;
@@ -874,25 +874,25 @@ void func_80017140(ShadowGenQuery *arg0, f32 *arg1, ShadowCollSector *arg2, s32 
                                                 if (D_800C9D40 >= 0x20) {
                                                     D_800C9D40 = 0x1F;
                                                 }
-                                                ((ShadowVertexSlot *) D_800C9D48)[D_800C9D40].x = sp100[i2].x;
+                                                ((ShadowVertexSlot *) D_800C9D48)[D_800C9D40].x = clipPoints[i2].x;
                                                 ((ShadowVertexSlot *) D_800C9D48)[D_800C9D40].plane = arg0->plane4;
-                                                ((ShadowVertexSlot *) D_800C9D48)[D_800C9D40].z = sp100[i2].z;
+                                                ((ShadowVertexSlot *) D_800C9D48)[D_800C9D40].z = clipPoints[i2].z;
                                                 ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].vertices[i2] = D_800C9D40++;
                                             } else {
                                                 ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].vertices[i2] = foundIndex;
                                             }
                                         } else {
-                                            ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].vertices[i2] = sp100[i2].unkE;
+                                            ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].vertices[i2] = clipPoints[i2].unkE;
                                             ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].flags |= 1 << i2;
                                         }
                                     }
                                     ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].count = someCount;
-                                    ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].shade = sp88;
+                                    ((ShadowPolygonSlot *) D_800CAF60)[D_800CAF58].shade = shade;
                                     D_800CAF58 += 1;
-                                    if ((D_800CB268 >= 0) && (sp88 != D_800CB268)) {
+                                    if ((D_800CB268 >= 0) && (shade != D_800CB268)) {
                                         D_800CB26C = 0;
                                     }
-                                    D_800CB268 = sp88;
+                                    D_800CB268 = shade;
                                 }
                             }
                         }
@@ -935,19 +935,19 @@ typedef struct ShadowClipEdge {
 
 s32 func_80017660(void *arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     ShadowClipVertex clipped[8];
-    f32 temp_f12;
-    f32 temp_f14;
-    f32 temp_f16;
-    f32 temp_f22;
-    f32 temp_f24;
-    f32 var_f2;
+    f32 normalX;
+    f32 normalZ;
+    f32 startDistance;
+    f32 endDistance;
+    f32 ratio;
+    f32 planeDistance;
     s32 edgeIndex;
     s32 edgeOffset;
     s32 edgeCount;
     s32 outputCount;
     s32 planeIndex;
     s32 next;
-    s32 var_v0;
+    s32 vertexIndex;
     s32 vertexCount;
     ShadowClipVertex *output;
     ShadowClipVertex *vertices;
@@ -967,45 +967,45 @@ s32 func_80017660(void *arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
             next = 0;
         }
 
-        temp_f12 = ((ShadowClipPlane *) arg4)[next].z -
+        normalX = ((ShadowClipPlane *) arg4)[next].z -
                    ((ShadowClipPlane *) arg4)[planeIndex].z;
-        temp_f14 = -(((ShadowClipPlane *) arg4)[next].x -
+        normalZ = -(((ShadowClipPlane *) arg4)[next].x -
                      ((ShadowClipPlane *) arg4)[planeIndex].x);
         if (((ShadowClipPlane *) arg4)[planeIndex].x <
             ((ShadowClipPlane *) arg4)[next].x) {
-            var_f2 = -((temp_f12 * ((ShadowClipPlane *) arg4)[planeIndex].x) +
-                       (((ShadowClipPlane *) arg4)[planeIndex].z * temp_f14));
+            planeDistance = -((normalX * ((ShadowClipPlane *) arg4)[planeIndex].x) +
+                       (((ShadowClipPlane *) arg4)[planeIndex].z * normalZ));
         } else {
-            var_f2 = -((temp_f12 * ((ShadowClipPlane *) arg4)[next].x) +
-                       (((ShadowClipPlane *) arg4)[next].z * temp_f14));
+            planeDistance = -((normalX * ((ShadowClipPlane *) arg4)[next].x) +
+                       (((ShadowClipPlane *) arg4)[next].z * normalZ));
         }
 
-        for (var_v0 = 0, outputCount = 0; var_v0 < vertexCount; var_v0++) {
-            next = var_v0 + 1;
+        for (vertexIndex = 0, outputCount = 0; vertexIndex < vertexCount; vertexIndex++) {
+            next = vertexIndex + 1;
             if (next >= vertexCount) {
                 next = 0;
             }
-            temp_f16 = (temp_f12 * vertices[var_v0].x) +
-                       (vertices[var_v0].z * temp_f14) + var_f2;
-            temp_f22 = (temp_f12 * vertices[next].x) +
-                       (vertices[next].z * temp_f14) + var_f2;
-            if (((temp_f16 >= 0.0f) && (temp_f22 < 0.0f)) ||
-                ((temp_f16 < 0.0f) && (temp_f22 >= 0.0f))) {
+            startDistance = (normalX * vertices[vertexIndex].x) +
+                       (vertices[vertexIndex].z * normalZ) + planeDistance;
+            endDistance = (normalX * vertices[next].x) +
+                       (vertices[next].z * normalZ) + planeDistance;
+            if (((startDistance >= 0.0f) && (endDistance < 0.0f)) ||
+                ((startDistance < 0.0f) && (endDistance >= 0.0f))) {
                 edgeIndex = -1;
                 edgeCount = D_800C9F48[planeIndex];
                 edgeOffset = planeIndex << 5;
                 edge = edges;
                 edge += edgeOffset;
                 for (; edgeCount > 0; edge++, edgeOffset++) {
-                    if (!((edge->x0 == vertices[var_v0].x) &&
-                          (edge->z0 == vertices[var_v0].z) &&
+                    if (!((edge->x0 == vertices[vertexIndex].x) &&
+                          (edge->z0 == vertices[vertexIndex].z) &&
                           (edge->x1 == vertices[next].x) &&
                           (edge->z1 == vertices[next].z))) {
                         edgeCount--;
                         if (!((edge->x0 == vertices[next].x) &&
                               (edge->z0 == vertices[next].z) &&
-                              (edge->x1 == vertices[var_v0].x) &&
-                              (edge->z1 == vertices[var_v0].z))) {
+                              (edge->x1 == vertices[vertexIndex].x) &&
+                              (edge->z1 == vertices[vertexIndex].z))) {
                             continue;
                         }
                     }
@@ -1021,13 +1021,13 @@ s32 func_80017660(void *arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
                         return 0;
                     }
                 } else {
-                    temp_f24 = temp_f16 / (temp_f16 - temp_f22);
-                    output[outputCount].x = vertices[var_v0].x +
-                        ((vertices[next].x - vertices[var_v0].x) * temp_f24);
-                    output[outputCount].z = vertices[var_v0].z +
-                        ((vertices[next].z - vertices[var_v0].z) * temp_f24);
-                    edge->x0 = vertices[var_v0].x;
-                    edge->z0 = vertices[var_v0].z;
+                    ratio = startDistance / (startDistance - endDistance);
+                    output[outputCount].x = vertices[vertexIndex].x +
+                        ((vertices[next].x - vertices[vertexIndex].x) * ratio);
+                    output[outputCount].z = vertices[vertexIndex].z +
+                        ((vertices[next].z - vertices[vertexIndex].z) * ratio);
+                    edge->x0 = vertices[vertexIndex].x;
+                    edge->z0 = vertices[vertexIndex].z;
                     edge->x1 = vertices[next].x;
                     edge->z1 = vertices[next].z;
                     edge->x = output[outputCount].x;
@@ -1041,7 +1041,7 @@ s32 func_80017660(void *arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
                     D_800C9F48[planeIndex]++;
                 }
             }
-            if (temp_f22 <= 0) {
+            if (endDistance <= 0) {
                 output[outputCount].edgeIndex = vertices[next].edgeIndex;
                 output[outputCount].x = vertices[next].x;
                 output[outputCount].z = vertices[next].z;
@@ -1061,11 +1061,11 @@ s32 func_80017660(void *arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
 
     if (vertexCount >= 3) {
         if ((void *) vertices != arg2) {
-            for (var_v0 = 0; var_v0 < vertexCount; var_v0++) {
-                ((ShadowClipVertex *) arg2)[var_v0].x = vertices[var_v0].x;
-                ((ShadowClipVertex *) arg2)[var_v0].z = vertices[var_v0].z;
-                ((ShadowClipVertex *) arg2)[var_v0].edgeIndex =
-                    vertices[var_v0].edgeIndex;
+            for (vertexIndex = 0; vertexIndex < vertexCount; vertexIndex++) {
+                ((ShadowClipVertex *) arg2)[vertexIndex].x = vertices[vertexIndex].x;
+                ((ShadowClipVertex *) arg2)[vertexIndex].z = vertices[vertexIndex].z;
+                ((ShadowClipVertex *) arg2)[vertexIndex].edgeIndex =
+                    vertices[vertexIndex].edgeIndex;
             }
         }
     } else {

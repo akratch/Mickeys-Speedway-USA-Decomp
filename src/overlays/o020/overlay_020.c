@@ -5,7 +5,7 @@
  * functions are ORT exports.
  */
 
-/* DKR v77/v80 and JFG contain no exact donor. Not recursive: all four calls
+/* Not recursive: all four calls
  * are shipped SYMBOL records to the resident mmFree, so this frees the three
  * child buffers and then the node itself. */
 void overlay20ReleaseTree(Overlay20TreeNode *node) {
@@ -26,7 +26,6 @@ void overlay20ReleaseTree(Overlay20TreeNode *node) {
     }
 }
 
-/* DKR v77/v80 has the generic optional-release idiom, but no exact donor. */
 void overlay20ReleaseHandle(Overlay20State *state) {
     if (state->handle != 0) {
         func_overlay_020_F0000000_18765D8Reloc((void *)state->handle);
@@ -340,7 +339,6 @@ void overlay20BuildTileCommands(Overlay20Command **commands,
                            OVERLAY20_PRIM_SHIFTL((alpha), 0, 8);             \
     }
 
-/* DKR v77/v80 and JFG have generic GBI relatives, but no exact donor. */
 void overlay20DrawResource(Overlay20Gfx **gfxP, Overlay20Object *object) {
     Overlay20TileSource *resource;
     s32 mode;
@@ -455,7 +453,6 @@ void overlay20UpdateGrid(Overlay20Grid *grid) {
     }
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this guarded release. */
 void overlay20ReleaseEntry(Overlay20ReleaseOwner *owner) {
     if (owner->entry != 0 && owner->marked != 0) {
         func_overlay_020_F0000A68_1877040Reloc((void *)owner->entry);
@@ -463,7 +460,6 @@ void overlay20ReleaseEntry(Overlay20ReleaseOwner *owner) {
     owner->marked = 0;
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this guarded state setter. */
 void overlay20MarkNested(Overlay20NestedOwner *owner) {
     if (owner->nested != NULL) {
         owner->marked = 1;
@@ -472,7 +468,6 @@ void overlay20MarkNested(Overlay20NestedOwner *owner) {
 
 #define gOverlay20LifetimeScale D_0.lifetimeScale
 
-/* DKR v77/v80 and JFG have no exact donor for this entry allocator. */
 Overlay20Entry *overlay20ConfigureEntry(Overlay20Entry *entry, f32 x, f32 y,
                                         f32 radius, s32 id, f32 lifetime,
                                         f32 scale, f32 ratio) {
@@ -517,7 +512,7 @@ Overlay20Entry *overlay20ConfigureEntry(Overlay20Entry *entry, f32 x, f32 y,
     return entry;
 }
 
-/* Exact at +0xF78; DKR v77/v80 and JFG have no exact donor for this wrapper. */
+/* Overlay 20 +0xF78. */
 void overlay20CreateEntry(Overlay20Owner *owner, Overlay20EntryConfig *config) {
     owner->entry = overlay20ConfigureEntry_o020Reloc(
         owner->entry, owner->x, owner->z, (f32)config->heading, config->mode,
@@ -577,7 +572,7 @@ void overlay20RemoveEntry(u8 *owner) {
 }
 
 
-/* Exact at +0x10EC. DKR has only generic update-rate/velocity relatives. */
+/* Overlay 20 +0x10EC. */
 void overlay20AdvanceEntries(s32 amount) {
     s32 i;
     Overlay20Entry *current;

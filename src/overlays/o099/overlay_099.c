@@ -2,12 +2,10 @@
 
 /* ---- overlay99GetEntries (+0x0) ---- */
 
-/* DKR v77/v80 and JFG checks found no exact donor for this base accessor. */
 void *overlay99GetEntries(void) {
     return gOverlay99Entries;
 }
 
-/* DKR v77/v80 and JFG checks found only generic resource-array cleanup. */
 void overlay99ReleaseEntries(void) {
     Overlay99Entry *entry = gOverlay99Entries;
     s32 remaining = 2;
@@ -78,7 +76,6 @@ void overlay99InitializeEntries(s32 count, Overlay99Entry *source,
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object/source checks found no donor. */
 f32 overlay99ProjectVector(f32 x, f32 y, f32 z, f32 dx, f32 dy) {
     f32 result;
 

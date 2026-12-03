@@ -181,7 +181,6 @@ f32 overlay1MeasureCurves(f32 startX, f32 startY,
 /* ---- overlay1Noop ---- */
 
 
-/* DKR v77/v80 and JFG have no overlay-1 donor; this is a generic no-op. */
 void overlay1Noop(void) {
 }
 
@@ -686,7 +685,6 @@ void overlay1BuildObjectMappings(volatile s32 unused) {
 
 extern void mmFree(void *resource);
 
-/* DKR v77/v80 and JFG have generic teardown loops, but no exact donor. */
 void overlay1ReleaseRecords(void) {
     s32 remaining;
     Overlay2Shape *record;
@@ -713,7 +711,6 @@ void overlay1ReleaseRecords(void) {
 /* ---- overlay1CallReset ---- */
 
 
-/* DKR v77/v80 and JFG have no overlay-1 donor for this wrapper. */
 extern void overlay1ResetReloc(void);
 
 void overlay1CallReset(void) {

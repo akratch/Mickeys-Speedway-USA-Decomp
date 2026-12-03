@@ -21,7 +21,6 @@ static s32 overlay19ClassifyEdge(
 static void overlay19BuildSpatialMasks(
     O19Context *context, O19Group *group, O19Output *output);
 
-/* Pinned DKR v77/v80 and JFG donor scans classify overlay 19 as none. */
 void overlay19Dispatch(Overlay19Object *object) {
     Overlay19Header *header;
     s32 selected;
@@ -371,7 +370,6 @@ static void overlay19BuildAdjacency(
 }
 
 /*
- * Pinned DKR v77/v80 and JFG donor scans classify overlay 19 as none.
  * IDO appends one alignment word after this 0x15C-byte function; the build
  * rule trims that non-owned word because the following D78 body starts there.
  */
@@ -432,11 +430,6 @@ static s32 overlay19FindAdjacent(
 
 /*
  * Classify an edge against a candidate edge, accepting either orientation.
- * PROVENANCE: Mickey-derived. The exact-donor ledger is negative. A retained
- * structural scan found JFG assembly-only
- * func_overlay_30_000012F0_1F4A3C0 at 0.443 and DKR public
- * src/object_models.c:func_80060C58, a five-argument edge classifier, at 0.227;
- * neither is an exact donor and no external C is adapted here.
  * The sole inbound is overlay19FindAdjacent+0xD8; this function is unexported.
  *
  * Two source forms decide the allocation; neither works alone:

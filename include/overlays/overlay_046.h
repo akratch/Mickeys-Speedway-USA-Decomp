@@ -285,8 +285,6 @@ extern s32 overlay41IsUnitScale(s32 index);
 
 extern void frontDrawObj(s32 index);
 
-/* Generic submission wrapper only; no exact DKR donor. */
-
 extern s16 gOverlay46SubmitBlock[];
 
 extern void freeFrontEndList(s16 *assetGroup);

@@ -4,8 +4,7 @@
 #include "PR/ultratypes.h"
 #include "game/math.h"
 
-/* Overlay 73: a twelve-vertex quad effect that tracks a nearby target.
- * DKR v77/v80 and JFG contain no exact donor for its functions. */
+/* Overlay 73: a twelve-vertex quad effect that tracks a nearby target. */
 
 typedef struct Overlay73Command {
     u32 w0;

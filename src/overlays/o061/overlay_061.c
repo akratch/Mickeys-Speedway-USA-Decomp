@@ -156,10 +156,7 @@ static void overlay61UpdateInput(s32 *xDirection, s32 *yDirection, s32 *confirm,
     }
 }
 
-/*
- * Overlay 61 +0x1C0. Fresh DKR v77/v80 searches for the matching consecutive
- * +0x98/+0x9C/+0xA0 zeroing helper were negative.
- */
+/* Overlay 61 +0x1C0. */
 static void overlay61ResetCounters(void) {
     o61EntryCount = 0;
     o61SelectedEntry = 0;
@@ -322,13 +319,7 @@ static void overlay61DrawList(s32 context) {
     }
 }
 
-/*
- * Overlay 61 +0x968. Fresh DKR v77/v80 source searches for the full
- * (0xA0/0xB0/0xCC, 0x34/0x10C) thirteen-record call sequence and final
- * 2,0,2,7 state tuple were negative. The nearby DKR ghost/controller-pak
- * source remains a semantic navigation lead only, not a donor or naming
- * basis.
- */
+/* Overlay 61 +0x968. */
 void overlay61InitResources(void) {
     loadFrontEndList(o61ResourceIds);
     fontUseFont(3);
@@ -354,8 +345,8 @@ void overlay61InitResources(void) {
     rumbleProcessing(0, 2);
 }
 
-/* Overlay 68's primary entry header: the ghost the menu can save. */  /* (describes Overlay61GhostEntry in include/overlays/overlay_061.h) */
-/* Overlay 45 +0x1BE0 (SYMBOL records): the shared descriptor mode setter. */  /* (describes overlay45SetMode in include/overlays/overlay_061.h) */
+/* Overlay 68's primary entry header: the ghost the menu can save. */
+/* Overlay 45 +0x1BE0 (SYMBOL records): the shared descriptor mode setter. */
 /*
  * Controller pak menu. The two sprites, their animation words and times are
  * six separate objects; the cases carry their sound calls; the second
@@ -700,7 +691,7 @@ static s32 overlay61WriteCharacter(s32 *source, s32 destination, char *extension
     return result;
 }
 
-/* IDO 5.3 -O2 -mips2 reproduces 0x110 bytes; -mips1 grows them to 0x11C. */  /* (describes Overlay61RecordHeader in include/overlays/overlay_061.h) */
+/* IDO 5.3 -O2 -mips2 reproduces 0x110 bytes; -mips1 grows them to 0x11C. */
 static s32 overlay61ReadCharacter(
     s32 device, char *extension, s32 *out0, s32 *out1, s32 *out2) {
     s32 result;
@@ -739,8 +730,6 @@ static s32 overlay61ReadCharacter(
     return result;
 }
 
-/* DKR save_data.c has the same controller-pak extension-selection semantics,
- * but pinned DKR v77/v80 and JFG contain no exact object donor. */
 static void overlay61ChooseFileExtension(char *output) {
     s32 i;
     u8 used[26];

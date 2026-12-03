@@ -1,6 +1,5 @@
 #include "overlays/overlay_098.h"
 
-/* Exact DKR v77/v80 and JFG scans are negative for this routine. */
 /* The unique list is indexed and the scan is bounded by the count global
  * itself: the compiler reduces the subscript to a walking pointer and
  * an end pointer of its own, each with its own address load, and reads the
@@ -51,8 +50,8 @@ void overlay98CollectUniqueY(Overlay98Group *group) {
 }
 s32 overlay98CheckObject(O98Object *object, u8 *context, f32 *result);
 
-/* PROVENANCE: reproduced from the retired public mirror, commit
- * f56d08c746f891f76c4b7bab8e3a2a4332894634, which no longer resolves. All
+/* PROVENANCE: reproduced from a public mirror at commit
+ * f56d08c746f891f76c4b7bab8e3a2a4332894634. All
  * retained measurements and the ABI correction above were independently
  * derived from Mickey's own source, object, relocation tables, retail bytes. */
 /* 60 words, frame 0x50, six relocation sites. The address-taken result is
@@ -274,8 +273,8 @@ void overlay98RenderReflections(Gfx **dl, Mtx **matrixHeap,
     }
 }
 
-/* PROVENANCE: reproduced from the retired public mirror, commit
- * f56d08c746f891f76c4b7bab8e3a2a4332894634, which no longer resolves. All
+/* PROVENANCE: reproduced from a public mirror at commit
+ * f56d08c746f891f76c4b7bab8e3a2a4332894634. All
  * retained measurements were independently derived from Mickey's own source,
  * object, relocation tables, and retail bytes. */
 /* Mickey byte identity: named data and float-difference carriers reproduce

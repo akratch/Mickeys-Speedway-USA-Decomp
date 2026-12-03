@@ -6,9 +6,6 @@
 #include "PR/os.h"
 #include "PRinternal/siint.h"
 
-/* Overlay 39: DKR v77/v80 and JFG object/source scans are negative for the
- * whole module. */
-
 extern u8 *D_8007A204;
 extern u8 __osContLastCmd;
 

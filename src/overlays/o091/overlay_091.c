@@ -1,6 +1,5 @@
 #include "overlays/overlay_091.h"
 
-/* DKR v77/v80 and JFG checks found no exact donor for this object initializer. */
 void overlay91Init(Overlay91InitObject *object, void *entry) {
     Overlay91InitState *state = object->state;
 
@@ -178,7 +177,6 @@ void overlay91UpdateTimeline(Overlay91TimelineObject *object, s32 elapsed) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 void overlay91Render(Overlay91Gfx **displayList, void *renderContext,
                      void *vertices, Overlay91RenderObject *object) {
     void *buffer;

@@ -214,7 +214,6 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
 
 
 
-/* Generic double-release wrapper only; no exact DKR donor. */
 extern TextureHeader *gOverlay65Resource208;
 extern void *gOverlay65Resource2980;
 extern void texFreeTexture(TextureHeader *texture);

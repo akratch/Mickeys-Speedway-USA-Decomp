@@ -156,7 +156,6 @@ void overlay96BuildVolume(Overlay96Object *object,
     overlay96Register(volume);
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no exact donor. */
 Overlay96Volume *overlay96FindVolume(f32 x, f32 y, f32 z) {
     s32 count = D_80078F84;
     s32 planeIndex;
@@ -186,7 +185,6 @@ Overlay96Volume *overlay96FindVolume(f32 x, f32 y, f32 z) {
     return NULL;
 }
 
-/* DKR source/object scans found no corresponding bit-table query. */
 s32 overlay96TestBit(u8 *record, s32 index) {
     u8 *byte;
 
@@ -245,7 +243,6 @@ s32 overlay96TestBit(u8 *record, s32 index) {
         macroCommand->w1 = (u32)(address);                                \
     }
 
-/* DKR v77/v80 and JFG have generic display-list relatives, but no donor. */
 void overlay96DrawObject(Overlay96Command **commands, s32 unused1,
                          s32 unused2, Overlay96Object *object) {
     Overlay96DrawLocals locals;

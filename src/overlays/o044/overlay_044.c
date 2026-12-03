@@ -29,7 +29,6 @@ const Gfx gOverlay44ScaledState[5] = {
 };
 
 
-/* Mickey-local reconstruction; no external donor body was used. */
 Overlay44AnimationState *overlay44CreateAnimationState(
     s32 sourceIndex, s32 value8, s32 valueA, s32 subtype, s32 flags) {
     Overlay44AnimationState *state;
@@ -116,7 +115,6 @@ Overlay44AnimationState *overlay44CreateAnimationState(
     return state;
 }
 
-/* DKR v77/v80 has generic fixed-handle cleanup, but no exact donor. */
 void overlay44ReleaseHandles(Overlay44AnimationState *state) {
     s32 index;
 

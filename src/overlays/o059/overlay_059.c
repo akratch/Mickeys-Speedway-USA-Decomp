@@ -15,7 +15,6 @@ const u8 o59StyleText5[] = "6d";
 static void overlay59Release(Overlay59State *state);
 static s32 overlay59PrepareEntry(Overlay59Entry *entry, s32 tableIndex, s32 itemIndex);
 
-/* DKR v77/v80 and JFG contain only generic fixed-handle cleanup relatives. */
 static void overlay59Release(Overlay59State *state) {
     s32 offset;
     Overlay59State *cursor;
@@ -36,9 +35,6 @@ static void overlay59Release(Overlay59State *state) {
 }
 
 /*
- * PROVENANCE: Mickey-derived from this overlay's owned assembly and runtime
- * relocation tables; pinned DKR/JFG scans found no donor.
- *
  * The owned range is overlay +0x70..+0x168 (ROM 0x18B87C0..0x18B88B8), with
  * no target padding and the next function beginning at +0x168; the separate
  * +0xA1C..+0xA20 padding is not owned. The LOCAL table pair resolves through
@@ -123,7 +119,6 @@ static s32 overlay59PrepareEntry(Overlay59Entry *entry, s32 tableIndex, s32 item
  * reading the call result into `handle` all give that same object.
  */
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */  /* (describes gOverlay59Entries in include/overlays/overlay_059.h) */
 void overlay59ResetEntries(void) {
     Overlay59Entry *entry;
     Overlay59Entry *cursor;
@@ -155,7 +150,6 @@ void overlay59ResetEntries(void) {
     } while (entry != end);
 }
 
-/* DKR v77/v80 and JFG contain only generic fixed-array cleanup relatives. */
 void overlay59ReleaseAll(void) {
     Overlay59Entry *entry;
     Overlay59Entry *end;
@@ -167,7 +161,6 @@ void overlay59ReleaseAll(void) {
     } while (entry != end);
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this value append helper. */
 void overlay59AppendValue(s32 index, s32 tableIndex, s32 offset, s32 mode) {
     Overlay59Entry *entry;
     s32 count;
@@ -194,7 +187,6 @@ void overlay59AppendValue(s32 index, s32 tableIndex, s32 offset, s32 mode) {
     }
 }
 
-/* DKR us.v77/us.v80 and JFG scans found no exact or semantic donor. */
 void overlay59Update(s32 index) {
     Overlay59Record *record;
     s32 i;
@@ -392,7 +384,6 @@ void overlay59Advance(s32 steps) {
     } while (entry != gOverlay59EntriesOneEnd);
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this interpolation helper. */
 s32 overlay59Interpolate(s32 index, s32 x, s32 y, s32 targetX, s32 targetY,
                          s32 *outX, s32 *outY, s32 useFirstScale) {
     Overlay59Entry *entry;
@@ -422,7 +413,6 @@ s32 overlay59Interpolate(s32 index, s32 x, s32 y, s32 targetX, s32 targetY,
     return result;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this list projection. */
 void overlay59BuildList(s32 index, Overlay59Output *output) {
     Overlay59Entry *entry;
     Overlay59Node *node;
@@ -453,10 +443,6 @@ void overlay59BuildList(s32 index, Overlay59Output *output) {
     output->first = 0;
 }
 
-/*
- * DKR v77/v80 and JFG contain generic white primitive-color and menu-frame
- * rendering, but no matching three-pass frame routine or exact object donor.
- */
 void overlay59DrawFrame(Gfx **displayList, s32 index, s32 x, s32 y) {
     const u8 *style;
     void *owner;

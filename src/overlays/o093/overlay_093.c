@@ -1,6 +1,6 @@
 #include "overlays/overlay_093.h"
 
-/* Overlay 93 +0x000; exact donor scans are negative. */
+/* Overlay 93 +0x000. */
 
 void overlay93Init(Overlay93Object *object, Overlay93Config *config) {
     f32 radius = (f32)config->x;

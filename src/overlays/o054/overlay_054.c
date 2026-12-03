@@ -68,7 +68,6 @@ static void overlay54PatchIndices();
 static void overlay54CopyOffsetRecords();
 static void overlay54GetOffsets(s32 player, s32 kind, s32 *x, s32 *y);
 
-/* Independently reconstructed from Mickey-local evidence; no DKR/JFG donor. */
 /* Both loops are plain subscript loops over one counter.  With `array[i]` at
  * every site uopt creates all nine induction pointers itself, emits their
  * noalias facts, and spills the ninth to its own temporary, which is the
@@ -142,7 +141,7 @@ void func_overlay_054_F0000000_189ECA0(void) {
     sOverlay54Tail66C = 0;
 }
 
-/* This exact six-overlay Mickey family has no exact DKR v77/v80 or JFG donor. */
+/* The same routine appears in six overlays. */
 static void overlay54PatchIndices(OverlayPatchIndexEntry *entry) {
     while (entry->first != 0) {
         entry->first = (s32) D_800D31C8[entry->first];
@@ -153,7 +152,7 @@ static void overlay54PatchIndices(OverlayPatchIndexEntry *entry) {
     }
 }
 
-/* Shared Mickey family; no exact DKR v77/v80 or JFG donor was found. */
+/* The same routine appears in other overlays. */
 static void overlay54CopyOffsetRecords(OverlayOffsetRecord *src, OverlayOffsetRecord *dst,
                                 s32 mode, s32 index) {
     s32 xOffset;
@@ -189,7 +188,7 @@ static void overlay54CopyOffsetRecords(OverlayOffsetRecord *src, OverlayOffsetRe
     dst->link = 0;
 }
 
-/* Shared Mickey family; no exact DKR v77/v80 or JFG donor was found. */
+/* The same routine appears in other overlays. */
 static void overlay54GetOffsets(s32 mode, s32 index, s32 *xOffset, s32 *yOffset) {
     s16 *offsets;
 
@@ -211,8 +210,7 @@ static void overlay54GetOffsets(s32 mode, s32 index, s32 *xOffset, s32 *yOffset)
     }
 }
 
-/* Independently reconstructed from Mickey-local evidence; no donor body.
- * The source facts the match depends on:
+/* The source facts the match depends on:
  *   - the TU is built with -Wab,-r4300_mul (mk/overlays.mk); with it IDO
  *     emits the HUD height easing as the shipped rotated, branch-likely
  *     loop from a plain `for` over the global, which no spelling reaches

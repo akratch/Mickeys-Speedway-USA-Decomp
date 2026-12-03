@@ -17,7 +17,6 @@ extern Overlay1AngleObject **func_80005750(s32 *count);
 extern f32 overlay1WrapOffset(f32 first, f32 second);
 extern f32 gOverlay1NextAngleLimit;
 
-/* DKR v77/v80 and JFG contain no exact donor for this angle-selection scan. */
 /* Two mechanisms, each a regression on its own:
  * (1) The scan is written as `objects[remaining]`, not as a hand-written
  *     cursor walk. The indexed form lets uopt build its own strength-reduced
@@ -69,7 +68,6 @@ typedef Overlay1AngleObject Overlay1PreviousAngleObject;
 extern f32 overlay1WrapOffset(f32 first, f32 second);
 extern f32 gOverlay1PreviousAngleLimit;
 
-/* DKR v77/v80 and JFG contain no exact donor for this angle-selection scan. */
 /* The same source forms as overlay1FindNextAngle above:
  * indexed access in place of the hand-written cursor, `remaining = count - 1`
  * hoisted above the guard so as1 can fill the branch delay slot with it, and a
@@ -120,7 +118,6 @@ struct Overlay4ChainObject;
 extern s32 overlay4GroupCount(struct Overlay4GroupObject *source);
 extern void overlay4UpdateGroupSpacing(struct Overlay4ChainObject *source);
 
-/* DKR v77/v80 and JFG have no exact donor for this mode refresh wrapper. */
 void overlay1RefreshMode(s32 unused0, s32 unused1, s32 unused2) {
     if (overlay4GroupCount(gOverlay1ActiveObject_o001Reloc) >= 3) {
         ((Overlay1ModeObject *)gOverlay1ActiveState_o001Reloc)->mode = 2;
@@ -133,7 +130,6 @@ void overlay1RefreshMode(s32 unused0, s32 unused1, s32 unused2) {
 /* ---- overlay1CallGlobal ---- */
 
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 extern void overlay3UpdateTimedEntries();
 
 void overlay1CallGlobal(s32 unused0, s32 unused1, s32 unused2) {

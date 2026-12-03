@@ -143,8 +143,7 @@ void overlay97CreateDescriptor(Overlay97DescriptorObject *object,
 /*
  * PROVENANCE: Diddy Kong Racing, src/object_functions.c
  * (obj_init_scenery), supplies the radius clamp, scale, model-index, and
- * angle semantics. Neither DKR v77/v80 nor JFG contains an exact donor for
- * Mickey's model-bound scan tail. The local header-sized pointer step is
+ * angle semantics. The local header-sized pointer step is
  * intentional: it preserves the original traversal base through the scan.
  *
  * The model-bound scan is a six-trip loop over a volatile s16 cursor, not an

@@ -70,9 +70,7 @@ extern char D_80082714[];
  * numbering is reachable only by removing the pointer pair.
  *
  * The `for` loop is not unrolled despite this TU using the default unroller:
- * the four interior `return`s make the body multi-exit.
- *
- * No donor counterpart: JFG's src/menu.c has no function of this shape. */
+ * the four interior `return`s make the body multi-exit. */
 char *func_8003A5A0(s32 key) {
     s32 i;
 
@@ -195,9 +193,7 @@ void func_8003A754(void) {
     if ((u8 *) record != base) {
     }
 }
-/* PROVENANCE: no donor counterpart -- JFG's src/menu.c has no function of
- * this shape, so this is ordinary matching against Mickey's own bytes.
- * The target's 4x-unrolled accumulation loop is the compiler's, not the
+/* The target's 4x-unrolled accumulation loop is the compiler's, not the
  * source's: this TU uses the default unroller, and the plain `for` unrolls
  * to the target's exact 44 words.  The guard and the final test read
  * `state->count` again rather than the local: IDO CSEs all three reads onto

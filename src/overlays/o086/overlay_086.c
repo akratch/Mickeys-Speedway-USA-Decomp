@@ -130,31 +130,29 @@ void overlay86Init(Overlay86Object *object, Overlay86Entry *entry) {
     object->flags |= 0x400;
 }
 
-#define M2C_UNK s32
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-
 /* Resident callees of func_overlay_086_F0000474_18D22AC. */
-M2C_UNK amSndPlayXYZ(M2C_UNK, f32, f32, f32, s32, void *); /* extern */
-M2C_UNK amSndSetVolXYZ(s32, s32);                     /* extern */
-M2C_UNK amSndSetPitchXYZ(s32, s32);                     /* extern */
-M2C_UNK controlPlayerReInit(void *, s32, s32, s32, s32, s32, s32); /* extern */
-M2C_UNK amSndSetXYZ(s32, f32, f32, f32);           /* extern */
-M2C_UNK amSndStopXYZ();                             /* extern */
-M2C_UNK func_800291D8(M2C_UNK);                     /* extern */
-s32 mathRnd(M2C_UNK, M2C_UNK);                /* extern */
-M2C_UNK mathOneFloatPY(void *, void *);              /* extern */
-void *func_80005820(u8);                             /* extern */
-M2C_UNK func_800498FC(u8, M2C_UNK, f32, M2C_UNK, s32, s32, s32); /* extern */
-M2C_UNK func_8005ABA8(void *, M2C_UNK, f32);        /* extern */
-void func_8005AD64(void *, M2C_UNK, s32, f32);   /* extern */
-M2C_UNK overlay7CommitSelection(M2C_UNK);                       /* extern */
+s32 amSndPlayXYZ(s32, f32, f32, f32, s32, void *);
+s32 amSndSetVolXYZ(s32, s32);
+s32 amSndSetPitchXYZ(s32, s32);
+s32 controlPlayerReInit(void *, s32, s32, s32, s32, s32, s32);
+s32 amSndSetXYZ(s32, f32, f32, f32);
+s32 amSndStopXYZ();
+s32 func_800291D8(s32);
+s32 mathRnd(s32, s32);
+s32 mathOneFloatPY(void *, void *);
+void *func_80005820(u8);
+s32 func_800498FC(u8, s32, f32, s32, s32, s32, s32);
+s32 func_8005ABA8(void *, s32, f32);
+void func_8005AD64(void *, s32, s32, f32);
+s32 overlay7CommitSelection(s32);
 
 /* 662 words, frame 0xA8.  From the allocator's own records
  * (matching-complete:docs/history/lastmile-region-boundary.md):
  * a call's unused result is a v0 web that occupies the call's whole basic
  * block, so a pointer loaded after the call in that block is denied v0 (L101
  * is block-granular).  `func_8005AD64` is the last call before both the
- * case-0 `+0x48` access and the `+0x3E0` access, its result is never used,
+ * case-0 `target->link` access (+0x48) and the `racer->record` access
+ * (+0x3E0), its result is never used,
  * and declaring it `void` removes the web: both loads then take v0 as the ROM
  * does.  An `if (1) { }` region boundary between the call and the load is the
  * byte-identical alternative.  Both accesses are written as the expression
@@ -165,8 +163,11 @@ M2C_UNK overlay7CommitSelection(M2C_UNK);                       /* extern */
  * pointer, and the arity frees a1 for the command pointer), the split advance
  * `*cursor++ = 0xC; cursor += 5;`, the payload stores in memory order, and the
  * cursor definition folded onto the `0x2C` store line for as1's tie (L59).
- * Eleven declarations give the 0xA8 frame; a twelfth is 0xB0. */
-void func_overlay_086_F0000474_18D22AC(void *object, s32 steps) {
+ * Eleven declarations give the 0xA8 frame; a twelfth is 0xB0.
+ * controlPlayerReInit is declared with integer position parameters and the
+ * ROM loads the target's position words with integer loads, so they are read
+ * through `*(s32 *)&target->position.x` rather than as floats. */
+void func_overlay_086_F0000474_18D22AC(Overlay86Object *object, s32 steps) {
     f32 elapsed;
     s32 shake;
     f32 targetX;
@@ -175,54 +176,54 @@ void func_overlay_086_F0000474_18D22AC(void *object, s32 steps) {
     f32 scale;
     s32 result;
     s16 *cursor;
-    void *state;
-    void *racer;
-    void *target;
+    Overlay86State *state;
+    Overlay86RacerState *racer;
+    Overlay86Object *target;
 
     elapsed = (f32) steps;
-    state = M2C_FIELD(object, void **, 0x64);
-    M2C_FIELD(state, s16 *, 0x28) = 0x2000;
-    target = func_80005820(M2C_FIELD(state, u8 *, 1));
+    state = object->state;
+    state->packets[0] = 0x2000;
+    target = func_80005820(state->targetIndex);
     if (target != NULL) {
-        racer = M2C_FIELD(target, void **, 0x64);
+        racer = target->state;
         shake = 0;
-        result = M2C_FIELD(state, u8 *, 0);
+        result = state->mode;
         if (result != 0) {
             func_8005ABA8(object, 0x3C88CE70, elapsed);
-            M2C_FIELD(state, s16 *, 0x28) = 0x22;
-            M2C_FIELD(state, s16 *, 0x2C) = 0x24; cursor = (s16 *)((u8 *)state + 0x30);
-            M2C_FIELD(state, s16 *, 0x2A) = M2C_FIELD(state, s16 *, 0x1C);
-            M2C_FIELD(state, s16 *, 0x2E) = M2C_FIELD(state, s16 *, 0x1C);
+            state->packets[0] = 0x22;
+            state->packets[2] = 0x24; cursor = &state->packets[4];
+            state->packets[1] = state->shakePhase;
+            state->packets[3] = state->shakePhase;
             /* Keep the cursor definition on the 0x2C store line for the as1 tie. */
-            if (M2C_FIELD(state, s16 *, 0x24) != 0) {
-                M2C_FIELD(state, s16 *, 0x26) = (s16) (M2C_FIELD(state, s16 *, 0x26) + (steps << 9));
-                if (M2C_FIELD(state, u8 *, 0) != 2) {
-                    M2C_FIELD(state, s16 *, 0x24) = (s16) (M2C_FIELD(state, s16 *, 0x24) - (steps * 0x11));
-                    if (M2C_FIELD(state, s16 *, 0x24) < 0) {
-                        M2C_FIELD(state, s16 *, 0x24) = 0;
+            if (state->shakeLevel != 0) {
+                state->wobblePhase = (s16) (state->wobblePhase + (steps << 9));
+                if (state->mode != 2) {
+                    state->shakeLevel = (s16) (state->shakeLevel - (steps * 0x11));
+                    if (state->shakeLevel < 0) {
+                        state->shakeLevel = 0;
                     }
-                    result = M2C_FIELD(state, s32 *, 0x40);
+                    result = state->effectSound;
                     if (result == 0) {
-                        amSndPlayXYZ(0x1BE, M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14), 1, (u8 *)state + 0x40);
+                        amSndPlayXYZ(0x1BE, object->position.x, object->position.y, object->position.z, 1, &state->effectSound);
                     } else if (result != 0) {
-                        amSndSetXYZ(result, M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14));
+                        amSndSetXYZ(result, object->position.x, object->position.y, object->position.z);
                     }
                 } else {
-                    result = M2C_FIELD(state, s32 *, 0x40);
+                    result = state->effectSound;
                     if (result != 0) {
                         amSndStopXYZ(result);
                     }
                 }
-                shake = (s32) (func_8002A8C0(M2C_FIELD(state, s16 *, 0x26)) * 1024.0f);
+                shake = (s32) (func_8002A8C0(state->wobblePhase) * 1024.0f);
                 *cursor++ = 0xC;
                 cursor += 5;
-                M2C_FIELD(cursor, s16 *, -0xA) = (s16) M2C_FIELD(state, s16 *, 0x24);
-                M2C_FIELD(cursor, s16 *, -8) = 3;
-                M2C_FIELD(cursor, s16 *, -6) = (s16) (M2C_FIELD(state, s16 *, 0x24) * 2);
-                M2C_FIELD(cursor, s16 *, -4) = 0xB;
-                M2C_FIELD(cursor, s16 *, -2) = (s16) shake;
+                cursor[-5] = (s16) state->shakeLevel;
+                cursor[-4] = 3;
+                cursor[-3] = (s16) (state->shakeLevel * 2);
+                cursor[-2] = 0xB;
+                cursor[-1] = (s16) shake;
             } else {
-                result = M2C_FIELD(state, s32 *, 0x40);
+                result = state->effectSound;
                 if (result != 0) {
                     amSndStopXYZ(result);
                 }
@@ -232,177 +233,177 @@ void func_overlay_086_F0000474_18D22AC(void *object, s32 steps) {
         if (steps != 0) {
             scale = 0.05f;
             do {
-                switch (M2C_FIELD(state, u8 *, 0)) {
+                switch (state->mode) {
                 case 0:
-                    if ((M2C_FIELD(racer, u8 *, 0x170) != 0) && !(M2C_FIELD(racer, u16 *, 0x1A8) & 1)) {
+                    if ((racer->unk170 != 0) && !(racer->unk1A8 & 1)) {
                         overlay86ScaledVectorPosition_o086Reloc(target, racer, &targetX, &targetY, &targetZ);
-                        M2C_FIELD(object, s16 *, 0) = (s16) (M2C_FIELD(target, s16 *, 0) + 0x8000);
-                        M2C_FIELD(object, s16 *, 2) = -0x1000;
-                        M2C_FIELD(object, s16 *, 4) = 0;
-                        M2C_FIELD(object, f32 *, 0xC) = targetX;
-                        M2C_FIELD(object, f32 *, 0x10) = (f32) (targetY + 320.0f);
-                        M2C_FIELD(object, f32 *, 0x14) = targetZ;
-                        M2C_FIELD(object, s16 *, 0x2E) = func_8000FAE0(M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14));
-                        M2C_FIELD(state, s16 *, 2) = 0x3C;
-                        M2C_FIELD(state, u8 *, 0) = 1U;
-                        M2C_FIELD(state, f32 *, 0x10) = 0.0f;
-                        M2C_FIELD(state, s16 *, 0x24) = 0;
-                        M2C_FIELD(state, f32 *, 0x14) = 320.0f;
-                        func_800498FC(M2C_FIELD(state, u8 *, 1), 0x3F4CCCCD, -1.0f, 0, 0, 0, 0);
+                        object->angle = (s16) (target->angle + 0x8000);
+                        object->tilt = -0x1000;
+                        object->roll = 0;
+                        object->position.x = targetX;
+                        object->position.y = (f32) (targetY + 320.0f);
+                        object->position.z = targetZ;
+                        object->resultAngle = func_8000FAE0(object->position.x, object->position.y, object->position.z);
+                        state->timer = 0x3C;
+                        state->mode = 1U;
+                        state->speed = 0.0f;
+                        state->shakeLevel = 0;
+                        state->height = 320.0f;
+                        func_800498FC(state->targetIndex, 0x3F4CCCCD, -1.0f, 0, 0, 0, 0);
                         func_800291D8(0x5A);
-                        M2C_FIELD(object, s16 *, 6) = (s16) (M2C_FIELD(object, s16 *, 6) & 0xFBFF);
+                        object->flags = (s16) (object->flags & 0xFBFF);
                         func_8005AD64(object, 1, -1, 0.0f);
-                        M2C_FIELD(M2C_FIELD(target, void **, 0x48), u16 *, 6) &= 0xFFFE;
+                        target->link->flags &= 0xFFFE;
                     } else {
                         steps = 0;
                     }
                     break;
                 case 1:
                     overlay86ScaledVectorPosition_o086Reloc(target, racer, &targetX, &targetY, &targetZ);
-                    if ((M2C_FIELD(state, s16 *, 2) != 0) && (steps != 0)) {
+                    if ((state->timer != 0) && (steps != 0)) {
 loop_26:
-                        M2C_FIELD(object, f32 *, 0xC) += (targetX - M2C_FIELD(object, f32 *, 0xC)) * 0.1f;
-                        M2C_FIELD(object, f32 *, 0x14) += (targetZ - M2C_FIELD(object, f32 *, 0x14)) * 0.1f;
-                        M2C_FIELD(state, f32 *, 0x10) = M2C_FIELD(state, f32 *, 0x14) * scale;
-                        if (M2C_FIELD(state, f32 *, 0x10) > 10.0f) {
-                            M2C_FIELD(state, f32 *, 0x10) = 10.0f;
+                        object->position.x += (targetX - object->position.x) * 0.1f;
+                        object->position.z += (targetZ - object->position.z) * 0.1f;
+                        state->speed = state->height * scale;
+                        if (state->speed > 10.0f) {
+                            state->speed = 10.0f;
                         }
                         steps -= 1;
-                        M2C_FIELD(state, s16 *, 2) = (s16) (M2C_FIELD(state, s16 *, 2) - 1);
-                        M2C_FIELD(state, f32 *, 0x14) = (f32) (M2C_FIELD(state, f32 *, 0x14) - M2C_FIELD(state, f32 *, 0x10));
-                        if ((M2C_FIELD(state, s16 *, 2) != 0) && (steps != 0)) {
+                        state->timer = (s16) (state->timer - 1);
+                        state->height = (f32) (state->height - state->speed);
+                        if ((state->timer != 0) && (steps != 0)) {
                             goto loop_26;
                         }
                     }
-                    M2C_FIELD(object, f32 *, 0x10) = (f32) (M2C_FIELD(state, f32 *, 0x14) + targetY);
-                    if (M2C_FIELD(state, s16 *, 2) == 0) {
-                        M2C_FIELD(object, s16 *, 0) = (s16) (overlay86SelectPosition_o086Reloc(target, state) + 0x8000);
-                        M2C_FIELD(object, s16 *, 2) = -0x1000;
-                        M2C_FIELD(object, f32 *, 0xC) = (f32) M2C_FIELD(state, f32 *, 4);
-                        M2C_FIELD(object, f32 *, 0x10) = (f32) (M2C_FIELD(state, f32 *, 8) + 400.0f);
-                        M2C_FIELD(object, f32 *, 0x14) = (f32) M2C_FIELD(state, f32 *, 0xC);
+                    object->position.y = (f32) (state->height + targetY);
+                    if (state->timer == 0) {
+                        object->angle = (s16) (overlay86SelectPosition_o086Reloc(target, state) + 0x8000);
+                        object->tilt = -0x1000;
+                        object->position.x = (f32) state->spawn.x;
+                        object->position.y = (f32) (state->spawn.y + 400.0f);
+                        object->position.z = (f32) state->spawn.z;
                         overlay86BuildTransform_o086Reloc(object, target);
-                        controlPlayerReInit(target, M2C_FIELD(target, s32 *, 0xC), M2C_FIELD(target, s32 *, 0x10), M2C_FIELD(target, s32 *, 0x14), (s32) M2C_FIELD(target, s16 *, 0), (s32) M2C_FIELD(target, s16 *, 2), (s32) M2C_FIELD(target, s16 *, 4));
-                        M2C_FIELD(racer, s8 *, 0x191) = 1;
-                        M2C_FIELD(racer, u8 *, 0x170) = 0U;
-                        M2C_FIELD(racer, u16 *, 0x1A8) = (u16) (M2C_FIELD(racer, u16 *, 0x1A8) & 0xFFF7);
-                        M2C_FIELD(state, u8 *, 0) = 2U;
-                        M2C_FIELD(state, s16 *, 0x24) = 0x400;
-                        M2C_FIELD(state, s16 *, 2) = 0x5A;
-                        func_800498FC(M2C_FIELD(state, u8 *, 1), 0x3EB33333, 0.0f, 0, 0, 0, 0x80);
+                        controlPlayerReInit(target, *(s32 *)&target->position.x, *(s32 *)&target->position.y, *(s32 *)&target->position.z, (s32) target->angle, (s32) target->tilt, (s32) target->roll);
+                        racer->unk191 = 1;
+                        racer->unk170 = 0U;
+                        racer->unk1A8 = (u16) (racer->unk1A8 & 0xFFF7);
+                        state->mode = 2U;
+                        state->shakeLevel = 0x400;
+                        state->timer = 0x5A;
+                        func_800498FC(state->targetIndex, 0x3EB33333, 0.0f, 0, 0, 0, 0x80);
                         overlay7CommitSelection(9);
                     }
-                    result = func_8000FAE0(M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14));
+                    result = func_8000FAE0(object->position.x, object->position.y, object->position.z);
                     if (result != -1) {
-                        M2C_FIELD(object, s16 *, 0x2E) = result;
+                        object->resultAngle = result;
                     }
                     break;
                 case 2:
                 case 3:
-                    if ((M2C_FIELD(state, s16 *, 2) != 0) && (steps != 0)) {
+                    if ((state->timer != 0) && (steps != 0)) {
 loop_37:
-                        M2C_FIELD(state, f32 *, 0x10) = (f32) ((M2C_FIELD(state, f32 *, 8) - M2C_FIELD(object, f32 *, 0x10)) * scale);
-                        if (M2C_FIELD(state, f32 *, 0x10) < -6.0f) {
-                            M2C_FIELD(state, f32 *, 0x10) = -6.0f;
+                        state->speed = (f32) ((state->spawn.y - object->position.y) * scale);
+                        if (state->speed < -6.0f) {
+                            state->speed = -6.0f;
                         }
                         steps -= 1;
-                        M2C_FIELD(object, f32 *, 0x10) = (f32) (M2C_FIELD(state, f32 *, 0x10) + M2C_FIELD(object, f32 *, 0x10));
-                        M2C_FIELD(state, s16 *, 2) = (s16) (M2C_FIELD(state, s16 *, 2) - 1);
-                        if ((M2C_FIELD(state, s16 *, 2) != 0) && (steps != 0)) {
+                        object->position.y = (f32) (object->position.y + state->speed);
+                        state->timer = (s16) (state->timer - 1);
+                        if ((state->timer != 0) && (steps != 0)) {
                             goto loop_37;
                         }
                     }
                     overlay86BuildTransform_o086Reloc(object, target);
-                    M2C_FIELD(target, s16 *, 4) = (s16) shake;
-                    if (M2C_FIELD(state, s16 *, 2) == 0) {
-                        if (M2C_FIELD(state, u8 *, 0) == 2) {
-                            M2C_FIELD(state, s16 *, 2) = 0x1E;
-                            M2C_FIELD(state, u8 *, 0) = 3U;
+                    target->roll = (s16) shake;
+                    if (state->timer == 0) {
+                        if (state->mode == 2) {
+                            state->timer = 0x1E;
+                            state->mode = 3U;
                         } else {
-                            amSndPlayXYZ(0x1BF, M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14), 4, NULL);
-                            M2C_FIELD(racer, s8 *, 0x191) = 0;
-                            M2C_FIELD(racer, s8 *, 0x16C) = 1;
+                            amSndPlayXYZ(0x1BF, object->position.x, object->position.y, object->position.z, 4, NULL);
+                            racer->unk191 = 0;
+                            racer->unk16C = 1;
                             func_8005AD64(target, 0xC, -1, 0.0f);
-                            M2C_FIELD(state, s16 *, 0x1E) = 0;
-                            M2C_FIELD(state, s16 *, 0x20) = 0;
-                            M2C_FIELD(state, s16 *, 0x22) = 0;
-                            M2C_FIELD(state, s16 *, 2) = 0xB4;
-                            M2C_FIELD(state, u8 *, 0) = 4U;
-                            M2C_FIELD(state, f32 *, 0x10) = 0;
-                            if (M2C_FIELD(racer, void **, 0x3E0) != NULL) {
-                                M2C_FIELD(M2C_FIELD(racer, void **, 0x3E0), u16 *, 0x10) &= 0xFFF7;
-                                M2C_FIELD(racer, void **, 0x3E0) = NULL;
+                            state->spinYaw = 0;
+                            state->spinPitch = 0;
+                            state->spinRoll = 0;
+                            state->timer = 0xB4;
+                            state->mode = 4U;
+                            state->speed = 0;
+                            if (racer->record != NULL) {
+                                racer->record->pathFlags &= 0xFFF7;
+                                racer->record = NULL;
                             }
-                            M2C_FIELD(M2C_FIELD(target, void **, 0x48), u16 *, 6) |= 1;
+                            target->link->flags |= 1;
                         }
                     }
-                    result = func_8000FAE0(M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14));
+                    result = func_8000FAE0(object->position.x, object->position.y, object->position.z);
                     if (result != -1) {
-                        M2C_FIELD(object, s16 *, 0x2E) = result;
+                        object->resultAngle = result;
                     }
                     break;
                 case 4:
-                    if ((M2C_FIELD(state, s16 *, 2) != 0) && (steps != 0)) {
+                    if ((state->timer != 0) && (steps != 0)) {
 loop_52:
-                        M2C_FIELD(state, f32 *, 0x10) = (f32) (M2C_FIELD(state, f32 *, 0x10) + scale);
-                        M2C_FIELD(object, s16 *, 0) = (s16) (M2C_FIELD(state, s16 *, 0x1E) + M2C_FIELD(object, s16 *, 0));
-                        M2C_FIELD(object, s16 *, 2) = (s16) (M2C_FIELD(state, s16 *, 0x20) + M2C_FIELD(object, s16 *, 2));
-                        M2C_FIELD(object, s16 *, 4) = (s16) (M2C_FIELD(state, s16 *, 0x22) + M2C_FIELD(object, s16 *, 4));
-                        if (M2C_FIELD(state, s16 *, 0x1E) >= -0x3F) {
-                            M2C_FIELD(state, s16 *, 0x1E) -= 2;
+                        state->speed = (f32) (state->speed + scale);
+                        object->angle = (s16) (object->angle + state->spinYaw);
+                        object->tilt = (s16) (object->tilt + state->spinPitch);
+                        object->roll = (s16) (object->roll + state->spinRoll);
+                        if (state->spinYaw >= -0x3F) {
+                            state->spinYaw -= 2;
                         }
-                        if (M2C_FIELD(state, s16 *, 0x20) < 0x80) {
-                            M2C_FIELD(state, s16 *, 0x20) += 8;
+                        if (state->spinPitch < 0x80) {
+                            state->spinPitch += 8;
                         }
-                        if (M2C_FIELD(state, s16 *, 0x22) >= -0x7F) {
-                            M2C_FIELD(state, s16 *, 0x22) -= 8;
+                        if (state->spinRoll >= -0x7F) {
+                            state->spinRoll -= 8;
                         }
                         steps -= 1;
-                        M2C_FIELD(state, s16 *, 2) = (s16) (M2C_FIELD(state, s16 *, 2) - 1);
-                        if ((M2C_FIELD(state, s16 *, 2) != 0) && (steps != 0)) {
+                        state->timer = (s16) (state->timer - 1);
+                        if ((state->timer != 0) && (steps != 0)) {
                             goto loop_52;
                         }
                     }
-                    if (M2C_FIELD(state, s16 *, 2) == 0) {
-                        M2C_FIELD(object, s16 *, 0x2E) = -1;
-                        M2C_FIELD(object, s16 *, 6) = (s16) (M2C_FIELD(object, s16 *, 6) | 0x400);
-                        M2C_FIELD(state, u8 *, 0) = 0U;
+                    if (state->timer == 0) {
+                        object->resultAngle = -1;
+                        object->flags = (s16) (object->flags | 0x400);
+                        state->mode = 0U;
                     } else {
-                        if (M2C_FIELD(state, f32 *, 0x10) > 5.0f) {
-                            M2C_FIELD(state, f32 *, 0x10) = 5.0f;
+                        if (state->speed > 5.0f) {
+                            state->speed = 5.0f;
                         }
-                        if (M2C_FIELD(object, s16 *, 2) >= 0x4001) {
-                            M2C_FIELD(object, s16 *, 2) = 0x4000;
+                        if (object->tilt >= 0x4001) {
+                            object->tilt = 0x4000;
                         }
-                        if (M2C_FIELD(object, s16 *, 4) < -0x2000) {
-                            M2C_FIELD(object, s16 *, 4) = -0x2000;
+                        if (object->roll < -0x2000) {
+                            object->roll = -0x2000;
                         }
-                        M2C_FIELD(object, f32 *, 0x24) = (f32) (-M2C_FIELD(state, f32 *, 0x10) * elapsed);
-                        mathOneFloatPY(object, (u8 *)object + 0x1C);
-                        M2C_FIELD(object, f32 *, 0xC) += M2C_FIELD(object, f32 *, 0x1C) * elapsed;
-                        M2C_FIELD(object, f32 *, 0x10) += M2C_FIELD(object, f32 *, 0x20) * elapsed;
-                        M2C_FIELD(object, f32 *, 0x14) += M2C_FIELD(object, f32 *, 0x24) * elapsed;
-                        result = func_8000FAE0(M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14));
+                        object->velocity.z = (f32) (-state->speed * elapsed);
+                        mathOneFloatPY(object, &object->velocity);
+                        object->position.x += object->velocity.x * elapsed;
+                        object->position.y += object->velocity.y * elapsed;
+                        object->position.z += object->velocity.z * elapsed;
+                        result = func_8000FAE0(object->position.x, object->position.y, object->position.z);
                         if (result != -1) {
-                            M2C_FIELD(object, s16 *, 0x2E) = result;
+                            object->resultAngle = result;
                         }
                     }
                     break;
                 }
             } while (steps != 0);
         }
-        if (M2C_FIELD(state, u8 *, 0) != 0) {
-            steps = M2C_FIELD(state, s32 *, 0x18);
+        if (state->mode != 0) {
+            steps = state->loopSound;
             if (steps == 0) {
-                amSndPlayXYZ(0x16, M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14), 1, (u8 *)state + 0x18);
-                steps = M2C_FIELD(state, s32 *, 0x18);
+                amSndPlayXYZ(0x16, object->position.x, object->position.y, object->position.z, 1, &state->loopSound);
+                steps = state->loopSound;
                 if (steps != 0) {
                     amSndSetVolXYZ(steps, 0x7F);
                 }
             }
-            steps = M2C_FIELD(state, s32 *, 0x18);
+            steps = state->loopSound;
             if (steps != 0) {
-                scale = M2C_FIELD(state, f32 *, 0x10) * 8.0f;
+                scale = state->speed * 8.0f;
                 if (scale < 0.0f) {
                     scale = -scale;
                 }
@@ -411,13 +412,13 @@ loop_52:
                     scale = 150.0f;
                 }
                 scale += (f32) mathRnd(-5, 5);
-                amSndSetXYZ(M2C_FIELD(state, s32 *, 0x18), M2C_FIELD(object, f32 *, 0xC), M2C_FIELD(object, f32 *, 0x10), M2C_FIELD(object, f32 *, 0x14));
-                amSndSetPitchXYZ(M2C_FIELD(state, s32 *, 0x18), (u32) scale & 0xFF);
-                if (M2C_FIELD(state, u8 *, 0) == 4) {
-                    amSndSetVolXYZ(M2C_FIELD(state, s32 *, 0x18), ((s32) (M2C_FIELD(state, s16 *, 2) * 0x7F) / 180) & 0xFF);
+                amSndSetXYZ(state->loopSound, object->position.x, object->position.y, object->position.z);
+                amSndSetPitchXYZ(state->loopSound, (u32) scale & 0xFF);
+                if (state->mode == 4) {
+                    amSndSetVolXYZ(state->loopSound, ((s32) (state->timer * 0x7F) / 180) & 0xFF);
                 }
             }
-            shake = (s32) (M2C_FIELD(state, f32 *, 0x10) * 256.0f);
+            shake = (s32) (state->speed * 256.0f);
             if (shake < 0) {
                 shake = -shake;
             }
@@ -425,10 +426,10 @@ loop_52:
             if (shake >= 0x1001) {
                 shake = 0x1000;
             }
-            M2C_FIELD(state, s16 *, 0x1C) = (s16) (M2C_FIELD(state, s16 *, 0x1C) + (shake * (s32) elapsed));
+            state->shakePhase = (s16) (state->shakePhase + (shake * (s32) elapsed));
             return;
         }
-        steps = M2C_FIELD(state, s32 *, 0x18);
+        steps = state->loopSound;
         if (steps != 0) {
             amSndStopXYZ(steps);
         }

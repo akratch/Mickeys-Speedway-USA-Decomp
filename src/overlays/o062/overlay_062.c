@@ -18,7 +18,6 @@ RcpTextureNode o62TextureNodes[2] = {
     {0, 0, 0, 0, 0}
 };
 
-/* DKR v77/v80 and JFG have no exact donor for this resource initializer. */
 void overlay62Initialize(void) {
     loadFrontEndList(o62AssetGroup);
     o62TextureNodes[0].texture = D_800D31C8[6];
@@ -167,7 +166,6 @@ void overlay62Update(s32 updateRate) {
                             0xFF, 0xFF, 0xFF, alpha);
 }
 
-/* DKR v77/v80 and JFG checks found only generic resource cleanup. */
 void overlay62ReleaseAll(void) {
     texFreeSprite(o62Sprite);
     overlay45ReleaseDescriptor(o62Descriptor);

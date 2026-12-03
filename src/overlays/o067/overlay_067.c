@@ -1,6 +1,6 @@
 #include "overlays/overlay_067.h"
 
-/* Overlay 67, ADR 0006 module TU; no exact DKR/JFG object match was found. */
+/* Overlay 67, ADR 0006 module TU. */
 void overlay67BuildVertices(void *displayList, u8 setIndex, s32 x, s32 y,
                             s32 xOffset, s32 yOffset, u32 color) {
     register Overlay67Point *point;

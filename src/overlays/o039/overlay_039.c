@@ -3,8 +3,7 @@
 /*
  * Overlay 39, ADR 0006 consolidation: one translation unit for the whole
  * module (overlay39Write at +0x000, overlay39Reset/overlay39Read at
- * +0x0C8). DKR v77/v80 exact-object and source-signature scans are
- * negative for every function in this module.
+ * +0x0C8).
  */
 
 void overlay39Write(u8 *source, struct OSMesgQueue_s *mq) {

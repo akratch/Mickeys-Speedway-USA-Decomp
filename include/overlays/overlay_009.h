@@ -148,6 +148,73 @@ typedef struct O9MotionOwner {
     O9MotionState *state;
 } O9MotionOwner;
 
+/* Tier D: field widths and offsets from func_overlay_009_F0000000_1866678's
+ * loads and stores. */
+typedef struct O9Entry {
+    void *data;
+    u8 pad04[4];
+    s16 count;
+    s16 index;
+    void *items[1];
+} O9Entry;
+
+typedef struct O9Model {
+    u8 pad00[0x1E];
+    s8 flags[1];
+} O9Model;
+
+/* The controlled object's state block as the per-frame update reads it. */
+typedef struct O9ControlState {
+    s8 controller;
+    u8 pad001[3];
+    f32 analogX;
+    f32 analogY;
+    u8 pad00C[0x50];
+    f32 downZ;
+    f32 downX;
+    f32 downY;
+    f32 groundHeight;
+    f32 groundClearance;
+    u8 pad070[0x48];
+    void *soundHandle;
+    u8 pad0BC[0x34];
+    s16 angle;
+    u8 pad0F2[0x7A];
+    u8 mode;
+    u8 pad16D;
+    s8 soundDelay;
+    u8 pad16F[0x17];
+    s8 unk186;
+    u8 pad187[0x31];
+    s16 packets[0xC8];
+    u8 pad348;
+    u8 unk349;
+    u8 pad34A[0xE2];
+    s32 inputX;
+} O9ControlState;
+
+/* The controlled object as the per-frame update reads it. */
+typedef struct O9Object {
+    s16 angle;
+    s16 pitch;
+    s16 yaw;
+    u8 pad06[6];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 pad18[0x28];
+    O9Model *model;
+    u8 pad44[0xC];
+    void *unk50;
+    u8 pad54[0x10];
+    O9ControlState *state;
+    O9Entry **entries;
+    u8 pad6C[0x14];
+    s32 unk80;
+    u8 pad84[0xF];
+    u8 modelIndex;
+} O9Object;
+
 extern f32 D_58;
 extern f32 D_70;
 extern f32 D_78;
@@ -181,7 +248,7 @@ extern s32 func_8001398C(f32, f32, s32, O9Hit ***);
 extern void camSetFOV(f32, s32);
 extern s32 camGetMode(void);
 
-void func_overlay_009_F0000000_1866678(void *, s32);
+void func_overlay_009_F0000000_1866678(O9Object *object, s32 steps);
 void func_overlay_009_F00010B4_186772C(O9MotionResult *, O9MotionOwner *, f32);
 
 #endif

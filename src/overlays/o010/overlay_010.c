@@ -12,8 +12,7 @@ extern void viGetCurrentSize(s32 *width, s32 *height);
 extern void *mmAlloc(s32 size, s32 tag);
 extern void overlay45ResetState(void);
 
-/* DKR v77/v80 and JFG contain no exact donor for this initializer.
- * Every loop is a plain subscript loop.  With `array[i]` stores uopt knows
+/* Every loop is a plain subscript loop.  With `array[i]` stores uopt knows
  * the targets are the static arrays, hoists width and height without copies,
  * builds the end-pointer tests itself and declines to unroll, so the file
  * needs no unroll flag.  `j` is both the angle accumulator of the entry loop and the inner

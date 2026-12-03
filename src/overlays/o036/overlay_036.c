@@ -94,7 +94,6 @@ static void overlay36SelectState(Overlay36SelectSource *source, void *unused,
 static void overlay36SpawnAndUpdate(Overlay36Object_SpawnAndUpdate *object,
                                     s32 count);
 
-/* DKR v77/v80 and JFG contain no exact donor for this object initializer. */
 void overlay36InitObject(Overlay36Object *object, void *entry) {
     Overlay36Data *data;
     u8 *resource;
@@ -119,7 +118,6 @@ void overlay36InitObject(Overlay36Object *object, void *entry) {
     }
 }
 
-/* Fixed queue insertion is title-specific; no DKR/JFG donor exists. */
 static void overlay36QueueAction(Overlay1Object *object, s32 index, f32 *x, f32 *y, f32 *z) {
     if (gOverlay36QueueCount < 16) {
         gOverlay36QueueNext->object = object;
@@ -132,7 +130,6 @@ static void overlay36QueueAction(Overlay1Object *object, s32 index, f32 *x, f32 
     }
 }
 
-/* Queue flushing is title-specific; DKR v77/v80 and JFG have no donor. */
 void overlay36FlushQueue(void) {
     s32 count;
 
@@ -385,7 +382,6 @@ Overlay36Spawned *overlay36SpawnTransient(
     return spawned;
 }
 
-/* Vector-state initialization is Mickey-specific; no DKR/JFG donor exists. */
 void overlay36InitVectorState(Overlay36VectorState *state, s16 kind,
                               s16 value, f32 amount) {
     state->value = value;
@@ -400,9 +396,6 @@ void overlay36InitVectorState(Overlay36VectorState *state, s16 kind,
 
 /* Count nearby objects whose height is outside a 45-unit band around this
  * object's, and latch the world "changed" flag when none are left.
- * PROVENANCE: Mickey-local reconstruction; pinned DKR v77/v80 are negative and
- * JFG's Overlay 36 hits occur only at the unrelated +0x1470/+0x1490 wrappers.
- * No external C is adapted here.
  *
  * Declaration order and the array length fix the frame. cfe lays declared
  * locals from the frame top in declaration order, so a local's home is
@@ -461,7 +454,6 @@ static void func_overlay_036_F0000818_1883CD0(void *object, s32 remaining) {
     }
 }
 
-/* Mickey state-table selection has no exact DKR v77/v80 or JFG donor. */
 static void overlay36SelectState(Overlay36SelectSource *source, void *unused,
                           s32 selection, s32 limit) {
     Overlay36SelectObject *object;
@@ -481,13 +473,10 @@ static void overlay36SelectState(Overlay36SelectSource *source, void *unused,
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
-
 static void overlay36CallGlobal(void *param, void *unused1, s32 unused2, s32 unused3) {
     overlay4AttachObject(param, (Overlay4GroupObject *)gOverlay36CurrentEntity);
 }
 
-/* Mickey-local reconstruction; the pinned DKR v77/v80 and JFG scans are negative. */
 static void overlay36SpawnAtPosition(void *object, void *unused1, s32 unused2, s32 unused3) {
     Overlay36SpawnRequest request;
     Overlay36SpawnedObject *spawned;
@@ -589,7 +578,6 @@ static void func_overlay_036_F0000A60_1883F18(void *object, void *argument, s32 
     gOverlay36CurrentEntity->flags6 |= 0x400;
 }
 
-/* Title-specific countdown/action dispatch; no DKR v77/v80 or JFG donor. */
 void overlay36PrepareAndTick(void *source) {
     Overlay36PrepareObject *object;
 
@@ -810,12 +798,9 @@ static void overlay36SpawnAndUpdate(Overlay36Object_SpawnAndUpdate *object, s32 
     }
 }
 
-/* Generic mode wrappers only; no exact DKR donor. */
-
 void overlay36CallModeZero(void *object) { overlay36SpawnAndUpdate(object, 0); }
 void overlay36CallModeOne(void *object) { overlay36SpawnAndUpdate(object, 1); }
 
-/* State countdown semantics are title-specific; no DKR/JFG donor exists. */
 void overlay36TickState(void *source) {
     Overlay36TickObject *object;
 

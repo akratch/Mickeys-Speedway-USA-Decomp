@@ -19,8 +19,7 @@ extern s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
 extern void func_overlay_001_F0007730_1853B10(s16 *x, s16 *y,
                                                u8 selector, u8 mode);
 
-/* PROVENANCE: Mickey-derived; pinned DKR v77/v80 and JFG scans found no donor.
- * Three source forms place this body's code:
+/* Three source forms place this body's code:
  *   - the two globals are spelled directly (`gOverlay1PathPoolGroup_o001Reloc = 0x3F; gOverlay1PathPoolGroup_o001Reloc--;`)
  *     rather than through an address carrier, which lets the twice-spelled
  *     global interleave its own `%hi` between the `lui $at` and the `sw`;
@@ -105,7 +104,6 @@ s32 overlay1ResolvePathPoint(s16 x0, s16 y0, s16 x1, s16 y1,
 /* ---- overlay1ModeChecks ---- */
 
 
-/* Generic scalar predicates only; pinned DKR objects provide no donor. */
 extern s32 gOverlay1Mode;
 
 s32 overlay1ModeIsOne(void) { return gOverlay1Mode == 1; }
@@ -115,7 +113,6 @@ s32 overlay1ModeIsThree(void) { return gOverlay1Mode == 3; }
 /* ---- overlay1DistanceFromCurrent ---- */
 
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
 extern f32 overlay1SignedOffset(void *first, void *second);
 
 f32 overlay1DistanceFromCurrent(void *other) {
@@ -131,7 +128,6 @@ f32 overlay1DistanceFromCurrent(void *other) {
 /* ---- overlay1DistanceFromSelected ---- */
 
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
 extern u8 gOverlay1SelectedIndex;
 extern void **func_80005750(s32 *count);
 

@@ -8,7 +8,6 @@ void overlay88Init(Overlay88Object *object, void *entry) {
     state->field10 = 0; state->byte34 = 0; state->field0 = 0; state->field8 = 0;
 }
 
-/* Exact DKR v77/v80 and JFG scans are negative for this routine. */
 void overlay88UpdateAnchor(Overlay88Object *object, s32 updateContext) {
     Overlay88Node *node;
     Overlay88State *anchor;

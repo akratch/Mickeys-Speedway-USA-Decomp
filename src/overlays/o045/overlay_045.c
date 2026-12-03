@@ -138,16 +138,11 @@ extern Overlay45FontData *D_800D60E4;
  * that separately owned asm range.
  */
 
-/* Pinned DKR v77/v80 and JFG scans contain no exact donor. */
 void overlay45ResetState(void) {
     gOverlay45ResourceHead = NULL;
 }
 
-/*
- * Overlay 45 +0x00C. Fresh DKR v77/v80 searches for the exact
- * strlen/count*0x45+0x35 allocation shape, allocation tag 0x87, and paired
- * 0x140/0xA0 random ranges were negative.
- */
+/* Overlay 45 +0x00C. */
 Overlay45ResourceDescriptor *overlay45CreateDescriptor(
     const char *text, s16 width, s16 height, s32 flags) {
     s32 count;
@@ -220,11 +215,7 @@ Overlay45ResourceDescriptor *overlay45CreateDescriptor(
     return descriptor;
 }
 
-/*
- * Overlay 45 +0x270. Fresh DKR v77/v80 searches for linked-list removal via
- * offsets +0x30/+0x2C, and for analogous descriptor release loops, were
- * negative.
- */
+/* Overlay 45 +0x270. */
 void overlay45ReleaseDescriptor(Overlay45ResourceDescriptor *descriptor) {
     Overlay45ResourceDescriptor *current;
     Overlay45ResourceDescriptor *previous;
@@ -355,7 +346,6 @@ void overlay45ConfigureLayout(
     }
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this coordinate accessor. */
 void overlay45ReadPair(Overlay45PairOwner *owner, s32 *x, s32 *y, s32 index) {
     Overlay45PairRecord *record = &owner->records[index];
 
@@ -833,8 +823,7 @@ static void func_overlay_045_F0001158_188D5B0(
 }
 
 /*
- * Overlay 45 matched-C tail after the hand-written middle. Exact DKR v77/v80
- * and JFG scans are negative beyond generic null-guarded field setters.
+ * Overlay 45 matched-C tail after the hand-written middle.
  */
 
 void overlay45SetMode(Overlay45ResourceDescriptor *descriptor, s32 mode) {

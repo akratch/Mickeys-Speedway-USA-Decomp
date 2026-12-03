@@ -1,6 +1,5 @@
 #include "overlays/overlay_071.h"
 
-/* Mickey-local reconstruction; no external donor body was used. */
 void func_overlay_071_F0000000_18C9B20(O71Object *object, O71Input *input,
                                        s32 preserveState) {
     O71State *data;
@@ -156,7 +155,6 @@ void func_overlay_071_F0000278_18C9D98(O71Object *object) {
     object->active = 0;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this coordinate updater. */
 void overlay71UpdateCoordinates(s32 amount) {
     Overlay71SourceCoordinate *coordinate;
     Overlay71CoordinateRecord *record;
@@ -193,8 +191,7 @@ void overlay71UpdateCoordinates(s32 amount) {
  * decompilation (include/PR/gbi.h gDPNoParam, gDPSetColor, gDPSetPrimColor
  * and gDma1p, include/PR/mbi.h _SHIFTL, include/f3ddkr.h gSPVertexJFG and
  * gSPPolygon, include/PR/os_convert.h OS_PHYSICAL_TO_K0), a permitted source
- * under docs/CLEANROOM.md.  No function body was imported; DKR v77/v80 and
- * JFG contain no exact donor for this renderer.
+ * under docs/CLEANROOM.md.  No function body was imported.
  *
  * Every display-list command is written as its macro.  Each expansion
  * declares its own block-scoped `_g`, so the twelve command sites are twelve

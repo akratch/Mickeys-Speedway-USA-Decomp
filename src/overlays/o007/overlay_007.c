@@ -126,7 +126,6 @@ Overlay7Entry *overlay7AcquireEntry(Overlay7Owner *owner, u16 value, u8 type) {
     return 0;
 }
 
-/* DKR v77/v80 and JFG exact-object scans are negative for this allocator. */
 static void overlay7CreateEntry(void *owner, u16 value, u8 type) {
     Overlay7Entry *entry;
 
@@ -144,7 +143,6 @@ static void overlay7CreateEntry(void *owner, u16 value, u8 type) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no exact donor. */
 static void overlay7AppendEntry(void *owner, u16 value, u8 type) {
     Overlay7Entry *entry;
     Overlay7Entry *current;
@@ -582,8 +580,7 @@ void overlay7CommitSelection(s32 selection)
   }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. The empty
- * condition is inert and keeps the retail register assignment. The store is
+/* The empty condition is inert and keeps the retail register assignment. The store is
  * an ordinary write. See docs/cleanup-queue.md. */
 s32 overlay7FillValues(s16 *value) {
     s32 remaining;

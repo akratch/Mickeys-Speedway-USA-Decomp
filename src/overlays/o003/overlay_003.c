@@ -39,7 +39,6 @@ s32 overlay3ContainsValue(Overlay3Object *owner, Overlay3Object *object) {
     return 0;
 }
 
-/* DKR v77/v80 only provide generic active-object reset relatives. */
 void overlay3ResetObjects(void) {
     s32 count;
     Overlay3Object **objects;
@@ -256,7 +255,6 @@ void overlay3SelectTarget(
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this fixed object registry. */
 void overlay3TouchObject(s32 group, s32 remaining) {
     Overlay3Entry *base;
     Overlay3Entry *entry;

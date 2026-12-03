@@ -1104,7 +1104,6 @@ static void overlay57SmoothAndCheckDistance(s32 smoothingSteps) {
     }
 }
 
-/* DKR v77/v80 and JFG contain no donor for this distance/state transition. */
 static void overlay57CheckDistance(Overlay57ModeValue value) {
     Overlay57Position *position;
     Overlay57Position *reference;
@@ -1132,10 +1131,7 @@ static void overlay57CheckDistance(Overlay57ModeValue value) {
     }
 }
 
-/*
- * Overlay 57 +0x3048. Pinned DKR v77/v80 and JFG object/source checks found
- * no exact donor or semantic match for this three-field easing transition.
- */
+/* Overlay 57 +0x3048. */
 static void overlay57UpdateTransition(s32 updateRate) {
     s32 i;
 
@@ -1155,7 +1151,6 @@ static void overlay57UpdateTransition(s32 updateRate) {
     overlay57UpdateNode();
 }
 
-/* Pinned DKR v77/v80 and JFG checks found no matching donor. */
 static void overlay57ApplyValue(s32 id, s32 value, s32 scaled) {
     Overlay57Entry *entry;
     Overlay57Child *child;
@@ -1615,7 +1610,6 @@ static void overlay57UpdateModeState(s32 updateRate) {
     }
 }
 
-/* DKR v77/v80 and JFG have no matching donor; 0xA00 is generic-only. */
 static void overlay57BeginMode(Overlay57ModeValue value) {
     Overlay57Result *result;
     Overlay57ModeObject *object;
@@ -1729,7 +1723,6 @@ static void overlay57HandleModeInput(s32 updateRate) {
                             1.0f, 1.0f, -2, 3);
 }
 
-/* DKR v77/v80 and JFG have no matching donor for this mode transition. */
 static void overlay57StartMode(s32 value) {
     Overlay57Result *result;
     Overlay57ModeObject *object;
@@ -1993,7 +1986,6 @@ static void overlay57UpdateModeTrigger(s32 updateRate) {
     overlay57AdvanceReloc(updateRate);
 }
 
-/* DKR v77/v80 and JFG checks found no matching mode-initialization donor. */
 static void overlay57InitializeMode(s32 value) {
     Overlay57Result *result;
     Overlay57ModeObject *object;
@@ -2574,7 +2566,6 @@ static void func_overlay_057_F00060F8_18A9CF0(s32 updateRate) {
     }
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this node-update routine. */
 static void overlay57SetNodeValue(s32 id, s32 argument, f32 value) {
     Overlay57Result *node;
 
@@ -2591,11 +2582,6 @@ static void overlay57SetNodeValue(s32 id, s32 argument, f32 value) {
     }
 }
 
-/*
- * DKR v77/v80 and JFG object scans have no exact donor for this table
- * dispatcher.  Source searches find only generic five-element loops and DKR
- * vehicle-audio tables; none share this mode-selected apply sequence.
- */
 static void overlay57ApplyTable(void) {
     s32 i;
 
@@ -2617,7 +2603,6 @@ static void overlay57ApplyTable(void) {
     overlay57UpdateNode();
 }
 
-/* DKR v77/v80 and JFG contain only unrelated generic mask/shift idioms. */
 static void overlay57UpdateNode(void) {
     register u32 flag;
     void *first;

@@ -4,8 +4,7 @@
 #include "PR/ultratypes.h"
 #include "game/math.h"
 
-/* Overlay 79: a roaming creature with a spawner and a timed link object.
- * Pinned DKR v77/v80 and JFG object scans found no exact donor. */
+/* Overlay 79: a roaming creature with a spawner and a timed link object. */
 
 typedef struct Overlay79Vector {
     f32 x;

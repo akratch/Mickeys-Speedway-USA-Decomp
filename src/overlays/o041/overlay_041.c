@@ -10,8 +10,7 @@ static void func_overlay_041_F0001464_188879C(Overlay41Input *input,
                                               s32 argument);
 
 /* Updating both accumulators before decrementing the independent remaining
- * field preserves the source semantics and reproduces IDO's retail schedule.
- * Pinned exact-overlay scans found no exact DKR/JFG donor. */
+ * field preserves the source semantics and reproduces IDO's retail schedule. */
 void func_overlay_041_F0000000_1887338(s32 amount) {
     Overlay41StepRecord *record;
     s32 i;
@@ -217,7 +216,6 @@ void func_overlay_041_F00002AC_18875E4(Overlay41CurveNode *node, f32 t,
     }
 }
 
-/* Fresh pinned DKR v77/v80 and JFG object scans found no exact donor. */
 static s16 overlay41InterpolateAngle(f32 amount, s16 start, s16 end) {
     s32 delta;
     s32 reverse;

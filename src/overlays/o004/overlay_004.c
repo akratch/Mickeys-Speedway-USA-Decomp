@@ -23,7 +23,6 @@ void overlay4InitializeObjectMotion(Overlay4InitObject *object,
  * register; the overlay 79 caller also consumes it. This caller ignores it.
  * Keeping the correct declaration resolves the selector register allocation.
  * The spawn packet is declared before the final three pointer locals.
- * PROVENANCE: Mickey-only source, target metadata, and bounded permuter output.
  */
 void overlay4UpdateObjectMotion(Overlay4MotionObject *object, s32 updateRate)
 {
@@ -100,7 +99,6 @@ void overlay4UpdateObjectMotion(Overlay4MotionObject *object, s32 updateRate)
   }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this group attachment. */
 void overlay4AttachObject(Overlay4GroupObject *owner,
                           Overlay4GroupObject *object) {
     Overlay4GroupState *ownerState;
@@ -117,7 +115,6 @@ void overlay4AttachObject(Overlay4GroupObject *owner,
     state->marker = 0xFF;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this group-list removal. */
 void overlay4RemoveObject(Overlay4RemoveObject *object) {
     Overlay4Group *group;
     Overlay4RemoveLink *link;
@@ -182,7 +179,6 @@ void overlay4UpdateGroupSpacing(Overlay4ChainObject *object) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 s32 overlay4GroupCount(Overlay4GroupObject *object) {
     Overlay4GroupState *state;
 

@@ -49,7 +49,6 @@ void *overlay15GetResource4(void) {
     return gOverlay15Resource4;
 }
 
-/* DKR v77/v80 has generic resource-release wrappers but no exact donor. */
 void overlay15ReleaseResource(void) {
     if (gOverlay15Resource4 != 0) {
         mmFree(gOverlay15Resource4);
@@ -304,7 +303,6 @@ void overlay15InitStars(s32 count, s32 xRange, s32 yRange, s32 zRange,
 }
 
 /*
- * Mickey-local reconstruction; DKR v77/v80 and JFG have no donor.
  * The same form as overlay15MoveStars: the rain
  * field is reached through a pointer taken at entry, and because every use
  * sits behind the camera call uopt forwards the address into each access, so
@@ -368,7 +366,6 @@ void overlay15ClearValue7C(void) {
     gOverlay15Value7C = 0;
 }
 
-/* Mickey-local reconstruction; DKR v77/v80 and JFG have no donor. */
 /* The overlay15MoveStars form: the rain field is a static
  * struct reached through a pointer local, so the colour and offset reads are
  * direct and share high halves. */

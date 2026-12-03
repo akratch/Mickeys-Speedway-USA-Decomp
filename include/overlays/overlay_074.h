@@ -3,7 +3,7 @@
 
 #include "PR/ultratypes.h"
 
-/* Overlay 74: a channel trigger. The exact DKR and JFG scans are negative. */
+/* Overlay 74: a channel trigger. */
 
 typedef struct Overlay74Transform {
     f32 scale;

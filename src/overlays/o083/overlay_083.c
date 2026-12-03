@@ -1,9 +1,5 @@
 #include "overlays/overlay_083.h"
 
-/*
- * DKR v77/v80 and JFG have generic transformed-vertex builders, but their
- * object scans contain no exact donor for overlay 83.
- */
 static void overlay83BuildLine(Overlay83Vertex **vertices,
                                Overlay83LineTransform *transform, s32 alpha) {
     Overlay83Vector points[2];
@@ -42,11 +38,6 @@ static void overlay83BuildLine(Overlay83Vertex **vertices,
     (*vertices)++;
 }
 
-/*
- * DKR v77/v80 and JFG contain generic transformed-line and debug-geometry
- * code, but their object scans contain no exact donor for this history-line
- * renderer.
- */
 static void overlay83DrawLines(Overlay83Entry *object) {
     if (object->recordCount != 0) {
         s32 recordIndex;
@@ -144,14 +135,12 @@ static void overlay83Update(Overlay83Parent *parent,
     }
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this two-stage wrapper. */
 static void overlay83Submit(Overlay83Parent *parent, Overlay83Entry *entry,
                             s32 updateRate) {
     overlay83Update(parent, entry, updateRate);
     overlay83DrawLines(entry);
 }
 
-/* Mickey-local reconstruction; pinned DKR/JFG scans found no exact donor. */
 /* Tier A: stock IDO body and runtime relocations proved against overlay 83. */
 void overlay83BuildBatch(Overlay83Parent *parent, Overlay83Source *source) {
     Overlay83Batch *batch;
@@ -229,7 +218,6 @@ void overlay83BuildBatch(Overlay83Parent *parent, Overlay83Source *source) {
     parent->clear3C = 0;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor or semantic source lead for this fixed-stride draw loop. */
 void overlay83DrawEntries(Overlay83Parent *object, s32 updateRate) {
     Overlay83Batch *descriptor;
     u8 *entry;
@@ -289,7 +277,6 @@ static void overlay83DrawStrip(Overlay83Command **displayList, Overlay83Entry *s
     }
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this submission wrapper. */
 static void overlay83Dispatch(Overlay83Command **displayList, void *mtx,
                               void *vertices, Overlay83Entry *config,
                               void *resource) {
@@ -301,7 +288,6 @@ static void overlay83Dispatch(Overlay83Command **displayList, void *mtx,
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this two-pass renderer. */
 void overlay83SubmitAll(Overlay83Command **displayList, void *mtx, void *vertices,
                         Overlay83Parent *context) {
     s32 count;

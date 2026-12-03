@@ -4,10 +4,7 @@
  * records. */
 static f32 overlay68Interpolate( f32 weight, s32 previous, s32 current, s32 next, s32 following, s32 wrap, f32 *derivative, s32 linear);
 
-/*
- * Overlay 68 +0x000. Fresh DKR v77/v80 source searches for 0x2EF0 and
- * payload-limit/copy-clamp shapes were negative.
- */
+/* Overlay 68 +0x000. */
 s32 overlay68PayloadLimit(void) {
     return 0x2EF0;
 }
@@ -48,7 +45,6 @@ void overlay68CreateSecondary(void) {
     }
 }
 
-/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (describes D_8007A1F4 in include/overlays/overlay_068.h) */
 void overlay68ReleasePrimary(void) {
     if (D_8007A1F4 != 0) {
         mmFree(D_8007A1F4);
@@ -56,7 +52,6 @@ void overlay68ReleasePrimary(void) {
     D_8007A1F4 = 0;
 }
 
-/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (describes gOverlay68Secondary in include/overlays/overlay_068.h) */
 void overlay68ReleaseSecondary(void) {
     if (gOverlay68Secondary != 0) {
         mmFree(gOverlay68Secondary);
@@ -64,8 +59,6 @@ void overlay68ReleaseSecondary(void) {
     gOverlay68Secondary = 0;
 }
 
-/* Pinned DKR v77/v80 and JFG object/source checks found payload-construction
- * relatives only; none is an exact donor for this descriptor layout. */
 void overlay68CreatePayload(Overlay68Entry *entry) {
     s32 kind;
     Overlay68CreateInfo info;
@@ -97,7 +90,6 @@ void overlay68CreatePayload(Overlay68Entry *entry) {
     }
 }
 
-/* DKR v77/v80 and JFG have related object attachment code, but no exact donor. */  /* (describes Overlay68SourceMeta in include/overlays/overlay_068.h) */
 void overlay68AttachObject(Overlay68SourceObject *object) {
     Overlay68Attachment *attachment;
     Overlay68Attachment * volatile savedAttachment;
@@ -126,7 +118,6 @@ void overlay68AttachObject(Overlay68SourceObject *object) {
     }
 }
 
-/* DKR v77/v80 and JFG searches found no matching fixed-point trail updater. */  /* (describes Overlay68TrailSource in include/overlays/overlay_068.h) */
 void overlay68UpdateTrail(s32 updateRate) {
     Overlay68Trail *trail;
     Overlay68TrailSource *source;
@@ -350,10 +341,6 @@ static f32 overlay68Interpolate(
         ((-0.5f * fPrevious) + (0.5f * fNext))) * weight) + fCurrent;
 }
 
-/*
- * DKR v77/v80 and JFG source searches found only generic colour/opacity and
- * fixed-point initialization idioms, not an exact donor for this state shape.
- */  /* (describes Overlay68ObjectState in include/overlays/overlay_068.h) */
 void overlay68InitializeObject(Overlay68Object *object, Overlay68ObjectInit *init) {
     Overlay68ObjectState *state;
 
@@ -373,10 +360,10 @@ void overlay68InitializeObject(Overlay68Object *object, Overlay68ObjectInit *ini
 
 /* The split assembly normalizes these five resident roles to one opaque call
  * symbol.  Distinct proxies preserve their independently proved physical
- * signatures. */  /* (describes func_8000FAE0 in include/overlays/overlay_068.h) */
+ * signatures. */
 /* The shipped overlay relocation table proves both loads resolve through its
  * reserved-BSS entry to resident D_800C947C.  This proxy remains zero-linked
- * in the overlay object; the retained runtime relocation table is authoritative. */  /* (describes D_800C947C in include/overlays/overlay_068.h) */
+ * in the overlay object; the retained runtime relocation table is authoritative. */
 #define OVERLAY68_GLOBAL_FLAG D_800C947C
 
 /*
@@ -624,7 +611,6 @@ void overlay68DrawSortedEntries(Overlay68Command **displayList, void *mtx, void 
     }
 }
 
-/* DKR v77/v80 and JFG searches found no exact donor for this resource path. */  /* (describes Overlay68KindPair in include/overlays/overlay_068.h) */
 void overlay68RebuildSecondaryEntry(s32 kind) {
     s32 amount;
     const Overlay68KindPair *mapping;
@@ -699,7 +685,6 @@ void overlay68RebuildSecondaryEntry(s32 kind) {
     }
 }
 
-/* DKR v77/v80 has generic release wrappers only, with no exact donor. */  /* (describes D_8007A1F8 in include/overlays/overlay_068.h) */
 void overlay68ReleaseTertiary(void) {
     if (D_8007A1F8 != 0) {
         mmFree(D_8007A1F8);
@@ -707,9 +692,8 @@ void overlay68ReleaseTertiary(void) {
     D_8007A1F8 = 0;
 }
 
-/* DKR v77/v80 and JFG searches found no exact donor for this probe check. */  /* (describes Overlay68KindPair in include/overlays/overlay_068.h) */
-/* Both aliases bind to the same overlay-local kind/amount table. */  /* (describes gOverlay68KindMapInitial in include/overlays/overlay_068.h) */
-/* The runtime relocation stream preserves these five distinct call roles. */  /* (describes mmAlloc in include/overlays/overlay_068.h) */
+/* Both aliases bind to the same overlay-local kind/amount table. */
+/* The runtime relocation stream preserves these five distinct call roles. */
 /* Frame 0x48, nine relocations, unforced. L145/L160: there is no walking
  * valueCursor local; probe->values[index] is subscripted so IDO generates
  * the scaled cursor. A while, not a guarded do, keeps that index as a

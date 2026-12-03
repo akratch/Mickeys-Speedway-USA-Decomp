@@ -5,8 +5,6 @@
 
 /*
  * Overlay 56, ADR 0006 consolidation: one translation unit in ROM order.
- * Exact DKR v77/v80 and JFG scans are negative for the matched C functions;
- * every function in it is now C.
  */
 
 void overlay56OffsetCoordinates(u32 *x, u32 *y) {

@@ -7,9 +7,8 @@ f32 gOverlay89InitScale = 0.01f;
 f32 gOverlay89RandomScale = 0.1f;
 
 /*
- * DKR v77/v80 and JFG have no exact donor for this effect update. The
- * per-file R4300 multiply scheduling flag is required for the shipped hazard
- * nop.
+ * The per-file R4300 multiply scheduling flag is required for the shipped
+ * hazard nop.
  */
 static void overlay89UpdateEffect(const Overlay89Object *transform,
                                   Overlay89EffectState *effect) {
@@ -55,7 +54,6 @@ static void overlay89UpdateEffect(const Overlay89Object *transform,
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this rule evaluator. */
 static s32 overlay89Evaluate(Overlay89EffectState *rule) {
     switch (rule->mode) {
         case 0:
@@ -69,10 +67,6 @@ static s32 overlay89Evaluate(Overlay89EffectState *rule) {
     }
 }
 
-/*
- * DKR v77/v80 and JFG have no exact donor or matching damping/threshold
- * source shape for this exact two-axis motion update.
- */
 static void overlay89Update(Overlay89Object *position, Overlay89EffectState *motion,
                             s32 updateRate) {
     if (motion->motionFlags & 1) {
@@ -193,7 +187,6 @@ void overlay89InitializeEffect(Overlay89Object *object,
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this state updater. */
 /* Four source facts decide the allocation:
  *   - The loop is `if (count--) { randomScale = ...; do { } while (count--); }`
  *     with `count` assigned inside the particleCount test, so the load is one

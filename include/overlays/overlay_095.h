@@ -3,10 +3,6 @@
 
 #include "PR/ultratypes.h"
 
-/* Overlay 95: pinned DKR v77/v80 object scans are negative for both
- * functions. DKR's HUD audio updater is a semantic relative for the timed
- * handle/volume fade in overlay95Update, not an exact donor. */
-
 typedef struct Overlay95AudioState {
     void *handle;
     s32 volume;

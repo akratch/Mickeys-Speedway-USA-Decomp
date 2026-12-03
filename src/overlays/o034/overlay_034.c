@@ -224,7 +224,6 @@ void overlay34UpdateRecords(s32 updateRate) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG searches found no exact donor. */
 void overlay34InterpolateColor(s32 position, s32 length, const u8 *start,
                                const u8 *end, u8 *output) {
     if (position > length) {
@@ -240,8 +239,6 @@ void overlay34InterpolateColor(s32 position, s32 length, const u8 *start,
     output[3] = start[3] +
                 ((s32)((end[3] - start[3]) * (u32)position) >> 16);
 }
-
-/* Pinned DKR v77/v80 and JFG scans find no Overlay 34 donor. */
 
 /* L160 indexed draw; split record->frame spellings; position |= 0 is L100
  * weight so position outranks length. The fill is a do-while, which gives

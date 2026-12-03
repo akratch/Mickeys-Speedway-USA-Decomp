@@ -8,9 +8,7 @@
  * Overlay 77: shared module header. DKR v77/v80 object initializers
  * supplied the radius/clamp/divide source idiom for overlay77Init; DKR's
  * projectile physics are a useful semantic reference for overlay77Update
- * only, no donor name or source was adopted. The pinned DKR v77/v80 and
- * JFG object ledgers are exact negative for overlay77Update and for the
- * state tail (overlay77EnsureSelection/overlay77RunCallback).
+ * only, no donor name or source was adopted.
  *
  * overlay77Init.c and overlay77Update.c each carried their own private
  * "Overlay77Object" typedef, padding over whichever fields that file

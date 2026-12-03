@@ -1,7 +1,6 @@
 #include "overlays/overlay_069.h"
 
 
-/* Exact DKR and JFG scans are negative. */
 void overlay69Init(Overlay69Object *object, void *entry) {
     Overlay69State *state = object->state;
     state->field14 = 0; state->byte35 = 0; state->field2 = 0; state->fieldA = 0;
@@ -10,7 +9,6 @@ void overlay69Init(Overlay69Object *object, void *entry) {
     state->field10 = 0; state->byte34 = 0; state->field0 = 0; state->field8 = 0;
 }
 
-/* Exact DKR v77/v80 and JFG scans are negative for this routine. */
 void overlay69UpdateAnchor(Overlay69AnchorObject *object, s32 updateContext) {
     Overlay69TransformSet *set;
     Overlay69AnchorState *state;

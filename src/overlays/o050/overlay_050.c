@@ -150,7 +150,7 @@ void func_overlay_050_F0000000_1896970(void) {
     D_C8 = 0;
 }
 
-/* This exact six-overlay Mickey family has no exact DKR v77/v80 or JFG donor. */
+/* The same routine appears in six overlays. */
 static void overlay50PatchIndices(OverlayPatchIndexEntry *entry) {
     while (entry->first != 0) {
         entry->first = (s32) D_800D31C8[entry->first];
@@ -490,7 +490,6 @@ racer->laps != level->laps
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this resource teardown. */
 void overlay50Cleanup(void) {
     if (gOverlay50ResourceA != NULL) {
         amSndStop_o050Reloc(gOverlay50ResourceA);
@@ -506,7 +505,6 @@ void overlay50Cleanup(void) {
     }
 }
 
-/* Exact DKR v77/v80 and JFG donor scans are negative for this formatter. */
 static void overlay50SubmitTimeGlyphs(s32 leadingGlyph, s32 x, s32 y,
                                s32 timeValue) {
     s32 i;

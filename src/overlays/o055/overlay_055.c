@@ -44,7 +44,7 @@ void overlay55Initialize(void) {
     gOverlay55Result = (s16)levelGetNumber();
 }
 
-/* This exact six-overlay Mickey family has no exact DKR v77/v80 or JFG donor. */
+/* The same routine appears in six overlays. */
 static void overlay55PatchIndices(OverlayPatchIndexEntry *entry) {
     while (entry->first != 0) {
         entry->first = (s32) D_800D31C8[entry->first];
@@ -55,7 +55,7 @@ static void overlay55PatchIndices(OverlayPatchIndexEntry *entry) {
     }
 }
 
-/* Shared Mickey family; no exact DKR v77/v80 or JFG donor was found. */
+/* The same routine appears in other overlays. */
 static void overlay55CopyOffsetRecords(OverlayOffsetRecord *src, OverlayOffsetRecord *dst,
                                 s32 mode, s32 index) {
     s32 xOffset;
@@ -91,7 +91,7 @@ static void overlay55CopyOffsetRecords(OverlayOffsetRecord *src, OverlayOffsetRe
     dst->link = 0;
 }
 
-/* Shared Mickey family; no exact DKR v77/v80 or JFG donor was found. */
+/* The same routine appears in other overlays. */
 static void overlay55GetOffsets(s32 mode, s32 index, s32 *xOffset, s32 *yOffset) {
     s16 *offsets;
 
@@ -266,7 +266,6 @@ void func_overlay_055_F000031C_18A1E34(s32 updateRate) {
     camSetNo(0);
 }
 
-/* DKR v77/v80 and JFG checks found only generic resource cleanup. */
 void overlay55ReleaseAll(void) {
     freeFrontEndList(gOverlay55ResourceA);
     freeFrontEndList(gOverlay55ResourceB);

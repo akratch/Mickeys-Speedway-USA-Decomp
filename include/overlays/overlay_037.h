@@ -7,9 +7,7 @@
 /*
  * Overlay 37: one translation unit (ADR 0006). The per-function files' private
  * views collapse into the structures below: an effect object, its state block,
- * and the resource block a target object carries in its state slot. Both
- * local DKR v77/v80 object and semantic-signature scans are negative for every
- * function in this module, and the pinned JFG scan has no exact source donor.
+ * and the resource block a target object carries in its state slot.
  */
 
 typedef struct Overlay37Resource {

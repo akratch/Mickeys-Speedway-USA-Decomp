@@ -4,9 +4,8 @@
 #include "PR/ultratypes.h"
 #include "game/math.h"
 
-/* Overlay 88: an anchored geometry object. Exact DKR and JFG scans are
- * negative for its initializer and anchor update; its renderer is overlay
- * 69's, byte for byte (see overlay_088.c). */
+/* Overlay 88: an anchored geometry object. Its renderer is overlay 69's,
+ * byte for byte (see overlay_088.c). */
 
 /* The object's state block: the initializer clears its counters and flags,
  * the anchor update writes the anchor position and heading. */

@@ -3630,7 +3630,7 @@ void func_80056DD8(HitCopyState *first, HitCopyState *second,
     }
 }
 /* PROVENANCE: JFG efd5abb's src/hit.c leaves hitGetInelasticVelocity as an
- * assembly fallback; its 0.0484 masked similarity supplies no donor C body.
+ * assembly, so it supplies no donor C body.
  * Mickey's fields, behavior, and compiled bytes remain authoritative.
  *
  * Two source facts decide the code, neither of them an expression tree:
@@ -3730,9 +3730,6 @@ void func_80057350(HitCopyState *state, void *unused, AnimVec3f *position,
 }
 
 /*
- * Mickey-led overlap response reconstruction; the nearest external skeleton
- * is only 0.085 similar and supplies no usable donor body.
- *
  * Three source facts decide the code:
  *   - the squared combined radius is its own statement, so IDO emits the
  *     multiply next to the sum and schedules it against the deltas;

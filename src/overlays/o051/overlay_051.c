@@ -4,8 +4,7 @@
 
 /*
  * Overlay 51, ADR 0006 consolidation: one translation unit in ROM order.
- * The pinned DKR v77/v80 and JFG scans found no exact donor for these
- * functions. The TU is built with -Wab,-r4300_mul (mk/overlays.mk) for the
+ * The TU is built with -Wab,-r4300_mul (mk/overlays.mk) for the
  * HUD update's easing loop and clock-hand multiply; the other three
  * functions compile identically with and without it. The index patcher is
  * module-private (no ORT row), so it is static and its calls are JUMP

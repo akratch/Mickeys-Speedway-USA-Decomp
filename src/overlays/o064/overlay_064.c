@@ -222,16 +222,3 @@ void func_overlay_064_F0000000_18C3B28(s32 index, O64Image *image, s32 unused)
         }
     }
 }
-/* Preserve source-line positions of the retired assembly fallback.
-
-
-
-
-
-
-
-
-
-
-
- */

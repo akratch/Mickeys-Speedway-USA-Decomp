@@ -17,8 +17,7 @@ static void overlay18Initialize(void);
 static void overlay18InitializeBuffers(void);
 
 /*
- * Pinned DKR v77/v80 and JFG searches found no exact donor. The module's own
- * relocation table identifies osSetTime as resident osSetTime;
+ * The module's own relocation table identifies osSetTime as resident osSetTime;
  * its OSTime-width argument accounts for the retail a0/a1 zero pair.
  */
 void overlay18Load(void) {
@@ -86,7 +85,6 @@ void overlay18Load(void) {
     func_80029104();
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this initialization sequence. */
 static void overlay18Initialize(void) {
     void *handle;
     register void **slot;

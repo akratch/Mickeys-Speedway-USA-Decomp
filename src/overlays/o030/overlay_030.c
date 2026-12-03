@@ -8,7 +8,6 @@
 
 static void overlay30TransposePixels(u8 *data, s32 length);
 
-/* Module initialization reconstructed from Mickey; exact DKR/JFG scans are negative. */
 void overlay30Initialize(void) {
     s32 i;
 

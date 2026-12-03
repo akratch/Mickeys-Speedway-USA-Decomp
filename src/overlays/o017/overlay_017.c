@@ -236,7 +236,6 @@ Overlay17Chain *overlay17CreateChain(
     return chain;
 }
 
-/* DKR v77/v80 and JFG checks found only generic nested-release semantics. */
 void overlay17ReleaseChain(Overlay17Resource *resource) {
     if (resource != NULL) {
         if (resource->nested != NULL) {

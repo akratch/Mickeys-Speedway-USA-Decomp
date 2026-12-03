@@ -5,9 +5,7 @@
  * The name is a Tier B/D description, not a borrowed JFG TU name. The large
  * updater walks active racer objects, owns two positional sound handles on
  * each one, and updates their position, volume and pitch from speed and
- * camera distance. No function in this boundary has an exact JFG skeleton
- * hit, so the existing splat boundary is intentionally not presented as a
- * measured cross-title file boundary.
+ * camera distance.
  *
  * PROVENANCE: JFG's permitted src/audio_manager_36D0.c and audio.h were read
  * to identify the shared positional-sound API. No body is adapted from them.

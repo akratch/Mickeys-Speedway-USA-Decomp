@@ -1249,7 +1249,7 @@ typedef struct ControlFlameParticle {
 
 /* Four source facts recovered from the target:
  *  - the loop counter is ONE variable spilled to its own home each iteration,
- *    not an m2c sp5C/var_v0 pair; declaring it first is what puts its home at
+ *    not a stack copy and a register copy; declaring it first puts its home at
  *    the target's displacement and keeps the frame at 0x60,
  *  - case 1 re-reads the particle's angle field rather than reading the value
  *    already in size; that CSE is what makes IDO keep the loaded value in a

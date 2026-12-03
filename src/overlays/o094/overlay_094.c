@@ -1,6 +1,5 @@
 #include "overlays/overlay_094.h"
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 void overlay94InitializeController(Overlay94Object *object,
                                    const Overlay94Init *init) {
     Overlay94State *state = object->state;
@@ -32,7 +31,6 @@ void overlay94InitializeController(Overlay94Object *object,
     state->angle = Arctanf(out2, out0);
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no exact donor for this body. */
 void overlay94UpdateController(Overlay94Object *object, s32 updateRate) {
     Overlay94State *state;
     Overlay94Entity *entity;

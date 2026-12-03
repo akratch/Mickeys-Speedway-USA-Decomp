@@ -65,7 +65,6 @@ static void overlay2AdjacentIndices(Overlay2Shape *entry, u16 index,
                                     s16 *previous, s16 *next);
 static int overlay2QueryNode(f32 x0, f32 y0, f32 x1, f32 y1, Overlay2Node *node);
 
-/* Pinned DKR v77/v80 and JFG scans found no exact region-validator donor. */
 static s32 overlay2ValidateRegion(Overlay2Region *region) {
     Overlay2Line *line;
     Overlay2Line *next;
@@ -107,7 +106,6 @@ static s32 overlay2ValidateRegion(Overlay2Region *region) {
     return 1;
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no line-buffer donor. */
 static void overlay2AppendLine(f32 x1, f32 y1, f32 x2, f32 y2, u16 value1,
                         u16 value2) {
     if ((x1 == x2) && (y1 == y2)) {
@@ -148,7 +146,7 @@ static s32 overlay2ClassifyBoundary(f32 x1, f32 y1, f32 x2, f32 y2, s32 *side1,
     return 1;
 }
 
-/* Exact at +0x400; DKR v77/v80 and JFG have no exact donor for this helper. */
+/* Overlay 2 +0x400. */
 static void overlay2IntersectBoundary(f32 x0, f32 y0, f32 x1, f32 y1,
                                f32 *outX, f32 *outY) {
     f32 ratio;
@@ -164,7 +162,6 @@ static void overlay2IntersectBoundary(f32 x0, f32 y0, f32 x1, f32 y1,
     }
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no matching clipping body. */
 static void overlay2ClipLines(Overlay2Region *input, Overlay2Region *output,
                        s32 wantedSide) {
     Overlay2Line *line;
@@ -562,12 +559,10 @@ void func_overlay_002_F0000C90_1857A88(Overlay2Shape *object,
     mmSetDelay(savedState);
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this mode wrapper. */
 void overlay2Enable(Overlay2Shape *object) {
     func_overlay_002_F0000C90_1857A88(object, 1);
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no exact point-containment donor. */
 s32 overlay2ContainsPoint(f32 x, f32 y, Overlay2Shape *shape) {
     Overlay2Node *node;
     Overlay2Line *line;
@@ -698,7 +693,6 @@ s32 func_overlay_002_F0001364_185815C(f32 x1, f32 y1, f32 x2, f32 y2,
     return 1;
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this circular-index helper. */
 static void overlay2AdjacentIndices(Overlay2Shape *collection, u16 index,
                              s16 *previous, s16 *next) {
     *previous = index - 1;
@@ -712,9 +706,7 @@ static void overlay2AdjacentIndices(Overlay2Shape *collection, u16 index,
     }
 }
 
-/* Mickey-local reconstruction; DKR/JFG have no donor.
- *
- * The natural shape with no carriers at all: the leaf scan
+/* The natural shape with no carriers at all: the leaf scan
  * is `while (remaining--)`, the leaf result, the child selection and the
  * all-hits union are plain expressions, and the first-hit case is `||`. The
  * function returns `int`, not `s32`: with a `long` result the `||` value is
@@ -887,10 +879,7 @@ s32 func_overlay_002_F0001A94_185888C(f32 x0, f32 y0, f32 x1, f32 y1,
     return 1;
 }
 
-/* Mickey-only reconstruction. The closest permitted reference skeleton is
- * too weak to establish a donor body (masked 4-gram Jaccard 0.077).
- *
- * The body has fourteen plain locals and early exits. One `candidate` is the
+/* The body has fourteen plain locals and early exits. One `candidate` is the
  * scan variable of both loops and of the renumbering loop (a split carrier
  * costs a fifteenth frame cell);
  * the second scan rejects with one `continue`, which is what orders index
@@ -1021,7 +1010,6 @@ void func_overlay_002_F0001DF8_1858BF0(Overlay2RouteObject *object,
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic three-byte color copies. */
 void overlay2CopyColor(Overlay2ColorObject *object, u8 *color) {
     u8 *state = object->state;
 

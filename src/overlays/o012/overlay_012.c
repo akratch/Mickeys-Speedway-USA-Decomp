@@ -26,7 +26,6 @@ s32 o12UpdateParity;
 
 /* Overlay 12, ADR 0006 consolidation: loop-unroll-disabled prefix. */
 
-/* DKR v77/v80 and JFG contain no exact donor for this resource initializer. */
 static void overlay12Initialize(void) {
     s32 i;
     Overlay12Effect *entry;
@@ -52,7 +51,6 @@ static void overlay12Initialize(void) {
     o12UpdateParity_o012Reloc = i;
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor for this release path. */
 void func_overlay_012_F00000C4_186D344(void) {
     s32 i;
     Overlay12Effect *entry;
@@ -141,7 +139,6 @@ void func_overlay_012_F00001B4_186D434(f32 x, f32 y, f32 z, f32 x2, f32 y2,
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no donor. */
 void func_overlay_012_F00002E4_186D564(f32 x, f32 y, f32 z, s32 type,
                                        s32 variant) {
     s32 i;
@@ -171,9 +168,6 @@ void func_overlay_012_F00002E4_186D564(f32 x, f32 y, f32 z, s32 type,
 }
 
 /*
- * JFG's bloodSpurtUpdateAll is the closest masked-skeleton sibling, but its
- * public source is GLOBAL_ASM. This body is reconstructed from Mickey only.
- *
  * Case 1 has no carrier locals: y0 and y2 are updated in place with no
  * tempA or gRate local (y2 is then one CSE web in f0, and the rate keeps one web that is
  * spilled to its own home across the collision calls), the three physics
@@ -326,10 +320,6 @@ void func_overlay_012_F00003A8_186D628(s32 updateRate) {
     }
 }
 
-/*
- * JFG's bloodSpurtsDraw is the closest masked-skeleton sibling, but its
- * public source is GLOBAL_ASM. This body is reconstructed from Mickey only.
- */
 /*
  * The GBI-style packet macros are bare braces (a do/while(0) form cuts
  * the resource block into extra uopt blocks); the vertex colour writes are one counted loop IDO unrolls;

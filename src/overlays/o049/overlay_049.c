@@ -1,6 +1,5 @@
 #include "overlays/overlay_049.h"
 
-/* Donor scan: DKR v77/v80 and JFG contain no exact initializer donor. */
 void overlay49Initialize(void) {
     s32 rank;
     s32 unused1;
@@ -59,7 +58,6 @@ finish:
     gOverlay49Finished = 0;
 }
 
-/* No exact updater donor exists in DKR v77/v80 or JFG. */
 void overlay49Update(s32 updateRate) {
     s32 index;
     u32 inputA;

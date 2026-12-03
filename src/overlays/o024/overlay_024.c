@@ -5,8 +5,6 @@
 
 /*
  * Overlay 24, ADR 0006 consolidation: one translation unit in ROM order.
- * Exact DKR v77/v80 and JFG scans are negative for the module's three
- * functions.
  */
 
 void overlay24Init(Overlay24Object *object, Overlay24InitData *init) {

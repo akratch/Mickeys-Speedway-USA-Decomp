@@ -650,7 +650,6 @@ void func_80020278(ObjectModel *model) {
     }
     mmFree(model);
 }
-/* Mickey-only reconstruction; JFG supplied no adoptable helper name. */
 void func_800203E0(ObjectModel *model) {
     s32 offset;
     s32 loaded;
@@ -675,7 +674,6 @@ void func_800203E0(ObjectModel *model) {
         makeModelGfx((Gfx **)&model->unk6C, (struct ModelGfxSource *)model, 4, 0, 0, 0xFF, 0);
     }
 }
-/* Mickey-only reconstruction; JFG supplied no adoptable helper name or body. */
 void func_800204B8(ObjectModel *model) {
     s32 offset;
     s32 i;
@@ -1215,7 +1213,6 @@ void func_8002AA50(void *transform, MtxF matrix);
 void mtxf_transform_point(MtxF matrix, f32 x, f32 y, f32 z,
                           f32 *outX, f32 *outY, f32 *outZ);
 
-/* Mickey-only reconstruction; JFG's candidate model helpers remain assembly. */
 void func_8002109C(ModelPointOwner *owner) {
     MtxF matrix;
     ModelPointOutput *output;

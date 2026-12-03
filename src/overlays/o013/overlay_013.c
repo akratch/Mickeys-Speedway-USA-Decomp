@@ -15,7 +15,6 @@ s32 gOverlay13Active;
  * overlay13Initialize and overlay13DrawRecord are unexported and static.
  */
 
-/* Pinned DKR v77/v80 have no O13 donor; JFG's ambiguous hit is at +0xB0C. */
 static void overlay13Initialize(void) {
     u8 *record;
     u8 *entry;
@@ -74,7 +73,6 @@ static void overlay13Initialize(void) {
     gOverlay13Active_o013Reloc = 1;
 }
 
-/* DKR v77/v80 and JFG contain only generic null-guarded release patterns. */
 void overlay13Release(void) {
     void *resource;
 
@@ -93,7 +91,6 @@ void overlay13Release(void) {
     gOverlay13Active_o013Reloc = 0;
 }
 
-/* Pinned donors contain no hit in this ownership unit. */
 Overlay13Record *overlay13CreateRecord(
     f32 value08, f32 value0C, f32 value10, f32 value14,
     f32 value18, f32 value1C, f32 value20, f32 value24) {
@@ -231,7 +228,6 @@ fade_done:
     }
 }
 
-/* DKR v77/v80 contain only generic fixed-pool loops, not this record walk. */
 void overlay13ProcessActive(s32 arg) {
     s32 i;
     Overlay13Record *record;
@@ -369,7 +365,6 @@ void overlay13DrawActive(void *commands, void *mtx, void *vertices) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this no-argument wrapper. */
 void overlay13Call(void) {
     overlay13Release_o013Reloc();
 }

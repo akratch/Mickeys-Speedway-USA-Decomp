@@ -6,7 +6,7 @@ static void func_overlay_084_F0000314_18D07F4(Overlay84Object *object,
 static void overlay84UpdateResource(void *unused, Overlay84State *state, s32 value);
 static void overlay84RefreshCurrent(void *unused, Overlay84State *state, s32 unused2);
 
-/* State bootstrap; pinned DKR objects provide no exact donor. */
+/* State bootstrap. */
 void overlay84InitState(Overlay84Object *object, void *entry) {
     Overlay84State *state = object->state;
 
@@ -225,7 +225,6 @@ static void func_overlay_084_F0000314_18D07F4(Overlay84Object *object,
     }
 }
 
-/* DKR v77/v80 have no matching input-gated resource update. */
 static void overlay84UpdateResource(void *unused, Overlay84State *state, s32 value) {
     Overlay84Resource *resource;
 
@@ -244,7 +243,6 @@ static void overlay84UpdateResource(void *unused, Overlay84State *state, s32 val
     }
 }
 
-/* DKR v77/v80 have no matching state/resource reset sequence. */
 void overlay84ResetCurrent(void) {
     Overlay84State *state;
     Overlay84Resource *resource;
@@ -263,7 +261,6 @@ void overlay84ResetCurrent(void) {
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this resource refresh. */
 static void overlay84RefreshCurrent(void *unused, Overlay84State *state, s32 unused2) {
     struct {
         s32 changed;
@@ -432,11 +429,6 @@ void overlay84AdvanceCurrent(s32 direction)
   }
 }
 
-/*
- * DKR v77/v80 contain many generic arctan2 object-heading calculations, but
- * neither DKR nor JFG has this indexed-node selection/update sequence or an
- * exact object donor.
- */
 void overlay84SelectCurrent(s32 index) {
     register Overlay84State *state;
     register Overlay84Object *object;
@@ -553,7 +545,6 @@ void overlay84ActivateCurrent(s32 kind) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 void overlay84InitializeCurrent(void) {
     Overlay84Object *object;
     Overlay84State *state;

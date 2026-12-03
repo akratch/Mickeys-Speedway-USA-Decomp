@@ -6,9 +6,9 @@ static s32 sStatus[8];
 
 /*
  * Overlay 76 function map: +0x000, +0x038, +0x0D0; text ends at +0x120.
- * Fresh exact scans against DKR v77/v80 and JFG are negative. Two SYMBOL
- * relocations prove the resident calls (sound dispatch and mathRnd); twelve
- * LOCAL records prove one 16-byte data range and the 0x20-byte status BSS.
+ * Two SYMBOL relocations prove the resident calls (sound dispatch and
+ * mathRnd); twelve LOCAL records prove one 16-byte data range and the
+ * 0x20-byte status BSS.
  */
 void overlay76Register(Overlay76Object *object, void *entry) {
     s32 *next = &sNextIndex;

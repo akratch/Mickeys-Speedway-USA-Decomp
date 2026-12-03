@@ -47,7 +47,7 @@ u8 gOverlay1PreviousModeVisits[5];
 /* ---- overlay1PointerWrap ---- */
 
 
-/* Pinned DKR/JFG scans have no exact donor; these are generic ring helpers. */
+/* Generic ring helpers. */
 
 Overlay1PathRecord *overlay1PreviousPointer(Overlay1PathRecord *record) {
     record = (Overlay1PathRecord *)((size_t)record - sizeof(*record));
@@ -68,7 +68,6 @@ Overlay1PathRecord *overlay1NextPointer(Overlay1PathRecord *record) {
 /* ---- overlay1GetEntry ---- */
 
 
-/* The pinned DKR v77/v80 and JFG object scans contain no exact donor. */
 Overlay2Shape *overlay1GetEntry(s32 index) {
     Overlay2Shape *entries;
 
@@ -108,8 +107,6 @@ s32 overlay1NextIndex(s32 index) {
 /* ---- overlay1WrapOffset ---- */
 
 
-/* No corresponding DKR/JFG source or object match was found. */
-
 f32 overlay1WrapOffset(f32 a, f32 b) {
     s32 segmentSize;
     s32 halfSize;
@@ -143,8 +140,6 @@ typedef struct Overlay1OffsetObject {
     u8 pad00[0x64];
     Overlay1OffsetState *state;
 } Overlay1OffsetObject;
-
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 
 f32 overlay1SignedOffset(Overlay1OffsetObject *first,
                          Overlay1OffsetObject *second) {
@@ -243,7 +238,6 @@ typedef struct Overlay1LinkOwner {
     Overlay1LinkState *state;
 } Overlay1LinkOwner;
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 1 as no donor. */
 Overlay1LinkObject *overlay1GetLinkedActive(Overlay1LinkOwner *owner) {
     Overlay1LinkState *state;
     Overlay1LinkObject *linked;
@@ -259,7 +253,6 @@ Overlay1LinkObject *overlay1GetLinkedActive(Overlay1LinkOwner *owner) {
 /* ---- overlay1GetRecord ---- */
 
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 Overlay1PathRecord *overlay1GetRecord(s32 index) {
     if (gOverlay1PointRecords_o001Reloc != NULL && index < gOverlay1PathRecordCount_o001Reloc) {
         return &gOverlay1PointRecords_o001Reloc[index];
@@ -278,8 +271,7 @@ typedef struct Overlay1SearchRecord {
 } Overlay1SearchRecord;
 
 
-/* Mickey-only reconstruction; the pinned DKR/JFG scans found no exact donor.
- * Evaluate the bounds before offsetting the cursor: this orders IDO's initial
+/* Evaluate the bounds before offsetting the cursor: this orders IDO's initial
  * temporary demands. The single-execution do/while and packed statement lines
  * below are inert source-shaping forms retained for exact compiler output;
  * see docs/cleanup-queue.md for the natural-spelling follow-up. */
@@ -307,8 +299,7 @@ Overlay1SearchRecord *overlay1FindType5ByKey(const s8 *key) {
 /* ---- overlay1FindPreviousUsable ---- */
 
 
-/* DKR v77/v80 and JFG contain no exact donor.
- * Both globals are read at every use with no count, bound or
+/* Both globals are read at every use with no count, bound or
  * pointer carriers; the loop is a plain `while (i--)`. */
 Overlay1PathRecord *overlay1FindPreviousUsable(s32 index, s32 *selectedIndex) {
     s32 i;
@@ -440,7 +431,7 @@ typedef struct Overlay1Direction {
 
 extern s32 mathDiffAngle(s32, s16);
 
-/* Exact at +0x758; DKR v77/v80 and JFG have no exact donor for this predicate. */
+/* Overlay 1 +0x758. */
 s32 overlay1TestDirection(Overlay1Direction *direction, f32 x, f32 z) {
     s32 angle;
 

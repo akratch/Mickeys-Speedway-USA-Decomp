@@ -23,7 +23,6 @@ static void func_overlay_008_F0004CF0_1862A48(O8P4CF0Actor *actor,
 void overlay8Ignore(volatile s32 unused) {
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this indexed selector. */
 Overlay8TuningRecord *overlay8GetIndexed(const void *object) {
     s32 index = ((const s8 *)object)[1];
     Overlay8TuningRecord *result;
@@ -364,7 +363,6 @@ void func_overlay_008_F0000894_185E5EC(O8Owner *owner, O8State *state,
                     owner->value14);
 }
 
-/* Mickey-local reconstruction; the donor scans found no exact donor. */
 s32 func_overlay_008_F0000E88_185EBE0(void *peer,
                                       Overlay8MotionRecord *record) {
     s16 direction;
@@ -1405,8 +1403,7 @@ void func_overlay_008_F0003278_1860FD0(void *unused0,
     }
 }
 
-/* Mickey-local reconstruction; pinned DKR v77/v80 and JFG scans found no
- * donor. Loading the lower threshold through upperThreshold before
+/* Loading the lower threshold through upperThreshold before
  * overwriting it preserves IDO's copy-coalescing order ($f2, then $f0).
  * The complete TU, four runtime LOCAL identities and configured ROM are
  * freshly proved with the restored literal-pool source. */

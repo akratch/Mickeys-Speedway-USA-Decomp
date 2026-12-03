@@ -10,9 +10,8 @@
  * collapse into the structures below. The path updater hands its object to
  * the progress and entry helpers, so Overlay41Object is also their context;
  * the block at object +0x40 is one header whether it is read for its scales,
- * its flags or its selector-indexed status bytes. Pinned exact-overlay scans
- * found no exact DKR/JFG donor; the spline sampler's provenance is noted at
- * its definition.
+ * its flags or its selector-indexed status bytes. The spline sampler's
+ * provenance is noted at its definition.
  */
 
 typedef struct Overlay41StepRecord {

@@ -1,6 +1,6 @@
 #include "overlays/overlay_105.h"
 
-/* Overlay 105: negative DKR/JFG scans; both relocs name libultra PI locks. */
+/* Overlay 105: both relocs name libultra PI locks. */
 s32 overlay105CheckWord(u32 base) {
     struct {
         u32 unused;

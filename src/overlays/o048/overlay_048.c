@@ -253,7 +253,6 @@ s16 gOverlay48CreditCommands[128] = {
 s16 o48InitialEntrySeeds[5] = {40, 80, 120, 160, 200};
 
 
-/* DKR v77/v80 and JFG have no exact matching three-call setup tuple. */
 void overlay48Initialize(void) {
     mainChangeLevel(0x1C, 0, 0, 0xD, 1, 0);
     mainChangeCameras(1);
@@ -383,7 +382,6 @@ void overlay48UpdateState(s32 updateRate) {
     }
 }
 
-/* DKR v77/v80 only contain generic fixed-handle cleanup relatives. */
 void overlay48ReleaseAll(void) {
     s32 index;
     Overlay48Entry *entry;

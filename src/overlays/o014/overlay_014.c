@@ -140,7 +140,6 @@ void func_overlay_014_F000013C_186FA14(s32 group, s32 context) {
     overlay14Reset();
 }
 
-/* DKR checks found only generic constant-return helpers. */
 static s32 overlay14ReturnOne(volatile s32 unused) {
     return 1;
 }
@@ -190,10 +189,7 @@ static s32 overlay14ApplyValues(s32 value, s32 mode) {
     return result;
 }
 
-/* PROVENANCE: Mickey-derived; pinned DKR v77/v80 and JFG scans found no exact
- * byte donor. A retained function-specific structural scan found no credible
- * near donor (best similarity 0.167).
- * The prologue has a physical-line tie in as1 (L59). Keeping the function
+/* The prologue has a physical-line tie in as1 (L59). Keeping the function
  * header, local declaration and do header on one source line resolves it and
  * gives the 0x30 frame. The function has 18 runtime relocation records and
  * seven integer webs (v0 twice and s0..s4). An explicit D_EC pointer local
@@ -469,7 +465,6 @@ s32 overlay14GetFlagC8(void) {
     return o14State_o014Reloc;
 }
 
-/* DKR v77/v80 and JFG checks found no exact donor for this cleanup wrapper. */
 void overlay14ReleaseCurrent(void) {
     o14State_o014Reloc = 0;
     if (o14PendingValue_o014Reloc != -1) {
@@ -653,7 +648,6 @@ static void overlay14StepCommand(s32 context) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 static s32 overlay14ReturnOneCallbackA(s16 unused) {
     return 1;
 }
@@ -716,7 +710,6 @@ static void overlay14CallUpdate(s32 unused) {
 
 #define gOverlay14EnabledF8 gOverlay14EnabledF8Base[0x3E]
 #define gOverlay14CommandHeader gOverlay14CommandHeaderBase[0x3F]
-/* Pinned DKR v77/v80 and JFG scans found no exact donor for this body. */
 void overlay14UpdateTransition(void *context, s32 step) {
     overlay14PrepareInputState(step);
     if ((o14Active_o014Reloc != 0) && (o14State_o014Reloc == 0)) {
@@ -752,7 +745,6 @@ void overlay14UpdateTransition(void *context, s32 step) {
 #undef gOverlay14EnabledF8
 #undef gOverlay14CommandHeader
 
-/* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
 static void overlay14BuildRects(Gfx **context, const Overlay14PackedRect *packed,
                          s32 baseX, s32 baseY, s32 alternateX,
                          s32 alternateY, s32 intensityScale) {
@@ -995,7 +987,6 @@ void overlay14ReleaseOwner(void) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no exact finalization donor. */
 void overlay14FinalizeActiveHandle(void) {
     Overlay14Object *object;
 

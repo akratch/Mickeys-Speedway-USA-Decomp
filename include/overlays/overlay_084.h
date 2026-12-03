@@ -4,8 +4,7 @@
 #include "PR/ultratypes.h"
 #include "game/math.h"
 
-/* Overlay 84: a node-cycling camera selector. Pinned DKR v77/v80 and JFG
- * object scans found no exact donor for any of its functions. */
+/* Overlay 84: a node-cycling camera selector. */
 
 /* Per-node selection record; two callers index different byte quartets. */
 typedef struct Overlay84Choice {

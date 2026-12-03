@@ -132,7 +132,6 @@ extern void func_80022FD4(
 extern void fxDrawCone(SharedCommand **commands, void *reference,
                           s32 mode, u8 key);
 
-/* DKR v77/v80 and JFG have no exact donor for this renderer. */
 /*
  * Two scalar homes sit above order[] (the frame), the sort swaps through one
  * temporary, the dynamic collect loop's for-loop header puts count++ before

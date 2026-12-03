@@ -5,8 +5,8 @@ s32 gOverlay16Mode = 1;
 s32 gOverlay16Phase = 0;
 
 /*
- * JFG overlay 27 has the unique full 0x8C-byte object match for this routine;
- * pinned DKR v77/v80 scans are negative. JFG retains it as assembly, so this
+ * JFG overlay 27 has the unique full 0x8C-byte object match for this routine.
+ * JFG retains it as assembly, so this
  * C reconstruction follows the shared instruction semantics conservatively.
  */
 static s32 overlay16BuildGradient(u8 *output, s32 first0, s32 first1, s32 first2,
@@ -32,7 +32,6 @@ static s32 overlay16BuildGradient(u8 *output, s32 first0, s32 first1, s32 first2
     } while (remaining--);
 }
 
-/* DKR v77/v80 have no donor; JFG only confirms the gradient helper. */
 void overlay16InitializeBuffer(u8 *config) {
     gOverlay16Buffer = mmAlloc(0x300, 0x87);
     if (gOverlay16Buffer != NULL) {
@@ -53,7 +52,6 @@ void overlay16InitializeBuffer(u8 *config) {
     }
 }
 
-/* DKR v77/v80 and JFG have no donor for this ownership wrapper. */
 void overlay16ReleaseBuffer(void) {
     if (gOverlay16Buffer != NULL) {
         mmFree(gOverlay16Buffer);
@@ -61,7 +59,6 @@ void overlay16ReleaseBuffer(void) {
     }
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this gradient pass. */
 /* Tier A: exact configured IDO output. Store then read back the phase, keep
  * the active cursor increment outside the condition, and define input channels
  * before gradient channels to preserve temporary and local register allocation. */

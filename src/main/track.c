@@ -556,12 +556,12 @@ extern void weather_clip_planes();
  */
 void func_8000BDB4(Gfx **arg0, Mtx **arg1, TrackVertex **arg2,
                    TrackTriangle **arg3, s32 arg4) {
-    s32 temp_a0;
-    s32 temp_s2;
+    s32 mixCycle;
+    s32 cameraCount;
     s32 targetUpdateRate;
-    s32 var_v0;
+    s32 value;
 
-    temp_s2 = mainGetNumberOfCameras();
+    cameraCount = mainGetNumberOfCameras();
     camSetNo(0);
     if (overlay66GetCurrent() != 0) {
         func_overlay_066_F0000040_18C64A8(arg0);
@@ -580,18 +580,18 @@ void func_8000BDB4(Gfx **arg0, Mtx **arg1, TrackVertex **arg2,
         targetUpdateRate = arg4;
     }
     if (D_800792F0 != NULL) {
-        var_v0 = D_800792F4;
-        var_v0 += ((TrackFrameTexture *) D_800792F0)->unk12 * targetUpdateRate;
-        while (var_v0 >= ((TrackFrameTexture *) D_800792F0)->unk10) {
-            var_v0 -= ((TrackFrameTexture *) D_800792F0)->unk10;
+        value = D_800792F4;
+        value += ((TrackFrameTexture *) D_800792F0)->unk12 * targetUpdateRate;
+        while (value >= ((TrackFrameTexture *) D_800792F0)->unk10) {
+            value -= ((TrackFrameTexture *) D_800792F0)->unk10;
         }
-        D_800792F4 = var_v0;
+        D_800792F4 = value;
     }
     shadowGenerate(1, arg4);
     levelUpdateColourCycling(targetUpdateRate);
-    temp_a0 = *(s32 *) ((u8 *) D_800792EC + 0xC0);
-    if (temp_a0 != -1) {
-        updateMixCycle(temp_a0, targetUpdateRate);
+    mixCycle = *(s32 *) ((u8 *) D_800792EC + 0xC0);
+    if (mixCycle != -1) {
+        updateMixCycle(mixCycle, targetUpdateRate);
     }
     if (((TrackFrameLevel *) D_800792EC)->unk83 == 2) {
         D_80079260 = 0;
@@ -604,14 +604,14 @@ void func_8000BDB4(Gfx **arg0, Mtx **arg1, TrackVertex **arg2,
         D_800C9544 = 1;
     }
     if (((TrackFrameLevel *) D_800792EC)->unk52 == 3) {
-        var_v0 = (((TrackFrameLevel *) D_800792EC)->unkB8->width << 9) - 1;
+        value = (((TrackFrameLevel *) D_800792EC)->unkB8->width << 9) - 1;
         ((TrackFrameLevel *) D_800792EC)->unkBC =
             (((TrackFrameLevel *) D_800792EC)->unkBC +
-             (((TrackFrameLevel *) D_800792EC)->unkB4 * targetUpdateRate)) & var_v0;
-        var_v0 = (((TrackFrameLevel *) D_800792EC)->unkB8->height << 9) - 1;
+             (((TrackFrameLevel *) D_800792EC)->unkB4 * targetUpdateRate)) & value;
+        value = (((TrackFrameLevel *) D_800792EC)->unkB8->height << 9) - 1;
         ((TrackFrameLevel *) D_800792EC)->unkBE =
             (((TrackFrameLevel *) D_800792EC)->unkBE +
-             (((TrackFrameLevel *) D_800792EC)->unkB5 * targetUpdateRate)) & var_v0;
+             (((TrackFrameLevel *) D_800792EC)->unkB5 * targetUpdateRate)) & value;
         texAnimateTexture(((TrackFrameLevel *) D_800792EC)->unkB8,
                       (u32 *) &D_800C9568,
                       &D_800C9560, targetUpdateRate);
@@ -629,24 +629,24 @@ void func_8000BDB4(Gfx **arg0, Mtx **arg1, TrackVertex **arg2,
     gDPSetPrimColor(D_800C9520++, 0, 0, 255, 255, 255, 255);
     gDPSetEnvColor(D_800C9520++, 255, 255, 255, 0);
     rainSetFog();
-    func_80014614(temp_s2, targetUpdateRate);
+    func_80014614(cameraCount, targetUpdateRate);
     if (*(s16 *) ((u8 *) D_800792E8 + 0x1E) > 0) {
         func_8000C400(targetUpdateRate);
     }
     if (D_80079274 != 0) {
         overlay71UpdateCoordinates(targetUpdateRate);
     }
-    if ((D_8007A128 != 0) && (temp_s2 == 1)) {
+    if ((D_8007A128 != 0) && (cameraCount == 1)) {
         camEnableUserView(0, 1);
         camUserViewTick();
     }
-    for (D_800C9534 = 0; D_800C9534 < temp_s2; D_800C9534++) {
+    for (D_800C9534 = 0; D_800C9534 < cameraCount; D_800C9534++) {
         func_800147A4(D_800C9534);
         gDPPipeSync(D_800C9520++);
         camSetNo(D_800C9534);
         camSetView(&D_800C9520, &D_800C9524);
         func_8000FF2C();
-        if (temp_s2 < 3) {
+        if (cameraCount < 3) {
             if (((TrackFrameLevel *) D_800792EC)->unk52 == 3) {
                 func_8000C5F4();
             } else if (D_800C9550 != 0) {
@@ -666,10 +666,10 @@ void func_8000BDB4(Gfx **arg0, Mtx **arg1, TrackVertex **arg2,
         }
         diRcpTrace(D_800C9520, "track/track.c", 0x26A);
         gDPPipeSync(D_800C9520++);
-        func_8000D018(temp_s2, arg4);
+        func_8000D018(cameraCount, arg4);
         weather_clip_planes(-1, -0x200);
         if ((((TrackFrameLevel *) D_800792EC)->unkA2 > 0) &&
-            (temp_s2 < 2)) {
+            (cameraCount < 2)) {
             doWeather(&D_800C9520, &D_800C9524,
                       (void *) &D_800C9528, (void *) &D_800C952C,
                       targetUpdateRate);
@@ -769,7 +769,7 @@ void func_8000C5F4(void) {
     s32 maskS;
     f32 scaledXSin;
     f32 scaledXCos;
-    f32 var_f16;
+    f32 texSin;
     s16 textureS[9];
     s16 textureT[9];
     f32 xCos;
@@ -781,12 +781,12 @@ void func_8000C5F4(void) {
     f32 zPositions[9];
     TrackVec3f pos;
     s32 i;
-    s32 var_v0;
-    s32 var_v1;
-    s32 var_a1;
-    s32 var_a2;
-    u8 *var_v0_3;
-    f32 var_f14;
+    s32 centerS;
+    s32 centerT;
+    s32 spanS;
+    s32 spanT;
+    u8 *indexCursor;
+    f32 texCos;
     s16 vertY;
     s16 vTempCoord;
     s16 uTempCoord;
@@ -829,41 +829,41 @@ void func_8000C5F4(void) {
     zPositions[8] = (2.0f * (xCos * 1280.0f)) + scaledXSin;
 
     scaledXCos = 1280.0f;
-    var_f14 = scaledXCos * 0.25f;
-    var_a1 = texture->width * 16 * D_800792EC->skyScaleS;
-    var_a2 = texture->height * 16 * D_800792EC->skyScaleT;
-    var_v0 = ((s32)(camera->x * ((scaledXCos * 0.25f) / var_a1)) +
+    texCos = scaledXCos * 0.25f;
+    spanS = texture->width * 16 * D_800792EC->skyScaleS;
+    spanT = texture->height * 16 * D_800792EC->skyScaleT;
+    centerS = ((s32)(camera->x * ((scaledXCos * 0.25f) / spanS)) +
               (D_800792EC->skyOffsetS >> 4)) & maskS;
-    var_v1 = ((s32)(camera->z * ((scaledXCos * 0.25f) / var_a2)) +
+    centerT = ((s32)(camera->z * ((scaledXCos * 0.25f) / spanT)) +
               (D_800792EC->skyOffsetT >> 4)) & maskT;
 
-    var_f14 = var_a1 * xCos;
-    pos.f[2] = var_a1 * xCos;
-    pos.f[0] = var_a1 * xCos;
-    var_f16 = var_a2 * xSin;
-    xCos = var_f16;
-    pad_sp108 = var_f16;
+    texCos = spanS * xCos;
+    pos.f[2] = spanS * xCos;
+    pos.f[0] = spanS * xCos;
+    texSin = spanT * xSin;
+    xCos = texSin;
+    pad_sp108 = texSin;
 
-    var_a2 = texture->height * 16 * D_800792EC->skyScaleT;
+    spanT = texture->height * 16 * D_800792EC->skyScaleT;
 
-    textureS[0] = (s16)(-var_f14 - pad_sp108) + var_v0;
-    textureT[0] = (s16)(var_f16 - var_f14) + var_v1;
-    textureS[1] = (s16)(var_f14 - pad_sp108) + var_v0;
-    textureT[1] = (s16)(-var_f14 - var_f16) + var_v1;
-    textureS[2] = (s16)(var_f14 + var_f16) + var_v0;
-    textureT[2] = (s16)(var_f14 - var_f16) + var_v1;
-    textureS[3] = (s16)(var_f16 - var_f14) + var_v0;
-    textureT[3] = (s16)(var_f14 + var_f16) + var_v1;
-    textureS[4] = var_v0;
-    textureT[4] = var_v1;
-    textureS[5] = (s16)(-var_f14 - (2.0f * xCos)) + var_v0;
-    textureT[5] = (s16)(var_f16 - (2.0f * var_f14)) + var_v1;
-    textureS[6] = (s16)(var_f14 - (2.0f * xCos)) + var_v0;
-    textureT[6] = (s16)(-(2.0f * var_f14) - var_f16) + var_v1;
-    textureS[7] = (s16)(pos.f[2] + (2.0f * xCos)) + var_v0;
-    textureT[7] = (s16)((2.0f * pos.f[0]) - var_f16) + var_v1;
-    textureS[8] = (s16)((2.0f * xCos) - pos.f[2]) + var_v0;
-    textureT[8] = (s16)((2.0f * pos.f[0]) + var_f16) + var_v1;
+    textureS[0] = (s16)(-texCos - pad_sp108) + centerS;
+    textureT[0] = (s16)(texSin - texCos) + centerT;
+    textureS[1] = (s16)(texCos - pad_sp108) + centerS;
+    textureT[1] = (s16)(-texCos - texSin) + centerT;
+    textureS[2] = (s16)(texCos + texSin) + centerS;
+    textureT[2] = (s16)(texCos - texSin) + centerT;
+    textureS[3] = (s16)(texSin - texCos) + centerS;
+    textureT[3] = (s16)(texCos + texSin) + centerT;
+    textureS[4] = centerS;
+    textureT[4] = centerT;
+    textureS[5] = (s16)(-texCos - (2.0f * xCos)) + centerS;
+    textureT[5] = (s16)(texSin - (2.0f * texCos)) + centerT;
+    textureS[6] = (s16)(texCos - (2.0f * xCos)) + centerS;
+    textureT[6] = (s16)(-(2.0f * texCos) - texSin) + centerT;
+    textureS[7] = (s16)(pos.f[2] + (2.0f * xCos)) + centerS;
+    textureT[7] = (s16)((2.0f * pos.f[0]) - texSin) + centerT;
+    textureS[8] = (s16)((2.0f * xCos) - pos.f[2]) + centerS;
+    textureT[8] = (s16)((2.0f * pos.f[0]) + texSin) + centerT;
 
     texDPTextureX(&D_800C9520, texture, 0x10, D_800C9560 << 8);
     gDPSetPrimColor(D_800C9520++, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF);
@@ -884,21 +884,21 @@ void func_8000C5F4(void) {
         vertices++;
     }
 
-    var_v0_3 = D_80079318;
+    indexCursor = D_80079318;
     for (i = 0; i < 8; i++) {
         triangles->flags = 0x40;
-        triangles->vertex0 = *var_v0_3;
-        triangles->u0 = textureS[*var_v0_3];
-        triangles->v0 = textureT[*var_v0_3];
-        var_v0_3++;
-        triangles->vertex1 = *var_v0_3;
-        triangles->u1 = textureS[*var_v0_3];
-        triangles->v1 = textureT[*var_v0_3];
-        var_v0_3++;
-        triangles->vertex2 = *var_v0_3;
-        triangles->u2 = textureS[*var_v0_3];
-        triangles->v2 = textureT[*var_v0_3];
-        var_v0_3++;
+        triangles->vertex0 = *indexCursor;
+        triangles->u0 = textureS[*indexCursor];
+        triangles->v0 = textureT[*indexCursor];
+        indexCursor++;
+        triangles->vertex1 = *indexCursor;
+        triangles->u1 = textureS[*indexCursor];
+        triangles->v1 = textureT[*indexCursor];
+        indexCursor++;
+        triangles->vertex2 = *indexCursor;
+        triangles->u2 = textureS[*indexCursor];
+        triangles->v2 = textureT[*indexCursor];
+        indexCursor++;
         triangles++;
     }
 
@@ -1551,8 +1551,7 @@ s32 func_8000DB34(s32 count, u8 *indices, TrackRouteResult *results) {
 }
 /* The later sort passes reuse the dead recordIndex carrier. That lifetime
  * merge gives the target's register allocation and keeps the 0x28 frame and
- * both R_MIPS_26 call identities; no flag set gives it without the merge, and
- * no reference decomp has a donor body. */
+ * both R_MIPS_26 call identities; no flag set gives it without the merge. */
 s32 func_8000DDE4(s32 key, s32 recordCount, TrackKeyRecord *records,
                   TrackKeyRecord **matches) {
     s32 recordIndex;
@@ -2893,10 +2892,10 @@ s32 func_80010654(TrackRayPoint *start, TrackRayPoint *end,
  *
  * The z square is `(&scratch.direction.x)[2]` rather than `scratch.direction.z`
  * so the sum is a first definition of lengthSquared that uopt does not copy-prop
- * into an expression temp (L145/L160). Assigning that sum through temp_f20 folds
- * the def; temp_f0 and temp_f20 stay declared as unused frame carriers. var_s4
- * is initialised after the first calls so its p1 save outranks the scratch
- * address webs.
+ * into an expression temp (L145/L160). Assigning that sum through
+ * unusedCarrier1 folds the def; unusedCarrier0 and unusedCarrier1 stay
+ * declared as unused frame carriers. sphereHit is initialised after the first
+ * calls so its p1 save outranks the scratch address webs.
  */
 typedef struct TrackRayHit {
     f32 normalX;
@@ -2924,24 +2923,25 @@ extern s32 func_80011CDC(TrackVec3f *origin, TrackVec3f *direction, f32 radius,
                          TrackRayHit *hit);
 
 /* Declaration order is load-bearing: homes descend from the frame top, so
- * var_s4/var_s7 take the two cells above `scratch` and sp6C/sp68 the two lowest. */
+ * sphereHit/retryCount take the two cells above `scratch` and
+ * overflowFlags/hitFlag the two lowest. */
 s32 func_80010900(TrackVec3f *arg0, TrackVec3f *arg1, f32 arg2, s32 arg3,
                   void (*arg4)(void *, void *, f32 *, f32, void *, s32)) {
-    s32 var_s4;
-    s32 var_s7;
+    s32 sphereHit;
+    s32 retryCount;
     TrackRayScratch scratch;
-    f32 temp_f0;
-    f32 temp_f20;
+    f32 unusedCarrier0;
+    f32 unusedCarrier1;
     f32 lengthSquared;
-    s32 var_s2;
-    s32 var_v0;
-    s32 sp6C;
-    s32 sp68;
-    sp6C = 0;
-    sp68 = 0;
-    var_s7 = 0;
+    s32 retry;
+    s32 rayHit;
+    s32 overflowFlags;
+    s32 hitFlag;
+    overflowFlags = 0;
+    hitFlag = 0;
+    retryCount = 0;
     do {
-        var_s2 = 0;
+        retry = 0;
         scratch.direction.x = arg1->f[0] - arg0->f[0];
         scratch.direction.y = arg1->f[1] - arg0->f[1];
         scratch.direction.z = arg1->f[2] - arg0->f[2];
@@ -2955,45 +2955,45 @@ s32 func_80010900(TrackVec3f *arg0, TrackVec3f *arg1, f32 arg2, s32 arg3,
             scratch.direction.y /= lengthSquared;
             scratch.direction.z /= lengthSquared;
             if (D_800C9D28 != 0) {
-                var_v0 = func_80011980(arg0, arg1, &scratch.direction,
+                rayHit = func_80011980(arg0, arg1, &scratch.direction,
                                        lengthSquared, arg2, 0.0f,
                                        (TrackRayHit *) scratch.result);
             } else {
-                var_v0 = func_80011980(arg0, arg1, &scratch.direction,
+                rayHit = func_80011980(arg0, arg1, &scratch.direction,
                                        lengthSquared, arg2, arg2,
                                        (TrackRayHit *) scratch.result);
             }
-            /* `var_s4 = 0` belongs here, not at the top of the loop body.
+            /* `sphereHit = 0` belongs here, not at the top of the loop body.
              * At the top its live range spans four calls, so its p1 save is
              * totalsave 30 / nocs 4 = 7.5 and loses the round to the two
              * `scratch` address webs at 8.0. Initialising it here drops the
              * span and lifts the save above 8.0. */
-            var_s4 = 0;
+            sphereHit = 0;
             if (D_800C9D28 != 0) {
-                var_s4 = func_80011CDC((TrackVec3f *) arg0,
+                sphereHit = func_80011CDC((TrackVec3f *) arg0,
                                        (TrackVec3f *) &scratch.direction, arg2,
                                        (TrackRayHit *) scratch.result);
             }
-            if ((var_v0 | var_s4) != 0) {
+            if ((rayHit | sphereHit) != 0) {
                 arg4(arg0, arg1, (f32 *) &scratch.direction, lengthSquared,
                      scratch.result, arg3);
-                var_s2 = 1;
-                sp68 = 1;
+                retry = 1;
+                hitFlag = 1;
             }
-            if (var_s2 != 0) {
-                var_s7 += 1;
-                if (var_s7 >= 6) {
-                    sp68 = 0;
-                    sp6C |= 0x40000000;
-                    var_s2 = 0;
+            if (retry != 0) {
+                retryCount += 1;
+                if (retryCount >= 6) {
+                    hitFlag = 0;
+                    overflowFlags |= 0x40000000;
+                    retry = 0;
                     arg1->f[0] = arg0->f[0];
                     arg1->f[1] = arg0->f[1];
                     arg1->f[2] = arg0->f[2];
                 }
             }
         }
-    } while (var_s2 != 0);
-    return sp68 | sp6C;
+    } while (retry != 0);
+    return hitFlag | overflowFlags;
 }
 /*
  * PROVENANCE: rewritten from the listing in the shape of the matched
@@ -3732,36 +3732,36 @@ s32 func_80012234(TrackVec3f *point, TrackVec3f *direction,
 }
 s32 func_80012574(TrackVec3f *origin, TrackVec3f *direction, TrackVec3f *center, f32 radius, f32 *minimum, f32 *maximum)
 {
-  f32 temp_f0;
-  f32 temp_f0_2;
-  f32 temp_f12;
-  f32 temp_f14;
-  float new_var2;
-  f32 temp_f16;
-  f32 temp_f18;
-  f32 temp_f2;
-  f32 temp_f2_2;
-  f32 new_var;
-  s32 var_v1;
-  temp_f0 = origin->f[0] - center->f[0];
-  temp_f2 = origin->f[1] - center->f[1];
-  var_v1 = 0;
-  temp_f12 = origin->f[2] - center->f[2];
-  temp_f14 = ((temp_f0 * direction->f[0]) + (temp_f2 * direction->f[1])) + (temp_f12 * direction->f[2]);
-  new_var = temp_f14;
-  new_var2 = (((temp_f0 * temp_f0) + (temp_f2 * temp_f2)) + (temp_f12 * temp_f12)) - (radius * radius);
-  temp_f18 = new_var * new_var;
-  temp_f16 = new_var2;
-  if (temp_f16 <= temp_f18)
+  f32 dx;
+  f32 halfChord;
+  f32 dz;
+  f32 projection;
+  float distanceTerm;
+  f32 offsetSquared;
+  f32 alongSquared;
+  f32 dy;
+  f32 nearest;
+  f32 along;
+  s32 hit;
+  dx = origin->f[0] - center->f[0];
+  dy = origin->f[1] - center->f[1];
+  hit = 0;
+  dz = origin->f[2] - center->f[2];
+  projection = ((dx * direction->f[0]) + (dy * direction->f[1])) + (dz * direction->f[2]);
+  along = projection;
+  distanceTerm = (((dx * dx) + (dy * dy)) + (dz * dz)) - (radius * radius);
+  alongSquared = along * along;
+  offsetSquared = distanceTerm;
+  if (offsetSquared <= alongSquared)
   {
-    var_v1 = 1;
+    hit = 1;
   }
-  if (var_v1 != 0)
+  if (hit != 0)
   {
-    temp_f0_2 = sqrtf(temp_f18 - temp_f16);
- do { temp_f2_2 = -new_var; *minimum = temp_f2_2 - temp_f0_2; *maximum = temp_f2_2 + temp_f0_2; } while (0);
+    halfChord = sqrtf(alongSquared - offsetSquared);
+ do { nearest = -along; *minimum = nearest - halfChord; *maximum = nearest + halfChord; } while (0);
   }
-  return var_v1;
+  return hit;
 }
 /*
  * PROVENANCE: Mickey's m2c draft, collision-node offsets, and output-record

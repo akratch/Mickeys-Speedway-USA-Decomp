@@ -4,8 +4,7 @@
 /*
  * Overlay 54: one translation unit (ADR 0006), a race HUD: the initializer,
  * the resource-index patcher, the offset-record copier and lookup, the
- * per-frame HUD and the release sweep. Fresh pinned DKR v77/v80 and JFG scans
- * found no exact donor for this cluster.
+ * per-frame HUD and the release sweep.
  */
 #include "game/charControl.h"
 #include "game/menu_resources.h"

@@ -3,8 +3,8 @@
 /*
  * Overlay 21: one translation unit in ROM order (ADR 0006); both functions
  * are ORT exports. Plane registration and plane-side priority selection are
- * reconstructed from Mickey's call and field evidence; exact DKR v77/v80 and
- * JFG scans are negative. The module compiles under the overlay flag set
+ * reconstructed from Mickey's call and field evidence. The module compiles
+ * under the overlay flag set
  * (-Wab,-r4300_mul), which reproduces the shipped FP schedule.
  */
 

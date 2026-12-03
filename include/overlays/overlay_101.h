@@ -109,8 +109,6 @@ typedef struct Overlay101Slot_AdvanceSlot {
     u8 pad0A[0x12];
 } Overlay101Slot_AdvanceSlot;
 
-/* DKR v77/v80 and JFG contain no exact donor for this slot-order update. */
-
 typedef struct Overlay101Slot_PromoteSlot {
     u8 data[0x1C];
 } Overlay101Slot_PromoteSlot;
@@ -151,8 +149,6 @@ typedef struct Overlay101TimedEntry8 {
     s32 elapsed; s32 duration;
 } Overlay101TimedEntry8;
 
-/* DKR v77/v80 and JFG have no exact donor for this linked-slot scheduler. */
-
 typedef struct Overlay101LinkedSlot {
     u8 pad00[8];
     s16 x;
@@ -172,8 +168,6 @@ typedef struct Overlay101LinkedEntry {
     s32 elapsed;
     s32 duration;
 } Overlay101LinkedEntry;
-
-/* DKR v77/v80 and JFG have no exact donor for this linked-slot scheduler. */
 
 typedef struct Overlay101LinkedSlot2 {
     u8 pad00[8];
@@ -212,8 +206,6 @@ typedef struct Overlay101FloatEntry {
     s32 duration;
 } Overlay101FloatEntry;
 
-/* DKR v77/v80 and JFG have no exact donor for this linked float scheduler. */
-
 typedef struct Overlay101LinkedFloatSlot {
     u8 pad00[0xC];
     f32 value;
@@ -248,8 +240,6 @@ typedef struct Overlay101DeltaEntry {
     s32 duration;
 } Overlay101DeltaEntry;
 
-/* DKR v77/v80 and JFG have no exact donor for this scaled-value scheduler. */
-
 typedef struct Overlay101LinkedScaledSlot {
     u8 pad00[0x10];
     s16 value;
@@ -283,8 +273,6 @@ typedef struct Overlay101Byte18Entry {
     s32 duration;
 } Overlay101Byte18Entry;
 
-/* DKR v77/v80 and JFG have no exact donor for this linked byte scheduler. */
-
 typedef struct Overlay101LinkedByteSlot {
     u8 pad00[0x12];
     u8 value;
@@ -301,8 +289,6 @@ typedef struct Overlay101LinkedByteEntry {
     s32 elapsed;
     s32 duration;
 } Overlay101LinkedByteEntry;
-
-/* DKR v77/v80 and JFG have no exact donor for this linked-slot scheduler. */
 
 typedef struct Overlay101LinkedSlot3 {
     u8 pad00[8];
@@ -349,8 +335,6 @@ typedef struct Overlay101ColorEntry {
     s32 duration;
 } Overlay101ColorEntry;
 
-/* DKR v77/v80 and JFG have no exact donor for this linked color scheduler. */
-
 typedef struct Overlay101LinkedColorSlot {
     u8 pad00[0xF];
     u8 red;
@@ -377,8 +361,6 @@ typedef struct Overlay101LinkedColorEntry {
     s32 duration;
 } Overlay101LinkedColorEntry;
 
-/* DKR v77/v80 and JFG have no exact donor for this frame-step update. */
-
 typedef struct Overlay101FrameOutput {
     u8 pad00[0xC];
     u8 frameCount;
@@ -393,8 +375,6 @@ typedef struct Overlay101FrameEntry {
     s32 elapsed;
     s32 duration;
 } Overlay101FrameEntry;
-
-/* DKR v77/v80 and JFG have no exact donor for this frame-sequence scheduler. */
 
 typedef struct Overlay101FrameSlot {
     u8 pad00[0xC];
@@ -424,8 +404,6 @@ typedef struct Overlay101GlobalPairEntry_UpdateGlobalPair {
     s32 elapsed;
     s32 duration;
 } Overlay101GlobalPairEntry_UpdateGlobalPair;
-
-/* DKR v77/v80 and JFG have no exact donor for this global-pair scheduler. */
 
 typedef struct Overlay101GlobalPairEntry_ScheduleGlobalPair {
     void *output;

@@ -163,8 +163,6 @@ extern s32 gOverlay53Items[2];
 
 extern f32 gOverlay53HudHeight;
 
-/* Fresh pinned DKR v77/v80 and JFG scans found no exact donor for this cluster. */
-
 extern void overlay53ReleaseReloc();
 
 extern u8 gOverlay53ResourceA[];

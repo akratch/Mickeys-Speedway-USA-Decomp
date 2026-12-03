@@ -1,6 +1,6 @@
 #include "overlays/overlay_102.h"
 
-/* Overlay 102: negative DKR/JFG exact scans; five relocs prove this map. */
+/* Overlay 102: five relocs prove this map. */
 
 s32 overlay102CheckSignature(void) {
     if (D_8007A204 != 0) {

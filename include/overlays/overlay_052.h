@@ -4,9 +4,7 @@
 /*
  * Overlay 52: one translation unit (ADR 0006), a race HUD of the overlay
  * 50..55 family: the initializer, the resource-index patcher, the
- * offset-entry copier, the per-frame HUD and the release sweep. Pinned DKR
- * v77/v80 and JFG scans found no exact donor; DKR's resource cleanup shares
- * only the generic release-and-clear pattern.
+ * offset-entry copier, the per-frame HUD and the release sweep.
  */
 
 #include "overlays/patch_indices.h"

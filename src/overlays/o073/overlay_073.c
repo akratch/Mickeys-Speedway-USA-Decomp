@@ -2,7 +2,6 @@
 
 extern unsigned char o73TriangleCommandWord[];
 
-/* DKR v77/v80 and JFG contain no exact donor for this initializer. */
 /* 100 words, frame 0x8. The loop/resource-index web `i` costs the same in
  * a2 and a3, and the target has it in a3 with its paired web in a2; plain
  * spellings give the opposite choice at eight sites. Initializing the index

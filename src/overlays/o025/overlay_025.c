@@ -66,9 +66,7 @@ void overlay25InitializeEffect(Overlay25Object *object,
     }
 }
 
-/* No corresponding DKR/JFG donor was found.
- *
- * The movement loop as `steps = updateRate - 1; while (steps--)`
+/* The movement loop as `steps = updateRate - 1; while (steps--)`
  * runs over the state fields; `radius = 4`, so the radius takes a ring temporary
  * instead of sharing the else arm's 4.0f constant; the lifetime decrement
  * before the duration one; `while (count--)` over objects[], declared last
@@ -188,9 +186,7 @@ void overlay25UpdateEffect(Overlay25Object *object, s32 updateRate) {
     }
 }
 
-/* No corresponding DKR/JFG source or object match was found.
- *
- * The private callback is retained by the update's actual address reference.
+/* The private callback is retained by the update's actual address reference.
  * Its argument types follow the resident collision routine's callback ABI. */
 static void overlay25SetVectorFlags(Overlay25Vector *unused0, Overlay25Vector *out,
                                     Overlay25Vector *unused2, f32 unused3,

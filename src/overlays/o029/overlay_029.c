@@ -19,7 +19,6 @@ static void overlay29UpdateRatio(Overlay29RatioObject *object,
 static void overlay29Sample(Overlay29SampleObject *object, f32 *out0,
                             f32 *out1, f32 *out2, f32 advance);
 
-/* The four parallel Mickey tables have no DKR v77/v80 or JFG donor. */
 static void overlay29Select(s32 index) {
     s32 offset;
 
@@ -32,7 +31,6 @@ static void overlay29Select(s32 index) {
     gOverlay29Selected3 = (Overlay29PathPoint *)((u8 *)gOverlay29Base3 + offset + 0x14);
 }
 
-/* This title-specific four-value rotation has no DKR v77/v80 or JFG donor. */
 static void overlay29RotateForward(s32 count) {
     while (count--) {
         gOverlay29Value0 = gOverlay29Value1;
@@ -43,7 +41,6 @@ static void overlay29RotateForward(s32 count) {
     overlay29AdvanceReloc(666);
 }
 
-/* This title-specific four-value rotation has no DKR v77/v80 or JFG donor. */
 static void overlay29RotateBackward(s32 count) {
     while (count--) {
         gOverlay29Value3 = gOverlay29Value2;
@@ -53,8 +50,6 @@ static void overlay29RotateBackward(s32 count) {
     }
     overlay29AdvanceReloc(666);
 }
-
-/* Fresh pinned DKR v77/v80 and JFG scans found no exact donor for this call chain. */
 
 static void overlay29BuildChain(Overlay29ChainOwner *owner) {
     Overlay29ChainResource *resource;
@@ -67,7 +62,7 @@ static void overlay29BuildChain(Overlay29ChainOwner *owner) {
     overlay29CreateReloc(resource->last);
 }
 
-/* Exact at +0x23C; DKR v77/v80 and JFG have no exact donor for this update. */
+/* Overlay 29 +0x23C. */
 static void overlay29UpdateRatio(Overlay29RatioObject *object, Overlay29Ratio *ratio) {
     f32 dx;
     f32 dy;
@@ -86,7 +81,7 @@ static void overlay29UpdateRatio(Overlay29RatioObject *object, Overlay29Ratio *r
     ratio->value = (f32)overlay29AngleReloc(ratio->angle) + ratio->ratio;
 }
 
-/* Exact at +0x304; DKR v77/v80 and JFG have no exact donor for this sampler. */
+/* Overlay 29 +0x304. */
 static void overlay29Sample(Overlay29SampleObject *object, f32 *out0, f32 *out1,
                      f32 *out2, f32 advance) {
     f32 frame;

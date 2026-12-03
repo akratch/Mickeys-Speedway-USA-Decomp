@@ -90,11 +90,7 @@ extern void *mmAlloc(s32, s32);
  * is read back from the table, so the result is stored before it is copied;
  * the row loop is a `for`, which puts `row = 0` after the hoisted `-half - 1`;
  * and the colour bytes are written through the u8 FrontendGridVertex view
- * (the target loads 255, not -1).
- *
- * No donor counterpart: JFG's src/menu.c has no function of this shape.
- * frontend_37D50.c is Mickey's own backdrop renderer, outside the JFG menu.c
- * crosswalk that names the rest of this front end. */
+ * (the target loads 255, not -1). */
 void func_800371BC(void) {
     FrontendGridVertex *vertex;
     s32 spacing;
@@ -204,9 +200,6 @@ s32 func_80037664(void) {
  * loop-flag clear on both overflow arms, instead of a shared goto, is the
  * fallthrough the delay-slot copies need. old_state is register so it can
  * reuse ra after the save, which is dead before the jump.
- *
- * No donor: JFG PR 37 (head d45123d1c528955d5e12ddad805076267a690d76) does
- * not contain this function.
  */
 void func_800376CC(s32 updateRate) {
     s32 reversed;
@@ -273,11 +266,7 @@ void func_800376CC(s32 updateRate) {
  * than beside it: the target sinks the `li 255` and the subtract past the
  * `beqz`, keeping only the `trunc.w.s`/`mfc1` in the prologue. Hoisting the
  * whole subtraction to the top -- the obvious spelling -- costs 46 words and
- * moves nothing else.
- *
- * No donor counterpart: JFG's src/menu.c has no function of this shape.
- * frontend_37D50.c is Mickey's own backdrop renderer, not part of the JFG
- * menu.c crosswalk that names the rest of this front end. */
+ * moves nothing else. */
 void func_800378A4(f32 amount, s32 intensity) {
     FrontendVertex *vertex;
     s32 base;

@@ -247,7 +247,7 @@ void overlay31InitializeBuffers(s32 maxTriangle, s32 maxRectangle,
                                 s32 maxExtra, s32 maxEffects) {
     s32 i;
     s32 vertexCount;
-    s32 temp_var;
+    s32 unusedLocal;
     s16 *assetBuffer;
 
     reset_particles();
@@ -408,7 +408,6 @@ static Overlay31Config *overlay31CreateConfig(s32 value0, void *source, s32 divi
   return config;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this record allocator. */
 static Overlay31Record *overlay31CreateRecords(s32 count) {
     Overlay31Record *records;
     Overlay31Record *record;
@@ -428,7 +427,6 @@ static Overlay31Record *overlay31CreateRecords(s32 count) {
     return records;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this pool allocator. */
 /* Frame 0x38, four relocations. An inner-loop OR-zero on a
  * last-declared s32 is an L109 probe: it creates a phantom a0 web
  * (save 100.5) so record is forbidden c3 and takes a1, and i takes a2.

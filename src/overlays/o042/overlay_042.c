@@ -2,8 +2,7 @@
 
 /*
  * Overlay 42, ADR 0006 consolidation: one translation unit for the whole
- * module, in ROM order. DKR references cited below are semantic relatives;
- * the pinned DKR v77/v80 and JFG scans contain no exact donor.
+ * module, in ROM order. DKR references cited below are semantic relatives.
  */
 
 #define SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
@@ -103,7 +102,6 @@ Gfx *gOverlay42PublishedStart;
 Gfx *gOverlay42PublishedEnd;
 void *gOverlay42PublishedSource;
 
-/* DKR thread3_main has the semantic double-display-list lifecycle, not this exact allocator sequence. */
 void overlay42Init(void) {
     overlay42Release();
     gOverlay42CommandBuffers[0] = mmAlloc(0x2000, 0x87);
@@ -112,7 +110,6 @@ void overlay42Init(void) {
     D_8007A20C = 1;
 }
 
-/* DKR thread3_main has the semantic double-display-list teardown, not an exact donor. */
 void overlay42Release(void) {
     if (gOverlay42CommandBuffers[0] != 0) {
         mmFree(gOverlay42CommandBuffers[0]);
@@ -128,7 +125,6 @@ void overlay42Release(void) {
     D_8007A410 = 0;
 }
 
-/* Both local DKR v77/v80 trees are negative for this wrapper. */
 void overlay42Resume(void) {
     overlay42Release();
 }
@@ -193,7 +189,6 @@ void overlay42DrawCapturedBuffer(void *callbackArgument) {
 }
 
 
-/* DKR video.c::fb_swap is a semantic index-toggle relative, not an exact donor. */
 void overlay42Present(void) {
     if (gOverlay42PublishedStart != 0) {
         rcpFast3d(

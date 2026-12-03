@@ -52,7 +52,6 @@ Overlay27CoordinateRecord gOverlay27PulseTriangles[5] = {
 
 /*
  * Overlay 27, ADR 0006 consolidation: one translation unit in ROM order.
- * Pinned DKR v77/v80 and JFG scans found no exact donor for this module.
  */
 
 void overlay27Init(O27Object *object, Overlay27InitData *init) {
@@ -373,7 +372,6 @@ void func_overlay_027_F0000624_187BFFC(O27Command **commands, void *mtx,
     object->scale = oldScale;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this table transform. */
 /* The leaf's p2 web numbering decides the allocation: the countdown's post-decrement temp must be numbered ahead of the
  * loop's index expressions, which a `while (remaining--)` condition does (it is
  * created before the body) and a `do ... while (remaining--)` cannot. uopt peels
@@ -407,7 +405,6 @@ void overlay27UpdateCoordinates(s32 amount) {
     }
 }
 
-/* Fresh pinned DKR v77/v80 and JFG object scans found no exact donor. */
 s32 overlay27CanUse(Overlay27UseObject *object) {
     if (object != NULL) {
         if (object->resource->state != 4 || object->resource->value14 > 0.0f) {
@@ -417,7 +414,6 @@ s32 overlay27CanUse(Overlay27UseObject *object) {
     return 0;
 }
 
-/* DKR v77/v80 and JFG contain no exact donor for this state transition. */
 s32 overlay27Activate(O27Object *object) {
     if (object != NULL && object->blocked == 0) {
         if (object->state->primaryState == 4) {

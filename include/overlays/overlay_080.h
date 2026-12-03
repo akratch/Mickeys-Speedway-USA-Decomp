@@ -3,8 +3,7 @@
 
 #include "PR/ultratypes.h"
 
-/* Overlay 80: a contact trigger. Pinned DKR v77/v80 and JFG object scans
- * found no exact donor. */
+/* Overlay 80: a contact trigger. */
 
 typedef struct Overlay80State {
     f32 previousDistance;

@@ -12,7 +12,6 @@ TextureHeader *texLoadTexture(s32 textureId);
 void *mmAlloc(s32 size, u32 colourTag);
 void overlay65ResetSlots(void);
 
-/* DKR v77/v80 and JFG contain no exact donor for this fixed-pool initializer. */
 void overlay65Initialize(void) {
     u8 *end;
     u8 *record;

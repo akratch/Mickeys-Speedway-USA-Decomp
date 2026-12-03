@@ -42,9 +42,8 @@ void overlay77Init(Overlay77Object *object, Overlay77Init *init, s32 preserveSeq
 }
 
 /*
- * Overlay 77 +0x130. The pinned DKR v77/v80 and JFG object ledgers are exact
- * negative. DKR's object initializers and projectile physics are useful
- * semantic references only; no donor name or source was adopted.
+ * Overlay 77 +0x130. DKR's object initializers and projectile physics are
+ * useful semantic references only; no donor name or source was adopted.
  *
  * The five constants are literals: their shipped HI16/LO16 pairs are LOCAL
  * records against the module's rodata (+0x10 into its initialized data), the
@@ -109,7 +108,7 @@ void overlay77Update(Overlay77Object *object, volatile s32 updateRate) {
     }
 }
 
-/* Overlay 77 state tail (+0x3B8). Exact DKR and JFG scans are negative. */
+/* Overlay 77 state tail (+0x3B8). */
 void overlay77EnsureSelection(void) {
     if (gOverlay77Handle == 0) {
         s32 count = gOverlay77Sequence;

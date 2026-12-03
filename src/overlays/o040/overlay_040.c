@@ -293,8 +293,7 @@ void overlay40DrawTintRectangle(Gfx **displayList) {
  * D_800D6C54(output).
  * Owned Overlay 40 +0x690..+0x824 / ROM 0x1886F40..0x18870D4 excludes separate
  * +0x824..+0x830 padding. ORT 1314 and resident runtime record 156 at
- * trackUpdateLighting+0x130 authenticate the sole inbound trap site. Mickey-only;
- * exact pinned DKR v77/v80/JFG scans are negative. */
+ * trackUpdateLighting+0x130 authenticate the sole inbound trap site. */
 void overlay40FadeRecords(register s32 *enabled, Overlay40FadeContext *context,
                           s32 amount) {
     Overlay40FadeRecord *record;

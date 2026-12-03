@@ -7,9 +7,7 @@
 /*
  * Overlay 40: one translation unit (ADR 0006). Eight highlight entries drawn
  * as projected frames around tracked objects, a fade blend over track vertex
- * colours, and a full-screen tint. DKR v77/v80 has related menu projection
- * and timed interpolation (weather.c), but object and source checks found no
- * corresponding donor for any function here.
+ * colours, and a full-screen tint.
  */
 
 typedef struct Overlay40Entry {

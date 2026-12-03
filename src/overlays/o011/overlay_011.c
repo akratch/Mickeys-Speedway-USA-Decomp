@@ -32,7 +32,6 @@ static void overlay11ReleaseGroup6C(void);
 static void overlay11ReleaseGroup3B(void);
 static void overlay11ReleaseHandles(void);
 
-/* DKR v77/v80 and JFG contain no matching Overlay 11 initializer donor. */
 void overlay11Initialize(s32 argument) {
     Overlay11Status *status;
 
@@ -241,7 +240,6 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
 
 #undef O11_WRITE_VERTEX
 
-/* DKR v77/v80 contain only generic fixed-resource creation sequences. */
 static void overlay11CreateHandles(void) {
     gOverlay11StorageBaseHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[180],
                                                 160, 40, 4);
@@ -258,7 +256,6 @@ static void overlay11CreateHandles(void) {
     gOverlay11StorageHandleMode_o011Reloc = 3;
 }
 
-/* DKR v77/v80 and JFG contain no matching Overlay 11 initializer donor. */
 static void overlay11InitializeFour(void) {
     char buffer[80];
     Overlay11Status *status;
@@ -296,7 +293,6 @@ static void overlay11InitializeFour(void) {
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
-/* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeSixB(void) {
     gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[105], 160, 40, 4);
     gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 80, 4);
@@ -307,7 +303,6 @@ static void overlay11InitializeSixB(void) {
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
-/* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeThreeA(void) {
     gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[107], 160, 40, 4);
     gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 110, 4);
@@ -315,7 +310,6 @@ static void overlay11InitializeThreeA(void) {
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
-/* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeSixA(void) {
     gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(
         D_8007C0B8[107], 160, 40, 4);
@@ -332,7 +326,6 @@ static void overlay11InitializeSixA(void) {
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
-/* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeSixC(void) {
     gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[161], 160, 40, 4);
     gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 80, 4);
@@ -343,7 +336,6 @@ static void overlay11InitializeSixC(void) {
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
-/* DKR v77/v80 and JFG have only generic fixed-resource creation idioms. */
 static void overlay11InitializeThreeB(void) {
     gOverlay11StorageOptionHandles_o011Reloc[0] = overlay45CreateDescriptor(D_8007C0B8[113], 160, 40, 4);
     gOverlay11StorageOptionHandles_o011Reloc[1] = overlay45CreateDescriptor(D_8007C0B8[103], 160, 110, 4);
@@ -351,7 +343,6 @@ static void overlay11InitializeThreeB(void) {
     gOverlay11StorageOptionIndex_o011Reloc = 1;
 }
 
-/* DKR v77/v80 contain only generic fixed-handle update loops. */
 static void overlay11EnableHandles(s32 count) {
     s32 i;
 
@@ -370,7 +361,6 @@ static void overlay11EnableHandles(s32 count) {
     }
 }
 
-/* DKR v77/v80 contain only generic fixed-handle update loops. */
 static void overlay11DisableHandles(s32 count) {
     s32 i;
 
@@ -385,7 +375,6 @@ static void overlay11DisableHandles(s32 count) {
     }
 }
 
-/* DKR v77/v80 and JFG contain no matching state/input topology. */
 static void overlay11UpdateSelection(s32 updateRate) {
     s8 direction;
     s32 mode;
@@ -474,8 +463,6 @@ static void overlay11UpdateSelection(s32 updateRate) {
  * at 36 and frame `0x48`. Reordering the declarations or reintroducing the
  * `selection`, `action`, `object` and `value` locals that were folded away
  * moves `status` and `finish` and costs sixteen words.
- *
- * Pinned exact-overlay DKR v77/v80 and JFG scans found no exact donor.
  */
 static void overlay11UpdateMenu(s32 updateRate) {
     s32 index;
@@ -592,7 +579,6 @@ static void overlay11UpdateMenu(s32 updateRate) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG donor scans classify overlay 11 as none. */
 static void overlay11UpdateTwoOptionMenu(s32 updateRate) {
     s32 index;
     s8 direction;
@@ -1037,7 +1023,6 @@ static void func_overlay_011_F00022E8_186AB30(s32 updateRate) {
     }
 }
 
-/* Pinned DKR v77/v80 and JFG donor scans classify overlay 11 as none. */
 static void overlay11UpdateModeSix(s32 updateRate) {
     s32 index;
     s8 direction;
@@ -1104,7 +1089,6 @@ static void overlay11UpdateModeSix(s32 updateRate) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseGroup4(void) {
     void **handle;
     void **end;
@@ -1121,7 +1105,6 @@ static void overlay11ReleaseGroup4(void) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseGroup3A(void) {
     void **handle;
     void **end;
@@ -1138,7 +1121,6 @@ static void overlay11ReleaseGroup3A(void) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseGroup6A(void) {
     void **handle;
     void **end;
@@ -1155,7 +1137,6 @@ static void overlay11ReleaseGroup6A(void) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseGroup6B(void) {
     void **handle;
     void **end;
@@ -1172,7 +1153,6 @@ static void overlay11ReleaseGroup6B(void) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseGroup6C(void) {
     void **handle;
     void **end;
@@ -1189,7 +1169,6 @@ static void overlay11ReleaseGroup6C(void) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseGroup3B(void) {
     void **handle;
     void **end;
@@ -1206,7 +1185,6 @@ static void overlay11ReleaseGroup3B(void) {
     }
 }
 
-/* DKR v77/v80 and JFG checks found only generic fixed-handle cleanup. */
 static void overlay11ReleaseHandles(void) {
     overlay45ReleaseDescriptor(gOverlay11StorageBaseHandles_o011Reloc[0]);
     overlay45ReleaseDescriptor(gOverlay11StorageBaseHandles_o011Reloc[1]);
@@ -1218,7 +1196,6 @@ static void overlay11ReleaseHandles(void) {
     gOverlay11StorageBaseHandles_o011Reloc[3] = NULL;
 }
 
-/* DKR v77/v80 contain no matching state-to-release dispatcher. */
 void overlay11ReleaseCurrentGroup(void) {
     Overlay11Status *state;
 

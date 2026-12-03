@@ -5,9 +5,9 @@
  * from Jet Force Gemini's public decompilation, src/diRcpTrace.c. Mickey's
  * own call graph, placement immediately before diRcp.c, and the four-function
  * order establish the correspondence; JFG is a permitted published decomp
- * under docs/CLEANROOM.md. Externally referenced functions retain their
- * Mickey address labels until their callers are decompiled. The bodies remain
- * Mickey's extracted assembly.
+ * under docs/CLEANROOM.md. The bodies are written against Mickey's own
+ * compiled bytes; JFG supplies only the names and the translation-unit
+ * boundary.
  */
 
 #include "PR/ultratypes.h"

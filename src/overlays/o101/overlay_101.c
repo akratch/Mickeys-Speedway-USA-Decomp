@@ -26,7 +26,6 @@ typedef char O101Node32Size[(sizeof(O101Elem_D_340) == 32) ? 1 : -1];
 typedef char O101TextNodeSize[(sizeof(O101Elem_D_540) == 24) ? 1 : -1];
 typedef char O101AnimationEntrySize[(sizeof(O101Elem_gOverlay101Entries) == 48) ? 1 : -1];
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 101 as no donor. */
 void overlay101Initialize(void) {
     if (D_8007BF44 > 0) {
         mainChangeLevel(1, 0, 0, 15, 1, 0);
@@ -45,7 +44,6 @@ void overlay101Initialize(void) {
     func_80001608();
 }
 
-/* Pinned DKR v77/v80 and JFG scans found no exact donor for this pool scan. */
 void *overlay101AllocateEntry(void) {
     O101Elem_gOverlay101Entries *entry;
     void *result;
@@ -831,7 +829,6 @@ void overlay101ScheduleGlobalPair(s32 x, s32 y, f32 seconds,
     }
 }
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 101 as no donor. */
 void overlay101DispatchActive(s32 value) {
     O101Elem_gOverlay101Entries *entry;
     s32 remaining;
@@ -897,7 +894,6 @@ void overlay101Reset(Overlay101Event *events) {
 }
 
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 101 as no donor. */
 void overlay101DispatchEvents(s32 step) {
     Overlay101Event *events;
     Overlay101Event *event;
@@ -1006,8 +1002,6 @@ void overlay101DispatchEvents(s32 step) {
 #undef o101EventClock
 #undef o101PresentationDone
 
-/* DKR and JFG use the same G_SETSCISSOR macro semantics, but neither pinned
- * object set contains this clipping helper as an exact donor. */
 void overlay101SetScissor(Overlay101Gfx **displayList, register s32 left, s32 top,
                           s32 right, s32 bottom) {
     s32 width;
@@ -1059,7 +1053,6 @@ void overlay101SetScissor(Overlay101Gfx **displayList, register s32 left, s32 to
     }
 }
 
-/* DKR v77/v80 and JFG have viewport-clipping relatives but no exact donor. */
 s32 overlay101GetBounds(Overlay101BoundsNode_GetBounds *node, s32 *leftOut,
                          s32 *topOut, s32 *rightOut, s32 *bottomOut) {
     s32 left;
@@ -1112,8 +1105,6 @@ s32 overlay101GetBounds(Overlay101BoundsNode_GetBounds *node, s32 *leftOut,
     }
 }
 
-/* DKR v77/v80 and JFG contain related sprite/HUD draw pipelines but no exact
- * object donor for this element renderer. */
 void overlay101DrawElement(Gfx **displayList, Overlay101BoundsNode_DrawElement *node,
                            Overlay101Element *element) {
     s32 x;
@@ -1384,7 +1375,6 @@ void overlay101DrawTransformed(Overlay101Gfx **displayList, void *matrix,
     }
 }
 
-/* DKR v77/v80 and JFG have no exact donor for this four-rectangle builder. */
 void overlay101BuildFrame(Gfx **displayList, s32 x, s32 y, s32 width, s32 height,
                           s32 color) {
     MenuRectangle *rect;
@@ -1512,9 +1502,7 @@ void overlay101BuildBorder(Overlay101Gfx **displayList, s32 x, s32 y,
     frontDrawRectangles(displayList, 5, rects, 0);
 }
 
-/* Pinned DKR v77/v80 and JFG scans classify overlay 101 as no donor.
- *
- * The colours, the dimensions and the records are plain locals, with no
+/* The colours, the dimensions and the records are plain locals, with no
  * padded work struct, no `volatile` and no `if (1)` regions:
  *   - `out = records` is assigned before the BuildIntensityColors call, so
  *     the pointer's value reaches the record stores across a call. uopt then
@@ -1691,7 +1679,7 @@ void overlay101DrawPanel(Overlay101Gfx **displayList, Overlay101Panel *panel) {
         macroCommand->words.w1 = 0;                                               \
     }
 
-/* 238 words, the -152 frame. DKR/JFG are donor-negative.
+/* 238 words, the -152 frame.
  *
  * The packets are the O101_* macros. `item = 2` must share the line of the
  * `do`: as1 breaks the tie between the hoisted alpha 255 and the item 2 by
@@ -2382,10 +2370,6 @@ void func_overlay_101_F00063F8_18E1C18(void) {
  * words but builds a different ROM, by exactly this one word. */
 
 /*
- * Mickey-local reconstruction from this overlay's extracted function and
- * the typed node builders immediately before and after it. The pinned DKR
- * v77/v80 and JFG overlay scans report no donor for overlay 101.
- *
  * L145. No local holds an element address or an element index; each store
  *   is spelled through the array subscript of the counter global itself. A
  *   uopt live range is formed per IR name (L131), so the subscript written on
@@ -3298,7 +3282,6 @@ void func_overlay_101_F000BA34_18E7254(s32 variant) {
 /* ---- overlay101TailC144 (+0xC144) ---- */
 #define D_0 D_0.m15
 
-/* Mickey-local reconstruction; pinned DKR v77/v80 and JFG scans are negative. */
 /* L145 -- no local holds an element address or an element index (no node,
  *   order-index or order-count pointer locals); every store is spelled
  *   through the array subscript of the counter global itself. A uopt live
@@ -3511,7 +3494,6 @@ void overlay101Cleanup(void) {
 }
 
 /* ---- overlay101ByteLength (+0xCEA8) ---- */
-/* This byte-string loop has no exact counterpart in the pinned DKR objects. */
 s32 overlay101ByteLength(u8 *text) {
     s32 length = 0;
     u8 value = *text++;

@@ -8,7 +8,6 @@ extern f32 sqrtf(f32 value);
 extern s32 func_overlay_001_F00078DC_1853CBC(Overlay1PoolRecord *record);
 extern Overlay1PoolRecord *overlay1FindBestRecord(void);
 
-/* DKR v77/v80 and JFG have no exact donor for this record initializer. */
 Overlay1PoolRecord *overlay1CreateRecord(s16 x0, s16 y0, s16 x1, s16 y1) {
     Overlay1PoolRecord *record;
     s32 dx;

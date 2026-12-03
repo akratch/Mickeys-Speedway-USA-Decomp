@@ -11,8 +11,8 @@
  * PROVENANCE -- the translation-unit name and function identifications used
  * while reconstructing this file come from JFG's public decompilation,
  * src/gameVi.c and src/gameVi.h. Mickey's own bytes decide every boundary,
- * type, body and matching verdict. Unmatched functions retain their Mickey
- * func_ names below; only evidence-backed names are adopted.
+ * type and body. func_80034018 keeps its address label because JFG gives
+ * its counterpart no name; only evidence-backed names are adopted.
  *
  * Flags: -O2 -mips2 -32, the resident game-code group.
  */

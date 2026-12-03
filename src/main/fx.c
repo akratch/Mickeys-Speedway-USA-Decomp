@@ -1391,7 +1391,6 @@ void fxInit(void) {
     D_800D5F50 = 0;
     func_8004ACC4();
 }
-/* Mickey-derived body; JFG's corresponding fx.c routine is assembly-only. */
 void func_8004978C(s32 index, s32 mask, s32 enable) {
     s32 unused[2];
     FxRecord *record;
@@ -1787,7 +1786,6 @@ void func_8004A380(s32 x, s32 y, s32 value, s32 minimumWidth, s32 arg4) {
         } while (text[index] != '\0');
     }
 }
-/* Mickey-derived body; JFG's corresponding fx.c function is assembly-only. */
 void func_8004A4B0(s32 value0, s32 value2, s32 value4, s32 value6,
                    s32 value7) {
     s32 group;
@@ -1805,7 +1803,6 @@ void func_8004A4B0(s32 value0, s32 value2, s32 value4, s32 value6,
         record->value7 = value7;
     }
 }
-/* Mickey-derived body; JFG's corresponding fx.c function is assembly-only. */
 void func_8004A51C(void) {
     s32 group;
     s32 count;

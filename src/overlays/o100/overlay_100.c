@@ -68,7 +68,6 @@ Overlay100Motion *overlay100InitializeMotion(
     return motion;
 }
 
-/* DKR v77/v80 and JFG contain only generic object-list cleanup relatives. */
 void overlay100ReleaseAll(void) {
     s32 count;
 
@@ -80,10 +79,6 @@ void overlay100ReleaseAll(void) {
     }
 }
 
-/*
- * DKR v77/v80 and JFG contain generic array-compaction relatives, but no
- * exact object donor for this exact registry removal routine.
- */
 void overlay100RemoveEntry(void *entry) {
     s32 i;
 
@@ -103,7 +98,6 @@ void overlay100RemoveEntry(void *entry) {
     mmFree(entry);
 }
 
-/* DKR v77/v80 and JFG contain no exact fixed-list apply donor. */
 void overlay100ApplyValue(s32 value) {
     s32 count;
     count = D_80079278;
@@ -157,7 +151,6 @@ Overlay100Motion *overlay100UpdateMotion(Overlay100Motion *motion, s32 step) {
     return motion;
 }
 
-/* DKR v77/v80 and JFG contain no exact fixed-list apply donor. */
 void overlay100ApplyToValue(void *displayList) {
     s32 count;
     count = D_80079278;

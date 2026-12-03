@@ -39,11 +39,11 @@ VERSION  := us
 # Directories
 # ---------------------------------------------------------------------------
 
-# Compile-only escape hatch for the NON_MATCHING/GLOBAL_ASM functions (see
-# matching-complete:docs/acceleration-survey.md sec.13.2): `gmake NON_MATCHING=1` takes every
-# converted TU's real C body instead of its GLOBAL_ASM fallback, so the
-# functions queued for source restructuring keep compiling under IDO without
-# being claimed as matched. It never produces a byte-identical ROM -- `verify`
+# Compile-only escape hatch for NON_MATCHING/GLOBAL_ASM functions (see
+# ADR 0002, docs/adr/0002-no-post-compile-instruction-editing.md):
+# `gmake NON_MATCHING=1` takes a TU's real C body instead of its GLOBAL_ASM
+# fallback, so a function under source restructuring keeps compiling under
+# IDO without being claimed as matched. It never produces a byte-identical ROM -- `verify`
 # refuses to run under it, exactly DKR's guard.
 NON_MATCHING ?= 0
 
@@ -140,9 +140,9 @@ export PROMOTION_TRIAL
 # A recipe that fails after its compiler step (a POSTPROCESS guard, a trim, a
 # digest check) must not leave the compiled-but-unnormalized object behind:
 # the next invocation treats it as up to date, links it, and the failure only
-# resurfaces when something forces that object to rebuild. On 2026-10-01 a
-# stale trim size on particles.c.o passed seven integration verifies that way
-# and failed the first landing.
+# resurfaces when something forces that object to rebuild. A stale trim size
+# can pass any number of incremental verifies that way and fail the first
+# clean build.
 .DELETE_ON_ERROR:
 
 # Every per-file POSTPROCESS below is a post-compile ELF normalization -- a
@@ -183,7 +183,7 @@ CRC := $(TOOLS_DIR)/n64crc
 # Flags
 # ---------------------------------------------------------------------------
 
-# Verified working assembler invocation (Task 4).
+# Assembler invocation.
 ASFLAGS := -march=vr4300 -32 -mabi=32 -G0 -I include
 
 # asm-processor's GLOBAL_ASM path needs a couple of macros that its own prelude
@@ -289,7 +289,7 @@ default: all
 # order-only prereq's recipe first. Net effect, verified empirically: within
 # one invocation, order-only alone does NOT retrigger .o rebuilds after a
 # same-invocation re-split -- `gmake` would silently link against
-# pre-re-split objects. (Minimal repro kept in the Task 2 fix notes.)
+# pre-re-split objects.
 #
 # The reliable fix is the classic two-pass recursive-make idiom: run the
 # split to completion as its own `make` invocation (phase 1), then start a
@@ -631,7 +631,7 @@ check-fixtures:
 # this machine is the one those names came from, by re-deriving each title's
 # aggregate digest and comparing it. Neither can run in CI: the farm needs
 # retail ROMs, which this project does not ship and never will, so this is the
-# same honest split as `verify` and `check-fixtures`.
+# same split as `verify` and `check-fixtures`.
 #
 #   gmake reference-builds REFS_ARGS=jfg     one title
 #   gmake reference-builds REFS_ARGS="--root DIR --jobs 2"
@@ -751,10 +751,8 @@ $(BUILD_DIR)/%.bin.o: %.bin | $(ALL_DIRS) $(SPLAT_STAMP)
 # Without a real dependency on the stamp, a re-split that renames a symbol
 # (splat re-numbers auto names, or a friendly name changes) leaves an
 # already-built .c.o holding a stale reference and an incremental build can
-# link a mismatched object, or fail outright, while a clean build passes --
-# this happened for real (overlay1GetEntry's pilot conversion sits right next
-# to this comment; runlink.c.o hit exactly this when a later re-split
-# renamed func_8002B768). Depending on the stamp for real means *every*
+# link a mismatched object, or fail outright, while a clean build passes.
+# Depending on the stamp means *every*
 # .c.o rebuilds after any re-split, not just the ones that reference a moved
 # name -- coarser than necessary, but a full rebuild is ~17s and correctness
 # beats precision here.
@@ -778,7 +776,8 @@ $(BUILD_DIR)/%.c.o: %.c $(H_FILES) $(ASM_PROCESSOR_INPUTS) $(TOOLS_DIR)/normaliz
 # but a .text jal or zero-addend .data R32 callback, and an undefined
 # overlay-export name the list lacks, and it
 # writes $@.trapsites, from which `gmake verify` proves that each site's C
-# callee is the export its table row targets. docs/overlays.md section 5.1.
+# callee is the export its table row targets. See docs/overlays.md,
+# "Resident calls into overlays".
 TRAP_NAMES_LIST := config/overlay_funcs_to_trap.$(VERSION).txt
 TRAP_RENAME = @:
 $(BUILD_DIR)/$(SRC_DIR)/main/%.c.o: TRAP_RENAME = \
@@ -821,52 +820,39 @@ $(BUILD_DIR)/$(SRC_DIR)/libultra/xldtob.c.o: $(SRC_DIR)/libultra/xldtob.c $(H_FI
 
 # Mickey's object-system TU uses the R4300 multiply-hazard scheduler: target
 # func_8000A62C reproduces three delay nops only with this measured flag.
-# It does NOT carry -Wo,-loopunroll,0: that override was added for a
-# NON_MATCHING candidate (func_80005548, commit 7adbef15), is byte-inert on
-# every matched function in the TU (2026-09-16: only six
-# GLOBAL_ASM-backed candidates change without it), and is refuted by
-# func_8000590C, whose target copy loop is the unroller's own output (the
-# remainder loop, the bypass of the `i != n` test on the no-remainder path
-# and the 4x body) from a plain `while (i < n)` loop.
+# It does NOT carry -Wo,-loopunroll,0: that override is byte-inert on every
+# function in the TU, and func_8000590C's target copy loop is the unroller's
+# own output (the remainder loop, the bypass of the `i != n` test on the
+# no-remainder path and the 4x body) from a plain `while (i < n)` loop.
 $(BUILD_DIR)/$(SRC_DIR)/main/objects.c.o: CFLAGS += -Wab,-r4300_mul
 
-# The shadow TU needs the same scheduler. The target bytes of two of its
-# unmatched functions carry the FP multiply-hazard nop between adjacent
-# mul.s instructions that only this flag emits, and adding it reproduces
-# that nop at the same instruction index without disturbing any of the
-# four functions this TU already matches (gmake verify still passes).
+# The shadow TU needs the same scheduler: two of its functions carry the FP
+# multiply-hazard nop between adjacent mul.s instructions that only this flag
+# emits, at the same instruction index as the target.
 $(BUILD_DIR)/$(SRC_DIR)/main/shadows.c.o: CFLAGS += -Wab,-r4300_mul
 # The terminal six-byte angle record and its two-byte alignment end at the
 # next float table. Discard only IDO's remaining input-section alignment.
 $(BUILD_DIR)/$(SRC_DIR)/main/shadows.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .data 0x54
 
-# Three more resident TUs on the same scheduler, kept on measurement rather
-# than on the signature alone.
-#
-# matching-complete:tools/mul_scheduler_scan.py finds the nop-separated adjacent multiply pair
-# in 51 of 51 TUs that have such a pair, which means the signature is
-# necessary but does NOT discriminate -- it cannot tell a unit that needs the
-# flag from one that does not. Setting it on the six resident TUs the scan
-# named and re-measuring the queue split them evenly: fx.c -15 masked words,
-# frontend_37D50.c -23 and block_506D0.c -27, against matrix.c +28,
-# models_5B300.c +13 and spranim.c +8. The three that regressed are not set.
-#
-# What the three below buy is a class change, which is the part that matters:
-# func_80048080 and func_80047304 (fx.c), func_80037BF4 (frontend_37D50.c)
-# and func_8004FAD0 (block_506D0.c) all crossed size-mismatch into a class
-# permutation can actually close.
+# Four more resident TUs on the same scheduler, chosen by measurement rather
+# than by signature. A nop-separated adjacent multiply pair (counted by
+# matching-complete:tools/mul_scheduler_scan.py) appears in every TU that has
+# such a pair, so the signature is necessary but cannot tell a unit that
+# needs the flag from one that does not. In fx.c, frontend_37D50.c and
+# block_506D0.c the flag brings func_80048080, func_80047304, func_80037BF4
+# and func_8004FAD0 to their target sizes.
 #
 # The safety property is the ROM: a flag disturbing any function these units
 # already match would break the byte-identical rebuild. `gmake verify` passes.
 $(BUILD_DIR)/$(SRC_DIR)/main/fx.c.o: CFLAGS += -Wab,-r4300_mul
-# spranim.c: +8 on the 2026-09 shape, but func_8001B798 rewritten with delta
-# locals needs it (128 -> 48 at delta 0); every compiled function keeps its bytes.
+# spranim.c: func_8001B798, written with delta locals, needs it; every
+# compiled function keeps its bytes.
 $(BUILD_DIR)/$(SRC_DIR)/main/spranim.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/main/frontend_37D50.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/main/block_506D0.c.o: CFLAGS += -Wab,-r4300_mul
 
-# rcpFast3d.c on the same flag (2026-10-02). func_8002FB34 holds
+# rcpFast3d.c on the same flag. func_8002FB34 holds
 # two adjacent single-precision multiplies ahead of its texture loop; without
 # the flag as1 sinks both past the prim-colour packet and into the loop
 # guard's delay slot, with it they sit where the ROM has them and the function
@@ -874,14 +860,10 @@ $(BUILD_DIR)/$(SRC_DIR)/main/block_506D0.c.o: CFLAGS += -Wab,-r4300_mul
 # (`gmake verify` passes with the object rebuilt).
 $(BUILD_DIR)/$(SRC_DIR)/main/rcpFast3d.c.o: CFLAGS += -Wab,-r4300_mul
 
-# One overlay TU on the same evidence (2026-09-12). The flag
-# buys the same class change here: overlay1FindType47ByAngle goes 18 masked
-# words to 10 at size delta 0, and what it removes is the whole structural
-# residual -- as1 stops hoisting the second float argument out of the
-# unsigned-to-float conversion block, so every instruction lands on the
-# target's offset and only two register decisions are left. The other two
-# guarded functions in the TU are bit-for-bit unmoved at 3 and 12, and
-# `gmake verify` passes, which is the safety property above.
+# Overlay 1 uses the flag on the same evidence (its rules are in
+# mk/overlays.mk): without it as1 hoists overlay1FindType47ByAngle's second
+# float argument out of the unsigned-to-float conversion block, and with it
+# every instruction lands on the target's offset.
 
 # libultra's libc string TU needs branch-likely instructions (bnel/beql), which
 # IDO only emits at -mips2; -mips1 produces a 0x90-byte .text instead of the
@@ -927,7 +909,7 @@ $(BUILD_DIR)/$(SRC_DIR)/libultra/createthread.c.o: MIPSISET := -mips2 -32
 # compiles it. JFG's matching object defines it for this TU only.
 $(BUILD_DIR)/$(SRC_DIR)/libultra/destroythread.c.o: CFLAGS += -D__GNUC__
 
-# -g3 -mips2: a THIRD libultra flag group, found in Phase 2 Task 3.
+# -g3 -mips2: a THIRD libultra flag group.
 #
 # WHAT IS MEASURED AND WHAT IS NOT -- read the two apart, because they are not
 # the same strength of claim.
@@ -1064,8 +1046,7 @@ $(BUILD_DIR)/$(SRC_DIR)/libultra/gbpakreadid.c.o: CFLAGS += -Wab,-r4300_mul
 # MEASURED, on setglobalintmask: __osSetGlobalIntMask is byte-identical to ROM
 # 0x75080 once uopt has run at -O1 -- 19 of 19 words, with only the six the
 # linker fills in differing. Without the uopt stage the same source gives 20
-# instructions with the first jal's delay slot empty, which is what the file's
-# header used to describe. -g3 is NOT needed (identical with and without);
+# instructions with the first jal's delay slot empty. -g3 is NOT needed (identical with and without);
 # -mips2 IS (-mips1 gives 9 of 19); -O2 destroys it (the frame drops to 0x40).
 #
 # HOST_PYTHON, not $(PYTHON): the wrapper is stdlib-only, and using the venv
@@ -1092,12 +1073,12 @@ $(BUILD_DIR)/$(SRC_DIR)/libultra/ll.c.o: POSTPROCESS = $(HOST_PYTHON) \
 	$(TOOLS_DIR)/set_elf_flags.py $@ 0x10000000
 
 # --- n_audio flag group ----------------------------------------------------
-# The n_audio synthesis library (ROM 0x5E6B0-0x6ACF0, docs/modules.md 4.2) was
-# built unoptimised with debug codegen: bare `OPT_FLAGS := -g` (no -O at all,
-# distinct from -O0), `-mips2 -32`. Verified byte-exact per TU as each is
-# matched; see matching-complete:docs/acceleration-survey.md 13.3 for the ruling that adopted
-# JFG's n_audio bodies. Add a TU's object name to this list only once its
-# compiled bytes have been checked against the ROM.
+# The n_audio synthesis library (ROM 0x5E6B0-0x6ACF0, docs/modules.md,
+# "n_audio") was built unoptimised with debug codegen: bare `OPT_FLAGS := -g`
+# (no -O at all, distinct from -O0), `-mips2 -32`. Each TU is verified
+# byte-exact; ADR 0008 (docs/adr/0008-provenance.md) is the ruling that
+# adopted JFG's n_audio bodies. Add a TU's object name to this list only once
+# its compiled bytes have been checked against the ROM.
 LIBULTRA_NAUDIO_BARE_TUS := n_cspsetvol n_csplayer n_cspgetstate n_cspmessage slHeap sl \
 	n_cseq n_cseqnextdelta n_synsetpriority n_cspsetchlvol n_cspsetseq n_cspplay \
 	n_cspstop n_cspsendmidi n_sl n_syndelete n_synsetpan n_synsetpitch \
@@ -1360,8 +1341,7 @@ $(BUILD_DIR)/$(SRC_DIR)/main/particles.c.o: CFLAGS += -Wab,-r4300_mul
 # The matched switch table, func_80040B88's two float literals and one word
 # of the object's own padding own 0x20 bytes; the two zero words that follow
 # are carved as their own segment (mickey.us.yaml, 0x83678). The size is
-# asserted, not grown: until 2026-10-01 this said 0x28, which trim refuses
-# on a 0x20 object, and the failure hid behind a stale object for a day.
+# asserted, not grown: trim refuses a size larger than the object's section.
 $(BUILD_DIR)/$(SRC_DIR)/main/particles.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x20
 
@@ -1374,19 +1354,15 @@ $(BUILD_DIR)/$(SRC_DIR)/main/track.c.o: CFLAGS += -Wab,-r4300_mul
 # The gsSnd flag lattice reproduces its debug-shaped epilogues only with bare -g.
 $(BUILD_DIR)/$(SRC_DIR)/main/gsSnd.c.o: OPT_FLAGS := -g
 
-# models_5B300.c needs R4300 multiply-hazard spacing in func_8005AF14.
-# The corrected-width candidate improves while all ten other functions retain
-# their bytes and relative relocation identities (2026-10-07). The removed
-# -Wo,-loopunroll,0 override remains inert and is not restored.
+# models_5B300.c needs R4300 multiply-hazard spacing in func_8005AF14; the
+# other ten functions keep their bytes and relative relocation identities
+# under it. -Wo,-loopunroll,0 is inert in this TU and is not set.
 $(BUILD_DIR)/$(SRC_DIR)/main/models_5B300.c.o: CFLAGS += -Wab,-r4300_mul
 
-# anim.c compiles with IDO's default loop unroller. It once carried
-# -Wo,-loopunroll,0 "for the 0x40-byte light-record reset"; that reset is a
-# plain twelve-entry loop over 0x10-byte records, which the default unroller
-# turns into the target's four-store body, and with that loop written so the
-# flag is byte-inert for every matched function in the TU. Without it
-# func_80053868's hand-unrolled copies become IDO's own unrolled loops
-# (size delta -240 to 0). -Wab,-r4300_mul is the flag lattice's selection
+# anim.c compiles with IDO's default loop unroller, not -Wo,-loopunroll,0. The
+# 0x40-byte light-record reset is a plain twelve-entry loop over 0x10-byte
+# records, which the default unroller turns into the target's four-store
+# body, and func_80053868's copies are IDO's own unrolled loops. -Wab,-r4300_mul is the flag lattice's selection
 # for func_800573C8: with it the configured full-TU object is
 # instruction-word identical to the target over all 233 words, and without
 # it two scheduler-tied words at +0xDC differ under every source spelling
@@ -1745,9 +1721,8 @@ $(TARGET).z64: $(TARGET).bin $(CRC)
 .SECONDARY:
 SHELL = /bin/bash -e -o pipefail
 
-# Every candidate-bearing TU must still compile with -DNON_MATCHING, or its
-# candidates silently drop out of the permuter sweep (fx.c, overlay 1 and
-# overlay 8 were locked out this way for days). Compile-only: the
+# Every TU with a NON_MATCHING block must still compile with -DNON_MATCHING,
+# or its C body silently stops being compiled at all. Compile-only: the
 # build_non_matching tree skips the matching-only ELF normalizations.
 check-nonmatching-builds:
 	@fail=0; for f in $$(grep -l '#ifdef NON_MATCHING' -r src --include='*.c'); do \

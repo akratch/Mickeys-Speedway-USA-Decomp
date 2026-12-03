@@ -6,8 +6,7 @@ reads: per module a header and two relocation tables, plus the overlay ROM
 table (ORT) and the main relocation table for resident call sites.  This tool
 emits all of them from the compiled objects, in the order and encoding Rare's
 converter used, and classifies every way the result differs from the shipped
-tables.  It is phase 1, steps 4-5, of matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md, and
-docs/overlays.md "The runlink packer" is its user documentation.
+tables.  docs/overlays.md, "The runlink packer", is its user documentation.
 
 Inputs
 ------
@@ -24,8 +23,8 @@ Inputs
 - baseroms/mickey.us.z64, read at run time, for the comparison.  Nothing
   ROM-derived is written outside build/.
 
-Rules (measured over all 18,542 module records; see the sprint doc)
---------------------------------------------------------------------
+Rules (measured over all 18,542 module records)
+-----------------------------------------------
 - Emission order: each object's .rel.text in the compiler's order, objects in
   atlas order; then the data-site records, the .rodata ones ascending, then
   the .data ones ascending.
@@ -164,7 +163,7 @@ DEFAULTS = {
 }
 
 # The overlay region starts at the main table; it ends where the last module
-# image does (docs/overlays.md section 5).
+# image does (docs/overlays.md, "Where the tables are in ROM").
 REGION_START = ot.RELOC_TABLE_BASE
 # The three table blocks have fixed homes in the yaml; the main table's block
 # carries its own zero pad up to the ORT.

@@ -29,7 +29,7 @@ configuration cannot produce is stale.
      subsegment. splat names an unnamed `asm` subsegment after its ROM
      offset; once that row is carved into a `c` subsegment the file can no
      longer be produced, but its glabels still hide every function in the
-     new translation unit from the scoreboard (the Epoch 15 carves hit this).
+     new translation unit from the scoreboard.
 Anything else under asm/ is left alone: an unnamed asm/<ADDR>.s whose address
 is not a `c` subsegment start may still be a live `asm` row that splat
 rewrites every split, and a wrong guess there would delete real input.

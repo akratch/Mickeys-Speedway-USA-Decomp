@@ -85,7 +85,7 @@ UNOWNED_BSS_RESERVE_OVERLAYS = frozenset({33})
 
 # Evidence already established by relocation-aware object comparison.  Names
 # are intentionally absent unless the match is unique and strong enough under
-# docs/modules.md section 1.2.  The full donor scan is a separate report; this
+# docs/modules.md, "The tier-A adoption threshold".  The full donor scan is a separate report; this
 # small map records it on the owning atlas row.
 EXACT_DONOR_OVERLAYS = {
     107: {
@@ -887,13 +887,9 @@ TEXT_SUBSEGMENTS = {
 # authenticates a function only against such a range). A three-field row
 # defaults its evidence to the pre-consolidation metadata-only proof.
 #
-# Every overlay TU is complete now (no `#pragma GLOBAL_ASM` and no NON_MATCHING
+# Every overlay TU is complete (no `#pragma GLOBAL_ASM` and no NON_MATCHING
 # block in src/overlays; no text_ownership row is nonmatching), so there is no
-# mixed TU to credit. The 182 rows this table
-# carried until 2026-10-21 each sat inside a fully matched TU, which
-# `mixed_tu_exact_c_rows()` already skipped; removing them left
-# config/overlays.us.json and the mickey.us.yaml block byte-identical. The
-# code path stays for a future mixed TU.
+# mixed TU to credit. The code path stays for a future mixed TU.
 MIXED_TU_EXACT_C_RANGES = {}
 
 
@@ -1628,8 +1624,8 @@ def build_atlas(rom):
                     # matching: a NON_MATCHING C file still owns its range
                     # (it is not raw "asm" ownership) but is not counted as
                     # matched by tools/progress.py's scoreboard, which reads
-                    # "nonmatching" below. See matching-complete:docs/acceleration-survey.md
-                    # sec.13.
+                    # "nonmatching" below. See ADR 0003
+                    # (docs/adr/0003-scoreboard.md).
                     "matched": kind == "c",
                     "nonmatching": nonmatching,
                 }

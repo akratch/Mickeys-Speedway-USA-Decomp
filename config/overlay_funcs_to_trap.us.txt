@@ -7,7 +7,7 @@
 # the link, so the C names the callee and ordinary relocation supplies the
 # trap call or callback initializer. Callback receipts bind the entire object
 # and its R32 inventory, since an unrelocated NULL has the same raw zero word.
-# Names only. See docs/overlays.md section 5.1.
+# Names only. See docs/overlays.md, "Resident calls into overlays".
 func_overlay_001_F0002B4C_184EF2C
 func_overlay_001_F0003258_184F638
 func_overlay_002_F0001DF8_1858BF0

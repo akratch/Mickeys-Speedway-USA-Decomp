@@ -363,8 +363,8 @@ ROM_PATH = re.compile(
 # The workbench keeps per-campaign state under .decomp-workbench/.  Exactly
 # one kind of file there is ever allowed to be tracked: the manifest, which is
 # paths and hashes only.  Everything else -- ledgers above all -- is ROM-
-# derived by construction.  This is a whitelist, not a blacklist, because the
-# incident happened with a filename nobody had thought to blacklist.
+# derived by construction.  This is a whitelist, not a blacklist, because a
+# ledger can carry a filename nobody thought to blacklist.
 WORKBENCH_ROOT = ".decomp-workbench/"
 WORKBENCH_ALLOWED = re.compile(r"^\.decomp-workbench/campaigns/[^/]+/manifest\.json$")
 
@@ -963,20 +963,20 @@ def normalize_words_by_stage(text):
 #
 # `.decomp-workbench/campaigns/*/manifest.json` is the one file allowed under a
 # directory that is otherwise ROM-derived by construction, so it gets checked
-# by structure rather than by statistics.  The previous version of this check
-# was a flat set of permitted key *names* with a loose value rule, and a review
-# walked around it five ways: the real schema's own `sources: [{cache_key,
-# path}]` shape, an uncapped 32-128-hex-digit digest exemption, `"/" in value`
-# skipping validation entirely, integers below 2^24, and -- a plain bug -- a
-# `walk` with an `int` branch and no `float` branch, so `16777217.0` was never
-# looked at while `16777217` was.
+# by structure rather than by statistics.  A flat set of permitted key
+# *names* with a loose value rule is not enough: it can be walked around
+# through the real schema's own `sources: [{cache_key, path}]` shape, an
+# uncapped 32-128-hex-digit digest exemption, `"/" in value` skipping
+# validation entirely, integers below 2^24, or a `walk` with an `int` branch
+# and no `float` branch, so that `16777217.0` is never looked at while
+# `16777217` is.
 #
-# What replaces it is a **path-typed** allow-list.  Every leaf the workbench
+# The check is therefore a **path-typed** allow-list.  Every leaf the workbench
 # writes is enumerated below by its canonical path, with the JSON types it may
 # take and a checker for its value's shape.  A path that is not listed is a
 # finding; a listed path with the wrong type is a finding; a value that fails
 # its checker is a finding.  There is no fall-through branch: `_check_leaf`
-# ends in an unconditional rejection, which is what the float bug was.
+# ends in an unconditional rejection, which closes the float gap.
 #
 # The schema is `decomp_workbench.campaign_state.write_manifest` /
 # `finish_manifest` as of workbench 0.4.0.  A legitimate schema change fails
@@ -984,8 +984,7 @@ def normalize_words_by_stage(text):
 # the file is a hole in a whitelist, and widening a hole should be a reviewed
 # diff, not a silent pass.  The error message says so.
 #
-# HONEST BOUND, because the doc used to claim more than this delivers: a
-# sha256 is 32 arbitrary bytes, and a manifest legitimately carries several.
+# BOUND: a sha256 is 32 arbitrary bytes, and a manifest legitimately carries several.
 # Typing cannot make a hash field carry less than a hash.  What the table does
 # is *count and cap* them -- at most MANIFEST_MAX_SOURCES source records, so at
 # most 4 + 2*MANIFEST_MAX_SOURCES digest-typed leaves -- and force every other
@@ -1200,7 +1199,7 @@ def check_manifest_schema(text, digests=None):
     document is exactly the shape ``decomp_workbench.campaign_state`` writes.
 
     Strict in every direction: unknown paths, unexpected types (including
-    floats, which the previous version never examined), out-of-range numbers,
+    floats), out-of-range numbers,
     over-long or wrongly-shaped strings, over-long arrays and unexpected
     nesting are all rejected.  See the block comment above for the bound this
     does and does not deliver.

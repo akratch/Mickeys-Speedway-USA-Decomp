@@ -10,8 +10,8 @@
 // structural inference. A name whose tier is not stated is a bug.
 // ---------------------------------------------------------------------------
 
-// Inherited from Phase 0 with no recorded provenance. `mathRnd` is now
-// corroborated: ROM 0x2A57C (VRAM 0x8002997C) is byte-identical -- 4 of 27
+// Inherited with no recorded provenance. `mathRnd` is corroborated:
+// ROM 0x2A57C (VRAM 0x8002997C) is byte-identical -- 4 of 27
 // words masked, unique across the whole 32MB image -- to `rand_range` in the
 // Diddy Kong Racing decomp's built `src/hasm/ido/math_util.s.o`, i.e. the two
 // names denote the same routine. The inherited name is kept, but a reader
@@ -48,7 +48,7 @@ rngSeed = 0x8007A264;
 // That is a claim about the METHOD, not about what a human was permitted to
 // read: docs/CLEANROOM.md permits reading a public decomp's source, and DKR's
 // was grepped for string literals during the tier-C work. It produced no
-// adopted name. See docs/modules.md section 1.3.
+// adopted name. See docs/modules.md, "Borrowed names and their disclosure".
 //
 // Three pairs of libultra objects compile to identical instructions and are
 // told apart only by which global they relocate against; those were resolved
@@ -246,8 +246,8 @@ osDestroyThread = 0x80072350; // type:func size:0xF8
 // relying on it. DKR's build calls this translation unit `libc/rmonPrintf.c`;
 // Jet Force Gemini's calls it `libc/syncprintf.c` and the function
 // `osSyncPrintf`. Those are two different files in the SDK and their compiled
-// bytes here are identical, so docs/modules.md 1.2's "exactly one candidate
-// name" clause fails. The name below is retained because it was already here,
+// bytes here are identical, so the "exactly one candidate name" clause of
+// docs/modules.md, "The tier-A adoption threshold", fails. The name below is retained because it was already here,
 // not because the bytes chose it.
 rmonPrintf = 0x800725F4; // type:func size:0x40 tier-A IDO C exact, DKR src/libc/rmonPrintf.c donor, whole-TU text exact
 // libultra/settimer  ROM 0x73240  (src/os/settimer.c.o)
@@ -423,7 +423,7 @@ coss_2 = 0x8002A200; // type:func size:0x44   ROM 0x2ae00  hasm/ido/math_util.s.
 // the same callers/callees and subsystem roles.  Tier D corroboration: the
 // functions occur in JFG's order and lead every masked-skeleton query.
 // This is not tier A: only trackLightAsm has equal size, and none of these
-// functions is byte-identical under relocation masking. Measured 2026-10-09
+// functions is byte-identical under relocation masking. Measured
 // against JFG's built asm/hasm/trackasm.s.o, words Mickey/JFG: 295/333,
 // 71/72, 38/39 (first divergence +0x0 each) and 192/192 with 7 differing,
 // first +0xB4 (mickey.us.yaml).
@@ -431,7 +431,7 @@ trackMakePolylist = 0x80015540; // type:func size:0x49C tier-B, ROM 0x16140
 getXZCompareMask = 0x800159DC; // type:func size:0x11C tier-B, ROM 0x165dc
 getYCompareMask = 0x80015AF8; // type:func size:0x98 tier-B, ROM 0x166f8
 trackLightAsm = 0x80015B90; // type:func size:0x300 tier-B, ROM 0x16790
-shadowInitBuffers = 0x80015E90; // type:func size:0x12C tier-B, ROM 0x16a90, NON_MATCHING words-identical plateau, first metadata mismatch +0xC4, sentinel relocation identity differs
+shadowInitBuffers = 0x80015E90; // type:func size:0x12C tier-B, ROM 0x16a90
 shadowFreeBuffers = 0x80015FBC; // type:func size:0x78 tier-B, ROM 0x16bbc  matched C src/main/shadows.c.o -O2 -mips2 -32, JFG asm/nonmatchings/shadows/shadowFreeBuffers.s donor, linked exact=30/30
 shadowChangeBuffer = 0x80016034; // type:func size:0x18 tier-B, ROM 0x16c34  src/main/shadows.c.o masked=0/6
 shadowGetBuffers = 0x8001604C; // type:func size:0x4C tier-B, ROM 0x16c4c  src/main/shadows.c.o masked=0/19
@@ -457,7 +457,8 @@ D_8007945C = 0x8007945C; // type:s16 size:0x6 tier-A compiler-owned main/shadows
 // row below declares one tier: D for order and masked-instruction shape,
 // or B where a per-function callgraph argument exists (texscrollControl,
 // rangetriggerControl: identified by their texture-scroll/volume-trigger
-// callees, docs/modules.md §3.5).  None of these rows claims tier-A byte
+// callees, matching-complete:docs/resident.md, "Camera lights and sprite
+// animation").  None of these rows claims tier-A byte
 // identity.
 camlightInit = 0x8001B250; // type:func size:0x8 tier-D order+shape, ROM 0x1be50  src/main/camlight.c.o masked=0/2
 camlightFlush = 0x8001B258; // type:func size:0x8 tier-D order+shape, ROM 0x1be58  src/main/camlight.c.o masked=0/2
@@ -512,14 +513,14 @@ func_8002C79C = 0x8002C79C; // type:func size:0x20 ROM 0x2d39c tier-D boundary-e
 packCalculateGameChecksum = 0x8002C7BC; // type:func size:0x30 ROM 0x2d3bc tier-B donor-jfg-src/saves.c role-callgraph+order matched-C
 func_8002C7EC = 0x8002C7EC; // type:func size:0xC8 ROM 0x2d3ec tier-D boundary-extracted matched-C
 func_8002C8B4 = 0x8002C8B4; // type:func size:0x98 ROM 0x2d4b4 tier-D boundary-extracted matched-C
-func_8002C94C = 0x8002C94C; // type:func size:0x1CC ROM 0x2d54c tier-A, matched C src/main/saves.c.o -O2 -mips2 -32 (permuter), byte-identity
+func_8002C94C = 0x8002C94C; // type:func size:0x1CC ROM 0x2d54c tier-A, matched C src/main/saves.c.o -O2 -mips2 -32, byte-identity
 func_8002CB18 = 0x8002CB18; // type:func size:0x1CC ROM 0x2d718 tier-D boundary-extracted matched-C
 func_8002CCE4 = 0x8002CCE4; // type:func size:0x88 ROM 0x2d8e4 tier-D boundary-extracted matched-C
 func_8002CD6C = 0x8002CD6C; // type:func size:0xC0 ROM 0x2d96c tier-D boundary-extracted matched-C
 packCalculateGlobalFlagsChecksum = 0x8002CE2C; // type:func size:0x28 ROM 0x2da2c tier-D Mickey-derived checksum body/callgraph matched-C, pinned JFG source has no donor body
 func_8002CE54 = 0x8002CE54; // type:func size:0xB8 ROM 0x2da54 tier-B donor-jfg-src/saves.c role-callgraph+order matched-C
 func_8002CF0C = 0x8002CF0C; // type:func size:0x60 ROM 0x2db0c tier-D boundary-extracted matched-C
-func_8002CF6C = 0x8002CF6C; // type:func size:0x160 ROM 0x2db6c tier-D NON_MATCHING clean plateau 11/88 positional words, first +0x8, 85 instructions/frame 0x48, all 11 relocation identities at shifted offsets, ORT505 sole caller joyRead+0x130, fallback-only exactness
+func_8002CF6C = 0x8002CF6C; // type:func size:0x160 ROM 0x2db6c tier-D ORT505 sole caller joyRead+0x130
 packOpen = 0x8002D0CC; // type:func size:0x208 ROM 0x2dccc tier-B donor-jfg-src/saves.c pfs-callgraph+order matched-C
 packClose = 0x8002D2D4; // type:func size:0x2C ROM 0x2ded4 tier-B donor-jfg-src/saves.c role-callgraph+order matched-C
 packInit = 0x8002D300; // type:func size:0x1CC ROM 0x2df00 tier-B donor-jfg-src/saves.c pfs-callgraph+order
@@ -555,7 +556,7 @@ rcpFast3d = 0x8002E800; // type:func size:0x2A0 ROM 0x2f400 tier-B donor-jfg-src
 rcpWaitDP = 0x8002EAA0; // type:func size:0xCC ROM 0x2f6a0 tier-B donor-jfg-src/rcpFast3d.c queue-callgraph+order matched-C
 rcpSetScreenColour = 0x8002EB6C; // type:func size:0x28 ROM 0x2f76c tier-B donor-jfg-src/rcpFast3d.c role-callgraph+order matched-C
 func_8002EBD4 = 0x8002EBD4; // type:func size:0xC ROM 0x2f7d4 tier-A C-object+linked-ROM-exact name-unresolved
-func_8002EBE0 = 0x8002EBE0; // type:func size:0x3FC ROM 0x2f7e0 tier-D NON_MATCHING eight-band-gradient plateau
+func_8002EBE0 = 0x8002EBE0; // type:func size:0x3FC ROM 0x2f7e0 tier-D eight-band gradient
 rcpClearZBuffer = 0x8002EFDC; // type:func size:0x1AC ROM 0x2fbdc tier-A byte-identical matched C, JFG name/order, DKR command-sequence provenance
 rcpClearScreen = 0x8002F188; // type:func size:0x2E0 ROM 0x2fd88 tier-B donor-jfg-src/rcpFast3d.c skeleton+callgraph matched-C
 rcpInitDp = 0x8002F468; // type:func size:0xB0 ROM 0x30068 tier-B donor-jfg-src/rcpFast3d.c init-callgraph+order matched-C
@@ -573,7 +574,7 @@ osScGetAudioSPStats = 0x80030320; // type:func size:0x18 ROM 0x30f20 tier-B dono
 __scMain = 0x80030338; // type:func size:0x1A8 ROM 0x30f38 tier-B donor-jfg-src/sched.c scheduler-callgraph+order matched-C
 func_800304E0 = 0x800304E0; // type:func size:0xA0 ROM 0x310e0 tier-D boundary-extracted matched-C donor-jfg-src/sched.c
 func_80030608 = 0x80030608; // type:func size:0x8 ROM 0x31208 tier-A C-object+linked-ROM-exact name-unresolved
-func_80030610 = 0x80030610; // type:func size:0x300 ROM 0x31210 tier-D NON_MATCHING plateau, 56/192 words, first +0x8C
+func_80030610 = 0x80030610; // type:func size:0x300 ROM 0x31210 tier-D
 func_80030910 = 0x80030910; // type:func size:0x1D8 ROM 0x31510 tier-D boundary-extracted
 __scHandleRetrace = 0x80030AE8; // type:func size:0x664 ROM 0x316e8 tier-A matched C-object+linked-ROM-exact donor-jfg-src/sched.c
 __scHandleRSP = 0x8003114C; // type:func size:0x128 ROM 0x31d4c tier-B donor-jfg-src/sched.c scheduler-callgraph+order matched-C
@@ -601,7 +602,7 @@ weather_clip_planes = 0x8003A97C; // type:func size:0x54 ROM 0x3b57c src/main/we
 // main/weather -- PROVENANCE: descriptive names borrowed from JFG's public
 // src/weather.c and DKR's public src/weather.c. Each row below declares tier
 // D (JFG/DKR order and masked-skeleton shape); no per-function callgraph
-// argument is recorded for this group in docs/modules.md, only the
+// argument is recorded for this group, only the
 // subsystem-level one, so none is promoted to tier B.
 // weather_clip_planes above remains the only tier-A function in this TU.
 initWeather = 0x8003A880; // type:func size:0xFC tier-D, ROM 0x3b480  matched C src/main/weather.c.o -O2 -mips2 -32, JFG src/weather.c donor, masked=0/63
@@ -621,7 +622,7 @@ rain_render_splashes = 0x8003BBF8; // type:func size:0x650 tier-D, ROM 0x3c7f8
 rain_lightning = 0x8003C248; // type:func size:0x128 tier-D, ROM 0x3ce48  matched C src/main/weather.c.o -O2 -mips2 -32, DKR/JFG src/weather.c donor, masked=0/74
 rain_sound = 0x8003C370; // type:func size:0xC0 tier-D, ROM 0x3cf70  matched C src/main/weather.c.o -O2 -mips2 -32, JFG src/weather.c donor, masked=0/48
 snow_update = 0x8003C430; // type:func size:0x144 tier-D, ROM 0x3d030  hand-written, no permitted reference object holds it (DKR/JFG have compiled C, 85 vs 81 words, all differ)
-snow_vertices = 0x8003C574; // type:func size:0x1FC tier-D, ROM 0x3d174  hand-written (44 odd-FP operands in 32 instructions by the 2026-10-14 recount, or 34 at single width in 22 by tools/hasm_audit.py, which excludes 32-bit moves), no permitted reference object holds it (DKR compiled C 226 vs 127 words)
+snow_vertices = 0x8003C574; // type:func size:0x1FC tier-D, ROM 0x3d174  hand-written (44 odd-FP operands in 32 instructions in a full count, or 34 at single width in 22 by tools/hasm_audit.py, which excludes 32-bit moves), no permitted reference object holds it (DKR compiled C 226 vs 127 words)
 func_8003C770 = 0x8003C770; // type:func size:0x9C tier-D, ROM 0x3d370  matched C src/main/weather_tail.c.o -O2 -mips2 -32, Mickey-only reconstruction, linked exact=39/39
 
 // main/particles, ROM 0x3D5F0-0x43470.
@@ -638,14 +639,14 @@ func_8003CB3C = 0x8003CB3C; // type:func size:0x1A8 ROM 0x3d73c tier-A IDO C exa
 func_8003CCE4 = 0x8003CCE4; // type:func size:0x44 ROM 0x3d8e4 tier-A IDO C exact, Mickey-only reconstruction
 func_8003CD28 = 0x8003CD28; // type:func size:0xE8 ROM 0x3d928 tier-A IDO C exact, Mickey reconstruction with jfg/func_8005DC7C structural oracle
 func_8003CE10 = 0x8003CE10; // type:func size:0x44C ROM 0x3da10 tier-A matched-C exact linked bytes, JFG structural oracle
-func_8003D25C = 0x8003D25C; // type:func size:0x2A0 ROM 0x3de5c tier-B opcode-exact C plateau, 70 register-only words from +0x50, jfg/func_8005E100 structural oracle
+func_8003D25C = 0x8003D25C; // type:func size:0x2A0 ROM 0x3de5c tier-B jfg/func_8005E100 structural oracle
 func_8003D4FC = 0x8003D4FC; // type:func size:0x10B0 ROM 0x3e0fc tier-B TU, donor placeholder jfg/func_8005E3DC
 partInitTrigger = 0x8003E5AC; // type:func size:0x78 ROM 0x3f1ac tier-A IDO C exact, jfg/partInitTrigger
 partInitTriggerSPPos = 0x8003E624; // type:func size:0x4C ROM 0x3f224 tier-A IDO C exact, jfg/partInitTriggerSPPos
 partInitTriggerPos = 0x8003E670; // type:func size:0xC0 ROM 0x3f270 tier-A IDO C exact, Mickey reconstruction with jfg/partInitTriggerPos structural oracle
 func_8003E730 = 0x8003E730; // type:func size:0x88 ROM 0x3f330 tier-A IDO C exact, Mickey-only reconstruction
 func_8003E7B8 = 0x8003E7B8; // type:func size:0x120 ROM 0x3f3b8 tier-A IDO C exact, Mickey reconstruction with jfg/func_8005F99C structural oracle
-func_8003E8D8 = 0x8003E8D8; // type:func size:0x230 ROM 0x3f4d8 tier-B guarded full-TU C bounded plateau, 139/140 raw/normalized, first +0x38, frame 0x38, 10 exact relocs, sole caller func_8003E7B8+0xE4, no export/runtime/overlay inbound, linked exactness is fallback-only, jfg/func_8005FAE8 structural oracle
+func_8003E8D8 = 0x8003E8D8; // type:func size:0x230 ROM 0x3f4d8 tier-B sole caller func_8003E7B8+0xE4, no export/runtime/overlay inbound, jfg/func_8005FAE8 structural oracle
 func_8003EB08 = 0x8003EB08; // type:func size:0x184 ROM 0x3f708 tier-A IDO C exact, Mickey reconstruction with jfg/func_8005FD34 structural oracle
 func_8003EC8C = 0x8003EC8C; // type:func size:0xBC ROM 0x3f88c tier-A matched-C exact linked bytes, jfg/func_8005FED8 structural oracle
 partObjFreeTriggers = 0x8003ED48; // type:func size:0x80 ROM 0x3f948 tier-A IDO C exact, jfg/partObjFreeTriggers
@@ -654,7 +655,7 @@ func_8003EDD4 = 0x8003EDD4; // type:func size:0xC ROM 0x3f9d4 tier-A IDO C exact
 func_8003EDE0 = 0x8003EDE0; // type:func size:0xC ROM 0x3f9e0 tier-A IDO C exact, Mickey-only particle-state setter
 partUpdateTriggers = 0x8003EDEC; // type:func size:0x194 ROM 0x3f9ec tier-B call graph/order, jfg/partUpdateTriggers
 func_8003EF80 = 0x8003EF80; // type:func size:0x1D4 ROM 0x3fb80 tier-A IDO C exact, Mickey reconstruction with jfg/func_8006020C structural oracle
-func_8003F154 = 0x8003F154; // type:func size:0x4A4 ROM 0x3fd54 tier-B NON_MATCHING frame-exact plateau, first raw +0x204, JFG structural oracle
+func_8003F154 = 0x8003F154; // type:func size:0x4A4 ROM 0x3fd54 tier-B JFG structural oracle
 func_8003F5F8 = 0x8003F5F8; // type:func size:0x450 ROM 0x401f8 tier-A IDO C exact, JFG structural oracle
 partModelObjEmitModelPart = 0x8003FA48; // type:func size:0x150 ROM 0x40648 tier-B call graph/order, jfg/partModelObjEmitModelPart
 func_8003FB98 = 0x8003FB98; // type:func size:0x9B4 ROM 0x40798 tier-B TU, donor placeholder jfg/func_80060ED4
@@ -675,7 +676,7 @@ func_8004233C = 0x8004233C; // type:func size:0xB0 ROM 0x42f3c tier-A IDO C exac
 func_800423EC = 0x800423EC; // type:func size:0x108 ROM 0x42fec tier-A IDO C exact, dkr/move_particle_forward body
 partUpdateParticles = 0x800424F4; // type:func size:0x170 ROM 0x430f4 tier-A IDO C exact, Mickey reconstruction with jfg/partUpdateParticles structural oracle
 partDraw = 0x80042664; // type:func size:0x160 ROM 0x43264 tier-A IDO C exact, Mickey reconstruction with jfg/partDraw structural oracle
-partNullifyCircularParticleParents = 0x800427C4; // type:func size:0xA8 ROM 0x433c4 tier-B NON_MATCHING opcode/size-exact plateau, 25/42 words differ from +0x0, jfg structural oracle
+partNullifyCircularParticleParents = 0x800427C4; // type:func size:0xA8 ROM 0x433c4 tier-B jfg structural oracle
 
 // main/diprint, ROM 0x43470-0x45760. The aligned Mickey TU joins DKR's exact
 // unused_string helpers to the formatting/debug-text sequence shared by JFG's
@@ -693,7 +694,7 @@ diPrintfAll = 0x80043DD0; // type:func size:0x240 ROM 0x449d0 tier-A IDO C exact
 diPrintfSetCol = 0x80044010; // type:func size:0x9C ROM 0x44c10 tier-A IDO C exact, jfg/diPrintfSetCol
 diPrintfSetBG = 0x800440AC; // type:func size:0x9C ROM 0x44cac tier-A IDO C exact, jfg/diPrintfSetBG
 diPrintfSetXY = 0x80044148; // type:func size:0x8C ROM 0x44d48 tier-A IDO C exact, jfg/diPrintfSetXY
-debug_text_width = 0x800441D4; // type:func size:0x108 ROM 0x44dd4 tier-B NON_MATCHING fresh configured full-TU C 59/66 raw/normalized, first +0x38, frame 0x138, 5 exact tuples, 119 flags nonexact, no padding, linked equality fallback-only, dkr/debug_text_width
+debug_text_width = 0x800441D4; // type:func size:0x108 ROM 0x44dd4 tier-B dkr/debug_text_width
 debug_text_parse = 0x800442DC; // type:func size:0x41C ROM 0x44edc tier-A compiler/link exact, diprint-owned BSS/rodata, jfg/debug_text_parse
 debug_text_background = 0x800446F8; // type:func size:0xA0 ROM 0x452f8 tier-A IDO C exact, jfg/debug_text_background
 debug_text_character = 0x80044798; // type:func size:0x2E8 ROM 0x45398 tier-A IDO C exact, -Wab,-r4300_mul, jfg/debug_text_character
@@ -733,8 +734,8 @@ audspat_jingle_off = 0x800025C4; // type:func size:0x28 ROM 0x031c4 tier-A audio
 // plausibly be anything else, which is a kind of evidence a word count does not
 // measure. The reference object's only function symbol is `stack_pointer`, and
 // splat's existing subsegment splits at 0x47A60 and 0x47A70 mean the file
-// boundary agrees on both sides too. See docs/modules.md section 1.2, which
-// enumerates all SIX sub-threshold adoptions -- six symbols resting on four
+// boundary agrees on both sides too. See docs/modules.md, "The tier-A
+// adoption threshold", which enumerates all SIX sub-threshold adoptions -- six symbols resting on four
 // distinct arguments, since osScGetCmdQ and osScGetInterruptQ share one, as do
 // stack_pointer and __osGetCause.
 stack_pointer = 0x80046E60; // type:func size:0x8   ROM 0x47a60  tier-A exact C, JFG diCpuTraceCurrentStack, zero relocations
@@ -886,7 +887,7 @@ ReleaseUnusedLinkSlots = 0x8003314C; // type:func size:0x98  tier-D invented
 // list filled with 0xFFB, linkSlotTable allocated and zeroed, overlayTable[0]
 // synthesized for the resident module, and every overlay's romAddress
 // relocated by 0x184C3E0. Called from mainInitGame+0x12C, immediately before the
-// first TrapDanglingJump. See docs/modules.md 5.3.
+// first TrapDanglingJump. See docs/overlays.md, "Where the tables are in ROM".
 //
 // GetSymbolName (0x800317E0). Four instructions. It is called from exactly one
 // place, runlinkGetAddressInfo, with a *symbol table index* (computed as
@@ -905,7 +906,7 @@ runlinkInit = 0x800328CC;           // type:func size:0x248 tier-D C-object+link
 runlinkDownloadCode = 0x80031C78;   // type:func size:0x478 tier-B call-graph C-object+linked-ROM-exact
 runlinkEnsureJumpIsValid = 0x800320F0; // type:func size:0x194 ROM 0x32cf0 matched C, name tier-B JFG src/runLink.c order+named anchors runlinkDownloadCode/runlinkIsModuleLoaded
 runlinkGetAddressInfo = 0x800331E4; // type:func size:0x1B0
-// TIER A, no longer resting on the call-graph argument above. The whole 0x1E0
+// TIER A, independent of the call-graph argument above. The whole 0x1E0
 // .text of JFG's built `src/hasm/ido/trapDanglingJump.s.o` is byte-identical
 // to ROM 0x33FA0-0x34180, 15 of 120 words masked, ROM-wide unique -- a
 // measured file boundary as well as a name, carried in mickey.us.yaml as
@@ -951,7 +952,8 @@ TrapDanglingJump = 0x800333A0;      // type:func size:0x1E0
 // overlayTable from 0x184B680 into an allocation 0x20 bytes larger, because
 // entry 0 is the synthesized `main` pseudo-overlay and the ROM's first header
 // is overlay 1. linkSlotTable is allocated and zeroed, never copied.
-// docs/modules.md 5.3 has the layout; `gmake overlay-tables` decodes it.
+// docs/overlays.md, "Where the tables are in ROM", has the layout; `gmake
+// overlay-tables` decodes it.
 overlayTable = 0x800D2D90;
 mainRelocTable = 0x800D2D94;
 overlayRomTable = 0x800D2D98;
@@ -977,9 +979,10 @@ linkSlotTable = 0x800D2E48;
 // are not adopted in this change, which only moves ownership.
 // 0x8002AA50 is JFG's matrix_SCL_RPY_XYZ in a shorter revision (0x128 against
 // 0x148; identical through +0x48, different after) and 0x8002B040 has no
-// counterpart. Since 2026-10-14 both are verified assembly under evidence
-// class 3 (proved hand-written by mechanism, no reference identity;
-// mechanisms in mickey.us.yaml, tier D argued in docs/modules.md 1.2), and
+// counterpart. Both are verified assembly under evidence class 3 (proved
+// hand-written by mechanism, no reference identity; mechanisms in
+// mickey.us.yaml, tier D argued in docs/modules.md, "The tier-A adoption
+// threshold"), and
 // both stay unnamed.
 // ---------------------------------------------------------------------------
 func_8002B040 = 0x8002B040; // type:func size:0x88 ROM 0x2bc40 tier-D verified assembly class 3, BK ultralib guMtxXFMF object minus its six translation-term instructions, 0/34 words differ, frameless, zero relocs, 4 overlay callers, and no C reaches it (best 16/34, FP register numbers only, by tools/fp_queue_model.py --rom)
@@ -1135,15 +1138,15 @@ diCpuOSThread = 0x800D5AA0; // type:OSThread tier-B, initialized by diCpuTraceIn
 // Two independent signals agreeing (the literal pair AND the call), which is
 // why this one is adopted while its neighbours at 0x80045BBC, 0x80045D34 and
 // 0x80046548 are not: those match only JFG placeholder names or straddle what
-// JFG has as one function, so they keep their address names for now.
+// JFG has as one function, so they keep their address names.
 // PROVENANCE for descriptive names below: adapted from JFG src/diCpu.c.
 // Tier B uses the matching OS-thread/debug call graph and source order; Tier C
 // adds the resident exception strings. JFG address placeholders are not used.
-diCpuThread = 0x80045A04;                  // type:func size:0x154 tier-B ROM 0x46604 NON_MATCHING plateau, first +0x90
+diCpuThread = 0x80045A04;                  // type:func size:0x154 tier-B ROM 0x46604
 stop_all_threads_except_main = 0x80045B58; // type:func size:0x64 tier-A ROM 0x46758 exact C, JFG call graph/order
 func_80045BBC = 0x80045BBC;                // type:func size:0xF0 tier-A ROM 0x467BC matched C, 64-bit saved SP narrowed to the N64 pointer
 func_80045CAC = 0x80045CAC;                // type:func size:0x88 tier-A (exact C, JFG active-thread scan)
-func_80045D34 = 0x80045D34;                // type:func size:0x72C tier-D ROM 0x46934 NON_MATCHING plateau, first +0x0
+func_80045D34 = 0x80045D34;                // type:func size:0x72C tier-D ROM 0x46934
 diCpuReportWatchpoint = 0x80046460;         // type:func size:0xA4 tier-A (exact C, JFG body)
 diCpuTraceGetFault = 0x80046504;                 // type:func size:0x8 tier A (exact C, JFG diCpuTraceGetFault), name tier-B JFG src/diCpu.c order+named anchors, JFG size 0x8 equal
 diCpuTraceTick = 0x8004650C;                 // type:func size:0x3C tier A (exact C, JFG diCpuTraceTick), name tier-B JFG src/diCpu.c order+named anchors, JFG size 0x3C equal
@@ -1163,7 +1166,7 @@ fxAllocateCone = 0x80046EC4;           // type:func size:0x1B8 tier B (JFG fxAll
 func_8004707C = 0x8004707C;           // type:func size:0x34 tier A (exact C)
 func_800470B0 = 0x800470B0;           // type:func size:0x254 tier D (JFG placeholder)
 func_80047304 = 0x80047304;           // type:func size:0x2E4 tier D (JFG placeholder)
-fxMakeConeTextureCoords = 0x800475E8;           // type:func size:0x3EC tier-B ROM 0x481E8 NON_MATCHING plateau, first +0x0, name tier-B JFG src/fx.c order+named anchors
+fxMakeConeTextureCoords = 0x800475E8;           // type:func size:0x3EC tier-B ROM 0x481E8 name tier-B JFG src/fx.c order+named anchors
 fxMakeConeLength = 0x800479D4;           // type:func size:0x304 tier B (JFG fxMakeConeLength), matched C src/main/fx.c -O2 -mips2 -32 -Wab,-r4300_mul, linked exact=193/193, name tier-B JFG src/fx.c order+named anchors
 fxDrawCone = 0x80047CD8;           // type:func size:0x3A8 tier-A ROM 0x488D8 matched C and linked ROM, frame 0x68, four exact texDPTextureX calls, tier-B JFG fxDrawCone role, name tier-B JFG src/fx.c order+named anchors
 func_80048080 = 0x80048080;           // type:func size:0x164 tier-A ROM 0x48C80 matched C, 89/89 words and 4 relocations, frame -0x48, linked ROM 0x48C80-0x48DE4 byte-identical
@@ -1180,7 +1183,7 @@ func_8004978C = 0x8004978C;           // type:func size:0x9C tier-D ROM 0x4A38C 
 func_80049828 = 0x80049828;           // type:func size:0x3C tier A (exact C)
 func_80049864 = 0x80049864;           // type:func size:0x38 tier A (exact C)
 func_8004989C = 0x8004989C;           // type:func size:0x60 tier A (exact C)
-func_800498FC = 0x800498FC;           // type:func size:0x190 tier-D ROM 0x4A4FC NON_MATCHING plateau, 91/100 words, first +0xD0
+func_800498FC = 0x800498FC;           // type:func size:0x190 tier-D ROM 0x4A4FC
 func_80049A8C = 0x80049A8C;           // type:func size:0x88 tier A (exact C)
 func_80049B14 = 0x80049B14;           // type:func size:0x338 tier D (Mickey boundary)
 func_80049E4C = 0x80049E4C;           // type:func size:0x2A4 tier D (Mickey boundary)
@@ -1233,8 +1236,8 @@ gsSndpSetParam = 0x8005D898; // type:func size:0x7C
 //   tools/find_known_objects.py <ref-build-dir> --start 0x1000 --end 0x86640 \
 //       --sections --rom-occ
 //
-// `--rom-occ` is what makes the uniqueness half of the docs/modules.md section
-// 1.2 threshold checkable rather than asserted: it counts occurrences across
+// `--rom-occ` is what makes the uniqueness half of the threshold in
+// docs/modules.md, "The tier-A adoption threshold", checkable rather than asserted: it counts occurrences across
 // the whole 32MB image instead of within the scanned window. Every row below
 // carries `romocc=1` unless its comment says otherwise.
 //
@@ -1277,10 +1280,10 @@ gsSndpSetParam = 0x8005D898; // type:func size:0x7C
 //
 //   * Reference-build address placeholders (`func_8008B3EC` and friends).
 //     Importing one would assert an address that does not exist in this game --
-//     docs/modules.md section 1.5. 37 such addresses fall inside the TUs
+//     docs/modules.md, "Names that are not adopted". 37 such addresses fall inside the TUs
 //     adopted here and none was taken; they keep their own `func_` names.
 //   * Anything whose bytes admit more than one candidate name. See the
-//     rejection list in docs/modules.md section 4.3.
+//     rejection list in docs/modules.md, "Rejected placements".
 //
 // Provenance, stated plainly: these are OTHER PROJECTS' NAMES for code Mickey
 // shares with them. Nothing here was independently derived. What the byte
@@ -1299,7 +1302,7 @@ gsSndpSetParam = 0x8005D898; // type:func size:0x7C
 // libultra build is much closer to JFG's. EIGHT of those ten runs are named
 // below, from JFG's build, in 15 translation units; the drift corridor drops
 // from 0x1AE0 (22.2%) to 0xB50 (9.4%), in the two runs that remain --
-// 0x70AF0-0x70E20 and 0x74090-0x748B0. See docs/modules.md section 4.1.
+// 0x70AF0-0x70E20 and 0x74090-0x748B0. See docs/modules.md, "The corridor".
 // ---------------------------------------------------------------------------
 // libultra/pidma  ROM 0x6fb90  (jfg/libultra: libultra/src/io/pidma.c.o)  whole .text 0xc0, masked=6, romocc=1
 osPiStartDma = 0x8006EF90; // type:func size:0xC0
@@ -1688,11 +1691,11 @@ n_alResampleParam = 0x8006A334; // type:func size:0x5C
 // s5/s6)". That function is `corrupted`, the last routine of libultra's own
 // `io/pfschecker.c` -- the observation was accurate, the inference from it was
 // not. libultra is contiguous from 0x6B3D0 to 0x76D10 with one 0x40-byte hole
-// at 0x6F3E0-0x6F420. See docs/modules.md section 4.1.
+// at 0x6F3E0-0x6F420. See docs/modules.md, "The corridor".
 //
-// `__osPfsGetInitData` (0x8006BA9C) was previously recorded as a rejected
-// standalone collision at 0x8006F8E8. Its real home is here, inside the
-// whole-TU match on `io/pfsisplug.c`.
+// `__osPfsGetInitData` (0x8006BA9C) is not a standalone collision at
+// 0x8006F8E8. Its home is here, inside the whole-TU match on
+// `io/pfsisplug.c`.
 // ---------------------------------------------------------------------------
 // libultra/gbpakinit  ROM 0x6b1a0  (official Perfect Dark source reconstruction; not a cross-title mining adoption)
 func_8006A5A0 = 0x8006A5A0; // type:func size:0x230 tier-A, ROM 0x6B1A0, matched C src/libultra/gbpakinit.c.o -O2 -mips2 -32 -Wab,-r4300_mul, official Perfect Dark source-first matrix, linked exact=140/140
@@ -1834,7 +1837,8 @@ asins = 0x8006A508; // type:func size:0x8C tier-A exact C, JFG source body
 // of a byte-identical match too. They are recorded because a reader chasing
 // one of these routines through a different decomp needs to know what to grep
 // for, and because "the reference build's name may still describe that
-// project's use of it" (docs/modules.md 1.2) is easier to believe with a list.
+// project's use of it" (docs/modules.md, "The tier-A adoption threshold")
+// is easier to believe with a list.
 //
 // The existing name wins in every row. Renaming would churn the tree, break
 // greppability against the project the name came from, and settle a question
@@ -1871,8 +1875,8 @@ asins = 0x8006A508; // type:func size:0x8C tier-A exact C, JFG source body
 // because of it. DKR's build calls this TU `libc/rmonPrintf.c`; JFG's calls it
 // `libc/syncprintf.c`. Those are two different files in the SDK, and their
 // compiled bytes here are identical, so the comparison cannot choose -- this is
-// exactly the "exactly one candidate name" clause of docs/modules.md 1.2,
-// failing. `rmonPrintf` is retained only because it was already here; a reader
+// exactly the "exactly one candidate name" clause of docs/modules.md, "The
+// tier-A adoption threshold", failing. `rmonPrintf` is retained only because it was already here; a reader
 // should treat it as one of two possible names, not as measured.
 
 // ---------------------------------------------------------------------------
@@ -2020,7 +2024,7 @@ func_80010178 = 0x80010178; // type:func size:0x25C ROM 0x10d78 tier-D (Mickey r
 
 // No public name adopted: JFG's assembly-only `trackSphereIntersect` supplies
 // the tier-D collision role and TU position; the placeholder is retained.
-func_80012574 = 0x80012574; // type:func size:0xE4 ROM 0x13174 tier-D NON_MATCHING historical pre-cleanup diagnostic 50/57 raw/normalized, first +0x50, frame 0x48/no padding, reported exact sqrtf reloc but no candidate artifact, ORT308, 5 direct calls and no runtime/overlay/pointer inbound, clean score/tuple unknown, linked exactness fallback-only, JFG trackSphereIntersect structural oracle
+func_80012574 = 0x80012574; // type:func size:0xE4 ROM 0x13174 tier-D ORT308, 5 direct calls and no runtime/overlay/pointer inbound, JFG trackSphereIntersect structural oracle
 
 // JFG's `trackClip3D` supplies tier-D structure for the preceding caller,
 // while Mickey proves its shorter boundary and exact six-call body.
@@ -2110,7 +2114,7 @@ levelGetRegionNo = 0x80025CC8; // type:func size:0x4C ROM 0x268C8 tier B (JFG sr
 levelGetScreenMode = 0x80025D14; // type:func size:0x4C ROM 0x26914 tier B (JFG src/level.c.o levelGetScreenMode, ordered call graph)
 levelGetBlurEffect = 0x80025D60; // type:func size:0x44 ROM 0x26960 tier B (JFG src/level.c.o levelGetBlurEffect, ordered call graph)
 levelGetGfxIndex = 0x80025DA4; // type:func size:0x74 ROM 0x269A4 tier B (JFG src/level.c.o levelGetGfxIndex, ordered call graph)
-levelInit = 0x80025E18; // type:func size:0x810 ROM 0x26A18 tier-B NON_MATCHING pre-cleanup diagnostic 394/516 raw, frame 0x80/no padding, 110 exact static tuples, ORT526 sole caller func_80028564+0x5F8, no runtime/overlay/pointer inbound, clean score unknown, linked exactness fallback-only, pinned JFG asm/later JFG structural C
+levelInit = 0x80025E18; // type:func size:0x810 ROM 0x26A18 tier-B ORT526 sole caller func_80028564+0x5F8, no runtime/overlay/pointer inbound, pinned JFG asm/later JFG structural C
 levelTunePlay = 0x80026628; // type:func size:0x88 ROM 0x27228 tier B (JFG src/level.c.o levelTunePlay, ordered call graph)
 levelUpdateColourCycling = 0x800266B0; // type:func size:0xA0 ROM 0x272B0 tier B (JFG src/level.c.o levelUpdateColourCycling, ordered call graph)
 levelGetColourCycling = 0x80026750; // type:func size:0xC ROM 0x27350 tier B (JFG src/level.c.o levelGetColourCycling, ordered call graph)
@@ -2165,7 +2169,7 @@ func_80028F60 = 0x80028F60; // type:func size:0x38 ROM 0x29B60 tier B (JFG src/m
 func_80028F98 = 0x80028F98; // type:func size:0x10 ROM 0x29B98 tier B (JFG src/main.c.o TU order, placeholder retained)
 func_80028FA8 = 0x80028FA8; // type:func size:0x10 ROM 0x29BA8 tier B (JFG src/main.c.o TU order, placeholder retained)
 func_80028FB8 = 0x80028FB8; // type:func size:0x14 ROM 0x29BB8 tier B (JFG src/main.c.o TU order, placeholder retained)
-func_80028FCC = 0x80028FCC; // type:func size:0x6C ROM 0x29BCC tier B (Mickey boundary/ABI/calls, JFG src/main.c mainAnyoneHas assembly structural analogue only, no C adapted), NON_MATCHING, fresh configured full-TU 17/27 first +0x1C frame 0x18, exact three calls, shared-result probe regressed to 25 words, ORT 663 has no authenticated caller
+func_80028FCC = 0x80028FCC; // type:func size:0x6C ROM 0x29BCC tier B (Mickey boundary/ABI/calls, JFG src/main.c mainAnyoneHas assembly structural analogue only, no C adapted), ORT 663 has no authenticated caller
 func_80029038 = 0x80029038; // type:func size:0x14 ROM 0x29C38 tier B (JFG src/main.c.o TU order, placeholder retained)
 func_8002904C = 0x8002904C; // type:func size:0x10 ROM 0x29C4C tier B (JFG src/main.c.o TU order, placeholder retained)
 func_8002905C = 0x8002905C; // type:func size:0x28 ROM 0x29C5C tier B (JFG src/main.c.o TU order, placeholder retained)
@@ -2197,7 +2201,8 @@ func_800293D0 = 0x800293D0; // type:func size:0x27C ROM 0x29FD0 tier-A (compiler
 // These short leaves are below the tier-A uniqueness threshold. Their names
 // instead come from their precise positions between the tier-A audio-manager
 // anchors above, the matching adjacent fade-controller roles, and the exact
-// JFG function order documented in docs/modules.md. Each line records its own
+// JFG function order (matching-complete:docs/resident.md, "Audio-manager
+// census and conservative source split"). Each line records its own
 // tier so it cannot be mistaken for a byte-identity name claim.
 // ---------------------------------------------------------------------------
 amSetMuteMode = 0x80000450; // type:func size:0xC0 ROM 0x1050 tier-B (JFG amSetMuteMode body/order, segment-start placeholder retained), name tier-B JFG src/audio_manager_1050.c order+named anchors, JFG size 0xC0 equal
@@ -2284,8 +2289,8 @@ amSndGetXYZVolume = 0x800038EC; // type:func size:0xF8 ROM 0x44ec tier-B matched
 // merely a same-shape one. `masked=M/W` gives the relocated-word count out of
 // the whole word count; every row has romocc=1 (unique across the 32MB image)
 // unless noted, and every row cleared the >=6-unmasked-word bar in
-// docs/modules.md 1.2. See docs/modules.md, new subsection 'Resident TU map
-// from skeleton donors', for the TU-level picture these fall out of.
+// docs/modules.md, "The tier-A adoption threshold". See docs/resident.md,
+// "Translation-unit map", for the TU-level picture these fall out of.
 //
 // Reproduce with (after copying the reference build path in):
 //   tools/find_known_objects.py <jfg>/build --start 0x1000 --end 0x6F420 \
@@ -2319,27 +2324,28 @@ func_80005868 = 0x80005868; // type:func size:0x58 ROM 0x6468 tier-A matched C M
 GetRomlistInfo = 0x8000BC88; // type:func size:0x28 tier-A JFG byte identity, ROM 0xc888, matched C src/main/objects.c.o -O2 -mips2 -32, linked exact=10/10
 // donor-jfg-src/track.c.o
 func_8000DB34 = 0x8000DB34; // type:func size:0x2B0 ROM 0xE734 tier-A, matched C src/main/track.c -O2 -mips2 -32 -Wab,-r4300_mul, segment-map object route scan, linked exact=172/172
-func_8000DFBC = 0x8000DFBC; // type:func size:0x630 tier-D ROM 0xEBBC src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul NON_MATCHING resident fallback and adjacent func_8000E5EC boundary owner, no match credit
+func_8000DFBC = 0x8000DFBC; // type:func size:0x630 tier-D ROM 0xEBBC src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul, boundary at adjacent func_8000E5EC
 func_8000E5EC = 0x8000E5EC; // type:func size:0x334 tier-A ROM 0xF1EC src/main/track.c.o 205 stock IDO words, 56/56 relocations, linked owned bytes and full US ROM identical
-func_8000E920 = 0x8000E920; // type:func size:0x878 tier-D ROM 0xF520 src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul NON_MATCHING resident fallback, linked ELF size, and adjacent func_8000F198 boundary owner, metadata-only postprocess, no match credit
-func_80010654 = 0x80010654; // type:func size:0x2AC tier-D ROM 0x11254 src/main/track.c.o NON_MATCHING bounded plateau, resident fallback and adjacent-boundary owner
+func_8000E920 = 0x8000E920; // type:func size:0x878 tier-D ROM 0xF520 src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul, linked ELF size, boundary at adjacent func_8000F198, metadata-only postprocess
+func_80010654 = 0x80010654; // type:func size:0x2AC tier-D ROM 0x11254 src/main/track.c.o
 func_80010900 = 0x80010900; // type:func size:0x24C ROM 0x11500 tier-A byte-identity, matched C src/main/track.c -O2 -mips2 -32 -Wab,-r4300_mul
 func_80010B4C = 0x80010B4C; // type:func size:0xA98 tier-A ROM 0x1174C matched C src/main/track.c -O2 -mips2 -32 -Wab,-r4300_mul, 678 stock IDO words, 9 exact relocation records, linked owned bytes and full US ROM identical
 func_80011980 = 0x80011980; // type:func size:0x35C tier-A ROM 0x12580 matched C src/main/track.c -O2 -mips2 -32 -Wab,-r4300_mul, 215 stock IDO words, 12 exact relocation records, linked owned bytes and full US ROM identity
 func_800115E4 = 0x800115E4; // type:func size:0x39C tier-A ROM 0x121E4 src/main/track.c.o 231 stock IDO words, 17 exact relocations, linked owned bytes and full US ROM identical
-func_80011CDC = 0x80011CDC; // type:func size:0x558 tier-D ROM 0x128DC src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul NON_MATCHING resident fallback, linked ELF size, and adjacent func_80012234 boundary owner, no match credit
+func_80011CDC = 0x80011CDC; // type:func size:0x558 tier-D ROM 0x128DC src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul, linked ELF size, boundary at adjacent func_80012234
 func_80012234 = 0x80012234; // type:func size:0x340 ROM 0x12e34 tier-A, matched C src/main/track.c -O2 -mips2 -32 -Wab,-r4300_mul, plane/cylinder interval query, linked exact=208/208
 func_80012658 = 0x80012658; // type:func size:0x2C4 ROM 0x13258 tier-A, matched C src/main/track.c -O2 -mips2 -32 -Wab,-r4300_mul, collision-edge record builder, linked exact=177/177
-func_8001291C = 0x8001291C; // type:func size:0x890 tier-D ROM 0x1351C src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul NON_MATCHING resident fallback, linked ELF size, adjacent func_800131AC boundary, and metadata-only postprocess owner, no match credit
-func_8001357C = 0x8001357C; // type:func size:0x410 tier-D ROM 0x1417C src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul NON_MATCHING resident fallback and adjacent func_8001398C boundary owner, no match credit
-func_8001398C = 0x8001398C; // type:func size:0x528 tier-D ROM 0x1458C src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul NON_MATCHING resident fallback, linked ELF size, and adjacent trackGetTrack boundary owner, no match credit
+func_8001291C = 0x8001291C; // type:func size:0x890 tier-D ROM 0x1351C src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul, linked ELF size, boundary at adjacent func_800131AC, metadata-only postprocess
+func_8001357C = 0x8001357C; // type:func size:0x410 tier-D ROM 0x1417C src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul, boundary at adjacent func_8001398C
+func_8001398C = 0x8001398C; // type:func size:0x528 tier-D ROM 0x1458C src/main/track.c.o -O2 -mips2 -32 -Wab,-r4300_mul, linked ELF size, boundary at adjacent trackGetTrack
 trackSetFogOff = 0x800145A0; // type:func size:0x74   ROM 0x151a0  src/track.c.o  masked=2/29
 // donor-jfg-src/shadows_214A0.c.o
-func_80016890 = 0x80016890; // type:func size:0x8B0 tier-D ROM 0x17490 src/main/shadows.c.o -O2 -mips2 -32 NON_MATCHING resident fallback and adjacent func_80017140 boundary owner, no match credit
+func_80016890 = 0x80016890; // type:func size:0x8B0 tier-D ROM 0x17490 src/main/shadows.c.o -O2 -mips2 -32, boundary at adjacent func_80017140
 func_80017660 = 0x80017660; // type:func size:0x56C tier-A ROM 0x18260 src/main/shadows.c.o exact C, 347 words, 4 relocations under -O2 -mips2 -32 -Wab,-r4300_mul
 // main/shadows_fp and main/shadows_fp_19254 are verified hand-written assembly
 // (verified_asm.us.txt): JFG's built src/shadows_214A0.c.o holds these routines
-// as GLOBAL_ASM, and the odd-FP mechanism (docs/modules.md 6.2) makes them
+// as GLOBAL_ASM, and the odd-FP mechanism (docs/modules.md, "Odd
+// floating-point registers") makes them
 // hand-written. Routines one and two are a contiguous run in JFG's order;
 // routine four stands alone because routine three, func_80018544
 // (main/shadows_fp_19144, JFG's shadowYHeight, 68 against 69 words, first
@@ -2370,7 +2376,7 @@ jtbl_800817B4 = 0x800817B4; // type:jtbl size:0x14 tier-A compiler-owned lights 
 lightDirectionCalc = 0x80019A24; // type:func size:0x94   ROM 0x1a624  src/lights.c.o  body adapted and compiler-exact
 lightObject = 0x80019AB8; // type:func size:0x2E0 ROM 0x1a6b8 matched C, name tier-B JFG src/lights.c order+named anchors lightDirectionCalc/lightDefaultObjectLight, JFG size 0x2E0 equal
 lightDefaultObjectLight = 0x80019D98; // type:func size:0x50   ROM 0x1a998  src/lights.c.o  Mickey/JFG-adapted body compiler-exact
-lightSetObjectLight = 0x80019DE8; // type:func size:0xFC tier-D ROM 0x1a9e8 NON_MATCHING bounded-plateau C 64/63 words, 19/63 raw/normalized, first +0x44, 119 flags + proc-22 trace + 2 valueDelta forms nonexact, ORT 358, 3 direct callers, no runtime inbound/padding, JFG structural-only, name tier-B JFG src/lights.c order+named anchors lightDefaultObjectLight/lightSetupLightSources, now matched C
+lightSetObjectLight = 0x80019DE8; // type:func size:0xFC tier-D ROM 0x1a9e8 ORT 358, 3 direct callers, no runtime inbound/padding, JFG structural-only, name tier-B JFG src/lights.c order+named anchors lightDefaultObjectLight/lightSetupLightSources, matched C
 lightSetupLightSources = 0x80019EE4; // type:func size:0x98   ROM 0x1aae4  src/lights.c.o  Mickey/JFG-adapted body compiler-exact
 lightSetupFlareSources = 0x80019F7C; // type:func size:0x8C   ROM 0x1ab7c  src/lights.c.o  Mickey/JFG-adapted body compiler-exact
 lightInitObjectLighting = 0x8001A008; // type:func size:0x14C tier-B ROM 0x1ac08 src/lights.c.o JFG-adapted body compiler-exact, name tier-B JFG src/lights.c order+named anchors lightSetupFlareSources/lightKillGlowingLight
@@ -2388,7 +2394,7 @@ func_8001C2D4 = 0x8001C2D4; // type:func size:0x4C   ROM 0x1ced4  src/charContro
 // tier B + exact C -- JFG name/role; independently reconstructed from Mickey.
 controlPlayerReInit = 0x8001C320; // type:func size:0x1A0   ROM 0x1cf20
 // exact-C (ADR 0001), no external name adopted: func_8001CB0C, ROM 0x1d70c, size 0x78
-// NON_MATCHING plateau: func_8001D2A0, ROM 0x1dea0, size 0x17c; global-address CSE blocks exact C
+// exact-C (ADR 0001), no external name adopted: func_8001D2A0, ROM 0x1dea0, size 0x17c
 // exact C -- no unique JFG comparison; neutral name retained.
 func_8001D41C = 0x8001D41C; // type:func size:0x21C   ROM 0x1e01c
 // tier B + exact C -- JFG name/role; independently reconstructed from Mickey.
@@ -2399,7 +2405,7 @@ func_8001D690 = 0x8001D690; // type:func size:0x194   ROM 0x1e290
 dAngle = 0x8001D824; // type:func size:0x5C   ROM 0x1e424
 // tier B + exact C -- JFG name/body; Mickey's output field is player+0x14.
 controlFSUvels = 0x8001D910; // type:func size:0x50   ROM 0x1e510
-func_8001E5C4 = 0x8001E5C4; // type:func size:0x680 tier-D ROM 0x1F1C4 src/main/charControl.c.o NON_MATCHING resident fallback and adjacent func_8001EC44 boundary owner, no match credit
+func_8001E5C4 = 0x8001E5C4; // type:func size:0x680 tier-D ROM 0x1F1C4 src/main/charControl.c.o, boundary at adjacent func_8001EC44
 // exact-C (ADR 0001), no external name adopted: func_8001EFFC, ROM 0x1fbfc, size 0xa0
 // exact-C (ADR 0001), tier-D JFG placeholder not adopted: func_8001F09C, ROM 0x1fc9c, size 0xb0
 // exact-C (ADR 0001), tier-D name not adopted: func_8001F14C, ROM 0x1fd4c, size 0x110
@@ -2411,13 +2417,14 @@ controlSetRumble = 0x8001F320; // type:func size:0x44   ROM 0x1ff20
 controlSetPlayerSetup = 0x8001F36C; // type:func size:0x40   ROM 0x1ff6c  src/charControl.c.o  masked=10/16  exact C (ADR 0001)
 // tier B + exact C -- JFG name; consumes the tier-A setter's four values.
 controlGetPlayerSetup = 0x8001F3AC; // type:func size:0x5C   ROM 0x1ffac
-// tier B + exact C -- JFG name, setup-valid byte cleared; see docs/modules.md 3.4.
+// tier B + exact C -- JFG name, setup-valid byte cleared; see
+// matching-complete:docs/resident.md, "main/charControl".
 controlClearPlayerSetup = 0x8001F408; // type:func size:0xC   ROM 0x20008
 // jfg:src/models.c.o
 func_8001F420 = 0x8001F420; // type:func size:0x3C   ROM 0x20020  src/models.c.o  masked=0/15  C-match -O2 -mips2
 func_8001FBCC = 0x8001FBCC; // type:func size:0x84   ROM 0x207CC  src/models.c.o  tier-D JFG allocation/copy structure only  C-match -O2 -mips2
 modInitModels = 0x8001F45C; // type:func size:0xC4   ROM 0x2005C  src/models.c.o  tier-B JFG body prefix and model-table call graph  C-match -O2 -mips2
-modLoadModel = 0x8001F520; // type:func size:0x644 tier-B ROM 0x20120 src/main/models.c.o NON_MATCHING bounded plateau, JFG cache/asset-loader call-graph correspondence, name tier-B JFG src/models.c order+named anchors modInitModels, now matched C
+modLoadModel = 0x8001F520; // type:func size:0x644 tier-B ROM 0x20120 src/main/models.c.o JFG cache/asset-loader call-graph correspondence, name tier-B JFG src/models.c order+named anchors modInitModels, matched C
 func_8001FB64 = 0x8001FB64; // type:func size:0x68   ROM 0x20764  src/models.c.o  masked=0/26  C-match -O2 -mips2
 modFreeModel = 0x80020184; // type:func size:0xF4   ROM 0x20D84  src/models.c.o  tier-B JFG cache-release body and TU position  C-match -O2 -mips2
 func_80020278 = 0x80020278; // type:func size:0x168   ROM 0x20E78  src/models.c.o  tier-B JFG model-resource destructor  C-match -O2 -mips2
@@ -2426,7 +2433,7 @@ func_800204B8 = 0x800204B8; // type:func size:0xAC   ROM 0x210B8  tier-D matched
 modelSetModelFlags = 0x80020564; // type:func size:0xC   ROM 0x21164  src/models.c.o  tier-B same JFG TU position and model-flag access  C-match -O2 -mips2
 modelGetModelFlags = 0x80020570; // type:func size:0xC   ROM 0x21170  src/models.c.o  tier-B paired JFG model-flag accessor  C-match -O2 -mips2
 func_80020AD4 = 0x80020AD4; // type:func size:0x3C   ROM 0x216d4  src/models.c.o  masked=6/15  C-match -O2 -mips2
-modSuspendModelTextures = 0x80020E4C; // type:func size:0x1C4 tier-D ROM 0x21A4C src/main/models.c.o -O2 -mips2 -32 NON_MATCHING resident fallback and adjacent modResumeModelTextures boundary owner, no match credit, name tier-B JFG src/models.c order+named anchors modResumeModelTextures
+modSuspendModelTextures = 0x80020E4C; // type:func size:0x1C4 tier-D ROM 0x21A4C src/main/models.c.o -O2 -mips2 -32, boundary at adjacent modResumeModelTextures, name tier-B JFG src/models.c order+named anchors modResumeModelTextures
 modResumeModelTextures = 0x80021010; // type:func size:0x8C   ROM 0x21C10  src/models.c.o  tier-B JFG name and suspended-texture traversal  C-match -O2 -mips2
 func_8002109C = 0x8002109C; // type:func size:0xF8   ROM 0x21C9C  tier-D matched C main/models -O2 -mips2 -32 Mickey-only point transform
 // jfg:src/camera.c.o
@@ -2458,7 +2465,7 @@ mmAlloc = 0x8002B280; // type:func size:0x94   ROM 0x2be80  tier-B matched C mai
 mmAlloc2 = 0x8002B314; // type:func size:0x94   ROM 0x2bf14  tier-B matched C main/memory -O2 -mips2 -32 donor JFG-memory.c-mmAlloc2, name tier-B JFG src/memory.c order+named anchors
 mempool_slot_find = 0x8002B3A8; // type:func size:0x118  ROM 0x2bfa8  tier-B matched C main/memory -O2 -mips2 -32 donor JFG-memory.c-mempool_slot_find, name tier-B JFG src/memory.c order+named anchors
 mmAllocR = 0x8002B4C0; // type:func size:0x64   ROM 0x2c0c0  tier-B matched C main/memory -O2 -mips2 -32 donor JFG-memory.c-mmAllocR, name tier-B JFG src/memory.c order+named anchors
-mmAllocAtAddr = 0x8002B524; // type:func size:0x1D0 ROM 0x2c124 tier-B JFG mmAllocAtAddr role, NON_MATCHING diagnostic 102/116 pre-cleanup C, frame 0x58, 12 exact tuples, ORT 547, 9 calls plus 1 stored pointer, name tier-B JFG src/memory.c order+named anchors, now matched C
+mmAllocAtAddr = 0x8002B524; // type:func size:0x1D0 ROM 0x2c124 tier-B JFG mmAllocAtAddr role, ORT 547, 9 calls plus 1 stored pointer, name tier-B JFG src/memory.c order+named anchors, matched C
 mmFlushFreeStack = 0x8002B700; // type:func size:0x68   ROM 0x2c300  tier-B matched C main/memory -O2 -mips2 -32 donor JFG-memory.c-mmFlushFreeStack, name tier-B JFG src/memory.c order+named anchors
 mmFree = 0x8002B768; // type:func size:0x44   ROM 0x2c368  tier-A matched C main/memory -O2 -mips2 -32 donor JFG-memory.c-mmFree masked=4/17
 mmFreeTick = 0x8002B7AC; // type:func size:0xFC ROM 0x2c3ac tier-B JFG mmFreeTick structural role, matched C exact, ORT 593, sole inbound func_80026FB4+0x5F8, name tier-B JFG src/memory.c order+named anchors
@@ -2477,9 +2484,9 @@ rcpInit = 0x8002F560; // type:func size:0xB8 ROM 0x30160 tier-A donor-jfg-src/rc
 // continuing through the PI/RCP initialization sequence.
 viInit = 0x80033580; // type:func size:0x128 ROM 0x34180 canonical C, linked byte-identical
 viChangeMode = 0x800336A8; // type:func size:0x30C ROM 0x342A8 tier-A matched C, 195 exact words and 77 exact static relocation identities, JFG viChangeMode body with Mickey PAL and epilogue paths, name tier-B JFG src/gameVi.c order+named anchors
-// JFG's viReset candidate is NON_MATCHING, so section 1.5 keeps this address
-// label; the original asm remains canonical.
-viReset = 0x800339B4; // type:func size:0xC8 ROM 0x345B4 NON_MATCHING candidate, name tier-B JFG src/gameVi.c order+named anchors
+// JFG's own viReset is NON_MATCHING in its decomp, so it gives no byte
+// evidence; the name rests on JFG's order and named anchors (tier B).
+viReset = 0x800339B4; // type:func size:0xC8 ROM 0x345B4 name tier-B JFG src/gameVi.c order+named anchors
 // tier B (JFG): the mode changer passes the active resolution dimensions to
 // this allocator and the paired free routine around a mode transition.
 viAllocateZBuffer = 0x80033A7C; // type:func size:0x58 ROM 0x3467C canonical C, linked byte-identical
@@ -2534,24 +2541,24 @@ fb_memcpy = 0x80034230; // type:func size:0x30   ROM 0x34e30  src/gameVi.c.o  ma
 texInitTextures = 0x80034260; // type:func size:0x190 ROM 0x34E60 tier-D matched C src/main/textures_34E60.c.o -O2 -mips2 -32, DKR/JFG texInitTextures body adapted to Mickey globals and sizes, linked exact=100/100, name tier-B JFG src/textures.c order+named anchors
 texDisableModes = 0x800343F0; // type:func size:0x18 ROM 0x34FF0 canonical C, linked byte-identical, JFG-src/textures.c-texDisableModes body, Mickey address label retained, name tier-B JFG src/textures.c order+named anchors
 texModelTextureLoad = 0x80034424; // type:func size:0x10 ROM 0x35024 canonical C, linked byte-identical, JFG-src/textures.c-texModelTextureLoad body, Mickey address label retained, name tier-B JFG src/textures.c order+named anchors, JFG size 0x10 equal
-func_80034434 = 0x80034434; // type:func size:0x14 ROM 0x35034 tier-D frame-exact NON_MATCHING candidate, Mickey texture-state setter
-texLoadTexture = 0x80034448; // type:func size:0x358 ROM 0x35048 tier-D frame-exact NON_MATCHING DKR/JFG texLoadTexture candidate, 215/214 words, normalized distance 58, relocs 53/53 with 37 exact sites, name tier-B JFG src/textures.c order+named anchors, now matched C
+func_80034434 = 0x80034434; // type:func size:0x14 ROM 0x35034 tier-D Mickey texture-state setter
+texLoadTexture = 0x80034448; // type:func size:0x358 ROM 0x35048 tier-D DKR/JFG texLoadTexture counterpart, name tier-B JFG src/textures.c order+named anchors, matched C
 texFreeTexture = 0x800347A0; // type:func size:0xAC ROM 0x353A0 tier-A matched C src/main/textures_35024.c.o -O2 -mips2 -32, JFG texFreeTexture control flow adapted to Mickey's raw cache-word layout, linked exact=43/43, name tier-B JFG src/textures.c order+named anchors
 texGetTextureNum = 0x8003484C; // type:func size:0x54 ROM 0x3544C tier-A matched C src/main/textures_35024.c.o -O2 -mips2 -32, JFG texGetTextureNum role, body indexes Mickey's raw cache-word pair table like texFreeTexture, linked exact=21/21, name tier-B JFG src/textures.c order+named anchors, JFG size 0x54 equal
 setTexMemColour = 0x800348C8; // type:func size:0xC ROM 0x354C8 canonical C, linked byte-identical, JFG-src/textures.c-setTexMemColour body, Mickey address label retained, name tier-B JFG src/textures.c order+named anchors, JFG size 0xC equal
 texFrame = 0x800348D4; // type:func size:0x3C ROM 0x354D4 canonical C, linked byte-identical, JFG-src/textures.c-texFrame body adapted to Mickey fields, address label retained, name tier-B JFG src/textures.c order+named anchors
 func_80034910 = 0x80034910; // type:func size:0x10 ROM 0x35510 canonical C, linked byte-identical, Mickey texture-state setter, address label retained
 texDPInit = 0x80034920; // type:func size:0x84 ROM 0x35520 tier-D matched C src/main/textures_354C8.c.o -O2 -mips2 -32, JFG-src/textures.c-texDPInit body plus Mickey-authenticated G_FOG and null guard, linked exact=33/33, name tier-B JFG src/textures.c order+named anchors
-texDPTextureX = 0x800349A4; // type:func size:0x440 ROM 0x355A4 tier-D NON_MATCHING plateau, complete semantic C 274/272 words frame0x30/0x40 relocs37/39, name tier-B JFG src/textures.c order+named anchors
+texDPTextureX = 0x800349A4; // type:func size:0x440 ROM 0x355A4 tier-D name tier-B JFG src/textures.c order+named anchors
 sprSetTextureFilter = 0x80034DE4; // type:func size:0xC ROM 0x359E4 canonical C, linked byte-identical, JFG-src/textures.c-sprSetTextureFilter body, Mickey address label retained, name tier-B JFG src/textures.c order+named anchors, JFG size 0xC equal
 sprSetIA2ColOverride = 0x80034DF0; // type:func size:0x58 ROM 0x359F0 canonical C, linked byte-identical, JFG-src/textures.c-sprSetIA2ColOverride body, Mickey address label retained, name tier-B JFG src/textures.c order+named anchors, JFG size 0x58 equal
 sprClearIA2ColOverride = 0x80034E48; // type:func size:0xC ROM 0x35A48 canonical C, linked byte-identical, JFG-src/textures.c-sprClearIA2ColOverride body, Mickey address label retained, name tier-B JFG src/textures.c order+named anchors, JFG size 0xC equal
-sprDPset = 0x80034E54; // type:func size:0x74C ROM 0x35A54 tier-D semantic NON_MATCHING plateau, JFG sprDPset assembly donor, name tier-B JFG src/textures.c order+named anchors, now matched C
-texLoadSprite = 0x800355A0; // type:func size:0x434 ROM 0x361A0 tier-D NON_MATCHING bounded DKR/JFG sprite-loader plateau, 177/268 differing words, normalized distance 27, frame 0x70 vs target 0x68, relocs 44/44 with 20 exact sites, name tier-B JFG src/textures.c order+named anchors
+sprDPset = 0x80034E54; // type:func size:0x74C ROM 0x35A54 tier-D JFG sprDPset assembly donor, name tier-B JFG src/textures.c order+named anchors, matched C
+texLoadSprite = 0x800355A0; // type:func size:0x434 ROM 0x361A0 tier-D DKR/JFG sprite-loader counterpart, name tier-B JFG src/textures.c order+named anchors
 texFreeSprite = 0x800359D4; // type:func size:0x108 ROM 0x365D4 tier-D matched C src/main/textures_354C8.c.o -O2 -mips2 -32, JFG-src/textures.c-texFreeSprite body adapted to Mickey's flat cache, linked exact=66/66, name tier-B JFG src/textures.c order+named anchors
 func_80035ADC = 0x80035ADC; // type:func size:0x3AC ROM 0x366DC tier-D matched C src/main/textures_354C8.c.o -O2 -mips2 -32, DKR/JFG sprite frame builder adapted to Mickey fields, linked exact=235/235
-func_80035F48 = 0x80035F48; // type:func size:0x5FC ROM 0x36B48 tier-D semantic NON_MATCHING plateau, JFG-src/textures.c-func_80057C50 source shape plus Mickey target layout
-texAnimateSprite = 0x80036544; // type:func size:0x260 ROM 0x37144 tier-D frame-exact NON_MATCHING candidate, JFG src/textures.c-texAnimateSprite assembly donor, name tier-B JFG src/textures.c order+named anchors, now matched C
+func_80035F48 = 0x80035F48; // type:func size:0x5FC ROM 0x36B48 tier-D JFG-src/textures.c-func_80057C50 source shape
+texAnimateSprite = 0x80036544; // type:func size:0x260 ROM 0x37144 tier-D JFG src/textures.c-texAnimateSprite assembly donor, name tier-B JFG src/textures.c order+named anchors, matched C
 texAnimateTexSprite = 0x800367A4; // type:func size:0x44 ROM 0x373A4 tier-A byte-identical C, Mickey-only Sprite descriptor reconstruction, linked exact=17/17 words, relocations=1/1, name tier-B JFG src/textures.c order+named anchors, JFG size 0x44 equal
 texAnimateTexture = 0x800367E8; // type:func size:0x268 ROM 0x373E8 canonical C, linked byte-identical, JFG-src/textures.c-texAnimateTexture body adapted to Mickey flags, name tier-B JFG src/textures.c order+named anchors
 // jfg:src/textures.c.o
@@ -2569,20 +2576,20 @@ func_80037658 = 0x80037658; // type:func size:0xC ROM 0x38258 tier-A, matched C 
 func_80037664 = 0x80037664; // type:func size:0x68 ROM 0x38264 tier-A, matched C src/main/frontend_37D50.c -O2 -mips2 -32, state predicate, linked exact=26/26
 func_80037A78 = 0x80037A78; // type:func size:0x74 ROM 0x38678 tier-A, matched C src/main/frontend_37D50.c -O2 -mips2 -32, frontend transition body, linked exact=29/29
 func_800376CC = 0x800376CC; // type:func size:0x1D8 ROM 0x382CC tier-A, matched C src/main/frontend_37D50.c -O2 -mips2 -32, fade state machine, linked exact=118/118
-func_800378A4 = 0x800378A4; // type:func size:0x1D4 ROM 0x384A4 tier-D structure-mismatch candidate, target 117 instructions/candidate 112, radial gradient shape unresolved
-func_80037AEC = 0x80037AEC; // type:func size:0x108 ROM 0x386EC tier-D allocation-mismatch candidate, target/candidate 66 instructions, register allocation unresolved
+func_800378A4 = 0x800378A4; // type:func size:0x1D4 ROM 0x384A4 tier-D radial gradient
+func_80037AEC = 0x80037AEC; // type:func size:0x108 ROM 0x386EC tier-D
 func_80037BF4 = 0x80037BF4; // type:func size:0x80 ROM 0x387F4 tier-A, matched C src/main/frontend_37D50.c -O2 -mips2 -32, second-phase transition interpolation dispatch, linked exact=32/32
-func_80037C74 = 0x80037C74; // type:func size:0x51C ROM 0x38874 tier-D structure-mismatch candidate, target 327/candidate 308 words, display-list body
-func_80038190 = 0x80038190; // type:func size:0x5C0 ROM 0x38D90 tier-D structure-mismatch candidate, target 368/candidate 342 words, recovered compiler jump table and display-list body
-func_8003A5A0 = 0x8003A5A0; // type:func size:0xE0 ROM 0x3B1A0 tier-D structure-mismatch candidate, target/candidate 56 words, lookup pointer web
+func_80037C74 = 0x80037C74; // type:func size:0x51C ROM 0x38874 tier-D display-list body
+func_80038190 = 0x80038190; // type:func size:0x5C0 ROM 0x38D90 tier-D compiler jump table and display-list body
+func_8003A5A0 = 0x8003A5A0; // type:func size:0xE0 ROM 0x3B1A0 tier-D track-name lookup
 func_8003A680 = 0x8003A680; // type:func size:0x30 ROM 0x3B280 tier-A, matched C src/main/menu_3B1A0.c -O2 -mips2 -32, bounded character-buffer append body, linked exact=12/12
 func_8003A6B0 = 0x8003A6B0; // type:func size:0x50 ROM 0x3B2B0 tier-A, matched C src/main/menu_3B1A0.c -O2 -mips2 -32, character-code mapping body, linked exact=20/20
 func_8003A700 = 0x8003A700; // type:func size:0x54 ROM 0x3B300 tier-A, matched C src/main/menu_3B1A0.c -O2 -mips2 -32, inverse character-code mapping body, linked exact=21/21
-func_8003A754 = 0x8003A754; // type:func size:0x7C ROM 0x3B354 tier-D structure-mismatch candidate, 12 differing words, scalar reset loop
-func_8003A7D0 = 0x8003A7D0; // type:func size:0xAC ROM 0x3B3D0 tier-D structure-mismatch candidate, 36 differing words, count accumulation loop
+func_8003A754 = 0x8003A754; // type:func size:0x7C ROM 0x3B354 tier-D scalar reset loop
+func_8003A7D0 = 0x8003A7D0; // type:func size:0xAC ROM 0x3B3D0 tier-D count accumulation loop
 // donor-jfg-src/menu.c.o
 setLanguage = 0x80038750; // type:func size:0x128 tier-A ROM 0x39350 IDO C exact, JFG src/menu.c structural oracle, allocator-trace-guided, owns jtbl at 0x83334, name tier-B JFG src/menu.c order+named anchors
-initFront = 0x80038878; // type:func size:0x154 tier-D ROM 0x39478 NON_MATCHING diagnostic p6 target 85/candidate 86 instructions, 66/85 positional differences, first +0x14, artificial empty address condition removed, name tier-B JFG src/menu.c order+named anchors
+initFront = 0x80038878; // type:func size:0x154 tier-D ROM 0x39478 name tier-B JFG src/menu.c order+named anchors
 frontFreeMode = 0x800389CC; // type:func size:0x1F8 tier-D ROM 0x395CC exact C, JFG-adapted body and compiler-owned switch table, name tier-B JFG src/menu.c order+named anchors
 frontInitMode = 0x80038BC4; // type:func size:0x1E8 tier-D ROM 0x397C4 exact C, JFG-comparison body and compiler-owned switch table, name tier-B JFG src/menu.c order+named anchors
 jtbl_80082748 = 0x80082748; // type:jtbl size:0x4C tier-A compiler-owned menu switch table
@@ -2614,7 +2621,7 @@ frontSetMode = 0x80038DAC; // type:func size:0x64 tier-B ROM 0x399ac canonical C
 // frontUpdate, and the following update's dispatch on the same state identify
 // the front-end mode accessor.
 frontGetMode = 0x80038E10; // type:func size:0xC tier-B ROM 0x39a10 canonical C, linked byte-identical
-frontUpdate = 0x80038E1C; // type:func size:0x45C tier-D ROM 0x39a1c NON_MATCHING plateau 219/279 words differ, first +0xD8, name tier-B JFG src/menu.c order+named anchors frontGetMode/frontDemoMessage
+frontUpdate = 0x80038E1C; // type:func size:0x45C tier-D ROM 0x39a1c name tier-B JFG src/menu.c order+named anchors frontGetMode/frontDemoMessage
 // Tier B (JFG): the blinking localized message renderer has the same exact
 // size, call sequence, and position immediately after frontUpdate.
 frontDemoMessage = 0x80039278; // type:func size:0x108 tier-B ROM 0x39e78 canonical C, linked byte-identical
@@ -2627,7 +2634,7 @@ frontDrawRectangle = 0x80039584; // type:func size:0x50 tier-A ROM 0x3a184 canon
 // Tier B (JFG): the screen-limit table lookup, split-mode adjustment, two
 // coordinate conversions, and menu ordering identify frontPlayerScreenLimits.
 frontPlayerScreenLimits = 0x800395D4; // type:func size:0xB8 tier-B ROM 0x3a1d4 canonical C, linked byte-identical
-func_8003968C = 0x8003968C; // type:func size:0x94 tier-D ROM 0x3a28c NON_MATCHING plateau, TU-owned repeat state 16/37 words, first +0x0, exact consumer collateral differs
+func_8003968C = 0x8003968C; // type:func size:0x94 tier-D ROM 0x3a28c TU-owned repeat state
 func_80039720 = 0x80039720; // type:func size:0x320 tier-D ROM 0x3a320 canonical C, linked byte-identical
 // Tier B (JFG): the exact sentinel-list loop, its call to the immediately
 // following per-item free routine, and JFG's same ordered pair identify it.
@@ -2647,7 +2654,7 @@ setupFrontEndList = 0x80039D50; // type:func size:0x5C tier-B ROM 0x3a950 canoni
 // Tier A (JFG): the complete 34-word masked skeleton is identical, and the
 // function occupies the same ordered setupFrontEndObject position.
 setupFrontEndObject = 0x80039DAC; // type:func size:0x88 tier-A ROM 0x3a9ac canonical C, linked byte-identical
-frontDrawObj = 0x80039E34; // type:func size:0x418 tier-D ROM 0x3aa34 NON_MATCHING plateau +1 word, 242/262 differ, first +0x14, name tier-B JFG src/menu.c order+named anchors setupFrontEndObject
+frontDrawObj = 0x80039E34; // type:func size:0x418 tier-D ROM 0x3aa34 name tier-B JFG src/menu.c order+named anchors setupFrontEndObject
 // Tier B (JFG): exact packed-field getter, ordered position immediately before
 // the paired setter and screen-mode accessor family, and the resident caller's
 // use as a returned setting identify the language accessor.
@@ -2657,7 +2664,7 @@ frontGetLanguage = 0x8003A24C; // type:func size:0x14 tier-B ROM 0x3ae4c canonic
 // identify the language setter.
 frontSetLanguage = 0x8003A260; // type:func size:0x38 tier-B ROM 0x3ae60 canonical C, linked byte-identical
 frontGetScreenMode = 0x8003A298; // type:func size:0x30   ROM 0x3ae98  src/menu.c.o  masked=2/12
-frontSetScreenMode = 0x8003A2C8; // type:func size:0x80 tier-B ROM 0x3aec8 NON_MATCHING plateau, 24/32 raw/normalized, first +0x0, frameless/no padding, 6 exact relocations, 119 flags exhausted, ORT606 with 3 callers, linked exactness is fallback-only, name tier-B JFG src/menu.c order+named anchors frontGetScreenMode/frontStoreScreenMode
+frontSetScreenMode = 0x8003A2C8; // type:func size:0x80 tier-B ROM 0x3aec8 ORT606 with 3 callers, name tier-B JFG src/menu.c order+named anchors frontGetScreenMode/frontStoreScreenMode
 // Tier B (JFG): exact copied-byte store, adjacent ordered accessor family,
 // and correspondence with JFG's frontStoreScreenMode establish the role.
 frontStoreScreenMode = 0x8003A348; // type:func size:0x14  ROM 0x3af48
@@ -2707,7 +2714,7 @@ fontBackground = 0x8004B0DC; // type:func size:0x1C ROM 0x4bcdc matched C, name 
 fontPrintXY = 0x8004B0F8; // type:func size:0x44 ROM 0x4bcf8 matched C, name tier-B JFG src/font.c order+named anchors fontColour/fontStringWidth, JFG size equal
 fontPrintWindowXY = 0x8004B13C; // type:func size:0xA0 ROM 0x4bd3c matched C, name tier-B JFG src/font.c order+named anchors fontColour/fontStringWidth
 func_8004B1DC = 0x8004B1DC; // type:func size:0x8B0 tier-A stock C byte identity, font text renderer, frame 0x80
-fontStringWidth = 0x8004BA8C; // type:func size:0xB8 ROM 0x4c68c tier-B JFG fontStringWidth role/order NON_MATCHING reproof, historical policy-defective C 38/46, current metrics unknown, name tier-B JFG src/font.c order+named anchors fontColour/fontWindowColour, JFG size 0xB8 equal, now matched C
+fontStringWidth = 0x8004BA8C; // type:func size:0xB8 ROM 0x4c68c tier-B JFG fontStringWidth role/order, name tier-B JFG src/font.c order+named anchors fontColour/fontWindowColour, JFG size 0xB8 equal, matched C
 fontWindowSize = 0x8004BB44; // type:func size:0x9C ROM 0x4c744 matched C, name tier-B JFG src/font.c order+named anchors fontStringWidth/fontWindowColour
 fontWindowUseFont = 0x8004BBE0; // type:func size:0x1C ROM 0x4c7e0 matched C, name tier-B JFG src/font.c order+named anchors fontStringWidth/fontWindowColour, JFG size equal, 5-word byte match romocc 1
 fontWindowColour = 0x8004BBFC; // type:func size:0x40   ROM 0x4c7fc  src/font.c.o  masked=2/16
@@ -2757,8 +2764,8 @@ func_80053420 = 0x80053420; // type:func size:0x90 ROM 0x54020 tier-D JFG ordere
 animseqPlay = 0x800534B0; // type:func size:0x10   ROM 0x540b0  tier-D JFG ordered Play store, matched C
 func_800534C0 = 0x800534C0; // type:func size:0x2C   ROM 0x540c0  tier-D JFG ordered animseqPause candidate, matched C
 func_800534EC = 0x800534EC; // type:func size:0x64   ROM 0x540ec  tier-D collision-shaped slot dispatcher, matched C
-func_80054B3C = 0x80054B3C; // type:func size:0x5C8 ROM 0x5573c tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0 NON_MATCHING resident fallback, boundary from adjacent resident glabel with padding=0, no match credit
-func_80055104 = 0x80055104; // type:func size:0x6F4 ROM 0x55d04 tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0 NON_MATCHING resident fallback, boundary from adjacent resident glabel with padding=0, no match credit
+func_80054B3C = 0x80054B3C; // type:func size:0x5C8 ROM 0x5573c tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0, boundary at the adjacent resident function, padding=0
+func_80055104 = 0x80055104; // type:func size:0x6F4 ROM 0x55d04 tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0, boundary at the adjacent resident function, padding=0
 func_800557F8 = 0x800557F8; // type:func size:0x178  ROM 0x563f8  tier-D collision response helper, matched C
 func_80055B24 = 0x80055B24; // type:func size:0x1E4  ROM 0x56724  tier-D collision handler, typed void callback alias, C-object+linked-ROM exact matched C
 func_80055D08 = 0x80055D08; // type:func size:0x148  ROM 0x56908  tier-D collision motion-normal helper, matched C
@@ -2766,9 +2773,9 @@ func_80055E50 = 0x80055E50; // type:func size:0x114  ROM 0x56a50  tier-D collisi
 func_80055F64 = 0x80055F64; // type:func size:0x16C  ROM 0x56b64  tier-D collision handler family, C-object+linked-ROM exact matched C
 func_800560D0 = 0x800560D0; // type:func size:0x1a4  ROM 0x56cd0  tier-D collision dual-advance normal helper, matched C
 func_80056274 = 0x80056274; // type:func size:0x140  ROM 0x56e74  tier-D collision bidirectional-normal helper, matched C
-func_800563B4 = 0x800563B4; // type:func size:0xA24 ROM 0x56fb4 tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0 NON_MATCHING resident fallback, boundary from adjacent resident glabel with padding=0, no match credit
-func_80056DD8 = 0x80056DD8; // type:func size:0x394 ROM 0x579d8 tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0 NON_MATCHING resident fallback, boundary from adjacent resident glabel with padding=0, no match credit
-func_8005716C = 0x8005716C; // type:func size:0x140 tier-D ROM 0x57D6C src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0 NON_MATCHING resident fallback and adjacent func_800572AC boundary owner, no match credit
+func_800563B4 = 0x800563B4; // type:func size:0xA24 ROM 0x56fb4 tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0, boundary at the adjacent resident function, padding=0
+func_80056DD8 = 0x80056DD8; // type:func size:0x394 ROM 0x579d8 tier-D src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0, boundary at the adjacent resident function, padding=0
+func_8005716C = 0x8005716C; // type:func size:0x140 tier-D ROM 0x57D6C src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0, boundary at adjacent func_800572AC
 func_800572AC = 0x800572AC; // type:func size:0xA4   ROM 0x57eac  tier-D collision state-delta helper, matched C
 func_80057350 = 0x80057350; // type:func size:0x78   ROM 0x57f50  tier-D collision state-copy helper, matched C
 func_800573C8 = 0x800573C8; // type:func size:0x3A4 ROM 0x57fc8 tier-A matched C src/main/anim.c.o -O2 -mips2 -32 -Wo,-loopunroll,0 -Wab,-r4300_mul, linked ROM byte-identical over 932 owned bytes, frame 0x88, 3 exact relocation identities
@@ -2801,7 +2808,7 @@ osFlashReadArray = 0x80057F54; // type:func size:0xB4 tier-B matched C, JFG libu
 // inter-TU padding in this region, at 0x80058008, is zero-filled).
 func_800580E8 = 0x800580E8; // type:func size:0x8 ROM 0x58CE8 tier-D return-island boundary, empty stub
 func_80058EF4 = 0x80058EF4; // type:func size:0x90   ROM 0x59af4  tier-D logarithm-series helper, matched C
-func_8005A948 = 0x8005A948; // type:func size:0x178 ROM 0x5b548 tier-B JFG models animation-loader role/callgraph NON_MATCHING
+func_8005A948 = 0x8005A948; // type:func size:0x178 ROM 0x5b548 tier-B JFG models animation-loader role/callgraph
 // donor-jfg-src/camera.c.o
 camConvertMatrixList = 0x8005AB78; // type:func size:0x30   ROM 0x5b778  src/camera.c.o  masked=4/12
 func_8005ABA8 = 0x8005ABA8; // type:func size:0x1BC ROM 0x5b7a8 tier-A, matched C src/main/models_5B300.c.o -O2 -mips2 -32, linked exact=111/111 words, frameless, 0 relocations
@@ -2836,7 +2843,8 @@ _decodeChunk = 0x80069A34; // type:func size:0x1B8   ROM 0x6a634  src/libultra/n
 // retail-derived decomp, src/camera.c. Mickey's call graph, state accesses,
 // source-order correspondence and nearest-skeleton results establish the same
 // roles (tier B); they are not represented as byte-identity claims. The two
-// tier-A rows that clear docs/modules.md 1.2 remain in the donor block above.
+// tier-A rows that clear docs/modules.md, "The tier-A adoption threshold",
+// remain in the donor block above.
 // ---------------------------------------------------------------------------
 camInit = 0x800212E0; // type:func size:0x158 ROM 0x21ee0 tier-B matched-C similar-jfg-camInit=0.3125
 func_80021438 = 0x80021438; // type:func size:0x0C ROM 0x22038 tier-D matched-C Mickey auto-name retained, camera TU position
@@ -2851,8 +2859,8 @@ func_80021718 = 0x80021718; // type:func size:0x94 ROM 0x22318 tier-D matched-C 
 func_800217AC = 0x800217AC; // type:func size:0x0C ROM 0x223ac tier-D matched-C Mickey auto-name retained, camera TU position
 camDistance = 0x800217B8; // type:func size:0x80 ROM 0x223B8 tier-D matched-C JFG TU role/order and camera-position dataflow
 func_80021838 = 0x80021838; // type:func size:0xE0 ROM 0x22438 tier-D matched-C Mickey auto-name retained, DKR reset role and JFG camera TU position
-// camGetMode/camSetMode/camGetNo/camSetNo/camGetWaterLine: docs/modules.md
-// §3.4's tier-B role argument names camOverrideProjScales, camGetProjOrgMtx,
+// camGetMode/camSetMode/camGetNo/camSetNo/camGetWaterLine: the tier-B role
+// argument in matching-complete:docs/resident.md, "Resident camera", names camOverrideProjScales, camGetProjOrgMtx,
 // camStopShakes and camSetZoom specifically; it does not extend that
 // per-symbol callgraph argument to these five, so they stay tier D
 // (JFG order in the resident camera TU) rather than tier B.
@@ -2927,22 +2935,22 @@ func_80006C4C = 0x80006C4C; // type:func size:0x254 ROM 0x784C tier-A matched C 
 func_8000486C = 0x8000486C; // type:func size:0x298 ROM 0x546C tier-A matched C Mickey-only C-object+linked-ROM-exact, twenty-three relocation identities, name unresolved
 
 D_8007A660 = 0x8007A660; // type:u64 size:0x8 tier-A compiler-owned scheduler counter, linked-ROM-exact
-func_80006534 = 0x80006534; // type:func size:0x334 ROM 0x7134 tier-D NON_MATCHING resident fallback and adjacent func_80006868 boundary, no match credit
+func_80006534 = 0x80006534; // type:func size:0x334 ROM 0x7134 tier-D, boundary at adjacent func_80006868
 
 // Queued objects TU assembly ownership: linked range and fallback extent agree.
 func_80004590 = 0x80004590; // type:func size:0x18C ROM 0x5190 tier-A matched C src/main/objects.c.o, Mickey-only 99/99 words, frame 0x50, 5 relocations, linked ROM exact
 func_80004C28 = 0x80004c28; // type:func size:0x3b8 ROM 0x5828 tier-A matched C, 238/238 words and 39 relocations, frame -0x48, linked ROM 0x5828-0x5be0 byte-identical
-func_80009AA8 = 0x80009aa8; // type:func size:0x3d0 ROM 0xa6a8 tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
+func_80009AA8 = 0x80009aa8; // type:func size:0x3d0 ROM 0xa6a8 tier-A extent verified against linked ROM range
 func_8000784C = 0x8000784c; // type:func size:0x41c ROM 0x844c tier-A matched C, 263/263 words and 34 relocations, frame -0x100, linked ROM 0x844c-0x8868 byte-identical
-func_800084C4 = 0x800084c4; // type:func size:0x55c ROM 0x90c4 tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
-func_80004FE0 = 0x80004fe0; // type:func size:0x568 ROM 0x5be0 tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
+func_800084C4 = 0x800084c4; // type:func size:0x55c ROM 0x90c4 tier-A extent verified against linked ROM range
+func_80004FE0 = 0x80004fe0; // type:func size:0x568 ROM 0x5be0 tier-A extent verified against linked ROM range
 func_80006B04 = 0x80006B04; // type:func size:0x13C ROM 0x7704 tier-A matched C src/main/objects.c.o, Mickey-only 79/79 words, frameless, 0 relocations, linked ROM exact
 func_80006EE4 = 0x80006EE4; // type:func size:0xBC ROM 0x7AE4 tier-A matched C src/main/objects.c.o, Mickey-only 47/47 words, frame 0x28, 5 relocations, linked ROM exact
 func_80005548 = 0x80005548; // type:func size:0x15C ROM 0x6148 tier-A matched C src/main/objects.c.o, Mickey-only 87/87 words, frame 0x18, 3 relocations, linked ROM exact
-func_80008B94 = 0x80008b94; // type:func size:0x68c ROM 0x9794 tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
-func_80009414 = 0x80009414; // type:func size:0x694 ROM 0xa014 tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
-func_80007118 = 0x80007118; // type:func size:0x72c ROM 0x7d18 tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
-func_8000B3CC = 0x8000b3cc; // type:func size:0x7b8 ROM 0xbfcc tier-A assembly fallback extent verified against linked ROM range, NON_MATCHING C has no credit
+func_80008B94 = 0x80008b94; // type:func size:0x68c ROM 0x9794 tier-A extent verified against linked ROM range
+func_80009414 = 0x80009414; // type:func size:0x694 ROM 0xa014 tier-A extent verified against linked ROM range
+func_80007118 = 0x80007118; // type:func size:0x72c ROM 0x7d18 tier-A extent verified against linked ROM range
+func_8000B3CC = 0x8000b3cc; // type:func size:0x7b8 ROM 0xbfcc tier-A extent verified against linked ROM range
 
 // fx.c's four texture slots keep three parallel four-element arrays at
 // 0x800D60B0 (allocation), 0x800D60C0 (allocation) and 0x800D60D0

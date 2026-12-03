@@ -215,12 +215,11 @@ elif claims:
 
 
 # --- 5. the libultra corridor's own arithmetic ------------------------------
-# docs/modules.md 4.1 states four numbers that are all derivable from
+# docs/modules.md, "The corridor", states four numbers that are all derivable from
 # mickey.us.yaml's subsegment list plus symbol_addrs.us.txt: how many named
 # subsegments the corridor has, how many named functions, how much of it is
-# still unnamed, and what fraction that is. Phase 2 Task 3 moved all four at
-# once, and Phase 1's standing corrective is that summary counts are DERIVED --
-# so they are derived here instead of being retyped.
+# still unnamed, and what fraction that is. Summary counts are DERIVED, so
+# they are derived here instead of being retyped.
 
 CORRIDOR_LO, CORRIDOR_HI = 0x6F420, 0x76D10
 CORRIDOR_VRAM_LO = CORRIDOR_LO + DELTA
@@ -306,7 +305,7 @@ if not hits:
 
 
 # --- 6. the mining pass's own bookkeeping -----------------------------------
-# Phase 2 Task 3 added 87 blocks to symbol_addrs.us.txt, each headed by a line
+# The mining pass added 87 blocks to symbol_addrs.us.txt, each headed by a line
 # naming the subsegment it adopted, the ROM offset, and the reference object it
 # was cited from. Three things about that are pure arithmetic and one is a pure
 # cross-reference, so all four are done here rather than in a reviewer's head.
@@ -518,7 +517,8 @@ if tu_blocks:
     hit = MODULES_SUMMARY.search(mods_text)
     if hit is None:
         problems.append(
-            "docs/modules.md: the §1.3 sentence restating Banjo-Kazooie's and "
+            "docs/modules.md: the sentence under \"Borrowed names and their "
+            "disclosure\" restating Banjo-Kazooie's and "
             "Conker's corroboration and re-confirmation figures is gone or "
             "reworded -- check 6e is now checking nothing. It is the only "
             "place two documents publish the same mining figures, and it is "
@@ -546,7 +546,7 @@ if tu_blocks:
             checked += 1
             if int(got) != expect:
                 report("docs/modules.md", i,
-                       f"§1.3 claims {kind} of {got} for {slug}; {source} has "
+                       f"\"Borrowed names and their disclosure\" claims {kind} of {got} for {slug}; {source} has "
                        f"{expect}"
                        + (f" (note {got} == {expect} + "
                           f"{int(got) - expect}: corroboration and "

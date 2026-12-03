@@ -21,34 +21,37 @@
 #    lacks, func_800299E8 and func_8002A414, filed at class 3 below; DKR's
 #    math_util.s matches only 15 of its routines and is not the reference.
 #    The other entries are whole objects.
-# 2. Proved hand-written by docs/modules.md section 6.2 -- odd single-
-#    precision FP registers no IDO build can emit, or a non-IDO prologue,
-#    with the registers or prologue named per routine in mickey.us.yaml --
-#    and byte-identical to the same routine in a permitted reference build,
-#    whether that build carries it as a hand-written object or as extracted
-#    assembly (GLOBAL_ASM). main/shadows_fp: JFG src/shadows_214A0's routines
-#    one and two; main/shadows_fp_19254: its routine four.
+# 2. Proved hand-written by docs/modules.md, "Odd floating-point registers"
+#    -- odd single-precision FP registers no IDO build can emit, or a
+#    non-IDO prologue, with the registers or prologue named per routine in
+#    mickey.us.yaml -- and byte-identical to the same routine in a permitted
+#    reference build, whether that build carries it as a hand-written object
+#    or as extracted assembly (GLOBAL_ASM). main/shadows_fp: JFG
+#    src/shadows_214A0's routines one and two; main/shadows_fp_19254: its
+#    routine four.
 # 3. Proved hand-written by mechanism, with no reference identity. Owner
-#    decision 2026-10-14: "100% by the typical community standards, with
-#    HASM etc. handled appropriately" -- a routine established as original
+#    decision: "100% by the typical community standards, with HASM etc.
+#    handled appropriately" -- a routine established as original
 #    hand-written assembly is finished work, kept as assembly. Every routine
 #    in the subsegment must carry, by itself, evidence that no SGI IDO build
-#    can have produced it: odd single-precision FP registers (docs/modules.md
-#    6.2); the trapping signed add/sub forms; arguments in t-registers;
-#    s-registers clobbered unsaved; a computed jump into its own code; a
-#    non-IDO prologue (a non-leaf frame below the o32 minimum, a leaf that
-#    saves an otherwise-unwritten $ra, a callee-saved FP pair out of IDO's
-#    slot order); or a permitted library routine's built object with
-#    instructions deleted by hand. Each instruction-level mechanism is a
-#    shape the measured baseline of docs/modules.md 6.2.1 finds in no
-#    IDO-compiled function (`tools/hasm_audit.py --baseline` re-derives it);
-#    a shape IDO does emit -- a load before the frame, $ra as scratch, FP
-#    saved word-wise at -mips1, dead code behind a branch-likely -- is not
+#    can have produced it: odd single-precision FP registers
+#    (docs/modules.md, "Odd floating-point registers"); the trapping signed
+#    add/sub forms; arguments in t-registers; s-registers clobbered unsaved;
+#    a computed jump into its own code; a non-IDO prologue (a non-leaf frame
+#    below the o32 minimum, a leaf that saves an otherwise-unwritten $ra, a
+#    callee-saved FP pair out of IDO's slot order); or a permitted library
+#    routine's built object with instructions deleted by hand. Each
+#    instruction-level mechanism is a shape the measured baseline
+#    (docs/modules.md, "The measured baseline") finds in no IDO-compiled
+#    function (`tools/hasm_audit.py --baseline` re-derives it); a shape IDO
+#    does emit -- a load before the frame, $ra as scratch, FP saved
+#    word-wise at -mips1, dead code behind a branch-likely -- is not
 #    evidence. A routine with no mechanism of its own is admitted only as
 #    another routine's private exit or helper, said so in mickey.us.yaml.
 #    The mechanism is named per routine beside the boundary in
-#    mickey.us.yaml and the tier argued in docs/modules.md 1.2. Class 3
-#    claims authorship, not a file boundary, and adopts no name.
+#    mickey.us.yaml and the tier argued in docs/modules.md, "The tier-A
+#    adoption threshold". Class 3 claims authorship, not a file boundary,
+#    and adopts no name.
 #
 # For all three classes the disassembly stays untracked: splat extracts it
 # from the baserom at build time.
@@ -66,12 +69,12 @@ main/trapDanglingJump
 main/gzip_asm
 main/refractOutputAssembler
 
-# Evidence class 3 (mechanism, no reference identity), 2026-10-14.
+# Evidence class 3 (mechanism, no reference identity).
 # routine class 3: main/math_util func_800299E8 func_8002A414 -- the two
 #    main/math_util routines JFG's math_util.s lacks. No reference build
 #    holds either, and each carries its own mechanism: func_800299E8 a
 #    trapping signed add, func_8002A414 28 odd single-precision FP operands
-#    and a non-leaf frame below 0x18 (tools/hasm_audit.py, 2026-10-21).
+#    and a non-leaf frame below 0x18 (tools/hasm_audit.py).
 main/trackasm
 main/shadows_fp_19144
 main/matrix

@@ -7,7 +7,7 @@ An overlay module ships *unrelocated*: `runlinkDownloadCode` patches every
 site named by the module's own `reloc1`/`reloc2` tables after the DMA.  What
 the ROM image therefore stores at a relocation site is not the final address
 but the record's **stored addend** -- the value the runtime adds its base to.
-`docs/overlays.md` sections 5.1-5.4 establish that model; this tool is its
+`docs/overlays.md` establishes that model; this tool is its
 mechanical consequence.
 
 A C translation unit compiled for an overlay cannot express those addends: IDO
@@ -105,7 +105,8 @@ GEN_NAME_RE = re.compile(r"^func_overlay_(\d{3})_F([0-9A-F]{7})_[0-9A-F]+$")
 # overlay that calls one of these spells the call with the resident function's
 # own global name, which is the one name the relocation surface must not
 # assign: the name is shared with the resident segment, so a value line for it
-# would move the symbol for every resident caller too (§5.6).  The alias below
+# would move the symbol for every resident caller too (docs/reloc-surface.md,
+# "Resident names").  The alias below
 # is the per-module placeholder that carries the addend instead.
 RESIDENT_NAME_RE = re.compile(r"^(?:func|D)_8[0-9A-F]{7}$")
 RESIDENT_ALIAS_FMT = "%s_o%03dReloc"
@@ -660,10 +661,11 @@ def resident_defined_names(object_names=None):
     that the resident side owns the name (`alHeapDBAlloc` breaks the link as
     surely as `func_80034448`), so this collects the globals every non-overlay
     object in the linker script defines plus the auto-generated symbol
-    scripts' names (docs/reloc-surface.md section 5.6).  Fails closed when a
+    scripts' names (docs/reloc-surface.md, "Resident names").  Fails closed when a
     resident object is missing: a partial census silently drops a resident
     call from the plan, and the dropped rename is a link failure later.
-    ``object_names`` also receives the resident objects' own names (5.7).
+    ``object_names`` also receives the resident objects' own names ("Real
+    overlay names").
     """
     ld = (REPO / f"mickey.{VERSION}.ld").read_text()
     out = set()
@@ -714,8 +716,9 @@ def resident_call_aliases(obj_path, overlay, atlas_rows, records,
     call; only its name is special, because it is global and a value line for
     it would move the resident function for every resident caller.  So each
     such `R_MIPS_26` site gets a per-module placeholder,
-    `<name>_o<NNN>Reloc` (docs/reloc-surface.md section 5.6).  A resident
-    *data* reference is renamed only for ``resident_data_names`` (5.7).
+    `<name>_o<NNN>Reloc` (docs/reloc-surface.md, "Resident names").  A resident
+    *data* reference is renamed only for ``resident_data_names`` ("Real
+    overlay names").
 
     `undo` maps a declared placeholder back to the name the C spells, so an
     object already built with its declared rebinds plans the same renames as
@@ -4399,8 +4402,8 @@ def function_surface_comparison(symbol, candidate_object, target_elf_path,
     ``measure_size_delta`` admits exactly one ownership overrun: a candidate
     that starts where its target starts inside the TU owner (no drift from
     earlier functions) and whose own range fits, but which is longer than its
-    target and so runs past the owner's end. That is a Track B size-mismatch
-    candidate, the normal state of the work, and measuring it is the point;
+    target and so runs past the owner's end. That is a size-mismatch
+    candidate, and measuring it is the point;
     the result then reports ``size_delta`` and ``tu_ownership_overflow``.
     Any other overrun -- prefix drift, or a candidate at the wrong offset --
     still raises, and the default (False) is what every promotion route

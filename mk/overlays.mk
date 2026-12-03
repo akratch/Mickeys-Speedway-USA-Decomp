@@ -22,7 +22,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/%.c.o: STATIC_SYMBOLS = \
 
 # Build architecture note: this section does not implement Mickey's runtime
 # overlay loader. Runtime loading and relocation live in src/main/runlink.c and
-# are explained in docs/overlays.md sections 5.1-5.4. mickey.us.yaml and
+# are explained in docs/overlays.md. mickey.us.yaml and
 # config/overlays.$(VERSION).json are the layout authorities. The rules below
 # only record object-specific compiler flags, symbol/relocation metadata, and
 # section-boundary handling needed to reproduce the original ROM from
@@ -179,7 +179,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o107/overlay_107.c.o: CFLAGS += -Wab,-r4300_mul
 
 # Overlay 7 is one translation unit at the overlay flag set and owns its pad;
 # its resident calls go through the generated surface rebinds. What remains is
-# data ownership, kept until phase 3 (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md):
+# data ownership:
 # - The TU owns its .rodata at data_rodata +0x930: the runtime update's
 #   decay literal followed by the mode switch table. Keep the digest-checked
 #   payload and anchor its section reference at zero for the shipped LOCAL
@@ -450,14 +450,13 @@ $(O101_PREFIX): private LOCAL_RO_OWNER_PROFILE = pointer-array-three-s32-v1
 # the former seven per-function bindings; no stored addend is edited.
 # gOverlay8CommandBuffer remains a second header name for gOverlay8Buffer
 # (the +0x34A0 update's second address build).
-# No -Wo,-loopunroll,0 (removed 2026-10-02).  It was added for the +0x34A0
-# body's angle loop and was byte-inert on every function of this unit by then;
-# the +0x0058 body's four selector reads are a plain for loop that the
-# default -O2 unroller expands exactly as shipped, which the flag forbade.
+# No -Wo,-loopunroll,0: it is byte-inert on the +0x34A0 body's angle loop,
+# and the +0x0058 body's four selector reads are a plain for loop that the
+# default -O2 unroller expands exactly as shipped, which the flag forbids.
 # Overlay 8 is one translation unit at the overlay flag set and owns its pad;
 # Its remaining calls/data names use the generated surface. The complete
 # compiler float pool is its sole physical producer, guarded and retained
-# with the existing absolute anchor. The initialized prefix remains phase-3 work.
+# with the existing absolute anchor. The initialized prefix stays retained data.
 $(O8_OBJ): CFLAGS += -Wab,-r4300_mul
 $(O8_OBJ): POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
@@ -497,7 +496,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o027/overlay_027.c.o: CFLAGS += -Wab,-r4300_mul
 # module's text exactly. The whole module's .rodata (the sampler's
 # jump table and literals, the path updater's literals, the fade scale, the
 # spawn switch table and its constant) is byte-identical to the module's
-# initialized range, which stays a retained blob until phase 3: assert it by
+# initialized range, which stays a retained blob: assert it by
 # digest, anchor its section symbol at the loader's zero base so every
 # section-relative %hi/%lo keeps its stored offset, and drop the jump-table
 # relocations whose words the blob already carries. No instruction is edited.
@@ -541,7 +540,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o054/overlay_054.c.o: POSTPROCESS = \
 		sha256:d131bb7de7509c98fc3533790f960348a16e2e461e7d1f5ffff1cd58ae2243e0 keep
 
 # Overlay 29 is one TU under the overlay flag set: no trim, and its resident
-# calls take the generated rebinds. What remains is phase-3 scaffolding for
+# calls take the generated rebinds. What remains is scaffolding for
 # rodata the TU does not own yet, none of it touching an instruction word:
 # the update's compiler pool -- -0.1f, -0.2f, FLT_MAX, 750.0f and 0.4f --
 # duplicates the retained overlay data at data_rodata +0x0 (rodata-relative
@@ -574,8 +573,7 @@ $(O51_RESOURCE_GROUPS): private PLAIN_DATA_RUNTIME_ROLE = data
 # Overlay 15 is one translation unit at the overlay flag set; its .text now
 # carries the module's trailing pad (no trim), and its resident calls go
 # through the generated surface rebinds. What remains is data and BSS
-# ownership, kept until phase 3 gives them C owners
-# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md):
+# ownership, kept while they have no C owner:
 # overlay15DrawScreenStars reads its fade scale as the float literal
 # 255.0f / 292.0f, so the compiler emits a one-word private pool that duplicates
 # the retained data word at data_rodata +0x40 (the last word of
@@ -758,7 +756,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o042/overlay_042.c.o: CFLAGS += -Wab,-r4300_mul
 # trimmed. The pending-queue flush reaches the queue count
 # and the message block through D_C8 and ext_4d258, whose shipped words carry
 # the stored offset with no relocation record; the filter keeps those six
-# addends in place until the module's data is C-owned (phase 3). The
+# addends in place while the module's data is not C-owned. The
 # compiler's two-float pool duplicates the retained rodata at +0x20: its
 # pairs are bound to that base and the copy dropped after its digest agrees.
 # No instruction is edited.
@@ -852,11 +850,6 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o045/overlay_045.c.o: POSTPROCESS = \
 		@config/normalizations/overlay_045.rebind.spec && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
 		sha256:c52cb05fd2fed4ffaf80d0f50519a1b99d267a85960aeefe5e036df19162ad00
-# NON_MATCHING/GLOBAL_ASM per matching-complete:docs/acceleration-survey.md sec.13.2: this
-# object's instructions used to be reached by rewriting three fields after
-# compilation (normalize_elf_instructions.py), which no gold-standard N64
-# decomp does. The .c now GLOBAL_ASMs the extracted retail bytes instead;
-# only the symbol rename below (metadata, not instructions) survives.
 # Overlay 20 is one TU under the overlay flag set: no trim, and its resident
 # calls take the generated rebinds. One relocation-metadata step on the entry
 # configurator (+0xE28) stays, touching no instruction word: retail encodes
@@ -963,11 +956,11 @@ $(O14_OBJ): POSTPROCESS = \
 # Overlay 16 is one translation unit at the overlay flag set; its .text
 # carries the module's trailing pad, so nothing is trimmed.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o016/overlay_016.c.o: CFLAGS += -Wab,-r4300_mul
-# Overlay 99 is one translation unit under the overlay flag set (the former
-# -Wo,-loopunroll,0 on overlay99BuildHeightGrid was inert). Its one pool
+# Overlay 99 is one translation unit under the overlay flag set
+# (-Wo,-loopunroll,0 is inert on overlay99BuildHeightGrid). Its one pool
 # literal (182.0444f) duplicates the retained overlay rodata at +0x0, which
-# the shipped hi/lo pair encodes, so until phase 3 gives the module's rodata
-# a C owner the pool is asserted by digest and externalized; no instruction
+# the shipped hi/lo pair encodes, so while the module's rodata has no C
+# owner the pool is asserted by digest and externalized; no instruction
 # is edited. The call to the exported overlay99RenderSegments is a SYMBOL
 # record whose shipped word holds a zero addend, so that relocation is
 # filtered. Its .text includes the trailing pad.
@@ -1054,7 +1047,7 @@ OVERLAY_TRIMMED_OBJECTS += \
 
 include mk/overlay_084.mk
 
-# Overlays 73-90 (one translation unit per module; matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 2).
+# Overlays 73-90 (one translation unit per module).
 # Overlay 76 is one translation unit under the overlay flag set; its .text is
 # the module's 0x120 bytes, trailing pad included, so it needs no trim.
 # The module owns its initialized index and eight-word status BSS.
@@ -1066,8 +1059,8 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o078/overlay_078.c.o: CFLAGS += -Wab,-r4300_mul
 # Overlay 79 is one translation unit under the overlay flag set; its .text is
 # the module's 0x14E0 bytes, so it needs no trim. overlay79FindNearby and
 # func_overlay_079_F0000FA0_18CDF40 have no ORT row and are static (JUMP
-# records). Its .data is C-owned. Until its remaining data moves into C
-# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 3), two metadata steps stay:
+# records). Its .data is C-owned. While its remaining data is not in C, two
+# metadata steps stay:
 # - func_overlay_079_F0000000_18CCFA0's init-scale %hi/%lo pair is a LOCAL
 #   record into retained data with a zero base addend, so its two
 #   relocations are dropped (the loader owns them);
@@ -1099,8 +1092,7 @@ MODULE_LINKED_OVERLAYS += 080
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o080/overlay_080.c.o: CFLAGS += -Wab,-r4300_mul
 # Overlay 86 is one translation unit under the overlay flag set; its .text is
 # the module's 0xED0 bytes, trailing pad included, so it needs no trim. Two
-# steps remain until the module's data moves into C
-# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 3):
+# steps remain while the module's data is not in C:
 # - The compiler's pool for func_overlay_086_F0000474_18D22AC -- two float
 #   constants and the five-entry state-switch table -- duplicates the
 #   retained overlay data at data_rodata +0x80 (rodata-relative +0x0, which
@@ -1215,11 +1207,10 @@ $(O83_STRIP_TRIANGLES): private PLAIN_DATA_RUNTIME_ROLE = data
 # +0x8 after overlay90Initialize's two words, which the shipped %hi/%lo pairs
 # encode). Rebind the sixteen references to a pool symbol and discard the
 # digest-checked duplicate; no instruction or compiler addend is edited
-# (overlay 86's metadata-only form), until the data moves into C
-# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 3). The seventeen resident callees
-# go through the generated surface entries. The module is one translation
-# unit: its .text is the module's 0xB20 bytes with the trailing pad, so no
-# trim.
+# (overlay 86's metadata-only form) while the data is not in C. The
+# seventeen resident callees go through the generated surface entries. The
+# module is one translation unit: its .text is the module's 0xB20 bytes with
+# the trailing pad, so no trim.
 O90_OBJ := $(BUILD_DIR)/$(SRC_DIR)/overlays/o090/overlay_090.c.o
 $(O90_OBJ): CFLAGS += -Wab,-r4300_mul
 $(O90_OBJ): \

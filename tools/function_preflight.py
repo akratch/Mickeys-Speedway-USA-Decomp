@@ -2,7 +2,7 @@
 """One fail-closed evidence preflight for a matching-decomp function.
 
 The report contains geometry and relocation metadata, never instruction text
-or ROM bytes.  It deliberately runs before a flag sweep so a worker starts
+or ROM bytes.  It deliberately runs before a flag sweep so the sweep starts
 from the right symbol identity, translation unit, build mode, owned range,
 call surface, and current full-TU score.
 
@@ -3080,7 +3080,7 @@ def collect(
         resolution.candidate_object
     )
     try:
-        # A candidate longer than its target is measured (Track B); only a
+        # A candidate longer than its target is measured; only a
         # post-promotion resolution keeps the strict TU-ownership bound.
         comparison = rs.function_surface_comparison(
             resolution.requested_symbol,

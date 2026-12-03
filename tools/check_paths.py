@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Refuse tracked paths that no reviewer would have chosen deliberately.
 
-An agent's `git add -A` swept an empty file literally named " " into a
-commit on 2026-09-09. Every gate passed it: it is not ROM-derived, so the
-clean-room sweep is silent; it is zero bytes, so no size rule fires; and it
-breaks no build. It surfaced only as a GitHub listing saying "1 entry was
-omitted from the list", because the web UI cannot render an entry with that
-name.
+A `git add -A` can sweep an empty file literally named " " into a commit.
+Every gate passes it: it is not ROM-derived, so the clean-room sweep is
+silent; it is zero bytes, so no size rule fires; and it breaks no build. It
+surfaces only as a GitHub listing saying "1 entry was omitted from the list",
+because the web UI cannot render an entry with that name.
 
 The failure class is a stray path created by a shell mishap -- a redirect
 with a stray space, an unquoted variable that expanded to nothing, an

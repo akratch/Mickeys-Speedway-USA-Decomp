@@ -80,7 +80,8 @@ RESIDENT_VRAM_BASE = 0x80000450
 # VRAM = ROM + DELTA for the resident segment (tools/check_derived_numbers.py).
 VRAM_ROM_DELTA = 0x7FFFF400
 
-# clone/clone.c's __FILE__ strings (docs/modules.md sec. 3.1), used as an
+# clone/clone.c's __FILE__ strings (docs/resident.md, "Which source modules
+# are resident"), used as an
 # independent cross-check of the module-boundary arithmetic.
 CLONE_STRINGS = (0x188B4D0, 0x188B4E0)
 CLONE_OVERLAY_NUMBER = 43
@@ -303,7 +304,8 @@ def verify(d, count, entries, mods):
           f"got {mods[-1]['rom_end']:#x}")
 
     # 5. Independent cross-check: clone.c's __FILE__ strings land in overlay
-    #    43's data section under this arithmetic (docs/modules.md sec. 3.1).
+    #    43's data section under this arithmetic (docs/resident.md, "Which
+    #    source modules are resident").
     ov = mods[CLONE_OVERLAY_NUMBER - 1]
     data_start = ov["rom_start"] + ov["text_size"]
     data_end = data_start + ov["data_size"]

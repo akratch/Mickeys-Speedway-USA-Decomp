@@ -43,7 +43,7 @@ the scoreboard counts as verified assembly carries proof of its own.
    that fires there is demoted to information and carries no verdict.
    `--baseline` widens the control to every function of every farm object
    positively identified as IDO-compiled C and prints per-detector hits and
-   words scanned (docs/modules.md 6.2.1).
+   words scanned (docs/modules.md, "The measured baseline").
 
 4. Classification.  Per routine, which classes the re-derived evidence
    supports, checked against the ledger: the subsegment's class, or the
@@ -1584,7 +1584,7 @@ def find_edited_library(words, farm, sources, top=6):
 # contains it.
 # --------------------------------------------------------------------------
 
-MIN_IDENTITY_UNMASKED = 6   # docs/modules.md 1.2's word bar for a match
+MIN_IDENTITY_UNMASKED = 6   # word bar for a match (docs/modules.md, "The tier-A adoption threshold")
 CONTEXT_UNMASKED = 16       # a run long enough to vouch for a short routine in it
 
 

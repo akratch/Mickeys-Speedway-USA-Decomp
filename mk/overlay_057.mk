@@ -1,5 +1,5 @@
-# Overlay 57 rules, split out of mk/overlays.mk on 2026-10-02 to keep it under
-# the clean-room 256 KiB tracked-file limit.
+# Overlay 57 rules, kept apart so mk/overlays.mk stays under the clean-room
+# 256 KiB tracked-file limit.
 #
 # One module TU under the overlay flag set; its .text is the module's full
 # 0x6AB0 bytes, trailing pad included, so no trim, and resident calls are

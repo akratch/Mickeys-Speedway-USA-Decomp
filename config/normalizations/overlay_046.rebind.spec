@@ -1,7 +1,7 @@
 # Overlay 46's compiler .rodata (the two captions, the sequence switch table
 # and the four particle factors) is byte-identical to the retained overlay
-# rodata from +0xC (the leading title string is reached by extern). Until
-# phase 3 gives the module its rodata, bind every site to a base valued 0xC.
+# rodata from +0xC (the leading title string is reached by extern). While
+# the module's rodata stays retained data, bind every site to a base valued 0xC.
 # Each row asserts offset, old symbol and new symbol; only relocation symbol
 # indices change. Generated from the one-TU object.
 0x144:.rodata:gOverlay46RodataBaseReloc

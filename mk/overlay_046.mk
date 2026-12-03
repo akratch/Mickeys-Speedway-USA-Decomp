@@ -1,10 +1,10 @@
 # Overlay 46 rules.
 # Included from mk/overlays.mk at the position the first of these rules held.
-# Split out on 2026-10-07 to keep mk/overlays.mk under the clean-room
-# 256 KiB tracked-file limit.
+# Kept apart so mk/overlays.mk stays under the clean-room 256 KiB
+# tracked-file limit.
 #
 # Overlay 46 is one translation unit. Its flag set is the overlay set plus
-# -Wo,-loopunroll,0: measured at the fold, the whole module matches with
+# -Wo,-loopunroll,0: measured on the whole module, it matches with
 # unrolling off (0 differing words), while IDO's default unroll rewrites the
 # buffer initializer's two loops and the trail drawer's loops and changes
 # nothing else; the shipped loops are plain counted loops, so no spelling

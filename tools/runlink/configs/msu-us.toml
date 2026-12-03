@@ -1,4 +1,4 @@
-# Mickey's Speedway USA (US). docs/overlays.md section 5.3 measures every value.
+# Mickey's Speedway USA (US). docs/overlays.md, "Where the tables are in ROM", measures every value.
 name = "msu-us"
 root = "../../.."                    # this repository, relative to this file
 rom = "baseroms/mickey.us.z64"

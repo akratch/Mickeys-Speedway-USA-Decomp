@@ -25,7 +25,7 @@ sha1: 507341c0a40ca3e9a7cee969b396ee53facfb548
 #   0x086640 - 0x16B0000  data tables + bulk compressed assets (22.16 MiB).
 #                         Entropy shows compression proper starting ~0x87000;
 #                         0x86640-0x87000 looks like a table of ROM offsets.
-#                         Left as one `bin` for now - Phase 3 splits it.
+#                         Left as one `bin`.
 #   0x16B0000 - 0x1848B70 unclassified (1.60 MiB). Nothing points into it: the
 #                         resident segment builds exactly four address literals
 #                         anywhere in 0x1600000-0x18FFFFF, and they are the four
@@ -83,8 +83,8 @@ options:
   #
   # The price, stated rather than hidden: `glabel` opens a `.ent` that only
   # `endlabel` closes, so gas warns "missing .end" once per jump target, 627
-  # times in a clean build, on top of the 1471 odd-FP-register warnings section
-  # 6.2 of docs/modules.md already accounts for. The ROM is byte-identical
+  # times in a clean build, on top of the 1471 odd-FP-register warnings that
+  # docs/modules.md, "Odd floating-point registers", already accounts for. The ROM is byte-identical
   # either way and the final ELF carries no function-typed .L symbol.
   # `dlabel` is not an alternative: splat would then define that macro twice in
   # include/macro.inc and gas rejects the file outright.
@@ -160,7 +160,7 @@ segments:
       # JFG's four-function hand-written trackasm sequence, in the same order.
       # Mickey's first three routines are shorter revisions, so this is a
       # tier-B/D file-boundary attribution rather than a whole-object match.
-      # Measured 2026-10-09 against JFG's built `asm/hasm/trackasm.s.o`
+      # Measured against JFG's built `asm/hasm/trackasm.s.o`
       # (R_MIPS_26/HI16/LO16 masked; no routine identical, so not class 1
       # or 2). Words are Mickey/JFG; "aligned" counts words in
       # common blocks after an insert/delete alignment:
@@ -172,12 +172,12 @@ segments:
       # holds a closer counterpart. Hand-written evidence: all four use the
       # trapping signed add/sub forms IDO does not emit for C arithmetic
       # (46, 9, 5 and 6 sites), and trackLightAsm has 15 odd-FP operands
-      # (docs/modules.md 6.2). Not compiler output.
+      # (docs/modules.md, "Odd floating-point registers"). Not compiler output.
       # Verified assembly, evidence class 3 (proved hand-written by
-      # mechanism, no reference identity; verified_asm.us.txt). Re-counted
-      # 2026-10-14 from the extracted routines, counting every odd $fN
-      # operand outside double-precision instructions (the 2026-10-09
-      # figures above used a narrower count):
+      # mechanism, no reference identity; verified_asm.us.txt). Counted
+      # from the extracted routines, every odd $fN operand outside
+      # double-precision instructions (the figures above use a narrower
+      # count):
       #   trackMakePolylist  295 words, 46 trapping add/sub, 0 odd-FP
       #   getXZCompareMask    71 words,  9 trapping add/sub, 0 odd-FP
       #   getYCompareMask     38 words,  5 trapping add/sub, 0 odd-FP
@@ -192,17 +192,18 @@ segments:
       - [0x16A90, c, main/shadows]
       # JFG's shadows_214A0 -> lights boundary is reproduced here at the end
       # of Mickey's shadowMakeYs. The four shadows_214A0 functions use odd FP
-      # registers and remain assembly (docs/modules.md sections 3.4 and 6.2);
+      # registers and remain assembly (docs/resident.md, "Shadows and lights";
+      # docs/modules.md, "Odd floating-point registers");
       # the following lights TU has no odd-FP operands and is eligible for C.
       #
       # JFG keeps these four as GLOBAL_ASM in src/shadows_214A0.c; its built
       # `src/shadows_214A0.c.o` (816 bytes of .text, no relocations) is the
-      # reference, and the odd-FP mechanism (docs/modules.md 6.2) is what
-      # makes it hand-written. Odd-FP counts below are tools/hasm_audit.py's
-      # (2026-10-21): odd registers used at single or word width by COP1
+      # reference, and the odd-FP mechanism (docs/modules.md, "Odd
+      # floating-point registers") is what makes it hand-written. Odd-FP
+      # counts below are tools/hasm_audit.py's: odd registers used at single or word width by COP1
       # arithmetic, compares and conversions, reachable code only, with
       # 32-bit moves, loads and stores (which IDO also uses for double
-      # halves) excluded. Identity measured 2026-10-09, relocation fields
+      # halves) excluded. Identity measured with relocation fields
       # masked, ROM-wide occurrence in brackets:
       #
       # main/shadows_fp (0x18FF0): JFG's routines one and two, in order,
@@ -218,8 +219,7 @@ segments:
       # alignment. Hand-written, not proved by identity. Verified assembly,
       # evidence class 3 (mechanism, no reference identity): 68 words, 27
       # odd single-precision operands in 15 instructions, a leaf with no
-      # frame (the 2026-10-14 figure, 33 in 21, also counted six odd 32-bit
-      # moves).
+      # frame (33 in 21 if six odd 32-bit moves are also counted).
       #
       # main/shadows_fp_19254: func_80018654, JFG's routine four
       # shadowMakeYs, 47/47 words with 0 masked [romocc=1]; JFG's three
@@ -236,23 +236,23 @@ segments:
       # words, romocc=1 -- with its 12 relocated fields masked: 8 R_MIPS_26
       # call targets and 4 R_MIPS_PC16 branch fields, the latter equal to
       # Mickey's words in JFG's linked ROM. Eight of the nine routines also
-      # carry a mechanism of their own (tools/hasm_audit.py, 2026-10-21);
+      # carry a mechanism of their own (tools/hasm_audit.py);
       # lightCreateLightTable has none and is carried by the object identity.
       - [0x1AE60, asm, main/lights2]
       # JFG's eight camlight entry points survive here as Mickey no-op stubs,
       # in the same order.  spranimInit begins immediately after camlightDraw.
       - [0x1BE50, c, main/camlight]
       # Tier-B/D boundary attribution from the object-control dispatch graph,
-      # JFG spranim.c ordering, and the masked-skeleton matches documented in
-      # docs/modules.md section 3.5.
+      # JFG spranim.c ordering, and the masked-skeleton matches recorded in
+      # matching-complete:docs/resident.md, "Camera lights and sprite animation".
       - [0x1BEA0, c, main/spranim]
       - [0x1C790, c, main/charControl]
       # Working source split for the resident model system. Three functions
       # are tier-A skeleton matches to JFG's src/models.c.o, including the
       # first function at this existing 16-byte-aligned boundary; the other
       # functions share its model allocator/texture call graph. This is not a
-      # whole-object byte match, so docs/modules.md 3.4 keeps the distinction
-      # between the working split and a measured original-file boundary.
+      # whole-object byte match, so it is a working split, not a measured
+      # original-file boundary (docs/resident.md, "Models and animation").
       - [0x20020, c, main/models]
       # Boot/thread source unit. DKR's src/main.c supplies byte-exact bodies
       # for mainproc and thread1_main; Mickey's stack-check variant is now C,
@@ -286,7 +286,7 @@ segments:
       # mechanism (a trapping signed add; 28 odd single-precision operands
       # and a non-leaf frame below 0x18). DKR's math_util.s is not the
       # reference -- it matches 15 of these routines, not the run. Measured
-      # 2026-10-21 (tools/hasm_audit.py). It remains assembly by design;
+      # by tools/hasm_audit.py. It remains assembly by design;
       # naming the subsegment lets the progress ledger distinguish verified
       # source asm from compiler-generated code not yet decompiled.
       - [0x2A250, asm, main/math_util]
@@ -298,14 +298,13 @@ segments:
       # matrix_SCL_RPY_XYZ in a shorter revision (0x128 against 0x148). Its
       # first 18 words agree and the body after them does not, so it is not
       # class 1 or 2. Verified assembly, evidence class 3 (mechanism, no
-      # reference identity), checked 2026-10-14: func_8002AA50 (74 words)
+      # reference identity): func_8002AA50 (74 words)
       # calls Cosf/Sinf six times from an 8-byte frame holding only $ra, with
       # no o32 outgoing-argument area (a non-IDO prologue: IDO's smallest
       # non-leaf frame is 0x18); it keeps the sine/cosine results in
       # caller-saved $f2-$f6, odd $f3 and $f5 included, live across the
       # later calls; and it has 49 odd single-precision operands in 32
-      # instructions ($f1-$f19). Formerly a guarded C candidate in
-      # src/main/matrix.c; its plateau handoff is retired (git history).
+      # instructions ($f1-$f19).
       #
       # main/math_matrix (0x2B778): JFG's routines two to five, in JFG's
       # order, each byte-identical to JFG's built
@@ -320,7 +319,7 @@ segments:
       #
       # main/matrix_2BC40: func_8002B040, which JFG's object does not have.
       # Verified assembly, evidence class 3 by the hand-edited library
-      # object mechanism, reproduced 2026-10-14: Banjo-Kazooie's built
+      # object mechanism, reproduced: Banjo-Kazooie's built
       # ultralib object for guMtxXFMF (lib/ultralib build, libultra_rom,
       # src/mgu/mtxxfmf.o; 40 words, no relocations) becomes this
       # routine's 34 words with 0 differing once its three loads of
@@ -330,7 +329,7 @@ segments:
       # at ROM 0x2A2B0, as mtxf_transform_point inside the hand-written
       # main/math_util (JFG's src/hasm/ido/math_util.s, whose
       # mathMtxXFMF it is; DKR's math_util.s carries the same routine):
-      # Rare's hand-written maths carries compiled guMtxXFMF verbatim. No C reaches this routine (2026-10-21):
+      # Rare's hand-written maths carries compiled guMtxXFMF verbatim. No C reaches this routine:
       # 54,968 compiles of C forms (term order and grouping, operand
       # order, zero-weight and identity translation terms, indexing,
       # temporaries, register hints, casts, loops; -O1/-O2/-O3,
@@ -352,9 +351,7 @@ segments:
       # removes an instruction once registers are assigned: uopt folds
       # identity terms before ugen, ugen assigned no register without an
       # instruction in any validated compile, and as1 keeps dead loads and
-      # arithmetic (measured). Formerly a guarded C candidate in
-      # src/main/matrix_2BC40.c; its notes (the 2026-10-09
-      # derivation) are in git history.
+      # arithmetic (measured).
       - [0x2B650, asm, main/matrix]
       - [0x2B778, asm, main/math_matrix]
       - [0x2BC40, asm, main/matrix_2BC40]
@@ -364,7 +361,7 @@ segments:
       - [0x2BCD0, c, main/memory]
       # Five consecutive resident game TUs identified from JFG's published
       # source order, corroborated by Mickey's call graph and function-size
-      # sequence. See docs/modules.md section 3.4.
+      # sequence. See docs/resident.md, "Translation-unit map".
       - [0x2C8C0, c, main/saves]
       - [0x2ECA0, c, main/pi]
       - [0x2F0D0, c, main/screen]
@@ -400,7 +397,7 @@ segments:
       # setLanguage followed by initFront; the end is the function after
       # frontCharSelectSetQuitMode, where the code switches to the unrelated
       # "UNKNOWN TRACK" table. Both boundaries are function starts and are
-      # 16-byte aligned. See docs/modules.md section 3.4.
+      # 16-byte aligned. See docs/resident.md, "Front end".
       - [0x39350, c, main/menu]
       - [0x3B1A0, c, main/menu_3B1A0]
       # JFG/DKR weather lineage: initWeather leads this run, the second
@@ -409,7 +406,7 @@ segments:
       - [0x3B480, c, main/weather]
       # Hand-written snow update/vertex pair. snow_vertices uses odd FP
       # registers, and asm-processor cannot safely wrap either routine.
-      # Measured 2026-10-09: no permitted reference build holds either
+      # Measured: no permitted reference build holds either
       # routine. DKR and JFG have them as compiled C with a different calling
       # convention (DKR's built weather.c.o: snow_update 85 words, snow_vertices
       # 226, against Mickey's 81 and 127, with 81/81 and 127/127 positional
@@ -419,7 +416,7 @@ segments:
       # use the trapping signed add/sub forms (26 and 10 sites), and
       # snow_vertices has 20 odd-FP operands.
       # Verified assembly, evidence class 3 (mechanism, no reference
-      # identity). Re-checked 2026-10-14 from the extracted routines:
+      # identity). Checked from the extracted routines:
       #   snow_update    81 words: 26 trapping add/sub; its one register
       #                  jump goes to a code address computed as the ladder
       #                  label 0x8003C4E0 + 0x48 minus a scaled count, with
@@ -478,16 +475,15 @@ segments:
       # (`src/refractOutputAssembler.c.o`, a GLOBAL_ASM wrapper there) and to
       # JFG's `src/hasm/refractOutputAssembler.s` assembled with this repo's
       # GNU as. That .s is spimdisasm output (its own header says so) which
-      # JFG's maintainers reclassified as hasm in commit 0371e91
-      # (2026-09-02), newer than the lock's pin. Mechanism, control-clean
-      # against the measured IDO baseline (docs/modules.md 6.2.1): a leaf,
+      # JFG's maintainers reclassified as hasm in commit 0371e91, newer than
+      # the lock's pin. Mechanism, control-clean against the measured IDO
+      # baseline (docs/modules.md, "The measured baseline"): a leaf,
       # with no call anywhere, that saves $ra and never otherwise writes it.
       # The frame opening five instructions into the body is NOT evidence:
       # IDO schedules loads before the frame allocation in many C-matched
       # functions here and in the reference builds' compiled C (counted in
-      # docs/VERIFIED_ASSEMBLY.md's generated baseline table). The C
-      # candidate this range carried from 2026-09-26 sat 35 words short at
-      # frame 0x10. Listed in verified_asm.us.txt.
+      # docs/VERIFIED_ASSEMBLY.md's generated baseline table). Listed in
+      # verified_asm.us.txt.
       - [0x50820, asm, main/refractOutputAssembler]
       # Resident animation/collision sequence. Individual-function skeleton
       # evidence ties the leading functions to JFG anim.c, the later functions
@@ -508,7 +504,8 @@ segments:
       - [0x58C10, c, main/flash_58C10]
       - [0x58E50, c, main/vehicle_sounds]
       - [0x59B90, c, main/osBootRamTest]
-      # Hand-written assembly (docs/modules.md 6.2): func_80058FF0 converts the
+      # Hand-written assembly (docs/modules.md, "Odd floating-point registers"):
+      # func_80058FF0 converts the
       # ConvListEntry float-matrix list built by camConvertMatrixList (tier A
       # JFG camera.c) to fixed point, using odd single-precision registers and
       # the trapping add/sub forms IDO never emits. Tier B: it is the
@@ -518,7 +515,7 @@ segments:
       # so JFG's built asm/hasm/conv_mult_matrix.s.o does not match byte for
       # byte (find_known_objects, 0 hits), so not class 1 or 2.
       # Verified assembly, evidence class 3 (mechanism, no reference
-      # identity). Re-checked 2026-10-14: 112 words, 37 odd single-precision
+      # identity): 112 words, 37 odd single-precision
       # operands in 25 instructions ($f1-$f11 and $f19, the scale constant
       # moved into $f19 by the routine's third word), 3 trapping add/sub.
       # 0x1C0 bytes, the last word alignment.
@@ -536,7 +533,7 @@ segments:
       # object matches (find_known_objects, 0 hits). 0x1550 bytes, the last
       # two words alignment.
       # Verified assembly, evidence class 3 (mechanism, no reference
-      # identity). Re-derived 2026-10-21 per routine by tools/hasm_audit.py
+      # identity). Derived per routine by tools/hasm_audit.py
       # (odd-FP as counted in the shadows note above):
       #   func_800591B0 1256 words: 683 odd single-precision operands in 341
       #                 instructions (796 in 454 counting odd 32-bit moves);
@@ -640,10 +637,8 @@ segments:
       # 0x40 zero bytes between the end of io/pfschecker.c and the corridor:
       # padding, not a function. Matches nothing in any of the five reference
       # builds, nothing in the image references 0x8006E7E0, and no C body
-      # emits a lone zero word (an empty IDO function is two). It was carved
-      # as libultra/block_6F3E0 on 2026-09-02 and queued as func_8006E7E0,
-      # splat's label for its first word; the Track B reader closed that
-      # reading on 2026-09-23 (git log -S func_8006E7E0 for the handoff). A
+      # emits a lone zero word (an empty IDO function is two). splat's label
+      # for its first word, func_8006E7E0, names no function. A
       # `pad` subsegment is emitted as `. += 0x40` in the linker script: no
       # object, no symbol, and so no entry in the function census.
       - [0x6F3E0, pad]
@@ -688,8 +683,8 @@ segments:
       # matches NO object in ANY of the five reference builds, whole or
       # per-function. The DKR-only sweep left 0x1AE0 of the corridor (22.2%,
       # ten runs) unnamed; eight of those ten runs are named above from JFG's
-      # build. Mickey-specific EEPROM read/write reconstructions have now
-      # closed the final run; docs/modules.md section 4.1 records the zero
+      # build. Mickey-specific EEPROM read/write reconstructions cover the
+      # final run; docs/modules.md, "The corridor", records the zero
       # remainder, and tools/check_derived_numbers.py recomputes it from this
       # file so the two cannot drift apart.
       # -----------------------------------------------------------------
@@ -917,26 +912,26 @@ segments:
       #   2. THE REFERENCED-FROM-CODE BOUND: 0x80080D24 (ROM 0x81924). That is
       #      a float constant (7f7fffff, i.e. FLT_MAX) loaded by the function
       #      at ROM 0x50B0, and it sits TWO words below the first jump table
-      #      (ROM 0x8192C, func_80007118's, now compiled into objects.c's own
+      #      (ROM 0x8192C, func_80007118's, compiled into objects.c's own
       #      .rodata). It is the lowest address anything in
       #      the resident segment reads as read-only data, which is a weaker
       #      statement than 0x81510 above: the xprintf and audio strings there
       #      are read by nothing in the resident segment at all, the same
-      #      pattern docs/modules.md section 7 records for the model/sprite
-      #      strings, and code that never runs on the resident side cannot
+      #      pattern docs/modules.md ("What this map does not cover")
+      #      records for the model/sprite strings, and code that never runs on the resident side cannot
       #      lower a bound derived from references.
       #
       # Both numbers are reproducible from asm/*.s alone.
       #
-      # PHASE 2 TOOLING. Attaching a `.rodata` subsegment to a `c` subsegment
+      # TOOLING. Attaching a `.rodata` subsegment to a `c` subsegment
       # makes splat migrate that TU's constants into asm/nonmatchings/*.s as
-      # `.late_rodata`.  The vendored asm-processor now recognizes splat's
+      # `.late_rodata`.  The vendored asm-processor recognizes splat's
       # `enddlabel` as a zero-size label directive, preserving the symbol-size
       # metadata instead of weakening asm_data_end_label for the whole tree.
       - [0x81590, rodata]
       # objects' six switch tables and six literal-pool floats retain
       # their source order in an exact 0x80C-byte input section. It opens
-      # with func_80007118's 92-entry table (formerly jtbl_80080D2C).
+      # with func_80007118's 92-entry table (splat's jtbl_80080D2C).
       - [0x8192C, .rodata, main/objects]
       - [0x82138, rodata]
       # track's whole .rodata input section, 0x260 bytes: fourteen
@@ -1111,7 +1106,7 @@ segments:
       - { type: .bss, vram: 0x800D86D0, name: libultra/timerintr }
       - { type: bss, vram: 0x800D8710, name: bss_gap_D800D8710 }
 
-  # Data tables + bulk compressed assets. Phase 3 splits this properly.
+  # Data tables + bulk compressed assets, one `bin`.
   - name: assets
     type: bin
     start: 0x86640

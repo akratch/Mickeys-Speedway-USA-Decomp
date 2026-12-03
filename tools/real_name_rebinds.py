@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Rename planning for real overlay names (docs/reloc-surface.md section 5.7).
+"""Rename planning for real overlay names (docs/reloc-surface.md, "Real overlay names").
 
 `reloc_surface.plan_resident_rebinds()` plans, per object, the
 `--redefine-sym <name>=<name>_oNNNReloc` rules that
-`mk/overlay_resident_rebinds.generated.mk` declares.  Resident calls were the
-first case (section 5.6).  This module holds the second: overlay C that names
+`mk/overlay_resident_rebinds.generated.mk` declares.  Resident calls are the
+first case ("Resident names").  This module holds the second: overlay C that names
 a reference by its *real* overlay target -- another module's function or
 data, or this module's own export -- instead of a placeholder.
 
@@ -13,7 +13,7 @@ Such a name cannot link bare.  Every overlay is linked at `0xF0000000`, so
 offset, while the shipped `SYMBOL` record stores only the addend the runtime
 adds the export's address to.  So the site goes through a per-module
 placeholder valued at the stored addend, and the real name stays in the C,
-where the runlink packer reads it (docs/overlays.md section 5.3.1).
+where the runlink packer reads it (docs/overlays.md, "The runlink packer").
 
 Kept apart from reloc_surface.py only because that file sits at the
 repository's tracked-file size limit; the ELF reader and the atlas lookup are

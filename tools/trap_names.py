@@ -4,7 +4,7 @@
 Mickey's resident code reaches a function in a not-yet-loaded overlay through
 a `jal TrapDanglingJump`; the shipped main relocation table names, per call
 site, the `overlayRomTable` row that says which overlay export that site
-really calls (docs/overlays.md section 5.1). The C therefore calls the real
+really calls (docs/overlays.md, "Resident calls into overlays"). The C therefore calls the real
 overlay function by name, declared in `include/game/overlay_exports.h`, and
 this tool renames those undefined references to `TrapDanglingJump` in the
 compiled resident object before it is linked -- the arrangement Jet Force
@@ -102,7 +102,7 @@ LIST_HEADER = """\
 # the link, so the C names the callee and ordinary relocation supplies the
 # trap call or callback initializer. Callback receipts bind the entire object
 # and its R32 inventory, since an unrelocated NULL has the same raw zero word.
-# Names only. See docs/overlays.md section 5.1.
+# Names only. See docs/overlays.md, "Resident calls into overlays".
 """
 
 

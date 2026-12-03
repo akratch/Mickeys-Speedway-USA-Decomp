@@ -48,11 +48,9 @@ JFG_ROM = os.path.join(JFG_ROOT, "build", "jfg.us.z64")
 
 # The three byte-identical cross-game anchors (matching-complete:docs/acceleration-survey.md
 # section 6). Only two land inside a JFG *overlay module* -- alSeqFileNew is
-# resident code on BOTH sides (JFG's Main Code section; Mickey's own overlay
-# 5 copy is a per-overlay DKR donor object, not resident, per
-# docs/modules.md sec. "5.3"/649-669 -- so even though Mickey placed the
-# function in overlay 5, JFG never gave it a Module N section to anchor
-# against). Reported but not scored as a module pair either way.
+# resident code on both sides (JFG's Main Code section; Mickey's overlay 5
+# copy is a per-overlay DKR donor object, not resident), so JFG has no
+# Module N section to anchor it against. Reported but not scored as a module pair either way.
 KNOWN_ANCHORS = {
     # Mickey overlay -> JFG module, by the shared byte-identical symbol.
     49: {"jfg_module": 2, "symbol": "refractOutput"},

@@ -3,10 +3,9 @@
 
 Prints the resident function/C-match counts, whole-program resolved text bytes,
 and symbols named, with the derivation shown alongside each
-one. This is deliberate: Phase 1 found more than one summary count that had
-silently drifted from the tree it was supposed to describe (see
-matching-complete:docs/workbench-improvement-log.md), and a progress metric that hides its own
-method is exactly the kind of number that drifts. Nothing here is hardcoded;
+one. This is deliberate: a summary count drifts silently from the tree it is
+supposed to describe, and a progress metric that hides its own method is
+exactly the kind of number that drifts. Nothing here is hardcoded;
 every count is read from build/, asm/, symbol_addrs.*.txt, and the canonical
 generated overlay atlas as they stand.
 
@@ -188,10 +187,10 @@ def stale_extract_names(asm_dir, src_dir="src"):
     "GLOBAL_ASM remaining", and `--check-readme` happily confirms the wrong
     numbers, because both sides read the same stale tree.
 
-    Observed on 2026-09-09: a promotion of 1372 bytes reported as a 1372-byte
-    regression. Detect it rather than report it: a labelled name that no
-    `#pragma GLOBAL_ASM` in src/ still references cannot legitimately be
-    awaiting assembly, so the extract is stale.
+    A promotion of N bytes then reports as an N-byte regression. Detect it
+    rather than report it: a labelled name that no `#pragma GLOBAL_ASM` in
+    src/ still references cannot legitimately be awaiting assembly, so the
+    extract is stale.
     """
     # Only splat's per-function output can be stale in this sense.
     # asm/main/*.s and asm/libultra/*.s are whole-file dumps of ORIGINAL
@@ -1323,7 +1322,7 @@ def main(args):
     print(f"symbols:   {n_named} named")
 
     print()
-    print("DKR-style report (matching-complete:docs/acceleration-survey.md sec.13.1):")
+    print("DKR-style report (ADR 0003, docs/adr/0003-scoreboard.md):")
     for label, value in (
         ("decompiled", dkr_decompiled_bytes),
         ("handwritten asm", dkr_handwritten_asm_bytes),

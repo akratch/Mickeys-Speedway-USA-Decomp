@@ -39,10 +39,10 @@ For overlays, use `--all-overlays` or `--overlay N`. The search is then
 restricted to the atlas's text ranges and reports `overlay:N:text+offset`; it
 never fabricates a VRAM by applying the resident segment's address delta.
 
-`romocc` is the column the adoption threshold in `docs/modules.md` section 1.2
-actually asks about: uniqueness across the whole 32MB image, not within the
-window that happened to be scanned. `occ` alone once carried a wrong claim into
-Task B. `romocc` is printed as `?` when the comparison has no run of two
+`romocc` is the column the adoption threshold in `docs/modules.md` ("The
+tier-A adoption threshold") actually asks about: uniqueness across the whole
+32MB image, not within the window that happened to be scanned. `occ` alone
+can carry a wrong uniqueness claim. `romocc` is printed as `?` when the comparison has no run of two
 consecutive unmasked words to anchor a full-image search on -- that is a
 refusal to answer, not a `1`.
 """

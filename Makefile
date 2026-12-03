@@ -305,7 +305,7 @@ all:
 
 setup-tools: $(PYTHON)
 	$(PYTHON) -m pip install -q -r requirements.txt
-	git submodule update --init $(TOOLS_DIR)/asm-differ $(TOOLS_DIR)/m2c
+	git submodule update --init $(TOOLS_DIR)/asm-differ $(TOOLS_DIR)/m2c $(TOOLS_DIR)/permuter
 
 .PHONY: setup-tools
 setup: setup-tools hooks

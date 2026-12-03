@@ -56,24 +56,19 @@ If an older checkout still has asm-processor initialized as a submodule, run
 `git submodule deinit -- tools/asm-processor` before updating. Git refuses to
 remove the submodule checkout if it has local changes.
 
-`tools/setup_toolchain.sh` uses IDO 5.3 and MIPS binutils already installed in
-`tools/ido/` and `tools/binutils/`. It can also copy both from a local Diddy
-Kong Racing checkout specified by `DKR_PATH`.
+`tools/setup_toolchain.sh` does not download a compiler. It uses IDO 5.3 and
+MIPS binutils already installed in `tools/ido/` and `tools/binutils/`, or
+copies both from a Diddy Kong Racing checkout: the one named by `DKR_PATH`, or
+`../Diddy-Kong-Racing` beside this checkout.
 For a standalone install, supply GNU binutils built for target `mips64-elf`.
 Place `mips64-elf-as`, `mips64-elf-ld`, `mips64-elf-objcopy`,
 `mips64-elf-objdump` and `mips64-elf-strip` in `tools/binutils/` or symlink
 them there. Install the full macOS IDO 5.3 bundle in `tools/ido/`.
 [GNU binutils](https://www.gnu.org/software/binutils/) · [IDO releases](https://github.com/decompals/ido-static-recomp/releases)
 
-The overlay proof code uses the C parser bundled with decomp-permuter. Install
-the pinned checkout before the first build or proof run.
-
-```sh
-git clone https://github.com/simonlindholm/decomp-permuter.git tools/permuter
-git -C tools/permuter checkout 2eefdac0ea531cdf28a71ea9b992dfb4439eb1df
-```
-
-An existing checkout at that revision can be linked into `tools/permuter`.
+The overlay proofs use the C parser bundled with decomp-permuter, a submodule
+pinned at `tools/permuter`. `gmake setup` initializes it with the other
+submodules.
 
 ### Baserom
 
@@ -116,11 +111,12 @@ runs `check-docs`.
 `tools/asm-processor` is required to build; it is what makes
 `#pragma GLOBAL_ASM(...)` work with IDO. `tools/asm-differ` (`diff.sh`) and
 `tools/m2c` (`mips_to_c.sh`, `generate_ctx.sh`) are the matching workflow and
-are not needed for `gmake verify`. `tools/ido-static-recomp` is left
-uninitialised; `tools/setup_toolchain.sh` installs a prebuilt IDO 5.3.
+are not needed for `gmake verify`. `tools/permuter` is needed: the overlay
+proofs import its C parser. `tools/ido-static-recomp` is left uninitialised;
+IDO comes from `tools/ido/` (see [Setup](#setup)).
 
 ```sh
-git submodule update --init tools/asm-differ tools/m2c
+git submodule update --init tools/asm-differ tools/m2c tools/permuter
 ```
 
 `gmake setup` runs that for you.

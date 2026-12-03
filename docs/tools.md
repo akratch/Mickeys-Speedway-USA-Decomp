@@ -38,12 +38,13 @@ Results are cached on content digests. `PROMOTION_CENSUS_ARGS="--no-cache
 Proof captures are temporary and are removed when the command finishes. A killed
 process can leave files behind; they prove nothing.
 
-## The decomp-permuter checkout
+## The decomp-permuter submodule
 
 The overlay proofs import the C parser bundled with
-[decomp-permuter](https://github.com/simonlindholm/decomp-permuter). The
-[README](../README.md#dependencies-macos) pins the commit to check out at
-`tools/permuter`. This project no longer runs permuter searches.
+[decomp-permuter](https://github.com/simonlindholm/decomp-permuter), a
+submodule at `tools/permuter` that `gmake setup` initializes. The submodule
+commit pins the parser the proofs hash. The permuter's search itself is not
+part of the build or the proofs.
 
 ## objdiff
 

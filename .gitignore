@@ -17,9 +17,6 @@ build_*/
 tools/ido
 tools/binutils
 
-# Local symlink or checkout of decomp-permuter (see README).
-tools/permuter
-
 # Generated
 undefined_funcs_auto*.txt
 undefined_syms_auto*.txt

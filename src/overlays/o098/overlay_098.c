@@ -88,14 +88,14 @@ void overlay98CollectAccepted(s32 count, O98Object **objects) {
     }
 }
 
-/* Rewritten from the listing (lane a-ovl4, 2026-10-07): transform and
+/* Rewritten from the listing (2026-10-07): transform and
  * inverse fields written to the offsets the target stores, the entry list
  * indexed so uopt creates the cursor temporary, one callee for the context
  * set-up and the matrix load (relocation records), two-argument matrix
  * builds, literal segment bases, and the target's home ladder: five
  * register locals, the display-list pointers, the matrices, the two float
  * homes, and fourteen unused cells after the state index.
- * Lane e-ovl3 (2026-10-07), 267 to 227 at delta 0: every packet is one
+ * 2026-10-07, 267 to 227 at delta 0: every packet is one
  * physical line (the macro), so as1 stores a constant w1 before w0 as
  * shipped and the packet pointer is one web in s0; a second node variable
  * read from the same subscript after the state-index store carries the
@@ -107,7 +107,7 @@ void overlay98CollectAccepted(s32 count, O98Object **objects) {
  * word), and the reflected arm fills its transform x, y, z, scale. modelDisplayList is
  * a plain local again (226 to 225, aligned 66) once two blocks after the
  * vertex packet give the target's callee-saved order.
- * Lane h-5 (2026-10-07), 225 to 5 at delta 0, read from the aligned listing
+ * 2026-10-07, 225 to 5 at delta 0, read from the aligned listing
  * and the relocation records: the special-vertex word is the bare address
  * (a SYMBOL record whose stored word already carries 0x80000000, built by a
  * lui/addiu pair with no add of the constant web); the alpha word masks the
@@ -241,7 +241,7 @@ void overlay98RenderReflections(Gfx **dl, Mtx **matrixHeap,
                      * 4.29), so matrixA takes s7, specialModel s8 and the
                      * display-list pointer spills to its home as shipped.
                      * A stand-in for whatever block structure the original
-                     * has here; see the shard. */
+                     * has here. */
                     do { } while (0);
                     do { } while (0);
                     if (specialModel) {

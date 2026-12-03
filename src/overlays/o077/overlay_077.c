@@ -7,7 +7,7 @@ s32 gOverlay77Selection = 0;
 void *gOverlay77CallbackArgument = NULL;
 
 /*
- * Overlay 77, one translation unit (docs/OVERLAY_STRUCTURE_SPRINT.md phase
+ * Overlay 77, one translation unit (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase
  * 2): overlay77Init +0x000, overlay77Update +0x130, overlay77EnsureSelection
  * +0x3B8, overlay77RunCallback +0x400. The earlier pilot kept the state tail
  * as a second TU on the belief that -Wab,-r4300_mul changed its bytes; under

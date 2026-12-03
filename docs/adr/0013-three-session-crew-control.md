@@ -1,6 +1,6 @@
 # 0013. Three-session crew control
 
-Status: Accepted
+Status: Retired (December 2026, matching complete)
 Date: 2026-08-27
 
 ## Context

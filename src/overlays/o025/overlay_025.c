@@ -68,7 +68,7 @@ void overlay25InitializeEffect(Overlay25Object *object,
 
 /* No corresponding DKR/JFG donor was found.
  *
- * Matched 2026-10-02 (lane x-ovla) from a 74-word plateau by rewriting the
+ * Matched 2026-10-02 from a 74-word plateau by rewriting the
  * m2c shape: the movement loop as `steps = updateRate - 1; while (steps--)`
  * over the state fields; `radius = 4`, so the radius takes a ring temporary
  * instead of sharing the else arm's 4.0f constant; the lifetime decrement

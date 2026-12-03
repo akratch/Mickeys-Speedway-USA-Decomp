@@ -67,7 +67,7 @@ typedef struct Overlay55DisplayCommand {
 } Overlay55DisplayCommand;
 
 /* Module data. The initialized image is still a raw blob (phase 3 of
- * docs/OVERLAY_STRUCTURE_SPRINT.md), so these are declarations only. */
+ * matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md), so these are declarations only. */
 extern s16 gOverlay55SetupBase[];
 extern u8 gOverlay55SourceBase[];
 extern s16 gOverlay55ExternalSetupTarget[];

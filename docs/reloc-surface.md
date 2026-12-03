@@ -23,7 +23,7 @@ function-byte, frame, or relocation count/type/offset/identity gates.
 A `static` function has to be a defined function for this to work. IDO writes
 no ELF definition for one: a forward-declared static leaves only a sized `UND`
 placeholder, an undeclared one leaves nothing. A module folded into one TU
-(`docs/OVERLAY_STRUCTURE_SPRINT.md` phase 2) is mostly statics, so an export
+(`matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md` phase 2) is mostly statics, so an export
 followed by a static had no next boundary, and the static itself was
 invisible to the census. The object's `.mdebug` does record every procedure:
 an `stStaticProc` symbol with its `.text` start, closed by an `stEnd` whose
@@ -593,7 +593,7 @@ partial in an unobservable half, none wrong.**
 
 ### 3.3 Unblocking candidates that could not link
 
-`tools/promotion_trial.py` classifies all 279 overlay candidates:
+`matching-complete:tools/promotion_trial.py` classifies all 279 overlay candidates:
 
 | class | count |
 |---|---:|
@@ -809,7 +809,7 @@ bytes`.
 
 `tools/postprocess_guard.py` gives every digest-guarded POSTPROCESS pass a
 report-and-skip mode, enabled by `PROMOTION_TRIAL` in the environment
-(`gmake PROMOTION_TRIAL=1`, or `tools/promotion_trial.py`, which sets it for
+(`gmake PROMOTION_TRIAL=1`, or `matching-complete:tools/promotion_trial.py`, which sets it for
 its own builds). The guard prints one marker line and skips its pass:
 
     PROMOTION-TRIAL: text-size-differs (+24 bytes): ... refusing to trim
@@ -825,7 +825,7 @@ bug cannot hide behind a green build.
 
 The surface can only be derived once the candidate's object exists and before
 the link resolves it -- a window a plain `gmake` does not offer.
-`tools/promotion_trial.py` therefore builds, regenerates
+`matching-complete:tools/promotion_trial.py` therefore builds, regenerates
 `overlay_undefined_syms.us.txt` from the objects on disk, and builds again; the
 second pass relinks only. The source file, the surface and the declared
 resident-call rebinds (`mk/overlay_resident_rebinds.generated.mk`, which the
@@ -833,7 +833,7 @@ same `generate --write` rewrites) are all restored afterwards.
 
 ### 5.6 A resident call is an ordinary addend with a name that is not free
 
-`tools/promotion_trial.py` reported 15 candidates as `resident-symbol-missing`
+`matching-complete:tools/promotion_trial.py` reported 15 candidates as `resident-symbol-missing`
 and 4 as `relocation-truncated (R_MIPS_26)`. Both classes have one cause, and
 it is not the addend model.
 
@@ -894,7 +894,7 @@ objects, and 49 of the placeholder names they produced appeared in no source,
 mk rule or spec file at all -- so a fresh worktree could not link until `gmake overlay-syms` had mutated its
 objects, and any rebuild of one of those objects (`--always-make`, a
 re-extract, an edit to `symbol_addrs.us.txt`) silently discarded them again.
-Every lane paid for it (`tools/new_lane.sh` carried a build / overlay-syms /
+Every checkout paid for it (`matching-complete:tools/new_lane.sh` carried a build / overlay-syms /
 build dance), and overlay 60 once shipped a promotion that linked only in its
 own worktree.
 
@@ -923,7 +923,7 @@ Four properties keep it honest:
   names the C spells. Regenerating after a build reproduces the file byte for
   byte; an entry whose call left the source drops out; a new resident call is
   planned whether or not its object has been rebuilt since. Value lines are
-  emitted under the planned name in either state, so `tools/promotion_trial.py`'s
+  emitted under the planned name in either state, so `matching-complete:tools/promotion_trial.py`'s
   single `generate --write` between its two builds still links.
 - **`gmake overlay-syms` regenerates twice.** objcopy does more than rename:
   rewriting an object canonicalizes a relocation against a defined absolute
@@ -978,9 +978,9 @@ Four properties keep it honest:
 
   **A refusal fails closed.** Any `UNRESOLVED` line makes `generate` exit 1 in
   `--write`, `--check` and print mode alike, so `gmake overlay-syms`,
-  `gmake check-overlay-syms` and `tools/land.sh` stop on it instead of
+  `gmake check-overlay-syms` and `matching-complete:tools/land.sh` stop on it instead of
   carrying a surface with a missing line to the link. `--write` still writes
-  the file first, because `tools/promotion_trial.py` links the partial surface
+  the file first, because `matching-complete:tools/promotion_trial.py` links the partial surface
   to classify the candidate and reads the refusal from the log, not from the
   exit status. `--check` fails on a refusal even when the tracked file is
   otherwise up to date: a refused name is dropped from both sides, so the two
@@ -1068,7 +1068,7 @@ comparison proves all 102 offsets, types, identities, and addends; naming the
 Overlay 66 `+0` endpoint as `overlay66Select` closed the last formerly
 ambiguous call. The two relocation-masked words that remained at
 `+0x138/+0x140`, where the index and handle spill stores were reversed around a
-call, are closed: see `docs/ido-learnings.md` for the disambiguation fact and
+call, are closed: see `docs/compiler/ido-learnings.md` for the disambiguation fact and
 the scheduler line tie that decide them. `gmake promotion-proof` records
 `301 words, frame=0x48, relocations=102/102,
 identity=static-plus-runtime-table-and-linked-rom`.
@@ -1096,7 +1096,7 @@ aliasing showing its working.
 #### A stale log is a wrong class
 
 Six of the candidates above stayed in `resident-symbol-missing` after the
-surface had already valued them, because `promotion_trial.py` classified from
+surface had already valued them, because `matching-complete:tools/promotion_trial.py` classified from
 `log1 + log2`. The first pass links against the *stale* surface -- that is the
 whole point of the two-pass integration (§5.5) -- so its `undefined reference`
 lines survive into the concatenation and `UNDEF_RE` reported symbols the second
@@ -1147,7 +1147,7 @@ lines that fail `overlay-syms` closed:
 A short `D_<hex>` defined by *another* module is not treated as a real name;
 the spelling is per-module (CLAUDE.md). A name the calling object defines
 never reaches the planner, because its references are not undefined. That is
-also why `tools/real_names.py` refuses a placeholder whose `SYMBOL` site lies
+also why `matching-complete:tools/real_names.py` refuses a placeholder whose `SYMBOL` site lies
 in the object defining the target (`self-export`): no objcopy rename can
 separate the reference from the definition.
 
@@ -1157,7 +1157,7 @@ eight objects whose C names a module's offset-0 function at a `SYMBOL` site
 `<generated>_oNNNReloc` rename valued at `0xF0000000`, the same word the bare
 `jal` produced.
 
-`tools/real_names.py` is the codemod that uses it. It measures each
+`matching-complete:tools/real_names.py` is the codemod that uses it. It measures each
 placeholder's target from the packer's own model (shipped target minus the
 raw object's addend, at every site), renames the placeholders whose sites
 agree on a defined symbol, respells the module's own POSTPROCESS
@@ -1165,12 +1165,12 @@ agree on a defined symbol, respells the module's own POSTPROCESS
 and compiles the module, refusing any real name the rewrite left declared with
 two prototypes in one translation unit. Blob-owned overlay data and BSS are
 refused by design and wait for phase 3. Its synthetic tests are
-`tools/test_real_names.py`; the planner's are `OverlayRealNameRebindTests` in
+`matching-complete:tools/test_real_names.py`; the planner's are `OverlayRealNameRebindTests` in
 `tools/test_reloc_surface.py`.
 
 ## 6. What the trial measures now
 
-`tools/promotion_trial.py --overlays-only`, all 279 overlay candidates, lane
+`matching-complete:tools/promotion_trial.py --overlays-only`, all 279 overlay candidates, lane
 `lane/reloc-synth2`:
 
 The counts and per-function scores below are the historical linked,

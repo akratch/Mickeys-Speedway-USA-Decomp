@@ -150,7 +150,7 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
 
 #define CHOICE_WORLD ((O1ChoiceState *)gOverlay1ActiveState_o001Reloc)
 
-/* Matched 2026-10-01 (lane d-o001) by discarding the inherited shape, from
+/* Matched 2026-10-01 by discarding the inherited shape, from
  * 139 (B3-o001) through 63 to 0. Kept from B3: the -1.2f/400.5f/0.1f
  * literals (as externs the object loop hoists three address webs) and the
  * `loopValue` copies of the old count. What closed it:
@@ -169,7 +169,7 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
  *  - callee identities are the shipped ones: FindType47ByAngle takes only
  *    the progress, the wave is func_8002A8BC, the object list
  *    func_80005750, and the submit call is overlay 36's CallModeZero.
- * Relocation order (2026-10-22, lane ov-ident): the control table is read as
+ * Relocation order (2026-10-22): the control table is read as
  * gOverlay1EndPathRecord_o001Reloc at every use, with no `table` carrier and no second alias for it.
  * Its load before the score loops is then a hoisted invariant, ordered after
  * the gOverlay1ActiveState_o001Reloc reload as in the shipped table; `pad1` moves up to keep the
@@ -689,7 +689,7 @@ extern void *LOCAL_BSS_1D9C;
  * join), the speed-limit blends as `(work = speedLimit) + ...`, the slope
  * factor read as a tuning-head field (the product evaluates first), and the
  * reverse timer tested without `!= 0` (its updateRate reload takes a0).
- * Shard: docs/matching-triage-handoffs/overlay1UpdateObjectPhysics.md. */
+ * Shard: matching-complete:docs/matching-triage-handoffs/overlay1UpdateObjectPhysics.md. */
 void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
     f32 absAngle;
     Overlay8TuningRecord *tuning;

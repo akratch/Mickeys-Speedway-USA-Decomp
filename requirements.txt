@@ -1,5 +1,5 @@
 # Splitting the ROM (gmake setup / gmake extract).
-# docs/history/splat-upgrade.md records the parity evaluation for 0.50.0.
+# Upgrade only with a byte-identical rebuild as the parity check.
 splat64[mips]==0.50.0
 spimdisasm==1.42.4
 
@@ -14,22 +14,8 @@ cxxfilt
 # `pycparser.plyparser`, which 2.23 removed.
 pycparser<2.23
 
-# decomp-permuter (tools/permuter -> a local checkout, see tools/permute.sh
-# and docs/tools.md; not pip-installable itself -- no pyproject build
-# backend, only [tool.*] config -- so it stays a checkout + sys.path import,
-# not a venv package). Pinned by commit, checked by tools/check_tools.sh:
-#   simonlindholm/decomp-permuter @ 2eefdac0ea531cdf28a71ea9b992dfb4439eb1df (2026-07-27)
-# toml reads tools/permuter_settings.toml; pynacl is only for its
-# permuter@home networking mode (unused here, but import.py imports it
-# unconditionally at startup).
-toml==0.10.2
-pynacl==1.6.2
-
-# mapfile_parser (tools/objdiff_report.sh's underlying data comes from
-# objdiff-cli, not this; kept for map-file-driven tooling -- see
-# docs/tools.md -- and pinned since decomp.dev-style report generation is a
-# moving target upstream).
-mapfile_parser==2.13.2
+# decomp-permuter is not installed here. The overlay proofs import the C parser
+# it bundles from a checkout at tools/permuter; the README pins the commit.
 
 # The promotion proof uses --build-env stock, added after the v0.8.0 release.
 n64-decomp-workbench @ git+https://github.com/akratch/n64-decomp-workbench.git@ad01095bad3c172443bfc7c3126d33fdf0c40d86

@@ -5,9 +5,8 @@ The retail ROM is the only authority for module boundaries.  This tool reads
 the same tables as :mod:`overlay_tables`, decodes every resident and per-module
 relocation, and derives two tracked artifacts from that one model:
 
-* ``config/overlays.us.json`` -- reviewable module, export, dependency, and
-  campaign-priority metadata.  It contains addresses and counts, never ROM
-  bytes or disassembly.
+* ``config/overlays.us.json`` -- reviewable module, export and dependency
+  metadata.  It contains addresses and counts, never ROM bytes or disassembly.
 * the generated overlay block in ``mickey.us.yaml`` -- one independent code
   segment per non-empty module, with unowned initialized ranges and relocation
   tails retained as exact binary ranges.
@@ -84,19 +83,10 @@ OVERLAY_RAM_CLASS = "overlay_modules"
 # remove or split it when actual source-owned storage replaces that reserve.
 UNOWNED_BSS_RESERVE_OVERLAYS = frozenset({33})
 
-# The ladder exercises successively harder format cases before the generated
-# split is treated as settled.  These are campaign choices, not inferred names.
-PILOT_ROLES = {
-    107: "text-only whole-module donor match",
-    103: "text plus primary relocation table",
-    76: "text, initialized data, BSS, and both relocation tables",
-    61: "DKR-backed semantic crosswalk (ghost/controller-pak UI)",
-}
-
 # Evidence already established by relocation-aware object comparison.  Names
 # are intentionally absent unless the match is unique and strong enough under
 # docs/modules.md section 1.2.  The full donor scan is a separate report; this
-# small map only contributes a stable campaign-priority signal to the atlas.
+# small map records it on the owning atlas row.
 EXACT_DONOR_OVERLAYS = {
     107: {
         "project": "jfg",
@@ -1524,32 +1514,6 @@ def mixed_tu_exact_c_rows(overlay, ownership):
     return rows
 
 
-def priority_score(module, main_inbound, cross_inbound, export_count, record_count):
-    """Rank small, evidenced modules ahead of large or relocation-heavy ones.
-
-    The score is deliberately transparent rather than statistically dressed
-    up.  Evidence contributes to the numerator; every byte that must be
-    understood and every relocation record contributes to the denominator.
-    An exact whole-module donor match receives a finite boost, so it wins among
-    small modules without making donor presence an absolute authority.
-    """
-    evidence = (
-        20
-        + main_inbound * 100
-        + cross_inbound * 20
-        + export_count * 10
-        + (1000 if module["overlay"] in EXACT_DONOR_OVERLAYS else 0)
-    )
-    work = (
-        module["text_size"]
-        + module["data_size"]
-        + module["bss_size"]
-        + record_count * 8
-        + 0x40
-    )
-    return evidence * 1_000_000 // work
-
-
 def build_atlas(rom):
     count, resident_relocs = overlay_tables.read_reloc_table(rom)
     headers = overlay_tables.read_headers(rom)
@@ -1664,7 +1628,7 @@ def build_atlas(rom):
                     # matching: a NON_MATCHING C file still owns its range
                     # (it is not raw "asm" ownership) but is not counted as
                     # matched by tools/progress.py's scoreboard, which reads
-                    # "nonmatching" below. See docs/acceleration-survey.md
+                    # "nonmatching" below. See matching-complete:docs/acceleration-survey.md
                     # sec.13.
                     "matched": kind == "c",
                     "nonmatching": nonmatching,
@@ -1711,31 +1675,13 @@ def build_atlas(rom):
                     hx(k): module_reserved[k] for k in sorted(module_reserved)
                 },
             },
-            "campaign": {
-                "priority_score": priority_score(
-                    module,
-                    len(resident_inbound[overlay]),
-                    cross_inbound[overlay],
-                    len(export_rows),
-                    len(records),
-                ),
-                "pilot_role": PILOT_ROLES.get(overlay),
-                "exact_donor_match": EXACT_DONOR_OVERLAYS.get(overlay),
-            },
+            "exact_donor_match": EXACT_DONOR_OVERLAYS.get(overlay),
         }
         if mixed_exact_c:
             row["mixed_tu_exact_c_ranges"] = mixed_exact_c
         if data_ownership:
             row["data_rodata_ownership"] = data_ownership
         module_rows.append(row)
-
-    ranked = sorted(
-        (row for row in module_rows if row["rom"]["size"] != "0x0"),
-        key=lambda row: (-row["campaign"]["priority_score"], row["overlay"]),
-    )
-    rank_by_overlay = {row["overlay"]: i + 1 for i, row in enumerate(ranked)}
-    for row in module_rows:
-        row["campaign"]["priority_rank"] = rank_by_overlay.get(row["overlay"])
 
     all_records = sum(len(records) for records in records_by_overlay.values())
     expected_records = sum(
@@ -2162,20 +2108,6 @@ def print_summary(atlas):
         f"{totals['cross_overlay_edges']} directed edges, "
         f"{totals['resident_relocations']} resident relocations"
     )
-    ranked = sorted(
-        (r for r in atlas["modules"] if r["campaign"]["priority_rank"]),
-        key=lambda r: r["campaign"]["priority_rank"],
-    )[:12]
-    print("top campaign candidates:")
-    for row in ranked:
-        print(
-            f"  {row['campaign']['priority_rank']:>3}. overlay {row['overlay']:>3} "
-            f"score={row['campaign']['priority_score']:<8} "
-            f"text={row['sections']['text']['size']:<7} "
-            f"resident={len(row['resident_inbound']):<2} "
-            f"cross-in={row['cross_overlay_inbound_relocations']:<3} "
-            f"exports={len(row['exports']):<2}"
-        )
 
 
 def main():

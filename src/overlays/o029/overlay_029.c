@@ -109,7 +109,7 @@ static void overlay29Sample(Overlay29SampleObject *object, f32 *out0, f32 *out1,
         gOverlay29Selected2->y, gOverlay29Selected3->y, fraction);
 }
 
-/* Matched 2026-09-12, lane p9-tight. Fifteen words to zero, two edits.
+/* Matched 2026-09-12. Fifteen words to zero, two edits.
  *
  * 1. The `object` field was `volatile`, which gives the reloads AND as1's
  *    scheduling edges [L144]; the target needs only the reloads. Taking the
@@ -178,7 +178,7 @@ void func_overlay_029_F000042C_187D6DC(Overlay29Object *object,
     overlay29UpdateRatio((Overlay29RatioObject *)object, (Overlay29Ratio *)contact);
 }
 
-/* Matched 2026-10-02 (lane w2-ovlc), rewritten from the listing (360 before).
+/* Matched 2026-10-02, rewritten from the listing (360 before).
  * The four record updates go through x/y/z locals in the order y, vel.y, x,
  * z, the three position adds, then the angles, with the gravity literals
  * inline: the three locals tie on save and take f0/f2/f12 in first-use
@@ -560,7 +560,7 @@ void func_overlay_029_F0000EE0_187E190(s32 unused, Vec3f *output, Vec3f *axis, f
  * pure web-structure edit.  Both `volatile` casts in INITIALIZE_RECORD are
  * load-bearing at eight words each.
  *
- * What is exhausted, all flat at four words.  Earlier lanes: statement order
+ * What is exhausted, all flat at four words.  Earlier passes: statement order
  * and record placement across all four blocks (3,888); physical line grouping
  * within and across blocks (1,203); mask spelling per block (1,110); macro
  * body order (576); the record-pointer spelling lattice (256); local and

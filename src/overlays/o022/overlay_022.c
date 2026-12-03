@@ -101,7 +101,7 @@ void func_overlay_022_F0000000_1878108(void *object, void *init) {
     }
 }
 
-/* Matched 2026-10-02 (lane w2-ovlc), rewritten from the listing (402 at -12
+/* Matched 2026-10-02, rewritten from the listing (402 at -12
  * before). The slope is cross(cross(up, down), up) through the x/y/z locals,
  * which reproduces the up.y spill and the two -1.0 materializations; the
  * same locals carry the position deltas, the normalized bounce velocity and
@@ -374,7 +374,7 @@ void func_overlay_022_F0000A7C_1878B84(
 }
 
 /* Pinned DKR v77/v80 and JFG object scans found no exact donor. */
-/* Matched 2026-09-19 (lane w27-o022), 40 -> 0 masked words at delta 0,
+/* Matched 2026-09-19, 40 -> 0 masked words at delta 0,
  * frame 0x28, 12 relocations, unforced. A loop-local node carrier makes
  * ugen reuse v0 for the search load (L145). An empty `if (i)` after the
  * compact is an L100 occurrence that drops i's save below the cursor so

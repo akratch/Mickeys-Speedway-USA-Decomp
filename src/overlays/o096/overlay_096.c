@@ -15,7 +15,7 @@ void overlay96Register(void *volume) {
     }
 }
 
-/* Matched 2026-09-17 (lane w7-o096), 25 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 25 -> 0 masked words at delta 0,
  * frameless, six relocations, unforced. L160: delete the walking entry
  * pointer and subscript gO96EntriesReloc[index] in a while so IDO generates
  * the cursor. Lever 45: repeating the count global buys the retained base

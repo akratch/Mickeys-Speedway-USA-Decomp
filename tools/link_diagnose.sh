@@ -42,7 +42,7 @@ needs it rerun:
     gmake overlay-syms && gmake
 
 If that fixes it, commit both generated files. See "Promoting an overlay
-function" in CLAUDE.md.
+function" in docs/CONTRIBUTING.md.
 MSG
 fi
 exit "$status"

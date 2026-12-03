@@ -115,7 +115,7 @@ def parse(text: str) -> dict[str, dict[str, str]]:
     """Read back {object path: {old: new}}; refuse anything unrecognized.
 
     Deliberately accepts a file that is merely out of order (a clean merge of
-    two lanes' additions), because the planner needs its contents to undo the
+    two branches' additions), because the planner needs its contents to undo the
     renames compiled objects already carry; `--check` is what insists on the
     exact generated text.
     """

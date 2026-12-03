@@ -530,7 +530,7 @@ entry_loop:
     D_800D3148++
 
 /* Overlay 57 text +0x1020..+0x1978, the grid quad draw. Matched 2026-10-02
- * (lane o-ovl7) from 585 masked words (size -32): the record is read as
+ * from 585 masked words (size -32): the record is read as
  * points of the model at each use with the edge differences as declared
  * locals (dz is the one the target spills to its home), the midpoints and
  * the three coordinate arrays declared in the target's frame order, the
@@ -727,7 +727,7 @@ void overlay57ReleaseAll(void) {
  * trackSetFog, amSndStop and amSndPlay. Each is spelled as an overlay
  * placeholder so the stored `jal 0` addend is preserved. */  /* (was on extern overlay45ConfigureLayout) */
 /* Overlay 57 text +0x1AE8..+0x28B4, the per-frame mode dispatch and layout
- * pass. Matched 2026-10-01 (lane d-o057) from 614 masked words at size delta
+ * pass. Matched 2026-10-01 from 614 masked words at size delta
  * -132 by rewriting inherited shape, not by allocator work:
  *
  *  - the descriptor walks are indexed loops over each range (`count < 9`,
@@ -1276,7 +1276,7 @@ static void overlay57Draw32A0(s32 updateRate) {
     }
 }
 
-/* Overlay 57 text +0x35E0..+0x3A4C. Matched 2026-10-01 (lane d-o057) from 162
+/* Overlay 57 text +0x35E0..+0x3A4C. Matched 2026-10-01 from 162
  * masked words by discarding the inherited shape: no volatile primary-state
  * pointer and no sentinel local (uopt shares the one read across the head
  * comparisons itself), the id walks are `while (*list != -1)` with the list
@@ -1768,7 +1768,7 @@ static void overlay57StartMode(s32 value) {
 /* Cross-overlay callees reached through the module's relocation table
  * (stored target zero): overlay 84 +0x12FC, +0x1350, +0x1060 and +0x1398. */  /* (was on extern overlay84GetEnabledCurrent) */
 /* Overlay 57 text +0x4460..+0x4C18, the one-player menu step and start.
- * Matched 2026-10-02 (lane o-ovl7) from 356 masked words on the matched
+ * Matched 2026-10-02 from 356 masked words on the matched
  * sibling func_overlay_057_F00060F8_18A9CF0's shape: the resident player
  * count is one word read at every use (it had been split across three
  * names, and the two course tables and the two unlock callees had been
@@ -2032,7 +2032,7 @@ static void overlay57InitializeMode(s32 value) {
 
 /* Tier B: calls and globals separated by overlay 57 runtime relocations.
  * Reserved data/BSS selectors remain separate from overlay-local storage. */  /* (was on extern D_800D3128) */
-/* Overlay 57 text +0x4E18..+0x60F8. Matched 2026-10-01 (lane c-o057big) by
+/* Overlay 57 text +0x4E18..+0x60F8. Matched 2026-10-01 by
  * discarding inherited carriers rather than by allocator work; 86 -> 0 masked:
  *
  *  - the flag word is a bitfield (unsigned halfword test, 0xFFFE byte clear);
@@ -2447,7 +2447,7 @@ static void func_overlay_057_F0004E18_18A8A10(s32 updateRate) {
  * overlay 45 +0x314. The resident calls are renamed onto their generated
  * surface entries by the object's POSTPROCESS rule. */  /* (was on extern overlay84GetActive) */
 /* Overlay 57 text +0x60F8..+0x67DC, the four-way menu step and start. Matched
- * 2026-10-01 (lane d-o057) from 252 masked words on overlay 57's middle-panel
+ * 2026-10-01 from 252 masked words on overlay 57's middle-panel
  * template (func_overlay_057_F0004E18_18A8A10): the start and stop id walks
  * are `while (*link != -1)` with the link read at each use, the player
  * setup is that function's countdown fill and choice walk reading the source

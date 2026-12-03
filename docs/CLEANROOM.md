@@ -221,7 +221,7 @@ The guarantees that do not depend on out-guessing an encoding are structural:
    so it is not a guarantee that no instruction text can reach a ledger; it is
    a guarantee that the *schema no longer asks for it*, which is what made the
    original incident automatic. Ledgers stay gitignored regardless.
-4. **Policy and review**: `CLAUDE.md`, `docs/CONTRIBUTING.md`, and a human
+4. **Policy and review**: `AGENTS.md`, `docs/CONTRIBUTING.md`, and a human
    reading the diff. The gates exist so a mistake is caught, not so review can
    be skipped.
 5. **A server-side ruleset on the remote.** Every layer above is client-side
@@ -236,7 +236,7 @@ The guarantees that do not depend on out-guessing an encoding are structural:
    that could block bad content before it lands rather than after; it has not
    been configured, and adopting it would mean routing changes through pull
    requests rather than pushing to `master` directly. See
-   `docs/CONTRIBUTING.md`'s "Checks" section, including the corollary that
+   `docs/CONTRIBUTING.md`'s "The gates" section, including the corollary that
    force-push being blocked means a future history purge of `master` requires
    temporarily disabling `protect-master` first.
 

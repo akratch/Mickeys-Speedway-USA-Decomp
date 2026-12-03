@@ -179,7 +179,7 @@ struct Overlay36Entity {
     u8 modelIndex93;
 };
 
-/* Matched (lane c-ovla, 2026-10-07) from the a-ovl3 natural rewrite by:
+/* Matched (2026-10-07) from the a-ovl3 natural rewrite by:
  * the record base taken at entry; the countdown and timer each copied
  * after their nonzero test, the compare reading the field and the
  * subtraction the copy (the timer's copy is the loop counter `count`, the
@@ -404,7 +404,7 @@ void overlay36InitVectorState(Overlay36VectorState *state, s16 kind,
  * JFG's Overlay 36 hits occur only at the unrelated +0x1470/+0x1490 wrappers.
  * No external C is adapted here.
  *
- * 2026-09-10, lane o7-ovl: seven words to three, and the residual is now the
+ * 2026-09-10: seven words to three, and the residual is now the
  * frame SIZE and nothing else. Every displacement inside the frame is exact --
  * the results array at sp+60 and the state spill at sp+56 both land on the
  * target's slot -- so the only three differing words are the two `addiu sp`
@@ -445,7 +445,7 @@ void overlay36InitVectorState(Overlay36VectorState *state, s16 kind,
  * three or more parameters, and the target stores only a1 -- which is what
  * proves the target has exactly two parameters.
  *
- * 2026-09-10, lane w8-tu: MATCHED, by shrinking the results array from 13
+ * 2026-09-10: MATCHED, by shrinking the results array from 13
  * elements to 9. The closure above held every free parameter fixed except the
  * one that is pure reconstruction -- the array's element count. Nothing reads
  * past `results[remaining - 1]`, so its length was never evidence, and the

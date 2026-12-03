@@ -1,21 +1,14 @@
 # Cleanup queue: matched functions awaiting a more natural C form
 
-Policy (user, 2026-08-27): when a match is only reachable via a non-idiomatic /
-"looks fake" C form (a permuter-forced spelling — `do{}while(0)` boundaries,
-`^ 0`, `if (1)`, `[x = 0]` index side-effects, redundant temps for register
-pressure), **commit the working match now** with an in-source comment noting the
-form is inert, and record it here. Return later to find a cleaner C that produces
-the same bytes. These are byte-identical matches with **no fakes and no
-ROM-derived content** — only the *spelling* is unnatural.
+These functions match the ROM byte for byte, but their C contains a form a
+reviewer would question: an empty region, an identity operation, an unused
+declaration or a similar aid to IDO's register allocation. Each has a comment at
+the point of use. They count as matched. Finding natural C with the same output
+is open quality work, not a correctness gap.
 
-This exception records already-proved exact C; it never authorizes adding an
-inert guard or operation to improve a non-exact candidate.
-ADR 0017 separately permits defined, labelled source-shaping diagnostics inside
-an authorized causal exploration packet. Those nonexact artifacts stay ignored;
-neither diagnostic permission nor this cleanup policy authorizes their adoption.
-
-A match here is DONE for scoreboard purposes; the cleanup is a quality follow-up,
-not a correctness gap.
+The policy that admitted them is [ADR 0017](adr/0017-causal-exploration-and-risk-proportional-validation.md).
+It never permits adding an inert operation to make a non-exact candidate look
+closer.
 
 | Function | TU | Non-natural form | Notes for the cleaner pass |
 |---|---|---|---|
@@ -62,7 +55,7 @@ not a correctness gap.
 | `mmFreeTick` | memory delayed-free tick | empty `D_800D21B0 < 0xC000` guard inside the low-memory branch | JFG's `mmFreeTick` re-reads FreeRAM there and calls a module Mickey never links, so the block is empty; the second reference is what makes IDO materialize the global's address into a callee-saved register instead of folding the `%lo` into the load, and without it the function is one instruction short. Seek a natural spelling retaining 63 words, frame `0x30`, and all 12 relocation records. |
 | `overlay99BuildHeightGrid` | overlay 99 height grid | empty `unused != 0` test on the second parameter | IDO homes an unreferenced named parameter to its incoming argument slot, which is one instruction the target does not have; the empty test removes the store and its position after the grid null check is load-bearing. Seek a natural use or signature with the same 114 words, frame `0x28`, and 29 relocation records. |
 | `overlay17DrawStrip` | overlay 17 strip renderer | unsigned OR-zero reassignment of the initialized strip-packet cursor | Preserves all 32 pointer bits and every store and increment. It lowers the cursor save from 30 to 25 with no emitted instruction. Seek a natural spelling retaining 119 words, frame `0x38`, one relocation, and linked ROM identity. |
-| `func_overlay_058_F000138C_18B0574` | overlay 58 results renderer | `i &= 0` after case 12's first call; `(0xFF - (i = 0))` resets in the last colour argument of cases 1, 12 and 13; an empty `!= 0` test on `columnStep` (the `columnCount` tests and the `i * 0` increment were removed byte-identically by lane c-1, 2026-10-08); unused `cursor` and `portraitX` declarations; a dead index local at two slot lookups | Each is zero instructions and load-bearing for one allocator or pass-order fact named at its point of use and in `docs/history/WHALE.md`. Seek natural spellings retaining 3614 words, frame `0x138` and 1253 relocation identities; try the probes first and the self-read with the guard reset last. |
+| `func_overlay_058_F000138C_18B0574` | overlay 58 results renderer | `i &= 0` after case 12's first call; `(0xFF - (i = 0))` resets in the last colour argument of cases 1, 12 and 13; an empty `!= 0` test on `columnStep` (the `columnCount` tests and the `i * 0` increment were removed byte-identically by lane c-1, 2026-10-08); unused `cursor` and `portraitX` declarations; a dead index local at two slot lookups | Each is zero instructions and load-bearing for one allocator or pass-order fact named at its point of use and in `matching-complete:docs/history/WHALE.md`. Seek natural spellings retaining 3614 words, frame `0x138` and 1253 relocation identities; try the probes first and the self-read with the guard reset last. |
 | `overlay3SelectScoredObject` | overlay 3 scored-object search | unused `Overlay3Object **cursor` declaration | Holds the `0x80` frame: with one pointer-typed declaration fewer than the body declares the frame is `0x78` and 7 words differ; an unused `f32` is eliminated and does not hold it. Seek a natural used pointer local retaining 118 words, frame `0x80` and 5 relocation identities. |
 | `func_overlay_035_F00001E0_1881EC0` | overlay 35 level-model loader | unused `void *unusedPad` declaration | Holds `mdl`'s home at `sp+0x38` (L99): without it 2 words differ. Seek a natural used local retaining 356 words, frame `0x40` and 63 relocation identities. |
 | `func_overlay_041_F0001464_188879C` | overlay 41 process-entry | unused `Overlay41Input *pad` declared first | Occupies +0x44 so the address-taken `mode` and `child` homes sit at +0x40 and +0x38 (L99). Without it both homes are 4 bytes high and 7 immediate-only words remain. Seek a natural used pointer retaining 123 words, frame `0x48`, and 5 relocation identities. |
@@ -72,13 +65,13 @@ not a correctness gap.
 | `func_8001B798` | character-plane collision | unreachable floating expression seed, initialized comparison carriers, empty guarded condition, distance clears, dead radius read and single-execution region | Independently reviewed under ADR 0017. The seed is guarded by an unused parameter assigned zero; added floating comparisons are dominated by the negative-distance test, excluding NaN operands without assuming disabled exceptions. Every retained declaration has a defined read. Seek natural expression ownership retaining 175 stock words, frame `0xE0`, all nine effective relocation identities and linked ROM bytes. |
 | `freeFrontEndItem` | resident resource-cache release | target-o32 pointer-to-signed-word value conversions in null checks and destructor arguments | Removing incompatible integer-lvalue reads and writes preserves the pointer cache contract. Stock IDO probes authenticate null, high-bit and unrestricted pointer-word round trips; independent ADR 0017 review accepts the compatibility spelling only for this target. Seek a natural pointer lifetime with exact function, relocation and ROM output. The casts do not establish portable/native semantics or an original integer-valued resource API. |
 
-Add rows as ugly-but-verified matches land. When revisiting: reproduce the match
-with idiomatic C, `gmake verify`, then delete the row + the in-source comment.
+To close a row: reproduce the match with natural C, run `tools/gates.sh --promotion`,
+then delete the row and the in-source comment.
 
 ## Additional bounded reconciliation
 
 The main table lists 52 functions. A review at `3272f4ebb` revisited the
-named findings in the [naturalness ledger](NATURALNESS_LEDGER.md). The tables
+named findings in the [naturalness ledger](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/matching-complete/docs/NATURALNESS_LEDGER.md). The tables
 below track its 44 additional source-review candidates. That review had a
 fixed list of names. Audit the surrounding source for other occurrences as
 each form is resolved.

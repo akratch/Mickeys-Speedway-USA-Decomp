@@ -46,7 +46,7 @@ JFG_REFS = os.path.join(JFG_ROOT, "overly_refs.txt")
 JFG_MAP = os.path.join(JFG_ROOT, "build", "jfg.us.map")
 JFG_ROM = os.path.join(JFG_ROOT, "build", "jfg.us.z64")
 
-# The three byte-identical cross-game anchors (docs/acceleration-survey.md
+# The three byte-identical cross-game anchors (matching-complete:docs/acceleration-survey.md
 # section 6). Only two land inside a JFG *overlay module* -- alSeqFileNew is
 # resident code on BOTH sides (JFG's Main Code section; Mickey's own overlay
 # 5 copy is a per-overlay DKR donor object, not resident, per
@@ -178,7 +178,7 @@ def mickey_resident_calls(rom):
     """{overlay: {"calls": Counter(target_vram -> count),
                   "call_sites": [(text_offset, target_vram), ...]}}.
 
-    CORRECTION over this lane's task brief: Mickey's runtime linker does
+    CORRECTION to the original assumption: Mickey's runtime linker does
     NOT leave resident-bound `jal`s untouched. An empirical check (every
     mode-R_MIPS_26/op-SYMBOL relocation record in overlay 1 that resolves
     through `overlayRomTable`) found 148 call sites whose resolved target

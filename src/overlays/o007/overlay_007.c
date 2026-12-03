@@ -53,7 +53,7 @@ static void overlay7ReleaseEntry(Overlay7Entry *entry) {
     }
 }
 
-/* Matched 2026-09-12, lane p9-tight. Sixteen words to zero, two edits in the
+/* Matched 2026-09-12. Sixteen words to zero, two edits in the
  * tail, both named below at the point of use.
  *
  * 1. The `result = entry;` self-copy in the else arm. It is the whole of the
@@ -427,7 +427,7 @@ void overlay7DispatchModes(Overlay7ModeOwner *first, Overlay7ModeOwner *second) 
     }
 }
 
-/* Matched 2026-10-02 (lane x-ovlb), 81 -> 0 masked words. All 81 were
+/* Matched 2026-10-02, 81 -> 0 masked words. All 81 were
  * register naming: every web in the check loop sat one colour too high
  * because its top web, the loaded entry value, was denied v0 (the
  * allocator's records show v0 in its forbidden mask). What decides it is

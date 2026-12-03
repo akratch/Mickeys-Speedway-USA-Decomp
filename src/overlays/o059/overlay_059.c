@@ -129,15 +129,12 @@ static s32 overlay59PrepareEntry(Overlay59Entry *entry, s32 tableIndex, s32 item
  * the existing N64 32-bit carriers. Raw and configured full-TU text remains
  * unchanged; all six relocation identities now agree with the ROM records.
  * The configured resident alias stays distinct from the local release call.
- * This repairs binding evidence only: nine instruction words still differ,
- * and the ordinary ROM proof continues to use the assembly fallback.
  */
 
-/* Matching reproof (2026-09-06): the body above supersedes that plateau.
- * Untouched configured compiler output owns all 248 bytes, with frame 40
+/* Untouched configured compiler output owns all 248 bytes, with frame 40
  * and all six relocation identities exact. The linked owned range and full
  * ROM are byte-identical. The permuter's zero-valued local on the second
- * failure path was inert and is gone (lane c-5, 2026-10-09). The two
+ * failure path was inert and is gone (2026-10-09). The two
  * `& 0xFFFFFFFF` masks are not: the masked copy is a definition of `handle`
  * from `value`, so the loaded word, the argument and the call result are one
  * web and the load lands in v0 with a `move a0,v0` before each call, as

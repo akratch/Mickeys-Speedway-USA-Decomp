@@ -1,6 +1,6 @@
 # 0014. Pipelined handoff work
 
-Status: Accepted
+Status: Retired (December 2026, matching complete)
 Date: 2026-08-27
 
 ## Context

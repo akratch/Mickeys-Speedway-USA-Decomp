@@ -25,11 +25,7 @@
 #include "n_audio/mbi.h"
 
 extern s32 D_80079C00;
-#ifdef NON_MATCHING
-extern SuspendedModelTexture *D_80079C04;
-#else
 extern void *D_80079C04;
-#endif
 extern s16 D_80079C08;
 extern s8 D_8007BD98;
 extern s32 *D_800CB480;
@@ -109,7 +105,7 @@ typedef struct ModelGfxPart {
     u32 flags;
 } ModelGfxPart;
 
-/* Matched 2026-10-02 (lane x-models) by porting DKR's object_model_init
+/* Matched 2026-10-02 by porting DKR's object_model_init
  * shape over the inherited m2c body: the ASSETCACHE shift macros (no strength
  * reduction of the cache scan), the VERSION_79 rollback flags as s8 locals,
  * struct fields for the relocated pointers, a separate counter for the nested
@@ -416,7 +412,7 @@ struct ModelConstructedInstance {
 /* PROVENANCE: local size and alignment lifetimes are adapted from JFG upstream
  * efd5abb's corresponding src/models.c function, func_8003BF58. JFG retains
  * that function as GLOBAL_ASM; Mickey's layout and bytes remain authority. */
-/* Matched (lane b-models, 2026-10-07) by writing the function plainly: the
+/* Matched (2026-10-07) by writing the function plainly: the
  * matrix count read at each use with both zeros in the else arm (matrixBytes
  * then spans one fewer block, so it outranks dataBytes44 and takes t4, which
  * leaves modeBytes uncoloured in its home); the size sum in field order; `i`
@@ -763,7 +759,7 @@ void func_80020B10(Gfx **displayList, s8 *textureIds, s8 *slots,
 /* PROVENANCE: declaration lifetimes were first adapted from JFG upstream
  * efd5abb's corresponding makeModelGfx function, which JFG retains as
  * GLOBAL_ASM; Mickey's own layout, constants, and bytes remain authority.
- * Matched 2026-10-02 (lane x-models) by rewriting the inherited m2c shape:
+ * Matched 2026-10-02 by rewriting the inherited m2c shape:
  * one-line packet macros (as1's same-line tie stores w1 first), the vertex
  * length as (n << 3) + (n << 1) + 8 and the mode-0 address multiply unsigned,
  * an s32 parameter (the callee takes s32), partFlags reused for the combined
@@ -1095,7 +1091,7 @@ void modSetTextureFrame(ModelFrameInstance *instance, s32 textureIndex, s32 fram
 /* PROVENANCE: the authorized audit of JFG upstream efd5abb confirms that its
  * corresponding modSuspendModelTextures remains GLOBAL_ASM, so no donor C
  * body is adopted here. This remains a Mickey-only reconstruction. */
-/* Matched 2026-09-16 (lane nx-b), 24 -> 0 masked words at delta 0 in six
+/* Matched 2026-09-16, 24 -> 0 masked words at delta 0 in six
  * measured batches, no colour force:
  *   - the exception scan subscripts the array (`exceptions[i]`) instead of
  *     the byte-offset spelling, so uopt strength-reduces it into the

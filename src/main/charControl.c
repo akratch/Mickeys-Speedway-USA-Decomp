@@ -809,7 +809,7 @@ void func_8001CB0C(ControlTransform *transform, ControlPlayer *player) {
  * controlSquashCheckPost-adjacent character-control routine, but publishes
  * assembly only; this body is reconstructed from Mickey's fields, calls,
  * and branch conditions. */
-/* Frame law used here (see docs/ido-learnings.md): declared locals occupy the
+/* Frame law used here (see docs/compiler/ido-learnings.md): declared locals occupy the
  * TOP of the local region in declaration order, first-declared highest; every
  * value written as an expression instead of a named local is homed in the
  * compiler-temp region below them.  decayFactor/levelInfo/character keep their positions
@@ -1417,7 +1417,7 @@ void func_8001DCD0(s16 rotation, ControlVector3 *vector, s16 *pitch, s16 *yaw);
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_8008185C.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081860.s")
 
-/* Matched 2026-10-07 (lane c-res) from the natural rewrite (lane a-char, 224
+/* Matched 2026-10-07 from the natural rewrite (224
  * -> 150). What closed it: `bit` as a u8 (the target splits it across the
  * 0x24 block's calls and spills it to a compiler temp); vec, acc, down, end
  * and hit as f32[3] arrays (no dot copy); no `mask` or `scale` locals (the
@@ -1613,7 +1613,6 @@ s32 func_8001DD70(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
 /* PROVENANCE: JFG's public charControl.c identifies the corresponding
  * controlSquashCheckPrior routine, but publishes assembly only; this body is
  * reconstructed from Mickey's fields, calls, branch conditions, and stores. */
-#ifndef NON_MATCHING
 /* Existing readonly scalar cells, in their owning function order. */
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081864.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081868.s")
@@ -1621,17 +1620,16 @@ s32 func_8001DD70(ControlActor *actor, ControlPlayer *player, f32 updateRate) {
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081870.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081874.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/main/charControl/D_80081878.s")
-#endif
 
-/* Rewritten from the listing (lane z-fxchar, 2026-10-02): 408 at -16 to 157
+/* Rewritten from the listing (2026-10-02): 408 at -16 to 157
  * at size delta 0, frame 0xD0 as the target. What moved it: the sixteen-word
  * clear as `while (n--)`; the collision state read through a pointer local
  * taken at entry (each read is then a by-name load, re-read after every
  * store through `player`); the three flag bytes set by OR; `(u8) flags & 1`,
  * whose deleted mask is the ring draw the target spends; `!player->unk198`,
  * which keeps the count in one register; and the six scalar locals placed in
- * the six cells the target leaves unused. What remains is in the handoff.
- * 2026-10-07, lane a-char: the scale written to unk80 and copied to unk84
+ * the six cells the target leaves unused.
+ * 2026-10-07: the scale written to unk80 and copied to unk84
  * from the field (157 -> 93 at delta 0); the dot web then splits at the
  * speed sqrtf as shipped.
  * Later the same day (resumed): forward and offset as f32[3] arrays, which

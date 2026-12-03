@@ -17,18 +17,7 @@ build_*/
 tools/ido
 tools/binutils
 
-# objdiff-cli binary (tools/setup_objdiff.sh); objdiff.json is generated too
-# but committed (paths/names only, no ROM content -- the project's objdiff
-# config). tools/objdiff_exclude.txt is also generated (a grep over the
-# Makefile) but NOT committed: ~700 lines of nothing but object-file
-# basenames reads as high-entropy text to the cleanroom base64-volume
-# heuristic, a real false positive on this file shape -- see docs/tools.md
-# and docs/CLEANROOM.md. tools/objdiff_report.sh regenerates it every run.
-tools/objdiff
-/tools/objdiff_exclude.txt
-
-# Local symlink to a decomp-permuter checkout (path is this machine's, e.g.
-# ~/Desktop/dev/decomp-permuter -- see tools/permute.sh and docs/tools.md).
+# Local symlink or checkout of decomp-permuter (see README).
 tools/permuter
 
 # Generated
@@ -50,12 +39,12 @@ ctx.c.m2c
 __pycache__/
 .DS_Store
 
-# Process artifacts (planning/review scratch, not build inputs)
+# Local agent and planning scratch.
 .superpowers/
+.codex/
 
 # Decompilation workbench state: candidate ledgers record the ROM's own
 # instruction text in their diff sites, so the tree is ignored wholesale.
-# Only the per-campaign manifest (paths + hashes, no ROM content) is tracked.
 .decomp-workbench/**
 
 # Generated build artifacts (from upstream stub's ignore rules)

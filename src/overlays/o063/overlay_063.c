@@ -9,12 +9,8 @@ static void overlay63UpdateSequence(s32 delta);
 
 /* Pinned DKR v77/v80 and JFG donor scans classify overlay 63 as none. */
 /*
- * Fresh maintenance plateau: a separate typed alias plus the address-preserving
- * integer round trip restores the target's second chain relocation pair and
- * reduces the configured 117-word candidate from 22 differences to one at
- * +0x154.  Both frames are 0x30 and both relocation surfaces have 46 records.
- * The remaining difference is the commutative loop-back comparison order; a
- * bounded permuter found only an inert-expression spelling, which is rejected.
+ * The separate typed alias plus the address-preserving integer round trip
+ * restores the second relocation pair of the chain.
  */
 void overlay63Initialize(void)
 {
@@ -70,7 +66,7 @@ void overlay63Initialize(void)
 }
 
 /*
- * Matched (lane j-o035, 2026-10-02). The draw-context calls take the
+ * Matched (2026-10-02). The draw-context calls take the
  * context address as a pointer, the particle cursor starts at the end of
  * gO63Particles (not at the fade word's address), the two packets use the
  * GBI macros, the loop is `count = 19; while (count--)`, the particle

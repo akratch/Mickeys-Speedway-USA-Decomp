@@ -332,7 +332,7 @@ static void func_overlay_035_F0000770_1882450(O35GridSource *source,
 }
 
 /*
- * Matched (lane j-o035, 2026-10-02) on DKR's track_init_collision shape.
+ * Matched (2026-10-02) on DKR's track_init_collision shape.
  * The second pass reads its plane index as `idx = plane * 4` in one
  * expression. The span reads, the normalisation in both passes and the
  * first pass's second and third vertex reads go through do-while(0)

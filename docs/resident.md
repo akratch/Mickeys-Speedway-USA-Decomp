@@ -703,7 +703,7 @@ baseline initial membership and coloring but changes downstream allocation;
 constant-only is byte-identical to baseline. Meaningful-section, symbol and
 relocation fidelity passes for every stock/trace-off/trace-on control; no target
 compiler trace or complete dynamic FIFO proof exists. The per-symbol
-`docs/matching-triage-handoffs/modSetTextureFrame.md` records the source-bound
+`matching-complete:docs/matching-triage-handoffs/modSetTextureFrame.md` records the source-bound
 evidence and stop condition. The canonical body remains unchanged.
 **Why most rows have no new `mickey.us.yaml` split.** §1's "measured file
 boundary" tier requires a whole-`.text` match; this pass only matched
@@ -906,7 +906,7 @@ identification is stronger than the isolated `trackSetFogOff` row in §3.3:
 - **Tier D:** the complete function order follows JFG's built `src/track.c.o`:
   update/draw/sky, texture scrolling, track lights, spatial queries, and fog,
   ending with the corresponding display-list helper. Running
-  `tools/skeleton_scan.py similar --target <vram> --top 5` for every Mickey
+  `matching-complete:tools/skeleton_scan.py similar --target <vram> --top 5` for every Mickey
   function puts a JFG `track.c.o` member first for 39 of the 62 functions large
   enough for the default ten-word index, and in the top five for 40. Exact
   sizes drift, as expected for a different engine revision, but the order does
@@ -1003,7 +1003,7 @@ Current matching plateau:
 |---|---:|---|---|
 | `func_80010B4C` | 0xA98 / 678 words | Evidence A: matched C in the configured track TU, exact `0x148` frame, nine exact relocation records, owned linked bytes and full US ROM identity. Three copy-cursor roles, declaration homes, selected-record pointer and initializer order recover the stock IDO output. The local union gives a bounded array view of the direction. | Closed 2026-10-04; the independently reviewed inherited unsigned identity operation is disclosed in source and the cleanup queue. |
 | `func_80012574` | 0xE4 / 57 words | JFG's assembly-only `trackSphereIntersect` corroborates the role/structure only. Historical pre-cleanup configured full-TU C was measured at **50/57 raw and normalized words**, first `+0x50`, frame `0x48`, with `sqrtf` at `+0xA4`; no candidate object/hash survives. Its two dead stack-home assignments were diagnostic and are removed, so clean V0's score/shape/tuple are unknown. Five retail calls come from `func_80011CDC` (two) and `func_800563B4` (three); ORT 308 has no runtime/overlay/pointer inbound. | Compile clean V0; use one historical control only on structural regression. Retain 119 configurations including V0, one trace, at most two trace-supported natural forms, and an improving-only combination. Cap 122 deterministic builds plus trace, 123 only for the control; permit one 20-minute/2,000-candidate stack-aware batch only after a legal gain. |
-| `func_80011CDC` | 0x558 / 342 words | The guarded definition/fallback, its 342 contiguous generated fallback rows, the linked ELF's `0x558` FUNC size, the linker map's `src/main/track.c.o` owner, and adjacent `func_80012234` boundary independently authenticate VRAM `0x80011CDC..0x80012234` / ROM `0x128DC..0x12E34` under `-O2 -mips2 -32 -Wab,-r4300_mul`. Configured C remains 344 words with frame `0xD0`, 15/342 positional words, and 11 relocations versus 15 target records. The metadata adds no match credit. | `+0x0`: plane-difference locals recover the target saved-register shape, but texture-global hoisting still spills the loop counter. `skeleton_scan.py similar` found no credible donor: the top result is an unrelated Conker placeholder at 0.0803 Jaccard, while JFG `hitGetLedgeCrossed` is only rank 10 at 0.0549 and is structural context. Four-project coddog returned no candidate line for the exact slice while reporting its known out-of-bounds overlay-end warnings. Preserve the fallback; resume with new declaration/lifetime evidence, not donor adoption. |
+| `func_80011CDC` | 0x558 / 342 words | The guarded definition/fallback, its 342 contiguous generated fallback rows, the linked ELF's `0x558` FUNC size, the linker map's `src/main/track.c.o` owner, and adjacent `func_80012234` boundary independently authenticate VRAM `0x80011CDC..0x80012234` / ROM `0x128DC..0x12E34` under `-O2 -mips2 -32 -Wab,-r4300_mul`. Configured C remains 344 words with frame `0xD0`, 15/342 positional words, and 11 relocations versus 15 target records. The metadata adds no match credit. | `+0x0`: plane-difference locals recover the target saved-register shape, but texture-global hoisting still spills the loop counter. `matching-complete:tools/skeleton_scan.py similar` found no credible donor: the top result is an unrelated Conker placeholder at 0.0803 Jaccard, while JFG `hitGetLedgeCrossed` is only rank 10 at 0.0549 and is structural context. Four-project coddog returned no candidate line for the exact slice while reporting its known out-of-bounds overlay-end warnings. Preserve the fallback; resume with new declaration/lifetime evidence, not donor adoption. |
 | `func_8001291C` | 0x890 / 548 words | The guarded definition/fallback, its 548 contiguous generated fallback rows, the linked ELF and `src/main/track.c.o` FUNC sizes, linker-map ownership, and adjacent `func_800131AC` boundary independently authenticate VRAM `0x8001291C..0x800131AC` / ROM `0x1351C..0x13DAC` under `-O2 -mips2 -32 -Wab,-r4300_mul`. The TU's sole postprocess is a metadata-only symbol rename unrelated to this range. Configured C is 543 words with frame `0x2B0` versus target `0x288`, 527 differing words, and 15 relocations versus 13 target records. The tier-D metadata adds no match credit. | `+0x0`: recovered insertion, hit-cap, early-out, and distance CFG still need declaration/lifetime layout for the 40-byte frame excess and one global pair. The now-bounded skeleton scan ranks JFG's assembly-only `trackNearestIntersection` first at 0.140 Jaccard, structural corroboration only; four-project coddog returns no candidate line and only its known overlay-end warnings. Preserve the fallback pending new lifetime evidence. |
 | `func_8000FAE0` | 0xF8 / 62 words | **Exact.** 62 words, frame `0x10`, both `D_800792E8` relocations, ROM `0x106E0..0x107D8` byte-identical. | Closed by copying `segmentCount` into `limit` after `minVal`, `bounds` and `i` are defined, then testing the direct `i < limit` condition. That orders the caller-saved webs so the bound temporaries take `a0` and the count takes `t0`, and the loop compare emits `slt` into `at`. |
 | `func_8001357C` | 0x410 / 260 words | The `NON_MATCHING` body and adjacent `func_8001398C` boundary authenticate a unique `src/main/track.c.o` owner under `-O2 -mips2 -32 -Wab,-r4300_mul`; the retained configured candidate is 321 words with the exact 0x138 frame and 289 differing words. | `+0x8`: an isolated no-unroll diagnostic reaches 261 words and 229 differences, but it is not promotable without function-local flag isolation and full impact proof. The ownership row adds no match credit. |
@@ -1762,7 +1762,7 @@ command expansions remove the prior size/frame gap; Mickey's pre-call caches
 and decrementing loop remain required by its ROM. The final matrix command
 preserves the donor macro's shared statement line. The canonical linked owned
 range and full US ROM both compare exactly. See the
-[resolved handoff](matching-triage-handoffs/snow_render.md) for the measured
+[resolved handoff](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/matching-complete/docs/matching-triage-handoffs/snow_render.md) for the measured
 attempts and provenance.
 
 There are no string references. `snow_vertices` is the range's only function
@@ -1790,7 +1790,7 @@ remain authoritative for every body.
 
 The function boundaries are the extracted labels cross-checked against the
 linked ELF's symbol sizes. All 86 functions were queried with
-`tools/skeleton_scan.py similar --target <vram> --top 5`; the useful exact
+`matching-complete:tools/skeleton_scan.py similar --target <vram> --top 5`; the useful exact
 anchors are the ones stated above, while the remaining results are near-match
 context rather than naming evidence. No function in either original block
 uses an odd single-precision FP register, so §6.2's hand-written-assembly
@@ -2480,7 +2480,7 @@ two loads leave no instruction behind and only the ring position moves. JFG's
 ROM `0x25C20`-`0x2A250` is 17,968 bytes (`0x4630`) containing 108
 functions. A per-function census recorded every boundary, direct caller and
 callee, string reference, and the top five masked n-gram neighbours from
-`tools/skeleton_scan.py`. No function in the range uses an odd-numbered
+`matching-complete:tools/skeleton_scan.py`. No function in the range uses an odd-numbered
 single-precision floating-point register, so §6.2 does not force any of these
 functions to remain hand-written assembly.
 
@@ -3074,7 +3074,7 @@ The final column records owned object words and relocation coverage.
 | `amTuneSetGlobalVolume` | `0x1A08` / `0x5C` | **tier B**: JFG supplies the full body and official name; the global-volume clamp, saved scale, and recalculated tune-player call agree exactly | Exact 23 object words and all data/call relocation identities |
 | `amTuneGetVolume` | `0x1A64` / `0x0C` | **tier B**: JFG and DKR agree on the official return role; Mickey returns the base-volume global written by `amTuneSetVolume` | Exact 3 object words and data relocation identity |
 | `amAmbientSetVolume` | `0x1A70` / `0x4C` | **tier B**: JFG supplies the full body and official name; the saved relative volume and sound-global-scaled ambient-player call agree exactly | Exact 19 object words and all data/call relocation identities |
-| `amDittyPlay` | `0x1ABC` / `0x64` | **tier B**: JFG has the same exact boundary and sequence-table guard/current-ID/player-start role; `skeleton_scan.py` ranks it first at 0.571, not tier-A identity | Exact 25 object words and all data/call relocation identities |
+| `amDittyPlay` | `0x1ABC` / `0x64` | **tier B**: JFG has the same exact boundary and sequence-table guard/current-ID/player-start role; `matching-complete:tools/skeleton_scan.py` ranks it first at 0.571, not tier-A identity | Exact 25 object words and all data/call relocation identities |
 | `amDittyPlaying` | `0x1B20` / `0x54` | **tier B**: JFG has the same exact boundary and DKR supplies the official role; current-ID, enabled, and ambient-player-state guards agree exactly | Exact 21 object words and all data relocation identities |
 | `amSndStop` | `0x1B74` / `0x20` | **tier B**: JFG supplies the complete one-call body and official name; the target is below the skeleton oracle's 10-word confidence floor | Exact 8 object words and call relocation identity |
 | `amSndPlay` | `0x1B94` / `0x104` | **tier B**: JFG has the same exact boundary and direct-player call shape; DKR supplies the official role and `SoundData` interpretation | Exact 65 object words and all data/call relocation identities |
@@ -3194,7 +3194,7 @@ That changes ownership, not bytes. **PROVENANCE:** JFG's permitted
 `src/camera.c`, `src/gsSnd.c` and `src/gsSnd.h` were read while identifying the
 APIs and candidate names. The initial split adapts no body from them.
 
-Every function was checked with `skeleton_scan.py similar --top 5`. ROM
+Every function was checked with `matching-complete:tools/skeleton_scan.py similar --top 5`. ROM
 `0x58E50`–`0x59B90` produced no exact JFG match. The only exact function in
 ROM `0x5B300`–`0x5C310` is `camConvertMatrixList` (12 words, 4 relocation-
 masked, ROM-wide unique); the loader/free pair's nearest JFG shapes are in

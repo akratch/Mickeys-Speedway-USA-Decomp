@@ -330,7 +330,7 @@ segments:
       # at ROM 0x2A2B0, as mtxf_transform_point inside the hand-written
       # main/math_util (JFG's src/hasm/ido/math_util.s, whose
       # mathMtxXFMF it is; DKR's math_util.s carries the same routine):
-      # Rare's hand-written maths carries compiled guMtxXFMF verbatim. No C reaches this routine (lane mtxxfmf, 2026-10-21):
+      # Rare's hand-written maths carries compiled guMtxXFMF verbatim. No C reaches this routine (2026-10-21):
       # 54,968 compiles of C forms (term order and grouping, operand
       # order, zero-weight and identity translation terms, indexing,
       # temporaries, register hints, casts, loops; -O1/-O2/-O3,
@@ -353,8 +353,8 @@ segments:
       # identity terms before ugen, ugen assigned no register without an
       # instruction in any validated compile, and as1 keeps dead loads and
       # arithmetic (measured). Formerly a guarded C candidate in
-      # src/main/matrix_2BC40.c; its plateau handoff (the 2026-10-09 lane
-      # t-3 derivation) is retired (git history).
+      # src/main/matrix_2BC40.c; its notes (the 2026-10-09
+      # derivation) are in git history.
       - [0x2B650, asm, main/matrix]
       - [0x2B778, asm, main/math_matrix]
       - [0x2BC40, asm, main/matrix_2BC40]

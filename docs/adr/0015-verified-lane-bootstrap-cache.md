@@ -1,6 +1,6 @@
 # 0015. Verified lane bootstrap cache
 
-Status: Accepted
+Status: Retired (December 2026, matching complete)
 Date: 2026-08-30
 
 ## Context

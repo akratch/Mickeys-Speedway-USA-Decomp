@@ -428,7 +428,7 @@ SavesBitWriter *func_8002C60C(s32 size, s32 clear) {
     }
     return writer;
 }
-/* Matched 2026-09-17 (lane w4-saves), 8 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 8 -> 0 masked words at delta 0,
  * frameless, zero relocations, unforced. L145/L160: delete the nextCursor
  * and cursor walking-pointer locals and write the byte stores as
  * writer->cursor[0] so IDO generates the pointer. L146: on that shape the
@@ -548,7 +548,7 @@ void func_8002C8B4(s32 controller, s32 address, void *buffer, s32 length) {
 }
 /* Mickey-derived serialization of one 0x94-byte save window. */
 /* The inner walk is a `for` whose initialiser sets the entry cursor from the
- * slot (lane c-5, 2026-10-09). That replaced a permuter `if (1)` block around
+ * slot (2026-10-09). That replaced a permuter `if (1)` block around
  * the cursor assignment; like the block, the loop initialiser
  * settles the callee-saved slot/counter tie-break as shipped. The same `for`
  * applied to the outer loop as well changes the function's size. */
@@ -905,7 +905,7 @@ s32 packClose(s32 controllerIndex) {
     osContStartReadData(D_800D21C0);
     return 0;
 }
-/* Matched 2026-09-16 (lane nx-b), 29 -> 0 masked words at delta 0 in one
+/* Matched 2026-09-16, 29 -> 0 masked words at delta 0 in one
  * measured batch of six cells, no colour force. The whole residual was one
  * ten-register ring rotation from the pak-pattern test onward: the target
  * spends one ring draw more before that load (L149). `pakPattern` is a

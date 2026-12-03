@@ -179,7 +179,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o107/overlay_107.c.o: CFLAGS += -Wab,-r4300_mul
 
 # Overlay 7 is one translation unit at the overlay flag set and owns its pad;
 # its resident calls go through the generated surface rebinds. What remains is
-# data ownership, kept until phase 3 (docs/OVERLAY_STRUCTURE_SPRINT.md):
+# data ownership, kept until phase 3 (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md):
 # - The TU owns its .rodata at data_rodata +0x930: the runtime update's
 #   decay literal followed by the mode switch table. Keep the digest-checked
 #   payload and anchor its section reference at zero for the shipped LOCAL
@@ -575,7 +575,7 @@ $(O51_RESOURCE_GROUPS): private PLAIN_DATA_RUNTIME_ROLE = data
 # carries the module's trailing pad (no trim), and its resident calls go
 # through the generated surface rebinds. What remains is data and BSS
 # ownership, kept until phase 3 gives them C owners
-# (docs/OVERLAY_STRUCTURE_SPRINT.md):
+# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md):
 # overlay15DrawScreenStars reads its fade scale as the float literal
 # 255.0f / 292.0f, so the compiler emits a one-word private pool that duplicates
 # the retained data word at data_rodata +0x40 (the last word of
@@ -852,7 +852,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o045/overlay_045.c.o: POSTPROCESS = \
 		@config/normalizations/overlay_045.rebind.spec && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
 		sha256:c52cb05fd2fed4ffaf80d0f50519a1b99d267a85960aeefe5e036df19162ad00
-# NON_MATCHING/GLOBAL_ASM per docs/acceleration-survey.md sec.13.2: this
+# NON_MATCHING/GLOBAL_ASM per matching-complete:docs/acceleration-survey.md sec.13.2: this
 # object's instructions used to be reached by rewriting three fields after
 # compilation (normalize_elf_instructions.py), which no gold-standard N64
 # decomp does. The .c now GLOBAL_ASMs the extracted retail bytes instead;
@@ -1054,7 +1054,7 @@ OVERLAY_TRIMMED_OBJECTS += \
 
 include mk/overlay_084.mk
 
-# Overlays 73-90 (one translation unit per module; OVERLAY_STRUCTURE_SPRINT.md phase 2).
+# Overlays 73-90 (one translation unit per module; matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 2).
 # Overlay 76 is one translation unit under the overlay flag set; its .text is
 # the module's 0x120 bytes, trailing pad included, so it needs no trim.
 # The module owns its initialized index and eight-word status BSS.
@@ -1067,7 +1067,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o078/overlay_078.c.o: CFLAGS += -Wab,-r4300_mul
 # the module's 0x14E0 bytes, so it needs no trim. overlay79FindNearby and
 # func_overlay_079_F0000FA0_18CDF40 have no ORT row and are static (JUMP
 # records). Its .data is C-owned. Until its remaining data moves into C
-# (docs/OVERLAY_STRUCTURE_SPRINT.md phase 3), two metadata steps stay:
+# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 3), two metadata steps stay:
 # - func_overlay_079_F0000000_18CCFA0's init-scale %hi/%lo pair is a LOCAL
 #   record into retained data with a zero base addend, so its two
 #   relocations are dropped (the loader owns them);
@@ -1100,7 +1100,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o080/overlay_080.c.o: CFLAGS += -Wab,-r4300_mul
 # Overlay 86 is one translation unit under the overlay flag set; its .text is
 # the module's 0xED0 bytes, trailing pad included, so it needs no trim. Two
 # steps remain until the module's data moves into C
-# (docs/OVERLAY_STRUCTURE_SPRINT.md phase 3):
+# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 3):
 # - The compiler's pool for func_overlay_086_F0000474_18D22AC -- two float
 #   constants and the five-entry state-switch table -- duplicates the
 #   retained overlay data at data_rodata +0x80 (rodata-relative +0x0, which
@@ -1216,7 +1216,7 @@ $(O83_STRIP_TRIANGLES): private PLAIN_DATA_RUNTIME_ROLE = data
 # encode). Rebind the sixteen references to a pool symbol and discard the
 # digest-checked duplicate; no instruction or compiler addend is edited
 # (overlay 86's metadata-only form), until the data moves into C
-# (docs/OVERLAY_STRUCTURE_SPRINT.md phase 3). The seventeen resident callees
+# (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md phase 3). The seventeen resident callees
 # go through the generated surface entries. The module is one translation
 # unit: its .text is the module's 0xB20 bytes with the trailing pad, so no
 # trim.

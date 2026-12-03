@@ -14,10 +14,7 @@
       "Bash(wc:*)",
       "Bash(grep:*)",
       "Bash(rg:*)",
-      "Bash(find:*)",
       "Bash(sed -n:*)",
-      "Bash(python3 -c:*)",
-      "Bash(.venv/bin/python:*)",
       "Bash(tools/binutils/mips64-elf-objdump:*)",
       "Bash(tools/binutils/mips64-elf-nm:*)",
       "Bash(tools/binutils/mips64-elf-readelf:*)",
@@ -29,13 +26,8 @@
       "Bash(gmake verify)",
       "Bash(gmake -j*)",
       "Bash(./diff.sh:*)",
-      "Bash(tools/wb_compare.sh:*)",
-      "Bash(tools/objdiff_report.sh:*)",
-      "Bash(tools/permute.sh:*)",
       "Bash(sha1sum:*)",
-      "Bash(shasum:*)",
-      "Bash(xxd:*)",
-      "Bash(od:*)"
+      "Bash(shasum:*)"
     ]
   }
 }

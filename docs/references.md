@@ -295,7 +295,7 @@ gmake overlay-donors-scan-check   # DKR v77/v80 + JFG against all overlays
 `<ref-build-dir>` must contain only compiled code objects. The tool globs
 `**/*.o` under one directory and has no exclude option, so restricting a run to
 "libultra only" means building a filtered tree of symlinks outside the repo
-first, noted in `docs/workbench-improvement-log.md` as friction worth fixing.
+first, noted in `matching-complete:docs/workbench-improvement-log.md` as friction worth fixing.
 The overlay scanner defaults to the farm paths documented above; alternate
 object roots can be supplied with `DKR_V77_OBJECTS`, `DKR_V80_OBJECTS`, and
 `JFG_OBJECTS`.
@@ -392,8 +392,8 @@ zero. A function body closes that way; an aggregate initializer closes `};`
 and does not. Against known files it is exact — `camera.c` 58 bodies / 0
 pragmas, `level.c` 26 / 0, `joy.c` 19 / 0, against `fx.c` 0 / 74.
 
-`tools/check_donor_claims.py` runs this over every donor-citing authorization
-and is wired into `gmake check-docs`. It reports per translation unit rather
+`matching-complete:tools/check_donor_claims.py` ran this over every donor-citing
+claim while matching was open. It reported per translation unit rather
 than per symbol: whether *this specific function* has a donor body needs a
 symbol correspondence the tool does not have, but whether the file it would
 come from contains any C at all is enough to catch the whole failure class.
@@ -412,7 +412,7 @@ against 34 pragmas), `audiomgr.c` and `rcpFast3d.c` (2 each) are not.
 Evaluated 2026-09-09 at PR head `d45123d1c528955d5e12ddad805076267a690d76`
 ("Fix"), **open, not merged**. Fetched into the reference farm as the ref
 `pr-37`; the farm's working tree stays on `efd5abb`, so
-`tools/check_donor_claims.py` continues to measure against upstream main
+`matching-complete:tools/check_donor_claims.py` continues to measure against upstream main
 unless a lane checks the PR ref out deliberately.
 
 Measured, not asserted, with the body/pragma count `docs/references.md`

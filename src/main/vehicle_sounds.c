@@ -132,7 +132,7 @@ void func_800582A8(void) {
  * offsets, tables, control flow, constants and positional-audio calls decide
  * this body.
  *
- * 2026-10-02 (lane p-tex2), 697 at -16 to 6 at delta 0: rewritten from the
+ * 2026-10-02, 697 at -16 to 6 at delta 0: rewritten from the
  * target listing. The D_800842F0..D_80084314 externs were this function's
  * own float literals; the loops are `while (i--)` over indexed arrays (uopt
  * makes the pointers); the profile scan is a 4-trip for loop IDO unrolls;

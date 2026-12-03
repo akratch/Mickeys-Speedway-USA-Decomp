@@ -1,7 +1,7 @@
 #include "overlays/overlay_064.h"
 
 /*
- * Rewritten from the listing (lane w2-ovld, 2026-10-02): every loop is
+ * Rewritten from the listing (2026-10-02): every loop is
  * `while (n--)` (the target's dead copy of the old counter after each test),
  * one counter for the outer and single loops and a second for the inner ones,
  * a u8 local for the buffer select, innerWidth (now temp) as a variable so the counter is
@@ -9,14 +9,14 @@
  * computed before the call and saved in that local's own cell. 382 masked at
  * delta 0 against 401. Open: the frame is 0x78 against 0x70 (five compiler
  * temporaries against four), and the target keeps width in ra and the
- * counter in t5. 380 -> 372 (lane q-3): both smoothing loops hold their
+ * counter in t5. 380 -> 372: both smoothing loops hold their
  * sum in lo rather than value, so value's web no longer spans them.
- * 372 -> 371 (lane q-3): the first sum in the target's add order with in++
+ * 372 -> 371: the first sum in the target's add order with in++
  * after the first clamp, not a natural placement; an in++ after the
- * loads' block stops uopt's loop-carried load webs (shard, 2026-10-08).
+ * loads' block stops uopt's loop-carried load webs (2026-10-08).
  * The second smoothing sum through pointer expressions rather than negative
  * subscripts: masked unchanged (371 at 0), aligned residual 297 -> 283, out
- * now takes a2 as shipped (lane opus-o064, 2026-10-14). 371 -> 369: the
+ * now takes a2 as shipped (2026-10-14). 371 -> 369: the
  * product as `lo *= value >> 4`, which gives the shipped multiply operand order.
  * 369 -> 355 (2026-10-14): the pixel rows walk through dst (a byte row base;
  * the even rows store at dst + (distance << 1) + (j << 1), so j is the only

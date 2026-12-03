@@ -174,7 +174,7 @@ void func_overlay_012_F00002E4_186D564(f32 x, f32 y, f32 z, s32 type,
  * JFG's bloodSpurtUpdateAll is the closest masked-skeleton sibling, but its
  * public source is GLOBAL_ASM. This body is reconstructed from Mickey only.
  *
- * Matched 159 -> 0 (lane w2-ovle, 2026-10-02) by discarding the inherited
+ * Matched 159 -> 0 (2026-10-02) by discarding the inherited
  * case-1 carriers: y0 and y2 are updated in place with no tempA or gRate
  * local (y2 is then one CSE web in f0, and the rate keeps one web that is
  * spilled to its own home across the collision calls), the three physics
@@ -332,7 +332,7 @@ void func_overlay_012_F00003A8_186D628(s32 updateRate) {
  * public source is GLOBAL_ASM. This body is reconstructed from Mickey only.
  */
 /*
- * Matched 2026-10-07 (lane i-2) after rewrites by lanes c-o012 and h-8.
+ * Matched 2026-10-07 after rewrites by earlier passes.
  * Reconstructed from the listing: the GBI-style packet macros are bare
  * braces (a do/while(0) form cut the resource block into extra uopt
  * blocks); the vertex colour writes are one counted loop IDO unrolls;

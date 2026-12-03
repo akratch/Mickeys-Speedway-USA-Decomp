@@ -236,7 +236,7 @@ pending-list base does (`D_800D2DC8 + 0x78` against the target's
 The `#pragma weak` aliases the previous candidate carried could not have been
 promoted at all. IDO turns `#pragma weak name = extern-symbol` into a weak
 *undefined* symbol rather than an alias, so those four references would have
-linked to zero. They were also invisible to `tools/score_symbol.py`, whose mask
+linked to zero. They were also invisible to `matching-complete:tools/score_symbol.py`, whose mask
 erases the `HI16`/`LO16` value field without comparing relocation identities,
 which is how that body could read one raw and zero relocation-masked differing
 words while carrying eight unresolvable references. `function_preflight.py`
@@ -372,7 +372,7 @@ code. JFG's header states the same split in its field comments.
 `tools/runlink_pack.py` rebuilds all four blocks from compiled objects: every
 module's header, table 1 and table 2, the ORT, and the main table. It then
 compares the result with the shipped blocks and classifies every difference.
-It is phase 1, steps 4 and 5, of `docs/OVERLAY_STRUCTURE_SPRINT.md`. The ROM
+It is phase 1, steps 4 and 5, of `matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md`. The ROM
 build still links the shipped table `bin` subsegments; switching the link to
 the packer's output is the next step.
 
@@ -1629,7 +1629,7 @@ digest, contributing no bytes; the atlas records the rodata row as
 externalized ownership. Untouched configured IDO, the linked owned range
 and the full ROM pass the normal promotion proofs. No instruction rewriting
 is used. The inert forms its match rests on are listed in
-`docs/cleanup-queue.md`; the route from 187 words is `docs/history/WHALE.md`.
+`docs/cleanup-queue.md`; the route from 187 words is `matching-complete:docs/history/WHALE.md`.
 
 Overlay 40's state updater at `+0x0E8..+0x1A0` — 184 bytes / 46 words,
 creating a 416-byte contiguous prefix. NON_MATCHING: the bounded natural
@@ -2112,7 +2112,7 @@ The full flag lattice and 40-minute permuter produced no valid exact source.
 
 `overlay 14 +0x1040..+0x1164` (`overlay14DispatchCommand`) contributes **292 exact C bytes / 73 words**. The unguarded C is instruction-word exact; only metadata-only symbol renaming and section trimming remain. Its 15 runtime relocation roles and seven-call static surface are exact, and the canonical promotion records an exact linked range and full US ROM.
 
-`overlay 14 +0x1540..+0x1830` (`func_overlay_014_F0001540_1870E18`) — **752 exact C bytes / 188 words**, frame `0x80`, 26 of 26 relocation identities (2026-09-16, lane lm-a). The last twelve words were a `v0`/`v1` exchange between the entries-base web and the index reload: the base web had `v0` forbidden by the unused results of the two dispatch calls before the loop head, each a `v0` web occupying its block, so the calls whose results the body never reads are declared through the void `overlay14DrawPrimitive` surface the sibling TU already uses for the same shapes. The outer while and generated entry stride are the previous lanes' work. `gmake verify` and `promotion-proof` pass from the C; the route is `docs/history/lastmile-region-boundary.md`.
+`overlay 14 +0x1540..+0x1830` (`func_overlay_014_F0001540_1870E18`) — **752 exact C bytes / 188 words**, frame `0x80`, 26 of 26 relocation identities (2026-09-16, lane lm-a). The last twelve words were a `v0`/`v1` exchange between the entries-base web and the index reload: the base web had `v0` forbidden by the unused results of the two dispatch calls before the loop head, each a `v0` web occupying its block, so the calls whose results the body never reads are declared through the void `overlay14DrawPrimitive` surface the sibling TU already uses for the same shapes. The outer while and generated entry stride are the previous lanes' work. `gmake verify` and `promotion-proof` pass from the C; the route is `matching-complete:docs/history/lastmile-region-boundary.md`.
 
 `overlay 14 +0x1830..+0x1B54` (`func_overlay_014_F0001830_1871108`) — **804 exact C bytes / 201 words**, frame `0x90`, 14 of 14 relocation identities (2026-09-23, lane A2-ov). Track B (lane B-ovsmall) closed size and frame by declaring the font-width call int-returning; the last five words were case 7's schedule, an as1 `lineno` tie (L59) between the stream increment and the four colour loads. The increment needs the later source line, so the draw block sits before the `case 7:` label and the case body is the increment plus a jump back; uopt merges the blocks. The compiler's jump-table pool is externalized onto the retained table at data_rodata `+0x174` in overlay 14's metadata-only form. `gmake verify` and `promotion-proof` pass from the C; the route is the function's shard.
 
@@ -2120,7 +2120,7 @@ The full flag lattice and 40-minute permuter produced no valid exact source.
 
 `overlay 8 +0x1000..+0x1294` (`func_overlay_008_F0001000_185ED58`) — **660 exact C bytes / 165 words**, frame `0x18`, 18 of 18 relocation identities (2026-09-23, lane A2-ov). The last seven words were the rollover clamp: the shipped `b` to the next word crosses an else arm that ugen emits and as1 empties, and that else belongs to the rollover-control test (`count = 120`), not to the clamp. With the default there the sample is assigned straight to the count and as1 folds the only copy; an inner-else copy kept count and sample in interfering webs. `gmake verify` and `promotion-proof` pass from the C; the route is the function's shard.
 
-`overlay 3 +0x03B0..+0x0588` (`overlay3SelectScoredObject`) — **472 exact C bytes / 118 words**, frame `0x80`, 5 of 5 relocation identities (2026-09-16, lane lm-a). The loop subscripts the helper's array by index so strength reduction owns the walking cursor (L160); uopt then keeps the call result for the cached path, copies it into `a1` before the guard and hands both `count` reloads `v0`, the ROM's shape. One unused pointer declaration holds the `0x80` frame (an unused `f32` is eliminated); it is listed in `docs/cleanup-queue.md`. `gmake verify` and `promotion-proof` pass from the C; the route is `docs/history/lastmile-region-boundary.md`.
+`overlay 3 +0x03B0..+0x0588` (`overlay3SelectScoredObject`) — **472 exact C bytes / 118 words**, frame `0x80`, 5 of 5 relocation identities (2026-09-16, lane lm-a). The loop subscripts the helper's array by index so strength reduction owns the walking cursor (L160); uopt then keeps the call result for the cached path, copies it into `a1` before the guard and hands both `count` reloads `v0`, the ROM's shape. One unused pointer declaration holds the `0x80` frame (an unused `f32` is eliminated); it is listed in `docs/cleanup-queue.md`. `gmake verify` and `promotion-proof` pass from the C; the route is `matching-complete:docs/history/lastmile-region-boundary.md`.
 
 `overlay 55 +0x0000..+0x013C` (`overlay55Initialize`) contributes **316 exact C bytes / 79 words**. The unguarded C is instruction-word exact, with only trailing alignment trimming. Its 33 runtime roles and 21-record static surface are exact, and the canonical promotion records an exact linked range and full US ROM.
 
@@ -2136,7 +2136,7 @@ The full flag lattice and 40-minute permuter produced no valid exact source.
 
 `overlay 86 +0x0158..+0x02E4` (`overlay86BuildTransform`) — 396 bytes / 99 words. Natural local-declaration order gives the exact frame, CFG, all five runtime relocation roles, linked owned range, and full-US-ROM hash without instruction normalization or compiler forcing.
 
-`overlay 86 +0x0474..+0x0ECC` (`func_overlay_086_F0000474_18D22AC`) — **2,648 exact C bytes / 662 words**, frame `0xA8`, 38 of 38 relocation identities (2026-09-16, lane lm-a). The last seven words were two generated pointer loads that the ROM holds in `v0`: a value loaded in the same basic block as a call is denied `v0` by that call's unused result web, so the call before each load (`ext_o0_5a914`, whose result no site uses) is declared `void` and each load is written as the expression itself rather than through the declared carrier; an `if (1) { }` boundary after the call is the byte-identical alternative. The compiler's private pool (two float constants and the five-entry state-switch table) duplicates the shipped pool at data_rodata `+0x80`, so the six references are rebound to `gOverlay86StatePoolReloc` and the pool is externalized by digest, overlay 58's metadata-only form, with an externalized rodata ownership row in the atlas; the three same-module callees are `SYMBOL` records and are named through `*Reloc` placeholders. `gmake verify` and `promotion-proof` pass from the C; the route is `docs/history/lastmile-region-boundary.md`.
+`overlay 86 +0x0474..+0x0ECC` (`func_overlay_086_F0000474_18D22AC`) — **2,648 exact C bytes / 662 words**, frame `0xA8`, 38 of 38 relocation identities (2026-09-16, lane lm-a). The last seven words were two generated pointer loads that the ROM holds in `v0`: a value loaded in the same basic block as a call is denied `v0` by that call's unused result web, so the call before each load (`ext_o0_5a914`, whose result no site uses) is declared `void` and each load is written as the expression itself rather than through the declared carrier; an `if (1) { }` boundary after the call is the byte-identical alternative. The compiler's private pool (two float constants and the five-entry state-switch table) duplicates the shipped pool at data_rodata `+0x80`, so the six references are rebound to `gOverlay86StatePoolReloc` and the pool is externalized by digest, overlay 58's metadata-only form, with an externalized rodata ownership row in the atlas; the three same-module callees are `SYMBOL` records and are named through `*Reloc` placeholders. `gmake verify` and `promotion-proof` pass from the C; the route is `matching-complete:docs/history/lastmile-region-boundary.md`.
 
 `overlay 36 +0x1214..+0x1378` (`overlay36SpawnOffsetA9`) contributes **356 exact C bytes / 89 words**. Natural codegen is instruction-word exact; only trailing alignment is trimmed. All four call relocations, the linked range, and the full US ROM are recorded exact.
 
@@ -2669,7 +2669,7 @@ Direct countdown conditions, counter initialization at the coordinate-branch
 join, and a byte-stride cursor definition on the loop-opener line close the
 residual. The intermediate masked-zero result was not credited until canonical
 linking and runtime-table identity checks passed. The
-[function handoff](matching-triage-handoffs/overlay2ChooseBoundary.md) records
+[function handoff](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/matching-complete/docs/matching-triage-handoffs/overlay2ChooseBoundary.md) records
 measured draw differences, controls, semantic limits and promotion evidence.
 
 ### Opt-in source-selected edited build

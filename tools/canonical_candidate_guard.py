@@ -95,7 +95,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("mode", choices=("dirty", "write"))
-    parser.add_argument("objects", nargs="+", type=Path)
+    parser.add_argument("objects", nargs="*", type=Path)  # none when no TU has a candidate
     return parser.parse_args()
 
 

@@ -213,7 +213,7 @@ void spranimOnceControl(SpranimOnceState *state, s32 updateRate) {
         func_80006EA0(state);
     }
 }
-/* Matched 2026-10-02 (lane z-res) from lane x-res's 47-word body. The plain
+/* Matched 2026-10-02 from an earlier 47-word body. The plain
  * counted loop over the hit list is unrolled by four, so `hits[i]` occurs in
  * the remainder loop and in the first copy and uopt saves it; it then
  * replaces a variable assigned from it wherever the block does not alter

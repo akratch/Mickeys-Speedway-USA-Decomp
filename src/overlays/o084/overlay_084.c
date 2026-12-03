@@ -93,7 +93,7 @@ void overlay84InitializeAndUpdate(Overlay84Object *object, s32 arg) {
 
 /* The blendTimer decrement carries the author's `& 0xFF`: IDO folds the mask
  * into the byte store, but the spent temp draw is what puts the subtract and
- * everything after it on the shipped $t registers (LANE_BRIEF L149, checklist
+ * everything after it on the shipped $t registers (matching-complete:docs/LANE_BRIEF.md L149, checklist
  * 16). -Wab,-r4300_mul is applied for this object like its siblings. */
 static void func_overlay_084_F0000314_18D07F4(Overlay84Object *object,
                                               Overlay84State *state,

@@ -5,7 +5,7 @@ Date: 2026-08-24
 
 ## Context
 
-`docs/acceleration-survey.md` §3 and §4 found the tree had accumulated a
+`matching-complete:docs/acceleration-survey.md` §3 and §4 found the tree had accumulated a
 parallel, hand-rolled toolchain in place of standard decomp tooling:
 per-function brute-forcers
 (`nonmatchings/*/search_{shapes,loops,stack,locals,layouts,body_lines}.py`,

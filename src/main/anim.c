@@ -29,19 +29,6 @@ f32 sqrtf(f32 value);
 extern void amSndStopXYZ(void *handle);
 HitCopyState **func_80005750(s32 *count);
 
-#ifdef NON_MATCHING
-/* The NON_MATCHING body of func_80051364 still spells these callees
- * by their old placeholders;
- * drop each line once those bodies are renamed. */
-#define amTunePlay amTunePlay
-#define amTuneSetFade amTuneSetFade
-#define amSndPlayXYZ amSndPlayXYZ
-#define amSndSetPitchXYZ amSndSetPitchXYZ
-#define amSndSetXYZ amSndSetXYZ
-#define amSndStopXYZ amSndStopXYZ
-#define trackFadeFog trackFadeFog
-#endif
-
 /*
  * PROVENANCE: adapted from JFG's func_80076020_76C20. Mickey's globals and
  * final compiler output are independently established from Mickey's ROM.
@@ -949,7 +936,7 @@ typedef struct AnimCommandSub {
     /* Both fields are only stored here. Signed type10 makes the 5
      * store share the `type == 5` constant (decided before 0x6F's
      * 0x400000), unsigned type11 keeps the stored 1s split as they
-     * were (lane op-6f, landing campaign 2026-10-21). */
+     * were (2026-10-21). */
     s8 type10;
     u8 type11;
     u8 pad12[8];
@@ -1154,7 +1141,7 @@ void func_800517E0(void) {
      * radius, 0x6A's halfword in currentCommand, 0x6E's in word8, 0x4D's
      * in frame61); the names they replace stay declared as frame slots.
      * 648 -> 630 aligned at size 0, and 0x4B's byte now takes a3 as
-     * shipped (lane r-4, two rounds of a pairwise local-merge scan). */
+     * shipped (two rounds of a pairwise local-merge scan). */
     cursor = D_8007D69C;
     paths = D_800D6B00;
     if (cursor != NULL) {
@@ -1170,7 +1157,7 @@ void func_800517E0(void) {
                               hundred) < D_8007D6AC && D_8007D6A4 == 1) {
             delta = D_8007D6AC - commandTime;
             /* The switch reads the opcode itself; opcode is now only the
-             * audio commands' byte (lane rewrite-517e0). */
+             * audio commands' byte. */
             switch ((cursor->command >> 8) & 0xFF) {
                 case 0: {
                     pathIndex = cursor->command & 0xFF;
@@ -1286,7 +1273,7 @@ void func_800517E0(void) {
                 case 0x22:
                     /* The command byte masked after the value read, as in
                      * 0x25: its copy then schedules behind the divide
-                     * (final campaign 2026-10-21). */
+                     * (2026-10-21). */
                     value = (f32) *((u16 *) ((u8 *) cursor + 4));
                     opcode = cursor->command & 0xFF;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 6);
@@ -1386,14 +1373,14 @@ void func_800517E0(void) {
                 case 0x40:
                     /* One source line for the three reads: emission ties are
                      * broken by line (L59), which orders the two byte masks
-                     * as shipped (final campaign 2026-10-21). */
+                     * as shipped (2026-10-21). */
                     high = (*((u16 *) ((u8 *) cursor + 4)) >> 8) & 0xFF; flagsValue = *((u16 *) ((u8 *) cursor + 4)) & 0xFF; high2 = (*((u16 *) ((u8 *) cursor + 6)) >> 8) & 0xFF;
                     word12 = cursor->command & 0xFF;
                     low2 = *((u16 *) ((u8 *) cursor + 6)) & 0xFF;
                     value = (f32) (*((u16 *) ((u8 *) cursor + 8)));
                     start = (f32) *((u16 *) ((u8 *) cursor + 0xA));
                     /* An empty block: keeps the procedure's block count where 0x46's
-                     * removed probes left it (constant 6000 piece in a3; lane cp-col). */
+                     * removed probes left it (constant 6000 piece in a3). */
                     do { } while (0);
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0xC);
                     if ((word12 & 0xF) == 7) {
@@ -1431,7 +1418,7 @@ void func_800517E0(void) {
                     /* The scaled values are the locals and unit is set
                      * first: the products land in coloured float
                      * registers and the handler is the shipped
-                     * sequence, colours aside (lane opus-517e0). */
+                     * sequence, colours aside. */
                     unit = 0.00390625f;
                     value = (f32) *((u16 *) ((u8 *) cursor + 4));
                     target = *((s16 *) ((u8 *) cursor + 6)) * unit;
@@ -1444,8 +1431,7 @@ void func_800517E0(void) {
                 case 0x45:
                     value = (f32) *((u16 *) ((u8 *) cursor + 6));
                     /* The +8 halfword in a handler-local carrier (v1), not
-                     * packed2's function-wide s4 web (final campaign
-                     * 2026-10-21, lane cp-col). */
+                     * packed2's function-wide s4 web (2026-10-21). */
                     word7 = *((u16 *) ((u8 *) cursor + 8));
                     timer = *((u16 *) ((u8 *) cursor + 0xA));
                     high2 = (*((u16 *) ((u8 *) cursor + 4)) >> 8) & 0xFF;
@@ -1512,7 +1498,7 @@ void func_800517E0(void) {
                     targetValue = cursor->command & 0xFF;
 
                     /* scrollX is read before scrollY again once 0x46 and
-                     * 0x47 colour as shipped (lane q-4; p-4 had measured
+                     * 0x47 colour as shipped (an earlier pass had measured
                      * the reverse on the earlier ring phase). The byte goes
                      * through targetValue and the duration through value (a1 and
                      * f16 as shipped). */
@@ -1560,8 +1546,7 @@ void func_800517E0(void) {
                      * a0) and the +6 high byte in a word local outside the
                      * s6/s7/fp web, as shipped; the two byte shifts are made
                      * in their carriers and the command byte is read last,
-                     * which places its mask and copy as shipped (final
-                     * campaign 2026-10-21). */
+                     * which places its mask and copy as shipped (2026-10-21). */
                     packed2 = *((u16 *) ((u8 *) cursor + 4)) >> 8;
                     low = *((u16 *) ((u8 *) cursor + 4)) & 0xFF;
                     word4 = *((u16 *) ((u8 *) cursor + 6)) & 0xFF00;
@@ -1585,7 +1570,7 @@ void func_800517E0(void) {
                     /* Both bytes read from the stream before the advance, which
                      * kills their forward substitution: the webs stay in the
                      * saved registers and 0x4D draws one ring temp as shipped,
-                     * putting 0x60's mask on t9 (final campaign 2026-10-21). */
+                     * putting 0x60's mask on t9 (2026-10-21). */
                     high = *((u16 *) ((u8 *) cursor + 0xC)) >> 8;
                     high2 = *((u16 *) ((u8 *) cursor + 0xC)) & 0xFF;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0xE);
@@ -1669,7 +1654,7 @@ void func_800517E0(void) {
                     /* The mask is redundant on a halfword, but the target
                      * spends its scratch draw: the load lands in a ring
                      * register and is copied, which puts every later case
-                     * on the shipped ring phase (lane aa-5, 544 -> 479). */
+                     * on the shipped ring phase (544 -> 479). */
                     frame66 = *((u16 *) ((u8 *) cursor + 4)) & 0xFFFF;
                     slot = paths[pathIndex];
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 6);
@@ -1722,7 +1707,7 @@ void func_800517E0(void) {
                     frame4D = *((u16 *) ((u8 *) cursor + 8));
                     value = (f32) *((u16 *) ((u8 *) cursor + 0xA));
                     /* An empty block: keeps the procedure's block count where 0x46's
-                     * removed probes left it (constant 6000 piece in a3; lane cp-col). */
+                     * removed probes left it (constant 6000 piece in a3). */
                     do { } while (0);
                     path = paths[pathIndex];
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0xC);
@@ -1776,12 +1761,12 @@ void func_800517E0(void) {
                     pathIndex = cursor->command & 0xFF;
                     type = *((u8 *) cursor + 5);
                     /* The first float in radius, a 0x6D-local web (f0), not
-                     * the function-wide value web (final campaign 2026-10-21). */
+                     * the function-wide value web (2026-10-21). */
                     radius = (f32) *((s16 *) ((u8 *) cursor + 6)) * 0.00390625f;
                     /* The second float in value2 (f2) and the +0xA halfword
                      * in an s32 local rather than a u16 one: the halfword
                      * then reaches a1 as shipped, which also makes 0x47,
-                     * 0x6A and 0x6B exact (final campaign 2026-10-21). */
+                     * 0x6A and 0x6B exact (2026-10-21). */
                     value2 = (f32) *((s16 *) ((u8 *) cursor + 8)) * 0.00390625f;
                     frame6E = *((u16 *) ((u8 *) cursor + 0xA));
                     path = paths[pathIndex];
@@ -1852,7 +1837,7 @@ void func_800517E0(void) {
                     break;
                 case 0x6F:
                     pathIndex = cursor->command & 0xFF;
-                    /* Mask then shift, as shipped (lane opus-517e0). */
+                    /* Mask then shift, as shipped. */
                     index = (*((u16 *) ((u8 *) cursor + 4)) & 0xFF00) >> 8;
                     low = *((u16 *) ((u8 *) cursor + 4)) & 0xFF;
                     packed2 = *((u16 *) ((u8 *) cursor + 6));
@@ -1884,7 +1869,7 @@ void func_800517E0(void) {
                                  * divide follows them, as shipped. How many such
                                  * loop-spanning constant webs exist decides the a0
                                  * break pieces; case 1's unsigned 0x800000 below is
-                                 * part of that count (final campaign 2026-10-21). */
+                                 * part of that count (2026-10-21). */
                                 record->flags = flagsValue & 0xFF1FFFFF;
                                 reference->flags = reference->flags & ~0xE00000;
                                 reference->speed12 =
@@ -1898,7 +1883,7 @@ void func_800517E0(void) {
                                          * growth: with 0x79's address web
                                          * decided early it would otherwise
                                          * take 0x74/0x75's blocks and lose a0
-                                         * to a1 (lane cp-79). */
+                                         * to a1. */
                                         record->flags |= 0x800000U;
                                         reference->flags |= 0x800000;
                                         break;
@@ -1906,7 +1891,7 @@ void func_800517E0(void) {
                                         /* Unsigned on the record line, as case 1: the
                                          * two 0x400000 constants are then two one-use
                                          * webs, both left to the assembler's $at
-                                         * immediate as shipped (lane op-6f). */
+                                         * immediate as shipped. */
                                         record->flags |= 0x400000U;
                                         reference->flags |= 0x400000;
                                         break;
@@ -1930,8 +1915,7 @@ void func_800517E0(void) {
                 case 0x78:
                     /* The byte through a forwarded local, not pathIndex:
                      * both arguments are formed before the advance and
-                     * the handler is the shipped sequence (lane
-                     * opus-517e0). */
+                     * the handler is the shipped sequence. */
                     word3 = cursor->command & 0xFF;
                     word1 = *((u16 *) ((u8 *) cursor + 4));
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 6);
@@ -1941,7 +1925,7 @@ void func_800517E0(void) {
                     /* The byte is converted straight from the stream: a
                      * definition that reads memory keeps its own value
                      * (f0 up front, shared by both arms), where one from
-                     * pathIndex is substituted into each arm (lane w-5). */
+                     * pathIndex is substituted into each arm. */
                     radius = (f32) (cursor->command & 0xFF);
                     value = (f32) *((u16 *) ((u8 *) cursor + 4));
                     /* Chained store through the global's address register
@@ -1953,7 +1937,7 @@ void func_800517E0(void) {
                      * folds the store back to by-symbol (f_istrfold from
                      * f_copypropagate). The carrier is an a0-coloured
                      * local so its copy dies under the handler tail's
-                     * la a0; frame's t3 web kept the copy (lane cp-79). */
+                     * la a0; frame's t3 web kept the copy. */
                     flagsValue = D_8007D6BC = (s32) (value * 60.0f * 0.01f);
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 6);
                     if (flagsValue > 0) {
@@ -1985,7 +1969,7 @@ void func_800517E0(void) {
                 case 0x7B:
                     /* s8, s16, or-zero, an s16 of the masked halfword (size
                      * +4) and a nested s8 assignment (size +8) do not leave
-                     * the dead copy at size 0 (lane anim-close). */
+                     * the dead copy at size 0. */
                     D_8007D6A8 = ((s32) commandDuration * 0x3C) / 100;
                     D_8007D6AC = (f32) cursor->duration * factor;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 4);
@@ -1995,7 +1979,7 @@ void func_800517E0(void) {
                 case 0x7C:
                     /* The command masked into index, as 0x7D: the value
                      * joins a web the 6000 piece already holds from 0x49
-                     * (lane rewrite-517e0, tenth round). */
+                     * (tenth round). */
                     index = cursor->command & 3;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 4);
                     joyDisable(index);
@@ -2008,7 +1992,7 @@ void func_800517E0(void) {
                 case 0x7E:
                     /* The halfword converted inside the statement: a ring
                      * draw as shipped, where a duration or radius carrier
-                     * keeps its own web (lane cp-60). */
+                     * keeps its own web. */
                     D_8007D6A8 -= ((s32) commandDuration * 0x3C) / 100;
                     D_8007D6AC = D_8007D6AC - (f32) cursor->duration * factor;
                     cursor = D_8007D698;
@@ -2295,12 +2279,11 @@ void func_800573C8(HitOverlapState *state, HitOverlapVolume *other,
  * remain authoritative for this reconstruction.
  */
 /* Collision-update reconstruction; Mickey-only field/ABI audit.
- * 710 masked words at size delta 0 and the target's 0xF8 frame (2026-10-02,
- * lane o-anim2). Every loop is a plain counted `for` over the object and
+ * 710 masked words at size delta 0 and the target's 0xF8 frame (2026-10-02). Every loop is a plain counted `for` over the object and
  * pair arrays: the target's remainder-then-four-way copies are IDO's default
  * unroller, which anim.c now compiles with (the TU's former
  * -Wo,-loopunroll,0 hid them, and the hand-unrolled copies written under it
- * were 240 bytes short). 627 (lane p-anim3): the homes are the target's
+ * were 240 bytes short). 627: the homes are the target's
  * (a z-position local in the kind 1 bounds instead of reusing `fraction`,
  * which also lets `fraction` keep f20 from entry; one unused local after
  * secondShape; no `kind` or `result` locals, the call result reusing
@@ -2313,7 +2296,7 @@ void func_800573C8(HitOverlapState *state, HitOverlapVolume *other,
  * kind chain takes a0/v1 as the target does (528). The min-fraction loop
  * reads through `selectedPair = &D_800D7560[i]`, so the unrolled copies
  * re-load the fraction they assign, as the target's do (522). The bounds
- * test's kind literal is `2U` (lane x-anim): a literal's type is part of
+ * test's kind literal is `2U`: a literal's type is part of
  * its IR identity (L151), so that use becomes a constant web of its own
  * and the first loop's saved-register ladder lands as the target's (438).
  * The vertex path loads the model pointer into `secondObject`, which is
@@ -2328,7 +2311,7 @@ void func_800573C8(HitOverlapState *state, HitOverlapVolume *other,
  * `for (axis = 0, overlaps = 1; ...)`, the shape of the matched
  * func_800573C8: the bottom-tested do-while let uopt fold the zero
  * subscript and lost the target's unfolded `0 << 2` seed (392).
- * 2026-10-08 (lane p-1): the displacement loop reads its shape straight
+ * 2026-10-08: the displacement loop reads its shape straight
  * from the moving list (`D_800D7160[i]->unk48`, no firstObject there):
  * 392 to 354 at size 0, aligned residual 200 to 187. */
 void func_80053868(s32 updateRate) {
@@ -2633,7 +2616,7 @@ extern f32 D_8008420C;
  * the late values (B squared, 4A, -B, 2A) reuse, as shipped. The six float
  * locals between quadC and hit are the frame's never-stored homes, and
  * naming B squared before the first discriminant orders those late values
- * as shipped (matched 2026-10-21, landing campaign lane op-54).
+ * as shipped (matched 2026-10-21).
  */
 s32 func_80054B3C(s32 arg0, AnimCollisionShape *arg1,
                   s32 arg2, AnimCollisionShape *arg3,
@@ -2793,7 +2776,7 @@ extern void mathOneFloatYPR(HitResolveRotation *rotation, AnimVec3f *vector);
  * PROVENANCE: the public JFG hit.c family supplies role context only; Mickey
  * fixes every field offset, call identity and arithmetic association below.
  *
- * Matched 2026-10-02 (lane n-anim) from 420 masked words: the direction,
+ * Matched 2026-10-02 from 420 masked words: the direction,
  * relative-velocity and rotated vectors are f32[3] locals (memory-resident,
  * stored then reloaded) and the rotation an s16[3]; the effect position
  * reuses the x/y/z offset locals; locals are declared in the target's
@@ -3352,7 +3335,7 @@ void func_80056274(HitCopyState *first, HitCopyState *second, f32 unused) {
  * collision role and broad case ordering; Mickey's fields, helper calls and
  * bytes are authoritative.
  *
- * Matched 2026-10-02 (lane n-anim) from 637 masked words: every vector is an
+ * Matched 2026-10-02 from 637 masked words: every vector is an
  * f32[3] local (memory-resident), locals are declared in the target's frame
  * order, the cylinder test carries its offset and closest point in one x/y/z
  * set, the end caps offset from the edge point, and the radius sum is the
@@ -3567,7 +3550,7 @@ s32 func_800563B4(s32 object, AnimCollisionShape *first, s32 value,
 
 
 /*
- * Matched 2026-10-09 (lane s-2), after many passes on the allocator. Three
+ * Matched 2026-10-09, after many passes on the allocator. Three
  * locals each carry two roles, as the target's colours show: `factor` holds
  * the mass and then the negated sine, `cosine` holds the cosine and then the
  * x offset in both arms (one web, f2, homed at 0x54 across the sine call),

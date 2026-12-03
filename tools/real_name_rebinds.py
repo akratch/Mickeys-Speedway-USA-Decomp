@@ -32,7 +32,7 @@ STT_FUNC = 2
 STB_GLOBAL = 1
 ALIAS_FMT = "%s_o%03dReloc"
 # A short `D_<hex>` is a per-module placeholder: the same spelling in two
-# overlays is two different things (CLAUDE.md, "A generically-named D_ symbol").
+# overlays is two different things (docs/CONTRIBUTING.md, promotion).
 GENERIC_DATA_NAME_RE = re.compile(r"^D_[0-9A-Fa-f]{1,5}$")
 
 

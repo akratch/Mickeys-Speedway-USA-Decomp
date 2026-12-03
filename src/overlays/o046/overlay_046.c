@@ -576,7 +576,7 @@ static void overlay46InitializeBuffers(void) {
 }
 
 /* Overlay 46 text +0x1228..+0x195C, the trail and spark draw. Matched
- * 2026-10-02 (lanes o-ovl7, p-ovl8) from 415 masked words at -96, rewritten
+ * 2026-10-02 from 415 masked words at -96, rewritten
  * from the target listing in the matched sibling
  * func_overlay_046_F0000874_188EC6C's shape: the draw point is a 0x34-byte
  * stack struct, the cursors are passed by address, each command is one

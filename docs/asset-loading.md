@@ -222,7 +222,7 @@ identified in [mickey.us.yaml](../mickey.us.yaml) and
 [VERIFIED_ASSEMBLY.md](VERIFIED_ASSEMBLY.md). Those names and the five-byte skip
 are insufficient evidence for a general gzip-file API. The C wrapper does not
 parse a variable header, validate a checksum, or enforce input/output bounds.
-The [core audit](inflater-contract.md) establishes a raw DEFLATE-family block
+The [core audit](contracts/inflater-contract.md) establishes a raw DEFLATE-family block
 stream, unchecked stored lengths and reserved block/symbol handling, global
 workspace lifetime, and lookup-driven read-ahead. Prefix byte 4 is unused by the
 consumer and has no established producer meaning. The fixed-table path also
@@ -303,7 +303,7 @@ the existing API.
 | Question | Next source/metadata check |
 |---|---|
 | Can a reachable caller supply top-level ID 67 or another invalid ID? | Trace each PI entry's call/ORT argument domains, including variable IDs. Keep the observed metadata discrepancy separate from a future input-rejection policy. |
-| What does prefix byte 4 mean to the producer? | The consumer skips it; sampled compressed prefixes all contain nine. Trace producer evidence rather than infer a meaning from the value. Framing, continuation and unchecked core behavior are recorded in the [inflater contract](inflater-contract.md). |
+| What does prefix byte 4 mean to the producer? | The consumer skips it; sampled compressed prefixes all contain nine. Trace producer evidence rather than infer a meaning from the value. Framing, continuation and unchecked core behavior are recorded in the [inflater contract](contracts/inflater-contract.md). |
 | Which tail-overlap and output-size constraints are sufficient? | For one owned caller family, prove its staging interval against allocation bounds and the core's maximum read-ahead/write behavior. This reference establishes no universal margin. |
 | Which serialized fields are offsets, indices or native runtime pointers? | Recover one family's bounded header/record schema and every rebase step before defining a native representation. Models, textures, screens and language resources have distinct evidence. |
 | What errors and concurrent use must a future provider expose? | Follow manager submission/completion failures and all calls sharing the request, completion queue and decoder globals. Current APIs provide neither a complete error channel nor per-stream state. |

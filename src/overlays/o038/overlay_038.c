@@ -83,7 +83,7 @@ void func_overlay_038_F0000000_1885D10(O38Object *object,
     }
 }
 
-/* Matched 2026-10-07 (lane h-1), written from the listing. The loop is IDO's
+/* Matched 2026-10-07, written from the listing. The loop is IDO's
  * own 4x unroll of a plain 20-step loop. The timestep is converted once and
  * copied to a second local at entry (`loopDt = dt`): the target's cvt into
  * f0 plus the f14 copy in the delay slot of the alpha test. The three
@@ -128,7 +128,7 @@ void func_overlay_038_F0000154_1885E64(O38Object *object, s32 ticks)
 
 /* Draw the object's quad, then one camera-facing quad per live particle.
  *
- * Matched 2026-10-02 (lane x-ovlb), 90 -> 0 masked words, by rewriting it in
+ * Matched 2026-10-02, 90 -> 0 masked words, by rewriting it in
  * the shape of the matched resident func_8003D25C (src/main/particles.c).
  * The old candidate held 87 register-naming words behind volatile packet
  * cursors, a struct standing in for the frame, a pool byte cursor and a

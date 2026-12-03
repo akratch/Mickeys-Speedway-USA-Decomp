@@ -4,7 +4,7 @@
 freshly built ROM and shows the two side by side; a matched function shows no
 differing lines. Useful flags: -m (rebuild first), -o (compare objects rather
 than the whole ROM), -s (interleave C source), and -3 (three-way against
-expected/). Do not use -w watch mode on the occupied workstation.
+expected/).
 """
 
 

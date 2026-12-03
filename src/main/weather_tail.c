@@ -56,7 +56,7 @@ extern WeatherKey *D_8007C838[];
 extern WeatherColor D_800D40F0[];
 extern void func_8002EBD4(WeatherColor *colors);
 
-/* 2026-10-07 (lane i-1): matched by the natural body. The time global is
+/* 2026-10-07: matched by the natural body. The time global is
  * advanced and wrapped in place (no carrier, one parameter, so nothing is
  * homed), and the fraction is computed before the two key lookups, which
  * gives the wrap's ring draws and the dead copy in its delay slot. The one

@@ -136,7 +136,7 @@ Overlay13Record *overlay13CreateRecord(
     return record;
 }
 
-/* Reconstructed from the listing 2026-09-16 (lane s1-a): the earlier candidate
+/* Reconstructed from the listing 2026-09-16: the earlier candidate
  * tested the tick count after decrementing and returned a pointer; the ROM
  * tests the old count (`if (ticks--)`, `while (ticks--)` -- every
  * `or v0,s0,zero` is that test's dead copy, not a result snapshot), reloads
@@ -156,7 +156,7 @@ Overlay13Record *overlay13CreateRecord(
  * (`velocityX = record->z; velocityY = record->velocityY;`), which uopt
  * deletes after they have numbered the velocities' webs ahead of gravity's
  * and ordered the hoisted loads z-then-velocityY. See
- * docs/history/lastmile-forwarding-kill.md. */
+ * matching-complete:docs/history/lastmile-forwarding-kill.md. */
 void overlay13UpdateRecord(Overlay13Record *record, s32 ticks) {
     f32 radius;
     f32 gravity;
@@ -254,7 +254,7 @@ void overlay13ProcessActive(s32 arg) {
  * render pointer off t1 and rotates the ring; the vertex word must be built
  * `(0x04 << 24 | p << 16) | 0x30` in gDma1p's order, and the colour bytes need
  * the `& 0xFF` of _SHIFTL so uopt evaluates r before g. Matched 2026-09-16
- * (lane s1-a): 97 to 39 on the block cursor and OR order, 39 to 0 on the masks. */
+ *: 97 to 39 on the block cursor and OR order, 39 to 0 on the masks. */
 #define O13_GFX(w0v, w1v) { Overlay13Command *_g = (*commands)++; _g->w0 = (w0v); _g->w1 = (w1v); }
 
 static void overlay13DrawRecord(

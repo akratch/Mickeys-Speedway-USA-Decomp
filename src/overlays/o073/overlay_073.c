@@ -80,7 +80,7 @@ void func_overlay_073_F0000000_18CAAC0(Overlay73Object *object, Overlay73Header 
 }
 
 
-/* Overlay 73 updater. Matched 2026-10-09 (lane s-1): the case 4 query keeps
+/* Overlay 73 updater. Matched 2026-10-09: the case 4 query keeps
  * one count, `if ((hitCount = query(...)) != 0)`, replaces it by mathRnd's
  * pick and decrements it in place before indexing. The count's two live
  * pieces (the mathRnd argument and the join) are what narrow the call result

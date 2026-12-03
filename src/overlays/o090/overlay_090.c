@@ -101,8 +101,8 @@ extern void amSndSetXYZ(void *handle, f32 x, f32 y, f32 z);
 extern void amSndSetVolXYZ(void *handle, u8 volume);
 extern void amSndSetPitchXYZ(void *handle, u8 pitch);
 
-/* Matched 2026-10-02 (lane w2-ovlc) from 327 masked at -8. On top of lane
- * q-ovl10's edits (literal floats, func_8005ABA8 returning a value, field
+/* Matched 2026-10-02 from 327 masked at -8. On top of an earlier pass's
+ *  edits (literal floats, func_8005ABA8 returning a value, field
  * rereads, the s16 sound pointer, locals in frame order), what closed it:
  * - the state machine is a do-while with `updateRate = 0` before its test
  *   and no `default:` arm: the out-of-range branch then reaches the loop

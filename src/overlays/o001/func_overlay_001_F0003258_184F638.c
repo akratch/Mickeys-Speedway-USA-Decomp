@@ -1,6 +1,6 @@
 #include "overlays/overlay_001.h"
 
-/* Matched 2026-10-02 (lane x-o058), 182 masked words at size -48 -> 0.
+/* Matched 2026-10-02, 182 masked words at size -48 -> 0.
  *
  * Written from the listing in the shape of its matched sibling
  * func_overlay_001_F0002B4C_184EF2C (the overlay's `while (i--)` loops, the

@@ -1180,11 +1180,11 @@ void overlay101DrawElement(Gfx **displayList, Overlay101BoundsNode_DrawElement *
     ((unsigned int)(((unsigned int)(v) >> (s)) & ((0x01 << (w)) - 1)))
 
 /*
- * Lanes p11-o101, x-o101, a-ovl3, k-2 and m-4 decoded the callees and wrote
+ * An earlier pass decoded the callees and wrote
  * the body with the SDK GBI macros, the y origin tested from its own local
  * and copied after the clip tests, and the bounds call's result consumed by
  * x (times zero: the call then delivers v0 into the clip block, so bottom
- * takes v0 and left s3, checklist item 38). Lane p-3 (2026-10-08) closed the
+ * takes v0 and left s3, checklist item 38). 2026-10-08 closed the
  * last 60 words: the display list read before the stride, an empty test of
  * y at the right clamp (y outranks node for s4), the row mask carried by
  * originY from right after rows (it outranks sourceX and drawWidth), the
@@ -1298,7 +1298,7 @@ void func_overlay_101_F0002510_18DDD30(Gfx **dList, Overlay101ClipNode *node,
 #undef _SHIFTR
 
 /*
- * Overlay 101 text +0x29A4..+0x2C3C, matched 2026-09-11 (lane p2-close).
+ * Overlay 101 text +0x29A4..+0x2C3C, matched 2026-09-11.
  *
  * How the last 36 words came out, because two of the three edits look like
  * noise and are not:
@@ -1325,7 +1325,7 @@ void func_overlay_101_F0002510_18DDD30(Gfx **dList, Overlay101ClipNode *node,
  * unused on purpose -- they reserve the two stack homes the shipped frame has
  * between `syncCommand` and `command` [L121]. `primColorCommand` and
  * `syncCommand` are those two carriers, named for their packets (the
- * permuter's `new_var` and `new_var2`; lane c-5, 2026-10-09).
+ * permuter's `new_var` and `new_var2`, 2026-10-09).
  */
 void overlay101DrawTransformed(Overlay101Gfx **displayList, void *matrix,
                                void *vertices, Overlay101DrawNode_DrawTransformed *node,
@@ -1466,7 +1466,7 @@ void overlay101BuildIntensityColors(s32 intensity, s32 alpha, u32 *full,
  * 297 region spans reach 10 but no lower without the second boundary, and
  * dropping leadingColor's `volatile` folds its pair and costs an instruction.
  * The converse (trailingColor `volatile` too, second block deleted) keeps size
- * and registers but schedules two colour loads late: 4 words (lane c-1). */
+ * and registers but schedules two colour loads late: 4 words. */
 void overlay101BuildBorder(Overlay101Gfx **displayList, s32 x, s32 y,
                            s32 width, s32 height, s32 intensity, s32 alpha,
                            s32 swapColors) {
@@ -1707,7 +1707,7 @@ void overlay101DrawPanel(Overlay101Gfx **displayList, Overlay101Panel *panel) {
 /* Exact C: all 238 instruction words, the -152 frame, relocations, and linked
  * overlay range match after bounded permutation. DKR/JFG are donor-negative.
  *
- * Lane c-5 (2026-10-09): the permuter left the middle of the body as one
+ * 2026-10-09: the permuter left the middle of the body as one
  * 1,553-character line of expanded packet macros, and a `new_var` copy of the
  * seconds angle. The copy was inert and is gone; the line is split with the
  * O101_* macros. One physical-line fact survives the split: `item = 2` must
@@ -1918,8 +1918,7 @@ void overlay101DrawSlots(Gfx **context, Mtx **matrices, s32 y) {
 
 /* Tier A: stock IDO with this TU's R4300 multiply-scheduler flag reproduces
  * the owned text. Array expressions preserve the builder family's shared
- * address webs; group mode is initialized before geometry. See the matching
- * handoff for the compiler-flag control and linked promotion evidence. */
+ * address webs; group mode is initialized before geometry. */
 void func_overlay_101_F0003A58_18DF278(void) {
     s32 length;
     void *handle;
@@ -2107,7 +2106,7 @@ void func_overlay_101_F0003A58_18DF278(void) {
  * The no-op paragraph that used to close this comment is answered below, and it
  *   was right that L127 does not reach the residual -- the lever wanted is the
  *   opposite one. */
-/* 130 -> 99 -> 0. Lane p9-o101 took this family to 99 by deleting every local
+/* 130 -> 99 -> 0. An earlier pass took this family to 99 by deleting every local
  * that held an element address or an element index and spelling each store
  * through the array subscript of the counter global itself (L131: the subscript
  * written on both sides of a call is ONE IR name, so it is one range and both
@@ -2142,7 +2141,7 @@ void func_overlay_101_F0003A58_18DF278(void) {
  * reads 20, 5, 4, 3, 2, 0, 28, 27, 123 from just after `.opacity` back to its
  * old place -- a single clean optimum at 0. Size delta 0, frame 0x38, and the
  * identical two edits close all three 1,520-byte siblings.
- * Lane p10-o101, 2026-09-12. */
+ * 2026-09-12. */
 void func_overlay_101_F000512C_18E094C(void) {
     s32 index;
     u8 length;
@@ -2231,7 +2230,7 @@ void func_overlay_101_F000512C_18E094C(void) {
  *   are register naming and, by L114, almost all of it is ugen ring phase
  *   rather than colour -- the instrumented uopt shows every remaining split
  *   web preferring a caller-saved colour, so no missing web is left to win. */
-/* Matched 2026-09-12 by lane p9-o101, 222 -> 29 -> 0, with the lever that
+/* Matched 2026-09-12, 222 -> 29 -> 0, with the lever that
  * closed the four 2,100-byte builders in this overlay: DELETE EVERY LOCAL THAT
  * HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX and spell each store through the
  * array subscript of the counter global itself.
@@ -2363,7 +2362,7 @@ void func_overlay_101_F000571C_18E0F3C(void) {
  * The no-op paragraph that used to close this comment is answered below, and it
  *   was right that L127 does not reach the residual -- the lever wanted is the
  *   opposite one. */
-/* 130 -> 99 -> 0. Lane p9-o101 took this family to 99 by deleting every local
+/* 130 -> 99 -> 0. An earlier pass took this family to 99 by deleting every local
  * that held an element address or an element index and spelling each store
  * through the array subscript of the counter global itself (L131: the subscript
  * written on both sides of a call is ONE IR name, so it is one range and both
@@ -2398,7 +2397,7 @@ void func_overlay_101_F000571C_18E0F3C(void) {
  * reads 20, 5, 4, 3, 2, 0, 28, 27, 123 from just after `.opacity` back to its
  * old place -- a single clean optimum at 0. Size delta 0, frame 0x38, and the
  * identical two edits close all three 1,520-byte siblings.
- * Lane p10-o101, 2026-09-12. */
+ * 2026-09-12. */
 void func_overlay_101_F0005E08_18E1628(void) {
     s32 index;
     u8 length;
@@ -2484,7 +2483,7 @@ void func_overlay_101_F0005E08_18E1628(void) {
  *   makes the lever above work is narrower and measured: t5, the register the
  *   pre-call counter needs, is NOT among the colours globalcolor assigns, so
  *   that value has to reach the ring, and the direct counter read is what puts
- *   it there. A later lane must re-decode the table from its own procedure's
+ *   it there. A later pass must re-decode the table from its own procedure's
  *   records rather than inherit this one.
  * Measured inert: declaration order, `register`, the local's type, statement
  *   order inside the text-row macro, and dropping the now-unused `slot`
@@ -2510,7 +2509,7 @@ void func_overlay_101_F0005E08_18E1628(void) {
  * The no-op paragraph that used to close this comment is answered below, and it
  *   was right that L127 does not reach the residual -- the lever wanted is the
  *   opposite one. */
-/* 130 -> 99 -> 0. Lane p9-o101 took this family to 99 by deleting every local
+/* 130 -> 99 -> 0. An earlier pass took this family to 99 by deleting every local
  * that held an element address or an element index and spelling each store
  * through the array subscript of the counter global itself (L131: the subscript
  * written on both sides of a call is ONE IR name, so it is one range and both
@@ -2545,7 +2544,7 @@ void func_overlay_101_F0005E08_18E1628(void) {
  * reads 20, 5, 4, 3, 2, 0, 28, 27, 123 from just after `.opacity` back to its
  * old place -- a single clean optimum at 0. Size delta 0, frame 0x38, and the
  * identical two edits close all three 1,520-byte siblings.
- * Lane p10-o101, 2026-09-12. */
+ * 2026-09-12. */
 void func_overlay_101_F00063F8_18E1C18(void) {
     s32 index;
     u8 length;
@@ -2612,7 +2611,7 @@ void func_overlay_101_F00063F8_18E1C18(void) {
  * the typed node builders immediately before and after it. The pinned DKR
  * v77/v80 and JFG overlay scans report no donor for overlay 101.
  *
- * 613 masked words -> 0, lane p10-o101 2026-09-12, on three edits and no
+ * 613 masked words -> 0, 2026-09-12, on three edits and no
  * new identity. The shape is the one that closed the rest of this overlay's
  * builder family, and the previous handoff's structural reading -- an
  * exchanged saved-register pair plus a scratch ring one slot behind from
@@ -3265,7 +3264,7 @@ void func_overlay_101_F0009190_18E49B0(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02 (lane x-o101), from 136 masked words (130 on D) at
+/* Matched 2026-10-02, from 136 masked words (130 on D) at
  * delta 0, by discarding the inherited shape after decoding the relocation
  * table and writing the body in the matched tail builders' form: one symbol
  * per object (the A/B alias pairs were each one address), one-name counter
@@ -3301,7 +3300,7 @@ void overlay101BuildPresentationA(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02 (lane x-o101), from 136 masked words (130 on D) at
+/* Matched 2026-10-02, from 136 masked words (130 on D) at
  * delta 0, by discarding the inherited shape after decoding the relocation
  * table and writing the body in the matched tail builders' form: one symbol
  * per object (the A/B alias pairs were each one address), one-name counter
@@ -3337,7 +3336,7 @@ void overlay101BuildPresentationB(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02 (lane x-o101), from 136 masked words (130 on D) at
+/* Matched 2026-10-02, from 136 masked words (130 on D) at
  * delta 0, by discarding the inherited shape after decoding the relocation
  * table and writing the body in the matched tail builders' form: one symbol
  * per object (the A/B alias pairs were each one address), one-name counter
@@ -3373,7 +3372,7 @@ void overlay101BuildPresentationC(void) {
  * and the closing call is overlay101Reset (overlay 101 +0x1BB4) with one
  * argument; the a1-a3 the shipped calls carry are leftovers. */
 
-/* Matched 2026-10-02 (lane x-o101), from 136 masked words (130 on D) at
+/* Matched 2026-10-02, from 136 masked words (130 on D) at
  * delta 0, by discarding the inherited shape after decoding the relocation
  * table and writing the body in the matched tail builders' form: one symbol
  * per object (the A/B alias pairs were each one address), one-name counter
@@ -3407,7 +3406,7 @@ void overlay101BuildPresentationD(void) {
  * count's leftover register, not an argument. The finalizer is a
  * same-module SYMBOL record, so it is a placeholder too. */
 
-/* Matched 2026-10-02 (lane x-o101), 53 -> 0 at delta 0, by copying the
+/* Matched 2026-10-02, 53 -> 0 at delta 0, by copying the
  * matched sibling overlay101TailAB4C's shape: the creator called with its
  * real two arguments and the function taking only `base` (53 -> 8; the old
  * third argument and the dead second parameter were the leftover a2), the
@@ -3441,8 +3440,8 @@ void overlay101TailA6BC(s32 base) {
  * SYMBOL target in the relocation table), and it takes two arguments: the
  * third register the shipped calls carry is a leftover, not an argument. */
 
-/* Matched 2026-10-02 (lane q-ovl10), 499 -> 0 at delta 0. Over the
- * one-name counter-subscript shape of lanes p10/w13 (L145/L131), three
+/* Matched 2026-10-02, 499 -> 0 at delta 0. Over the
+ * one-name counter-subscript shape of earlier passes (L145/L131), three
  * edits: the creator called with its real two arguments (499 -> 100, the
  * old three-argument image was a leftover a2), value14 = 0.0f on all three
  * sprite nodes as ONE pool web with only the scales split by spelling
@@ -3491,7 +3490,7 @@ void func_overlay_101_F000AB4C_18E636C(void) {
 
 /* Ownership: the shared builder BSS (+0x0..+0xFD0) is defined by the F571C TU;
  * this consumer uses that owner for the root and node pools. */
-/* 158 -> 0, lane p10-o101 2026-09-12, on the lever that closed the rest of
+/* 158 -> 0, 2026-09-12, on the lever that closed the rest of
  * this overlay's builder family, and the residual was never four separate
  * problems -- it was one carrier.
  * L145 -- DELETE EVERY LOCAL THAT HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX.
@@ -3541,7 +3540,7 @@ void func_overlay_101_F000B544_18E6D64(void) {
 /* The three creator calls and finalizer are packet-local opaque identities. */
 
 /* Exact typed owner for overlay 101 +0xBA34..+0xC144. */
-/* 393 -> 0, lane p10-o101 2026-09-12, on three edits and in that order. The
+/* 393 -> 0, 2026-09-12, on three edits and in that order. The
  * residual read as a prologue problem -- first mismatch at +0 with a frame
  * 0x10 too large -- and it was two carriers and one constant.
  * L145, but PARTIALLY, and the boundary is the point. Delete the locals that
@@ -3603,7 +3602,7 @@ void func_overlay_101_F000BA34_18E7254(s32 variant) {
 #define D_0 D_0.m15
 
 /* Mickey-local reconstruction; pinned DKR v77/v80 and JFG scans are negative. */
-/* 246 -> 209 -> 178 -> 0. The last step, lane p10-o101 2026-09-12, is L145 and
+/* 246 -> 209 -> 178 -> 0. The last step, 2026-09-12, is L145 and
  * it also voids the three levers this comment used to record.
  * L145 -- DELETE EVERY LOCAL THAT HELD AN ELEMENT ADDRESS OR AN ELEMENT INDEX,
  *   `node32`, `node24`, `nodeIndex`, `orderIndex` and the `orderCount` pointer
@@ -3657,7 +3656,7 @@ void func_overlay_101_F000C144_18E7964(void) {
 /* ---- overlay101TailC6E8 (+0xC6E8) ---- */
 #define D_0 D_0.m16
 
-/* Matched 2026-10-02 (lane x-o101), 106 -> 0 at delta 0, by rewriting the
+/* Matched 2026-10-02, 106 -> 0 at delta 0, by rewriting the
  * inherited shape in the matched siblings' (overlay101TailAB4C/A6BC) form
  * after decoding the relocation table: the selector is the queue's first
  * byte (one symbol, not two), the queue shift is a plain indexed for loop

@@ -45,7 +45,7 @@ void overlay34SetValue10(f32 value) {
     gOverlay34Value10 = value;
 }
 
-/* Matched 2026-09-17, lane w3-o034. 125/125 words, frame 0x30, 12 relocs.
+/* Matched 2026-09-17. 125/125 words, frame 0x30, 12 relocs.
  * uopt closes a straight-line block after twenty cfe Ulod of non-veqv isvars.
  * Stores through the declared `candidate` spent that budget at byte12, so
  * short16 opened the next block and the pair could not share the ROM order.
@@ -128,7 +128,7 @@ Overlay34Record *overlay34CreateRecord(Overlay34Input *input) {
     return candidate;
 }
 
-/* Matched 2026-09-12, lane p9-tight. Twelve words to zero. The plateau's
+/* Matched 2026-09-12. Twelve words to zero. The plateau's
  * `shadow` local was an artefact: the four `move $a1,$v1` the old handoff was
  * trying to buy are the post-decrement temp of `while (remaining--)`, emitted
  * once in each loop's guarded entry and once at each rotated loop top, and

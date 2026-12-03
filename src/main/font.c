@@ -343,7 +343,7 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
  * NON_EQUIVALENT draft and DKR's unbuilt Japanese get_text_width branch inform
  * structure only; neither is genuine donor C. Mickey remains authoritative.
  *
- * Matched 2026-09-11, lane p6-small, six words to zero. Three edits, each
+ * Matched 2026-09-11, six words to zero. Three edits, each
  * measured to be load-bearing on its own (removing any one costs 4, 1 and 1
  * word respectively, all at size delta 0):
  *
@@ -355,7 +355,7 @@ void func_8004B1DC(Gfx **displayList, DialogueBoxBackground *window,
  *    interference goes away, and fontData takes the target's v0. A bare `{ }`
  *    does not do it and `do { } while (0)` does; the guard read must be
  *    INSIDE the new block and `fontData->characterWidth` outside it.
- *    This retires the prior handoff's open question, which asked for a form
+ *    This retires an earlier open question, which asked for a form
  *    where `current` is not defined in the join block and the first-iteration
  *    byte still reaches the loop top without a copy. The copy was never
  *    needed: the block boundary alone moves the symbol's range.
@@ -793,7 +793,7 @@ typedef struct FontGlyphHeader {
  * permitted published func_80071B08 cache allocator. Mickey's constants,
  * structure offsets, and loader call come from the ROM.
  *
- * Matched 2026-10-02 (lane w2-audfont), 105 masked words -> 0 at size delta
+ * Matched 2026-10-02, 105 masked words -> 0 at size delta
  * 0, by rewriting the inherited shape from the listing:
  *   - both searches walk one `entry` cursor reset from the D_800D663C global
  *     (no `entries` local), and the free-run search is a `while` whose guard
@@ -1038,7 +1038,7 @@ void func_8004D39C(char *input, char *output) {
 /* Exact C: all 109 instruction words, the 0x18 frame, relocations, and linked
  * ROM range match after bounded permutation resolved the final temp web.
  * The permuter's `new_var` register copy of the 0x80 control byte was inert;
- * the tests compare against the literal (lane c-5, 2026-10-09). */
+ * the tests compare against the literal (2026-10-09). */
 /*
  * PROVENANCE -- source organization was cross-checked against JFG's
  * permitted published fontGetLine assembly. Mickey's own m2c draft,

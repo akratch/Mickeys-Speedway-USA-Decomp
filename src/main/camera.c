@@ -1203,7 +1203,7 @@ void func_80022FD4(Gfx **dlist, Mtx **mtx, void *vertices,
  *  - the x difference is its own statement (dx, in the frame slot the old
  *    local held), which gives as1 the line boundary that orders the two
  *    Arctanf argument loads.
- * Kept from earlier lanes: func_80034434 takes one argument, the GBI colour
+ * Kept from earlier passes: func_80034434 takes one argument, the GBI colour
  * macros with the raw colour, the declaration order (every home lands on the
  * ladder), the index reassigned to the scale index, and the empty region at
  * the join that keeps dlist in its home. */

@@ -169,7 +169,7 @@ void overlay100ApplyToValue(void *displayList) {
 }
 
 /*
- * Written from the listing (lane c-o066, 2026-10-07): GBI packet macros, the
+ * Written from the listing (2026-10-07): GBI packet macros, the
  * two getters called with no arguments (their relocations name
  * func_8002468C(void) and camGetPtr(void); what the target leaves in a0-a3
  * at those calls are leftover webs, not arguments), plain colour locals,

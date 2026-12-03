@@ -12,7 +12,7 @@ carried a `-mips1 -32` override adopted on its first draft by a *positional*
 flag sweep -- the metric that renumbers every row after an insertion, and
 which lever 48 exists to warn about. Its target holds 38 branch-likely
 instructions. The wrong flag manufactured 532 bytes of surplus and 180 nops
-against the target's 38, and every later lane inherited that phantom as the
+against the target's 38, and every later attempt inherited that phantom as the
 function's defining problem. Removing the override took the size delta from
 +532 to +8 bytes and closed the frame in one step.
 

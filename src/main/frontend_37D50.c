@@ -401,7 +401,7 @@ extern void func_80037BF4(void);
 
 /* Draws the backdrop as a 16x8 grid of texture tiles, each loaded with the
  * six-packet tile load and drawn as two vertex rows and four triangles.
- * Matched 2026-10-07 (lane a-front) from 191 words by four edits:
+ * Matched 2026-10-07 from 191 words by four edits:
  *  - the tile coordinates are induction variables, x += 40 per tile and
  *    y += 15 per row, not products of the row and column indices;
  *  - the triangle packet reads D_7BE40 through a block-scoped pointer local:
@@ -511,7 +511,7 @@ void func_80037C74(Gfx **gfx, Mtx **mtx, MainVertex **vtx) {
     }
 }
 
-/* func_80038190 matched 2026-10-07 (lane a-front) from 199 words: the
+/* func_80038190 matched 2026-10-07 from 199 words: the
  * segment additions are K0-to-physical subtractions (no shared 0x80000000
  * register), row is declared first (frame homes), the tile loop is a for
  * with both zero inits in its header, and OR-with-zero probes (law L109;

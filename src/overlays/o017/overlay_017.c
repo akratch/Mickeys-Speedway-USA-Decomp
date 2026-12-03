@@ -30,7 +30,7 @@ Overlay17Template gOverlay17Templates[16] = {
 #define VTX(p,a,n) { Overlay17Gfx *m=(Overlay17Gfx *)(p); m->w0=S(4,24,8)|S(((n)<<3)|((u32)(a)&6),16,8)|S(((n)<<3)+((n)<<1)+8,0,16); m->w1=(u32)(a); }
 #define STRIP(p,a,n,t) { Overlay17Gfx *m=(Overlay17Gfx *)(p); m->w0=S(5,24,8)|S((((n)-1)<<4)|(t),16,8)|S((n)<<4,0,16); m=(Overlay17Gfx *)((u32)m | 0); m->w1=(u32)(a); }
 
-/* Matched 2026-10-02 (lane x-ovlb). Four edits closed it from 121 words:
+/* Matched 2026-10-02. Four edits closed it from 121 words:
  * - the TU takes -Wab,-r4300_mul: the target's `mul.s; nop; mul.s` pair and
  *   the rotated branch-likely transform loop are that flag's output;
  * - `scale` is the one length variable, assigned the squared length and then
@@ -120,7 +120,7 @@ static void overlay17CalculateEndpoints(
     *outZ1 = points[5];
 }
 
-/* Matched 2026-10-07 (lane i-near). The half-buffer size is a local that
+/* Matched 2026-10-07. The half-buffer size is a local that
  * the allocation reads, kept alive past the call by a no-op or-with-zero
  * (deleted by the compiler) so that uopt does not substitute `count * 20`
  * into it; the two buffer arms read the expression itself. That makes the

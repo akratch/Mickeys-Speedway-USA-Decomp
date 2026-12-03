@@ -6,7 +6,7 @@ reads: per module a header and two relocation tables, plus the overlay ROM
 table (ORT) and the main relocation table for resident call sites.  This tool
 emits all of them from the compiled objects, in the order and encoding Rare's
 converter used, and classifies every way the result differs from the shipped
-tables.  It is phase 1, steps 4-5, of docs/OVERLAY_STRUCTURE_SPRINT.md, and
+tables.  It is phase 1, steps 4-5, of matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md, and
 docs/overlays.md "The runlink packer" is its user documentation.
 
 Inputs
@@ -144,7 +144,7 @@ GEN_DATA_RE = re.compile(r"^[DB]_overlay_(\d{3})_F([0-9A-F]{7})(?:_[0-9A-F]+)?$"
 RES_AUTO_RE = re.compile(r"^(?:func|D)_(8[0-9A-F]{7})$")
 ALIAS_RE = re.compile(r"^(.+)_o(\d{3})Reloc$")
 # A short `D_<hex>` is a per-module placeholder; the same spelling in two
-# overlays is two different things (CLAUDE.md, "A generically-named D_ symbol").
+# overlays is two different things (docs/CONTRIBUTING.md, promotion).
 GENERIC_DATA_RE = re.compile(r"^D_[0-9A-Fa-f]{1,5}$")
 ORT_SUFFIX_RE = re.compile(r"^(.+)_ort(\d+)$")
 LINKER_NAME_RE = re.compile(

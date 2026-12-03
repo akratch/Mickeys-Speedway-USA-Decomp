@@ -88,8 +88,8 @@ extern f32 gO1RankWeights[];
 #define OWNER ((Overlay1Owner *)gOverlay1ActiveObject_o001Reloc)
 #define PREV gOverlay1StartPathRecord_o001Reloc
 
-/* Matched 2026-10-07 (lane e-ovl2). Rewritten from the target listing in
- * the overlay's idiom (lane p-ovl8, 2026-10-02) after decoding the module's
+/* Matched 2026-10-07. Rewritten from the target listing in
+ * the overlay's idiom (2026-10-02) after decoding the module's
  * runtime relocation records per call site: the callees are func_80028F54
  * (results), func_80005750 (object list), overlay1FindClosestSample,
  * overlay1TestDirection, the ring helpers overlay1NextPointer/

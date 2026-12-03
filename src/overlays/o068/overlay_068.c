@@ -224,7 +224,7 @@ void overlay68StartTimer(void) {
  * relocation sites; the complete linked US ROM is byte-identical.
  *
  * `primaryCopy` (the permuter's `new_var`) is never read, but the chained
- * assignment is load-bearing (lane c-5, 2026-10-09): a plain
+ * assignment is load-bearing (2026-10-09): a plain
  * `primary = D_8007A1F4;` moves the stack homes (10 words), with
  * or without a pad in its place, and testing and passing `primary` instead of
  * re-reading the global differs in 14. */
@@ -384,7 +384,7 @@ void overlay68InitializeObject(Overlay68Object *object, Overlay68ObjectInit *ini
 #define OVERLAY68_GLOBAL_FLAG D_800C947C
 
 /*
- * Matched 2026-10-07 (lane g-near), 2 -> 0 at size 0. The last two words
+ * Matched 2026-10-07, 2 -> 0 at size 0. The last two words
  * were the order of atStart's home store against its argument store before
  * the first interpolation call: the target saves the v0 web with the call's
  * spill group (ascending register order, after the argument stores), ours
@@ -398,11 +398,11 @@ void overlay68InitializeObject(Overlay68Object *object, Overlay68ObjectInit *ini
  * at the call, while index stays live into the call block and keeps t0.
  * Earlier steps, in order: the duration loop carries the keyframe index in
  * `index` (stored as index + 1, re-read in the exit test) so one web spans
- * the loop and the neighbour selection (lane x-sort, 180 -> 108); the
+ * the loop and the neighbour selection (180 -> 108); the
  * neighbour selection is three plain ifs after copies made in the order
  * afterAfter, after, before, the red sample is read in the argument list,
  * and the opacity store is the plain byte store ahead of the elapsed add
- * (lane a-ovl2, 106 -> 6); the declarations follow the target's home map
+ * (106 -> 6); the declarations follow the target's home map
  * (atStart 0x6C, tangents 0x60/0x5C, current 0x58, before 0x54, after 0x4C,
  * afterAfter 0x48, state 0x40) with two unused cells for the 0x78 frame.
  */
@@ -551,7 +551,7 @@ void overlay68UpdateAnimation(Overlay68Object *object, s32 updateRate) {
 #define OVERLAY68_SET_ENV_COLOR(pkt) { Overlay68Command *_g = (Overlay68Command *)(pkt); _g->w0 = 0xFB000000; _g->w1 = 0xFFFFFF00; }
 
 /*
- * Matched 2026-10-02 (lane x-sort) by rewriting the inherited body from the
+ * Matched 2026-10-02 by rewriting the inherited body from the
  * listing in the shape of overlay 69's sorted renderer: the environment
  * colour as one packet macro, a plain counted collect loop ending in
  * i != 4, entry++ before count++, the bubble sort reusing i as its outer
@@ -717,7 +717,7 @@ void overlay68ReleaseTertiary(void) {
 /* DKR v77/v80 and JFG searches found no exact donor for this probe check. */  /* (was on typedef Overlay68KindPair) */
 /* Both aliases bind to the same overlay-local kind/amount table. */  /* (was on extern gOverlay68KindMapInitial) */
 /* The runtime relocation stream preserves these five distinct call roles. */  /* (was on extern mmAlloc) */
-/* Matched 2026-09-17 (lane w5-o068), 10 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 10 -> 0 masked words at delta 0,
  * frame 0x48, nine relocations, unforced. L145/L160: delete the walking
  * valueCursor local and subscript probe->values[index] so IDO generates
  * the scaled cursor. A while, not a guarded do, keeps that index as a

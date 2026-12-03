@@ -37,7 +37,7 @@ void overlay21RegisterPlane(Overlay21Object *object, Overlay21Init *init) {
  * Exact 114-word match under the measured -Wab,-r4300_mul override. The
  * `selected` flag (the permuter's `new_var`) holds the plane test in its own
  * variable, which preserves IDO's shipped caller-saved allocation. Measured
- * (lane c-5, 2026-10-09): testing `plane->id == planeId` directly differs in
+ * (2026-10-09): testing `plane->id == planeId` directly differs in
  * 10 words, and `if (plane->id != planeId) continue;` grows the function.
  */
 void overlay21ApplyPriorities(s32 planeId, s32 entryCount, Overlay21PriorityEntry **entries)

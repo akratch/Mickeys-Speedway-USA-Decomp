@@ -826,18 +826,18 @@ static void func_overlay_014_F00013F4_1870CCC(Gfx **context) {
     }
 }
 
-/* Matched 2026-09-16 (lane lm-a), 188/188 words at frame 0x80, unforced.
+/* Matched 2026-09-16, 188/188 words at frame 0x80, unforced.
  * The last twelve words were a v0/v1 exchange between the entries-base web
  * and the index reload. The base web had v0 forbidden with no v0-coloured web
  * in its blocks: the only v0 values there were the unused results of the two
  * dispatch calls before the loop head (a call's result is a v0 web that
- * occupies the call's block; docs/history/lastmile-region-boundary.md). The calls
+ * occupies the call's block; matching-complete:docs/history/lastmile-region-boundary.md). The calls
  * whose results this body never reads now use the genuine void font-state
  * providers. Text draws and next-line queries use their actual cursor/text
  * contracts; the spacing query uses the word-valued height API.
  * Runtime targets are independently authenticated.
  * The outer while and the generated entry stride (no declared offset carrier)
- * are the previous lanes' work and stay load-bearing. */
+ * are the previous passes' work and stay load-bearing. */
 static void func_overlay_014_F0001540_1870E18(Gfx **context) {
     u8 saved;
     s32 index;
@@ -895,7 +895,7 @@ static void func_overlay_014_F0001540_1870E18(Gfx **context) {
 /* PROVENANCE: structure cross-checked against JFG
  * asm/nonmatchings/overlays/o7/overlay_7/func_overlay_7_007023D4_1EFD4FC.s;
  * body reconstructed from Mickey evidence. */
-/* Matched 2026-09-23 (lane A2-ov), 201/201 words at frame 0x90, unforced.
+/* Matched 2026-09-23, 201/201 words at frame 0x90, unforced.
  * The word-valued height getter matches the module's integer consumers.
  * The last five words were case 7's schedule:
  * the ROM loads the four colour bytes at +1..+5 and puts the stream

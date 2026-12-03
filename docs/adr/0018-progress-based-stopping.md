@@ -1,6 +1,6 @@
 # 0018. Progress-based stopping replaces the fixed attempt cap
 
-Status: Accepted
+Status: Retired (December 2026, matching complete)
 Date: 2026-09-08
 
 Supersedes ADR 0009's "hard cap of ~10 attempts per function" and the

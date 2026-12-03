@@ -21,7 +21,7 @@ compiles ran 0.11 s (libultra) and 0.15 s (overlay).
 
 Separately, §7 found the entire August working tree, 23 modified tracked
 files, 704 untracked paths, `config/normalizations/` (491 files),
-`docs/campaigns.md` (5,091 lines at the time), 747 overlay C files, 46
+`matching-complete:docs/campaigns.md` (5,091 lines at the time), 747 overlay C files, 46
 libultra TUs, existed only in an uncommitted working directory, with no
 worktree isolation between agents. That is a correctness problem
 independent of the compile-job ceiling: two agents building in the same

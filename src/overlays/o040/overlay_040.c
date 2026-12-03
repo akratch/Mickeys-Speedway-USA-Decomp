@@ -22,8 +22,7 @@ Gfx gOverlay40TintDisplayList[] = {
  * zero carrier `new_var` used as the state and a subscript, and a chain of
  * all-ones masks of that carrier added to `green`. All three stood in for the
  * loop shape. Written as a counted `while (remaining--)` from 8, the counter
- * keeps a0 and the 30 takes v1 as shipped, with no carrier (lane c-5,
- * 2026-10-09). The `do`/`while` without the stand-ins swaps a0/v1 (4 words).
+ * keeps a0 and the 30 takes v1 as shipped, with no carrier (2026-10-09). The `do`/`while` without the stand-ins swaps a0/v1 (4 words).
  *
  * The real-TU object is 33 instructions (0x84 bytes) with four relocations:
  * D_8007D6B0 HI16/LO16 at 0x00/0x04 and D_800D6BF8 HI16/LO16 at
@@ -119,7 +118,7 @@ void overlay40UpdateEntries(s32 amount) {
     }
 }
 
-/* Matched 2026-10-02 (lane x-ovlb), 60 -> 0 masked words. Earlier lanes had
+/* Matched 2026-10-02, 60 -> 0 masked words. Earlier passes had
  * the eight records as constant subscripts, with #line directives, a volatile
  * round trip and a padding aggregate. What closed it was writing the records
  * the plain way:

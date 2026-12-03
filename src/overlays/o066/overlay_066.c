@@ -59,7 +59,7 @@ s32 overlay66GetCurrent(void) {
     return gOverlay66Current;
 }
 
-/* Matched (lane i-7, 2026-10-07). The pixel local is a u16: as an s32 its
+/* Matched (2026-10-07). The pixel local is a u16: as an s32 its
  * web outranks every loop value and takes v0, which keeps the timer's
  * address out of v0; as a u16 it ranks below the channel webs, v0 stays
  * free through the loop and as1 lifts the address's lui into the preheader
@@ -145,7 +145,7 @@ void func_overlay_066_F0000040_18C64A8(Gfx **commands) {
  * same fact). It is a stand-in for the author's form, not a claim about it:
  * most likely a macro or shared-routine parameter that is 0 in this overlay
  * and multiplies a value the compiler cannot see. The donor's own
- * `s = x0 << 5` lets uopt fold the zero and re-lays out the function (lane c-1). The two unreferenced s32 locals set the frame to 0xA8 with
+ * `s = x0 << 5` lets uopt fold the zero and re-lays out the function. The two unreferenced s32 locals set the frame to 0xA8 with
  * width and height at 0x7C/0x78.
  */
 static void func_overlay_066_F00004E0_18C6948(Gfx **displayList, u16 *framebuffer,

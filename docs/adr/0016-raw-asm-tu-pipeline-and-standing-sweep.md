@@ -1,6 +1,6 @@
 # 0016. Raw-assembly TU pipeline and standing sweep
 
-Status: Accepted
+Status: Retired (December 2026, matching complete)
 Date: 2026-09-01
 
 ## Context
@@ -66,5 +66,5 @@ words, and the workbench identifies a source-level lever.
 - Expensive-model capacity is concentrated on small, diagnosed residuals;
   frame-divergent, broad structural, and allocation-only candidates return to
   TU shaping or the batch sweep.
-- `docs/history/epoch15-plan.md` supplies the initial waves and machine limits. This
+- `matching-complete:docs/history/epoch15-plan.md` supplies the initial waves and machine limits. This
   ADR supplies the durable policy after that campaign ends.

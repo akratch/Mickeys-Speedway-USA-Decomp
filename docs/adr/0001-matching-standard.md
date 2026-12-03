@@ -8,7 +8,7 @@ Date: 2026-08-24
 The tree had no written definition of "matched." In its absence, functions
 whose object was edited after compilation to force byte-identity were being
 counted the same as functions the compiler produced byte-identically on its
-own. `docs/acceleration-survey.md` §1 measured the effect: 63.5% of the
+own. `matching-complete:docs/acceleration-survey.md` §1 measured the effect: 63.5% of the
 "overlay C" byte total came from 274 objects that had instruction words
 added, reordered, dropped, or commuted by `normalize_elf_instructions.py`
 and related tools after `tools/ido/cc` ran (13,889 instruction-level

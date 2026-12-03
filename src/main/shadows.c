@@ -215,8 +215,8 @@ extern f32 D_800817A0;
 #define SG_F32(p, o) (*(f32 *) ((u8 *) (p) + (o)))
 #define SG_PTR(p, o) (*(void **) ((u8 *) (p) + (o)))
 
-/* Matched 2026-10-07 (lane a-shad), 419 at +24 to 0. Frame 0x138 from
- * lane x-shad's declaration order (2026-10-02), single-precision trap
+/* Matched 2026-10-07, 419 at +24 to 0. Frame 0x138 from an earlier
+ *  declaration order (2026-10-02), single-precision trap
  * argument from 2026-10-03. The rest was the inherited m2c shape:
  *   - one loop variable, k, counts the model parts, the sort passes and the
  *     final func_80016890 loop (the target keeps all three in s2), which
@@ -490,22 +490,22 @@ typedef struct Shadow168Angle {
 #define SH168_F32(p, o) (*(f32 *) ((u8 *) (p) + (o)))
 #define SH168_PTR(p, o) (*(void **) ((u8 *) (p) + (o)))
 
-/* Matched 2026-10-07 (lane a-shad).
+/* Matched 2026-10-07.
  * This is DKR's shadow_generate with the shadow globals gathered into the
  * stack query struct.
- * 2026-10-02 (lane x-shad):
+ * 2026-10-02:
  *   - the corner points are seeded from query.x8/query.z10, not from the x/z
  *     arguments, so x/y take f12/f14 as in the target;
  *   - the ratio block reuses point0 for the cosine and the ratio (its spill
  *     lands at point0's home +0xF8) and writes the zero-sine arm as 2.0, a
  *     double literal;
  *   - three scalars above result (+0x104), count at +0x100, sine at +0xE0.
- * 2026-10-02 (lane z-shad): the rotated corners name four products in the
+ * 2026-10-02: the rotated corners name four products in the
  * extent variables (point2 = halfX*cos, point4 = halfZ*sin, point0 =
  * halfX*sin, point6 = expanded*sin); the unrotated path assigns all four
  * extents from the two fields and scales them in place in both arms, with
  * 10.0f and -10.0f literals.
- * 2026-10-07 (lane a-shad): the rotated path's negated and expanded-cosine
+ * 2026-10-07: the rotated path's negated and expanded-cosine
  * products are compiler temporaries, not a declared array: the target's
  * +0x50..+0x5C cells are shared with the unrotated path's spilled products,
  * which only uopt's own cells can be. Written inline with point6 assigned
@@ -743,7 +743,7 @@ void func_80016890(void *arg0, void *arg1, void *arg2p, f32 arg3, f32 arg4,
  * at 0x20 and reads the shadow globals from the query struct; its offsets,
  * flag mask and globals are authoritative.
  */
-/* Matched 2026-10-09 (lane y-4) from the DKR shape by two edits: the
+/* Matched 2026-10-09 from the DKR shape by two edits: the
  * second face-mask test is `& 0xFFFF0000` (the constant is one more
  * interference in that block, so the face*8/face*4 pieces keep only
  * preheader, head and latch), and the batch flags word is read into a
@@ -1086,7 +1086,7 @@ s32 func_80017660(void *arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
  * word, and reads the shadow parameters from the query struct. Mickey's
  * target bytes, globals and buffer layouts are authoritative.
  *
- * Matched 2026-10-02 (lane z-shad) from 217 masked words. What closed it,
+ * Matched 2026-10-02 from 217 masked words. What closed it,
  * in the order measured:
  *   - the sine and cosine are plain assignments from the two calls; the
  *     allocator spills the sine across the second call by itself (home
@@ -1279,7 +1279,7 @@ s32 func_80017BCC(void *arg0, void *arg1, void *arg2) {
  * the mask temporary, including its empty `if`.  Mickey's offsets, flag mask,
  * shade shift and globals are authoritative.
  *
- * Matched 2026-10-02 (lane x-shad) from 61 masked words: the m2c-derived
+ * Matched 2026-10-02 from 61 masked words: the m2c-derived
  * shape (explicit block offset carrier, triangle-vertex cursor, address-form
  * sector index) was replaced by DKR's indexed `sector->batches[i]` loops.
  * Two facts were load-bearing: the sector index reassigned to the face mask

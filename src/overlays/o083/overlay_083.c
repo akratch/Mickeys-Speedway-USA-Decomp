@@ -262,7 +262,7 @@ void overlay83DrawEntries(Overlay83Parent *object, s32 updateRate) {
 }
 
 /*
- * Matched 2026-10-07 (lane a-ovl1). One packet macro per command, written
+ * Matched 2026-10-07. One packet macro per command, written
  * with the SDK/JFG shapes above. Two edits closed the old 58-word residual:
  * the colour words packed through _SHIFTL, and the vertex address written
  * as byte arithmetic on the strip base (index times record size first), which

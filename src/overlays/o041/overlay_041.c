@@ -42,7 +42,7 @@ void func_overlay_041_F0000000_1887338(s32 amount) {
     } while (i--);
 }
 
-/* Matched 2026-09-12, lane p9-tight. Fifteen words to zero, and the four
+/* Matched 2026-09-12. Fifteen words to zero, and the four
  * `initial*` locals were never there: the target's snapshot is a RE-READ of
  * the record field, which uopt common-subexpressions back to the first load,
  * so the load lands in the CSE temp and the working value is the copy. Both
@@ -494,7 +494,7 @@ s32 overlay41IsUnitScale(s32 index) {
     return 0;
 }
 
-/* Matched 2026-09-16 (lane lm-c), 14 -> 0 masked words at delta 0 in four
+/* Matched 2026-09-16, 14 -> 0 masked words at delta 0 in four
  * measured batches; every step is a carrier deletion, none a colour force:
  *
  *   - `limit` is `u8`, so `divisor = limit` is a widening conversion node
@@ -562,7 +562,7 @@ static void func_overlay_041_F0001298_18885D0(Overlay41Input *input,
     }
 }
 
-/* Matched 2026-09-19 (lane w31-o041p), 120 -> 0 masked words at delta 0.
+/* Matched 2026-09-19, 120 -> 0 masked words at delta 0.
  *
  *   - `scaled = (s32)(input->scale * 60.0f)` before the alternateMode test
  *     (delete remat): input stays in a3 instead of its incoming home, which

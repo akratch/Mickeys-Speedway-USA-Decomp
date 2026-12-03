@@ -637,7 +637,7 @@ Its project-specific declarations and proof rules need adaptation to JFG.
 | [link_overlay_module.py](../tools/link_overlay_module.py) | Section-relative module linking and genuine local providers | Do not copy an MSU-specific profile without its proof |
 | [runlink_pack.py](../tools/runlink_pack.py) | MSU resolver, runtime records, export registry, and compatibility checks | Contains retail recovery paths; separate them from a source-only route |
 | [Toolkit reference](runlink-toolkit.md) | Commands, schemas, ordered C inputs, and proof limits | Current implementation reference |
-| [Native boundary contracts](native-boundaries.md) | ABI, bounds, resource, lifetime, and hardware review | Separate acceptance work beyond byte equality |
+| [Native boundary contracts](contracts/native-boundaries.md) | ABI, bounds, resource, lifetime, and hardware review | Separate acceptance work beyond byte equality |
 
 At the MSU pin, the final metadata route uses 198 generated inputs and zero retained metadata inputs.
 Its bootstrap and identity recovery still depend on compatibility information.

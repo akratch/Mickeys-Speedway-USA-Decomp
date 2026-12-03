@@ -249,7 +249,7 @@ void PatchInstruction(MipsInstruction *instr, u32 address, u8 patchOp) {
  * 0xFFC clamp is `>=`. The section bases are Mickey's text and data base
  * globals.
  *
- * Matched 2026-10-02 (lane w2-front) by the following changes, from 126
+ * Matched 2026-10-02 by the following changes, from 126
  * masked words at size +4:
  *  - The record is read through the plain word bitfield (RelocationEntry
  *    u.f, the format tools/overlay_tables.py decodes). `op` is saved on

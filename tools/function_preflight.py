@@ -908,7 +908,7 @@ def _build_target(target: Path, *, non_matching: bool, label: str) -> None:
         raise PreflightError(f"{label} split phase failed with exit {split.returncode}")
     target_command = [*command]
     if force:
-        # Lanes intentionally share the primary checkout's virtualenv through
+        # Worktrees intentionally share the primary checkout's virtualenv through
         # a symlink.  `--always-make` must rebuild the evidence graph after a
         # recipe edit, but it must not rerun the venv bootstrap recipe against
         # that symlink (GNU Make would try to replace its parent directory).
@@ -1486,7 +1486,7 @@ def _verified_summary_artifact(
 
 
 def _repository_summary_context() -> dict[str, str]:
-    """Bind one transient summary to the lane state that produced it."""
+    """Bind one transient summary to the checkout state that produced it."""
 
     head = _run(["git", "rev-parse", "--verify", "HEAD"], capture=True)
     branch = _run(["git", "branch", "--show-current"], capture=True)
@@ -2308,7 +2308,7 @@ def compose_relocation_summaries(
     for field in ("base", "branch"):
         if fallback_context[field] != current_repository.get(field):
             raise PreflightError(
-                f"relocation pair {field} is stale for the current lane"
+                f"relocation pair {field} is stale for the current checkout"
             )
     fallback_surface = fallback["relocation_surfaces"]["fallback_static"]
     promoted_surface = promoted["relocation_surfaces"]["promoted_linked"]
@@ -2499,7 +2499,7 @@ def _require_static_relocation_evidence(
     longer exists and overlay proxy names need not all resolve; the canonical
     object can still prove the complete relocation shape while the relocated
     ROM oracle proves the final bytes. This is the same limitation reported by
-    the post-promotion human/JSON output, not permission for a candidate lane.
+    the post-promotion human/JSON output, not permission to skip a candidate's proof.
     """
     comparison = _original_static_surface(comparison)
     candidate_count = int(comparison["candidate_record_count"])

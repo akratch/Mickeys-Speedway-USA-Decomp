@@ -396,7 +396,7 @@ void fxMakeConeTextureCoords(FxCone *cone, s16 angle) {
     }
 }
 /* PROVENANCE: JFG's fxMakeConeLength role identifies the routine; this body is reconstructed from Mickey's target offsets and m2c control flow.
- * Matched 2026-09-23 (Track B, lane B-fx). What closed it, in order:
+ * Matched 2026-09-23. What closed it, in order:
  *  - frame 0x150: six declared slots above points and five between points
  *    and vertices, whose spill home is +0x6C. Unused declarations
  *    (unused, addressIndex, scale) keep their homes, so they stay.
@@ -972,10 +972,10 @@ void wakeFreeRipple(WakeRipple *ripple) {
         wakeFree(ripple->wake);
     }
 }
-/* Matched 2026-10-08 (lane j-6). Earlier steps: a separate polygon counter
+/* Matched 2026-10-08. Earlier steps: a separate polygon counter
  * stored at +0xE and stripIndex advancing by 2 (B3-fx); the 0x20 buffer read
  * spelled as a subscript so the 0x18/0x28 address is computed twice; the mark
- * bit OR-assigned through the stored byte (i-6). Lane j-6: the second loop
+ * bit OR-assigned through the stored byte. The second loop
  * reads the sample as index * 0x14, so the constant 20 spans the loop's calls
  * and splits (the loop multiplies by an immediate, the first-scan piece keeps
  * a0); the mark and new-sample sites multiply a u8 by 0x14U, a second
@@ -1053,7 +1053,7 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
         sample[0] = wake->textureIndex;
         sample[1] = wake->value8 >> 1;
         if (mark != 0) {
-            /* Lane i-6: OR-assigned through the byte. uopt forwards the
+            /* OR-assigned through the byte. uopt forwards the
              * byte just stored, so the value stays one ring temporary and
              * the forwarded byte spends the draw the target spends
              * (195 -> 132; the value | 0x80 form kept `value` in v0). */
@@ -1112,8 +1112,7 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
                 sine *= *(f32 *) (sample + 0x10);
                 cosine = func_8002A8BC(*(s16 *) (sample + 2));
                 cosine *= *(f32 *) (sample + 0x10);
-                /* the strip alpha in mark, dead since the new sample (lane
-                 * j-6): its own web, v1 as shipped, apart from the height */
+                /* the strip alpha in mark, dead since the new sample: its own web, v1 as shipped, apart from the height */
                 mark = ((sample[1] & 0x7F) * wake->value3C) >> 7;
                 vertices += 0xA;
                 *(s16 *) (vertices - 0xA) = *(f32 *) (sample + 8) - cosine;
@@ -1144,12 +1143,12 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
                 vertices += 0xA;
                 *(s16 *) (vertices - 8) = *(s16 *) (sample + 6);
                 *(s8 *) (vertices - 1) = mark;
-                /* one per vertex (lane i-6): outputCount ties polyCount and
+                /* one per vertex: outputCount ties polyCount and
                  * takes fp; polygonOffset falls to a1 and spills, as shipped */
                 outputCount++;
                 outputCount++;
                 /* the strip height carried by value, so the pre-loop vertexCount web
-                 * stops at the loop (lane i-6) */
+                 * stops at the loop */
                 value = *(s16 *) (sample + 4) >> 3;
                 if (stripIndex != 0) {
                     polygon[3] = stripIndex;
@@ -1283,7 +1282,7 @@ void wakeUpdateRipple(FxWakeUpdateOwner *owner, s32 delta) {
     }
 }
 /* PROVENANCE: JFG's wakeDraw role supplies the display-list idiom; this body is reconstructed from Mickey's target offsets and FxGfx type.
- * Matched 2026-09-23 (Track B, lane B-fx). What closed it, in order:
+ * Matched 2026-09-23. What closed it, in order:
  *  - frame: the target's 0x88 frame is fourteen declared slots between alpha
  *    and outerOffset, and outerOffset declared last (its spill home is +0x44).
  *    Unused declarations keep their homes here, so the list is the frame.
@@ -1517,7 +1516,7 @@ void func_80049A8C(s32 index) {
         record++;
     }
 }
-/* Matched 2026-10-07 (lanes a-front, then c-fx), from 181 words:
+/* Matched 2026-10-07, from 181 words:
  *  - the state byte is read into a local at the top of each record and the
  *    switch re-reads it: the hoisted constants become constrained webs and
  *    take v1..t5 ahead of the variables (s0..s4);

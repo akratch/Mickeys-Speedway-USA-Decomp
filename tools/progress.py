@@ -5,7 +5,7 @@ Prints the resident function/C-match counts, whole-program resolved text bytes,
 and symbols named, with the derivation shown alongside each
 one. This is deliberate: Phase 1 found more than one summary count that had
 silently drifted from the tree it was supposed to describe (see
-docs/workbench-improvement-log.md), and a progress metric that hides its own
+matching-complete:docs/workbench-improvement-log.md), and a progress metric that hides its own
 method is exactly the kind of number that drifts. Nothing here is hardcoded;
 every count is read from build/, asm/, symbol_addrs.*.txt, and the canonical
 generated overlay atlas as they stand.
@@ -1323,7 +1323,7 @@ def main(args):
     print(f"symbols:   {n_named} named")
 
     print()
-    print("DKR-style report (docs/acceleration-survey.md sec.13.1):")
+    print("DKR-style report (matching-complete:docs/acceleration-survey.md sec.13.1):")
     for label, value in (
         ("decompiled", dkr_decompiled_bytes),
         ("handwritten asm", dkr_handwritten_asm_bytes),

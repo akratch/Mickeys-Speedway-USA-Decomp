@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,6 +46,16 @@ class CanonicalCandidateGuardTests(unittest.TestCase):
             root = Path(directory)
             with self.assertRaises(SystemExit):
                 guard.write_receipt(root / "receipt.json", [root / "missing.o"])
+
+    def test_command_accepts_a_tree_with_no_candidate_objects(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = str(Path(directory) / "receipt.json")
+            for mode in ("write", "dirty"):
+                result = subprocess.run(
+                    [sys.executable, guard.__file__, "--manifest", manifest, mode],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
 
 
 if __name__ == "__main__":

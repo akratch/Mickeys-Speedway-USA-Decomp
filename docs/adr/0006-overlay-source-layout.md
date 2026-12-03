@@ -5,7 +5,7 @@ Date: 2026-08-24
 
 ## Context
 
-`docs/acceleration-survey.md` §9 measured the current overlay layout: 747
+`matching-complete:docs/acceleration-survey.md` §9 measured the current overlay layout: 747
 files, one per function, each with its own private struct typedefs (e.g.
 `Overlay1OwnerState { u8 pad000[0x37C]; s16 recordIndex; u8 selector; }`),
 its own externs; 107 use a `volatile` cast purely to force a reload, and

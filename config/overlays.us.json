@@ -1062,12 +1062,7 @@
      "0xFFF": 56
     }
    },
-   "campaign": {
-    "priority_score": 66918,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 76
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x274",
@@ -1270,12 +1265,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 33387,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 86
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -1414,12 +1404,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 31695,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 89
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -1571,12 +1556,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 89285,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 63
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 5,
@@ -1664,12 +1644,7 @@
      "0xFFF": 42
     }
    },
-   "campaign": {
-    "priority_score": 18601,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 99
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 6,
@@ -1765,12 +1740,7 @@
     "patch_types": {},
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 2604166,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 2
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 7,
@@ -1946,12 +1916,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 152777,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 47
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x4C",
@@ -2291,12 +2256,7 @@
      "0xFFF": 22
     }
    },
-   "campaign": {
-    "priority_score": 48295,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 80
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x2D0",
@@ -2493,12 +2453,7 @@
      "0xFFF": 2
     }
    },
-   "campaign": {
-    "priority_score": 31088,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 90
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x2D0",
@@ -2608,12 +2563,7 @@
      "0xFFF": 30
     }
    },
-   "campaign": {
-    "priority_score": 46296,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 81
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 11,
@@ -2739,12 +2689,7 @@
      "0xFFF": 58
     }
    },
-   "campaign": {
-    "priority_score": 17922,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 100
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x30",
@@ -2903,12 +2848,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 32784,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 87
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3047,12 +2987,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 36382,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 84
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3208,12 +3143,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 27972,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 93
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3393,12 +3323,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 139860,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 50
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3514,12 +3439,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 181686,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 40
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3636,12 +3556,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 140306,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 49
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3764,12 +3679,7 @@
      "0xFFF": 78
     }
    },
-   "campaign": {
-    "priority_score": 72815,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 71
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -3870,12 +3780,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 25712,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 95
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 20,
@@ -4071,12 +3976,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 155201,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 45
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 21,
@@ -4178,12 +4078,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 197368,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 38
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 22,
@@ -4331,12 +4226,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 214737,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 34
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -4473,12 +4363,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 358974,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 17
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -4601,12 +4486,7 @@
      "0xFFD": 6
     }
    },
-   "campaign": {
-    "priority_score": 280448,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 27
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -4734,12 +4614,7 @@
      "0xFFD": 2
     }
    },
-   "campaign": {
-    "priority_score": 121951,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 56
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -4925,12 +4800,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 222457,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 32
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -5088,12 +4958,7 @@
      "0xFFD": 2
     }
    },
-   "campaign": {
-    "priority_score": 236139,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 30
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -5233,12 +5098,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 142746,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 48
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -5429,12 +5289,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 171381,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 42
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -5533,12 +5388,7 @@
      "0xFFF": 44
     }
    },
-   "campaign": {
-    "priority_score": 30487,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 91
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 31,
@@ -5641,12 +5491,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 34893,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 85
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -5708,12 +5553,7 @@
     "patch_types": {},
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 312500,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": null
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 33,
@@ -5868,12 +5708,7 @@
      "0xFFF": 36
     }
    },
-   "campaign": {
-    "priority_score": 37806,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 83
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 34,
@@ -6014,12 +5849,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 252043,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 28
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -6131,12 +5961,7 @@
      "0xFFF": 32
     }
    },
-   "campaign": {
-    "priority_score": 21021,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 97
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 36,
@@ -6317,12 +6142,7 @@
      "0xFFD": 18
     }
    },
-   "campaign": {
-    "priority_score": 84745,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 65
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -6474,12 +6294,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 331521,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 18
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -6611,12 +6426,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 139331,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 52
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -6749,12 +6559,7 @@
      "0xFFF": 4
     }
    },
-   "campaign": {
-    "priority_score": 591216,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 10
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 40,
@@ -6920,12 +6725,7 @@
      "0xFFF": 58
     }
    },
-   "campaign": {
-    "priority_score": 326086,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 19
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -7145,12 +6945,7 @@
      "0xFFF": 54
     }
    },
-   "campaign": {
-    "priority_score": 177947,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 41
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 42,
@@ -7264,12 +7059,7 @@
      "0xFFF": 6
     }
    },
-   "campaign": {
-    "priority_score": 154166,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 46
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -7410,12 +7200,7 @@
      "0xFFF": 2
     }
    },
-   "campaign": {
-    "priority_score": 83532,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 66
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x38",
@@ -7534,12 +7319,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 44757,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 82
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -7681,12 +7461,7 @@
      "0xFFF": 36
     }
    },
-   "campaign": {
-    "priority_score": 755870,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 4
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -7855,12 +7630,7 @@
      "0xFFF": 60
     }
    },
-   "campaign": {
-    "priority_score": 32592,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 88
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -8020,12 +7790,7 @@
      "0xFFF": 100
     }
    },
-   "campaign": {
-    "priority_score": 18617,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 98
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -8167,12 +7932,7 @@
      "0xFFD": 2
     }
    },
-   "campaign": {
-    "priority_score": 98499,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 62
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -8314,12 +8074,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 240384,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 29
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 50,
@@ -8452,12 +8207,7 @@
      "0xFFF": 82
     }
    },
-   "campaign": {
-    "priority_score": 28116,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 92
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -8642,12 +8392,7 @@
      "0xFFF": 28
     }
    },
-   "campaign": {
-    "priority_score": 99431,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 61
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -8787,12 +8532,7 @@
      "0xFFF": 78
     }
    },
-   "campaign": {
-    "priority_score": 24265,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 96
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -8926,12 +8666,7 @@
      "0xFFF": 36
     }
    },
-   "campaign": {
-    "priority_score": 62589,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 79
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -9080,12 +8815,7 @@
      "0xFFF": 66
     }
    },
-   "campaign": {
-    "priority_score": 25720,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 94
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -9228,12 +8958,7 @@
      "0xFFF": 36
     }
    },
-   "campaign": {
-    "priority_score": 63040,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 77
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -9394,12 +9119,7 @@
      "0xFFF": 10
     }
    },
-   "campaign": {
-    "priority_score": 305907,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 22
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -9561,12 +9281,7 @@
      "0xFFF": 148
     }
    },
-   "campaign": {
-    "priority_score": 7432,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 104
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -9869,12 +9584,7 @@
      "0xFFF": 272
     }
    },
-   "campaign": {
-    "priority_score": 9074,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 103
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x3D4",
@@ -10107,12 +9817,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 101572,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 60
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -10279,12 +9984,7 @@
      "0xFFF": 176
     }
    },
-   "campaign": {
-    "priority_score": 15794,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 101
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -10438,12 +10138,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 3722,
-    "pilot_role": "DKR-backed semantic crosswalk (ghost/controller-pak UI)",
-    "exact_donor_match": null,
-    "priority_rank": 106
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -10574,12 +10269,7 @@
      "0xFFF": 12
     }
    },
-   "campaign": {
-    "priority_score": 139776,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 51
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -10724,12 +10414,7 @@
      "0xFFF": 16
     }
    },
-   "campaign": {
-    "priority_score": 78125,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 68
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -10832,12 +10517,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 67708,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 75
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -10951,12 +10631,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 5667,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 105
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -11079,12 +10754,7 @@
      "0xFFF": 14
     }
    },
-   "campaign": {
-    "priority_score": 213585,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 35
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -11179,12 +10849,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 82236,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 67
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 68,
@@ -11432,12 +11097,7 @@
      "0xFFF": 6
     }
    },
-   "campaign": {
-    "priority_score": 281211,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 26
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 69,
@@ -11556,12 +11216,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 230532,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 31
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 70,
@@ -11703,12 +11358,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 313517,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 20
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 71,
@@ -11836,12 +11486,7 @@
      "0xFFD": 2
     }
    },
-   "campaign": {
-    "priority_score": 128837,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 55
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -11968,12 +11613,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 500000,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 11
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12095,12 +11735,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 75431,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 69
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12224,12 +11859,7 @@
      "0xFFF": 6
     }
    },
-   "campaign": {
-    "priority_score": 309278,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 21
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12352,12 +11982,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 162639,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 44
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12480,12 +12105,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 683593,
-    "pilot_role": "text, initialized data, BSS, and both relocation tables",
-    "exact_donor_match": null,
-    "priority_rank": 6
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12609,12 +12229,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 296391,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 24
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12732,12 +12347,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 937500,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 3
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 79,
@@ -12873,12 +12483,7 @@
      "0xFFF": 4
     }
    },
-   "campaign": {
-    "priority_score": 104551,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 58
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -12989,12 +12594,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 182926,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 39
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -13131,12 +12731,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 448473,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 12
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -13280,12 +12875,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 438701,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 13
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -13394,12 +12984,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 73014,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 70
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -13594,12 +13179,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 290577,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 25
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 85,
@@ -13697,12 +13277,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 300000,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 23
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 86,
@@ -13830,12 +13405,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 62724,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 78
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x80",
@@ -13960,12 +13530,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 119535,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 57
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 88,
@@ -14075,12 +13640,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 222332,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 33
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 89,
@@ -14188,12 +13748,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 103806,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 59
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -14312,12 +13867,7 @@
      "0xFFF": 8
     }
    },
-   "campaign": {
-    "priority_score": 67873,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 74
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x8",
@@ -14449,12 +13999,7 @@
      "0xFFF": 4
     }
    },
-   "campaign": {
-    "priority_score": 199771,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 37
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -14570,12 +14115,7 @@
      "0xFFF": 2
     }
    },
-   "campaign": {
-    "priority_score": 71770,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 72
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -14684,12 +14224,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 750000,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 5
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 94,
@@ -14795,12 +14330,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 133272,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 54
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x130",
@@ -14924,12 +14454,7 @@
      "0xFFD": 2
     }
    },
-   "campaign": {
-    "priority_score": 361445,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 16
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -15070,12 +14595,7 @@
      "0xFFD": 6
     }
    },
-   "campaign": {
-    "priority_score": 211267,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 36
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 97,
@@ -15271,12 +14791,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 424657,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 14
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -15403,12 +14918,7 @@
      "0xFFD": 2
     }
    },
-   "campaign": {
-    "priority_score": 68597,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 73
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 99,
@@ -15542,12 +15052,7 @@
      "0xFFF": 4
     }
    },
-   "campaign": {
-    "priority_score": 88932,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 64
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 100,
@@ -15683,12 +15188,7 @@
      "0xFFD": 12
     }
    },
-   "campaign": {
-    "priority_score": 166893,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 43
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 101,
@@ -16069,12 +15569,7 @@
      "0xFFF": 32
     }
    },
-   "campaign": {
-    "priority_score": 10570,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 102
-   },
+   "exact_donor_match": null,
    "data_rodata_ownership": [
     {
      "offset": "0x0",
@@ -16242,12 +15737,7 @@
      "0xFFD": 4
     }
    },
-   "campaign": {
-    "priority_score": 138888,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 53
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 103,
@@ -16339,12 +15829,7 @@
      "0xFFD": 4
     }
    },
-   "campaign": {
-    "priority_score": 601851,
-    "pilot_role": "text plus primary relocation table",
-    "exact_donor_match": null,
-    "priority_rank": 9
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 104,
@@ -16423,12 +15908,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 625000,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 7
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 105,
@@ -16507,12 +15987,7 @@
     },
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 625000,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 8
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 106,
@@ -16587,12 +16062,7 @@
     "patch_types": {},
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 375000,
-    "pilot_role": null,
-    "exact_donor_match": null,
-    "priority_rank": 15
-   }
+   "exact_donor_match": null
   },
   {
    "overlay": 107,
@@ -16667,18 +16137,13 @@
     "patch_types": {},
     "reserved_symbol_references": {}
    },
-   "campaign": {
-    "priority_score": 9196428,
-    "pilot_role": "text-only whole-module donor match",
-    "exact_donor_match": {
-     "project": "jfg",
-     "object": "overlays/o156/overlay_156.c.o",
-     "symbol": "osRamTest4_6105",
-     "scope": "whole_text",
-     "size": 48,
-     "rom_occurrences": 1
-    },
-    "priority_rank": 1
+   "exact_donor_match": {
+    "project": "jfg",
+    "object": "overlays/o156/overlay_156.c.o",
+    "symbol": "osRamTest4_6105",
+    "scope": "whole_text",
+    "size": 48,
+    "rom_occurrences": 1
    }
   }
  ]

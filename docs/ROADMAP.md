@@ -66,12 +66,13 @@ one shared type before the record can have a C owner.
 - **Assets.** Resource formats are partly documented and there is no repacking
   round trip. [Asset loading](asset-loading.md).
 - **Native port.** Not part of this project. The platform contracts a port
-  would need are incomplete. [Native boundaries](native-boundaries.md).
+  would need are incomplete. [Native boundaries](contracts/native-boundaries.md).
 - **Jet Force Gemini builder.** The [handover](runlink-handover.md) covers one
   bounded example. A general builder is not done.
 
 ## Background
 
-The [November 2026 sprint plan](history/FINAL_SPRINT.md) set exit criteria for
+The records of the matching effort are in the
+[`matching-complete` tag](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/tree/matching-complete/docs). The [November 2026 sprint plan](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/blob/matching-complete/docs/history/FINAL_SPRINT.md) set exit criteria for
 items 1 to 3 and recorded the evidence gathered toward them. The sprint closed
 before meeting those criteria.

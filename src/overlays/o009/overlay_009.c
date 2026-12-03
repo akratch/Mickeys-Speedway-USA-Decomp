@@ -359,7 +359,7 @@ static void func_overlay_009_F00009BC_1867034(O9OutputRecord *output, O9InputCon
     }
 }
 
-/* Matched 2026-09-10 (lane c6-close). The residual was a single displaced
+/* Matched 2026-09-10. The residual was a single displaced
  * stack home: the target puts `angle` at sp+0x2A, the candidate had it at
  * sp+0x32. The home offset is a linear readout of the declaration index --
  * measured across nine positions it is 78 - 4*index with nothing else moving --

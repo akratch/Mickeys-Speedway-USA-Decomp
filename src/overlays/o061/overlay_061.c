@@ -357,7 +357,7 @@ void overlay61InitResources(void) {
 /* Overlay 68's primary entry header: the ghost the menu can save. */  /* (was on typedef Overlay61GhostEntry) */
 /* Overlay 45 +0x1BE0 (SYMBOL records): the shared descriptor mode setter. */  /* (was on extern overlay45SetMode) */
 /*
- * Controller pak menu. Rewritten from the listing (476 -> 0, lane w2-ovle,
+ * Controller pak menu. Rewritten from the listing (476 -> 0,
  * 2026-10-02): the two sprites, their animation words and times are six
  * separate objects; the cases carry the sound calls the inherited candidate
  * lacked; the second sprite's frame is updated like the first. The final

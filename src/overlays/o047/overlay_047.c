@@ -503,9 +503,9 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
     Overlay47TextureScroll *scroll;
     Overlay47Icon *icon;
     /* The label column has a local of its own, declared last: its cell is
-     * the one between the declared homes and the spill temps (lane v-4
+     * the one between the declared homes and the spill temps (an earlier pass
      * had it as an unused pad, 67 -> 59), and as its own web it takes s6
-     * where the ready flag keeps fp (lane x-047). */
+     * where the ready flag keeps fp. */
     s32 labelX;
 
     rate = updateRate;
@@ -517,12 +517,12 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
     back = 0;
     /* Both player-array loops outside the main loop are indexed by
      * controller and spelled `(D_800D3058 + controller)->`: the two loops'
-     * cursors are one strength-reduced fp web (lane v-4, 54 -> 47; on the
+     * cursors are one strength-reduced fp web (54 -> 47; on the
      * if/else body subscripts in both loops are 20 against 11, either loop
-     * alone 382 to 394 at +4, lane x-047). */
+     * alone 382 to 394 at +4). */
     for (controller = 0; controller < 4; controller++) {
         if ((D_800D3058 + controller)->active != 0) {
-            /* Counted after the ready test (lane x-047, 4 -> 2: the inner
+            /* Counted after the ready test (4 -> 2: the inner
              * branch keeps its nop rather than a likely copy of the step). */
             if ((D_800D3058 + controller)->ready == 0) {
                 allReady = 0;
@@ -537,8 +537,8 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
     }
     player = D_800D3058;
     for (controller = 0; controller < 4; controller++) {
-        /* The icon cursor is reset per controller (lane v-4, 59 -> 54; still
-         * 11 against 16 on the if/else body, lane x-047). */
+        /* The icon cursor is reset per controller (59 -> 54; still
+         * 11 against 16 on the if/else body). */
         icon = ov47Bss_8;
         if (!player->active) {
             if ((joyGetPressed(controller) & 0x9000) && !player->leaving &&
@@ -569,7 +569,7 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
                 /* One counted loop on i, as shipped (the target's s4 is
                  * i here and in the later loops); the inherited j copy
                  * and its > 0 guard were m2c artefacts. 455 -> 335
-                 * aligned at size 0 (lane r-4). */
+                 * aligned at size 0. */
                 for (i = 0; i < ov47Bss_0; i++) {
                     if ((f32)player->selector == icon->selector) {
                         ov47Bss_328[controller] = ((s32)icon->x + 160) << 4;
@@ -769,8 +769,8 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
                 if (player->actor != NULL) partUpdateTriggers(player->actor, updateRate);
             }
         }
-        /* The step is the body's last statement, not the for-step (lane
-         * x-047, 2 -> 0: the next statement's high half then schedules
+        /* The step is the body's last statement, not the for-step
+         * (2 -> 0: the next statement's high half then schedules
          * first in the latch, as shipped). */
         player++;
     }
@@ -814,13 +814,13 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
     }
     for (controller = 0; controller < ov47Bss_0; controller++, icon++) {
         /* The marker loop and the rotation loop below count on i, the scan
-         * loops' index, and the colour index is its own local (lane u-5:
-         * 289 -> 245 aligned, replacing the colour-index-in-i stand-in). */
+         * loops' index, and the colour index is its own local
+         * (289 -> 245 aligned, replacing the colour-index-in-i stand-in). */
         colourIndex = 4;
         unready = 0;
         selected = -1;
         count = 0;
-        /* The cursor starts in the for-init (lane x-047, 6 -> 4: the table
+        /* The cursor starts in the for-init (6 -> 4: the table
          * base is hoisted ahead of it, as shipped). */
         for (i = 0, p2 = D_800D3058; i < 4; i++, p2++) {
             if ((f32)p2->selector == icon->selector && p2->active) {
@@ -848,12 +848,12 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
         mtxf_to_mtx(resultMatrix, D_800D3144);
         savedMatrix = D_800D3144;
         /* Word 0 first: the w0 store separates the savedMatrix load from the
-         * operand's reload, so unready keeps its register (lane k-8). */
+         * operand's reload, so unready keeps its register. */
         O47_MATRIX(D_800D3144);
         D_800D3144++;
         /* The icon packet and the blend share one set of channels, each
          * masked at the load: the masks spend the ring draws the target
-         * spends and as1 folds them into the packet's (lane v-4). */
+         * spends and as1 folds them into the packet's. */
         red = (ov47Data_3DC[colourIndex] >> 24) & 255;
         green = (ov47Data_3DC[colourIndex] >> 16) & 255;
         blue = (ov47Data_3DC[colourIndex] >> 8) & 255;
@@ -936,8 +936,8 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
                 labelX = (D_800D3058 + controller)->screenX - 20.0f;
             }
             /* The row counter is j, as is the marker easing loop's, and the
-             * bar row is `stat` (lane k-8 had the rows on `selected`; j in
-             * both loops is 245 -> 237 aligned, lane u-5). */
+             * bar row is `stat` (an earlier pass had the rows on `selected`; j in
+             * both loops is 245 -> 237 aligned). */
             stat = 116;
             for (j = 0; j != 4; j++) {
                 barX = labelX;
@@ -985,7 +985,7 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
     camSetFOV(oldFov, 1);
     camSetView(&D_800D3140, NULL);
     ov47Data_540 += ov47Data_544 * rate;
-    /* Both arms update the factor before its step (lane x-047, 11 -> 6:
+    /* Both arms update the factor before its step (11 -> 6:
      * the step negated first put the 2.0f literal on f16). */
     if (ov47Data_540 > 1.0f) {
         ov47Data_540 = 2.0f - ov47Data_540;

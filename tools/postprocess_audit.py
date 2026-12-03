@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit every object's POSTPROCESS step against docs/acceleration-survey.md
+"""Audit every object's POSTPROCESS step against matching-complete:docs/acceleration-survey.md
 sec.13.2's ruling: no gold-standard N64 decomp edits an instruction word
 after compilation to reach a match.
 

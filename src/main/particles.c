@@ -1089,7 +1089,7 @@ void func_8003EF80(ParticleObject *object, ParticleTriggerSlot *trigger) {
         } while (trigger->unk0C >= config->value40);
     }
 }
-/* Matched 2026-09-16 (lane w1-a), 11 -> 0 masked words at delta 0 in one
+/* Matched 2026-09-16, 11 -> 0 masked words at delta 0 in one
  * measured batch of eight cells, no colour force. The residual was the
  * comparison zero after the sqrt call: the ROM materialises it into scale's
  * pool colour, ours drew a ring temp, and the tail's ring phase followed.
@@ -2092,7 +2092,7 @@ void func_80041388(ParticleModelEntry *entry, s32 updateRate) {
         }
     }
 }
-/* Matched 2026-09-11 (lane f10-mid). Four edits from the 36-word plateau, each
+/* Matched 2026-09-11. Four edits from the 36-word plateau, each
  * measured alone against the target and read from the objects:
  *  - the two display-list command scalars are not locals: uopt hoists
  *    `vertexCount << 3` and `(vertexCount << 3) + (vertexCount << 1) + 8` out

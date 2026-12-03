@@ -127,8 +127,7 @@ void overlay20UpdateObjectResource(Overlay20Object *object,
 
 
 /*
- * Rewritten from the listing (lanes w2-ovld, a-ovl3, c-near, d-mid1, g-3,
- * i-2, k-2, m-4, x-1). The vertex index `i = col & 7`, the two index
+ * Rewritten from the listing. The vertex index `i = col & 7`, the two index
  * locals `next` (index + 9, the second triangle's middle vertex, kept as the
  * shipped copy) and `far` (index + 10) are computed between v0 and v1, so
  * ugen emits them ahead of v1's division as shipped. Spelling far from
@@ -139,7 +138,7 @@ void overlay20UpdateObjectResource(Overlay20Object *object,
  * Stand-in (flagged): the dead `i++` after tri[1].vi0 is a redefinition of
  * i in the use block; without it copy propagation forwards next and far into
  * their stores and the function is 16 bytes short. A natural statement that
- * redefines i there has not been found (shard, 2026-10-09 lane x-1).
+ * redefines i there has not been found (2026-10-09).
  */
 Overlay20InitGrid *func_overlay_020_F000038C_1876964(Overlay20InitGrid *grid) {
     Overlay20InitVertex *vertex;
@@ -360,7 +359,7 @@ void overlay20DrawResource(Overlay20Gfx **gfxP, Overlay20Object *object) {
 
 
 /*
- * Matched (lane w2-ovld, 2026-10-02) by rewriting from the listing: one
+ * Matched (2026-10-02) by rewriting from the listing: one
  * index both scans the entry list and counts the vertices down (a separate
  * scan index leaves a dead `i = 0` web that takes t2 out of the temp ring),
  * the inner loop has its own index, maxX/maxY re-read the grid origin, the

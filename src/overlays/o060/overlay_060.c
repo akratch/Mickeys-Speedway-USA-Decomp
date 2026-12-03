@@ -49,7 +49,7 @@ static void overlay60ReassignChoiceSlots(void);
  * A fidelity-clean allocator trace could not attribute source webs or stack
  * homes, and coordinate carriers regressed the frame.
  *
- * 2026-09-10, lane c6-close: 21 -> 17 in two independent edits, both of them
+ * 2026-09-10: 21 -> 17 in two independent edits, both of them
  * ordinary C.
  *
  * The first is L59's structural form. The counter and the object cursor were
@@ -71,7 +71,7 @@ static void overlay60ReassignChoiceSlots(void);
  * and one of objectId/size has to sit last. Nine orders reach 17; this is the
  * one closest to declaration order.
  *
- * 2026-09-11, lane f9-audit: 17 -> 0, byte-exact. The closure above held ONE
+ * 2026-09-11: 17 -> 0, byte-exact. The closure above held ONE
  * variable fixed while it varied the rest: the coordinate index was always
  * spelled as an integer add on a `(u32)` cast (or `i * 2` in the indexed
  * form, which is -4 bytes). The ring told the story: with objectId and size
@@ -1070,7 +1070,7 @@ void overlay60ReleaseResources(void) {
 #define OVERLAY60_SHIFTL(value, shift, width) \
     (((u32)(value) & ((1U << (width)) - 1U)) << (shift))
 
-/* Matched 2026-09-16 (lane s1-c), 222/222 words, frame 0xC0, from 84 in six
+/* Matched 2026-09-16, 222/222 words, frame 0xC0, from 84 in six
  * measured cycles, no colour forced. What each edit bought, measured alone:
  *  - the first append through the block-scoped macro (84 -> 78): the target
  *    loads three appends into v0 and the loop's last into v1, which one
@@ -1197,7 +1197,7 @@ static void overlay60DrawLine(s32 left, s32 top, s32 right, s32 bottom) {
 /* The four-entry resident player block. Two pass names keep the two
  * address-materialization lifetimes; the pass-2 end sentinel is a distinct
  * symbol so the back-edge comparison keeps End first (overlay 57's form). */  /* (was on extern D_800D3058_o060Reloc) */
-/* Matched 2026-09-17 (lane w8-o060), 35 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 35 -> 0 masked words at delta 0,
  * frame 0x20, eight relocations, unforced. L160: delete the walking choice
  * pointer and subscript the player block from a while-index so IDO generates
  * the cursor. available[14] holds the index home at the 0x20 frame. */

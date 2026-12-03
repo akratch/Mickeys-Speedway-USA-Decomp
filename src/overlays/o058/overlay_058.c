@@ -51,7 +51,7 @@ static void overlay58RefreshRankSet(void);
 static void overlay58EnsureResource(void);
 static void overlay58FinalizePackedStatus(void);
 
-/* Matched 2026-10-02 (lane x-o058) by rewriting the inherited shape, not by
+/* Matched 2026-10-02 by rewriting the inherited shape, not by
  * any allocator work: 295 -> 0 masked words at size delta 0, frame 0x60.
  *
  * The previous candidate walked hand-made cursors over alias extern names
@@ -588,108 +588,15 @@ static void overlay58SetNodeValue(s32 id, s32 argument, f32 value) {
     }
 }
 
-/* Matched reconstruction from Mickey's runtime relocations (Tier A, 2026-09-16,
- * lane wv-y: 3,614 of 3,614 words at frame 0x138 and 1,253 relocations).
+/* Matched reconstruction from Mickey's runtime relocations (Tier A, 2026-09-16: 3,614 of 3,614 words at frame 0x138 and 1,253 relocations).
  * Resident identities use the ROM-table exports and reserved section bases;
  * D_o058 names identify byte offsets in overlay 58, including its BSS.
  */
 /*
- * Plateau (2026-09-10): 733 of 3,614 relocation-masked words differ, down from
- * 894.  Size delta 0, frame 0x138.  Under a shape-tolerant alignment 3,034
- * rows are byte-exact (up from 2,874) and 631 of 848 saved-register operand
- * slots agree (up from 434); the s7-with-s8 transposition that three grinds
- * named is GONE -- 0 transposed slots against 187.  Report all three numbers
- * for anything measured here: at 894 words the positional count is dominated
- * by displacement and does not order configurations on its own.
- *
- * The residual is p1 colour, not shape.  Every one of this procedure's 428
- * allocator decisions is phase one, so declaration order and definition
- * position are the wrong axis for a COLOUR (165 earlier forms were flat for
- * that reason).  **Statement order is not** -- see note 7 below; the phase
- * census retires L106 and nothing else, and statement order reaches as1's
- * scheduling and ugen's emission order, which the census does not touch.  It
- * is worth 733 -> 688 here on its own.  For the colour the axis is L100's
- * ratio,
- * `save = totalsave / nocs`, and there are two source dials on it:
- *
- *   1. Discarded-expression probes at loop depth 2 (three of them in case 9's
- *      grid inner loop, below).  100 of totalsave each, no instructions.
- *   2. WHICH DECLARED SCALAR PLAYS A LOOP'S INDEX.  A loop whose index is a
- *      carrier of its own takes its occurrences out of `i`'s web, and the
- *      target's own shape says it did this: it emits no `move <saved>,zero`
- *      in either the case-2 decrement loop's preheader or case 8's, which is
- *      what a loop whose index dies at strength reduction looks like.  Case 2
- *      is carried by `savedPosition` and case 8 by `opponent`; both are dead
- *      in their case, so the rename carries no meaning.  Worth 894 -> 755 and
- *      755 -> 733 respectively, and 197 saved-register slots between them.
- *
- * Still open, largest first: 119 words in case 9's grid-loop exit test (the
- * target tests `slti $at,<saved>,10` and the natural `opponent < 0xA` puts 10
- * in a saved register instead -- a second p1 contest, this one between the
- * constant's web and a global address web, and NOT reachable by respelling
- * either loop's bound: seven erase-loop spellings crossed with three grid
- * spellings are all exactly inert); 72 words in case 8; 40 in case 12; 34 in
- * case 1; 34 in case 2's draw loop; 29 in case 3; 22 at the case 1/2 boundary.
- *
- * Falsified: spelling a frame address as a cached pointer local (`char
- * *textPtr = &text[0];`, and the same for `nodes` and `character`) does not
- * reproduce the target's cached form -- all three measure one word WORSE at
- * unchanged size and frame, and caching `&character[0]` for the +0x3704 site
- * is byte-identical to not doing it.
- *
- *  7.  STATEMENT ORDER, 2026-09-12 (lane p11-big).  The claim above that
- *      statement order is "the wrong axis" is false as stated, and it had
- *      been closing the largest untried dimension on this function.  A
- *      move-one hill climb over EVERY run of three or more consecutive
- *      single-line statements in the body -- 67 such runs, each climbed to a
- *      local optimum and the whole sweep then re-run twice to a fixed point --
- *      takes 733 -> 688 masked at size delta 0, byte-exact 3120 -> 3144,
- *      register naming 379 -> 371, immediate 25 -> 24 and really different
- *      103 -> 88, with both frame ladders unchanged.  Five orders moved:
- *      `rowY = rowBase;` to the top of case 1, `i = 0;` after `x = ...` in
- *      case 1, `columnStep` after `i = 0;` in case 5, `nodes[0].texture` to
- *      the head of its store group in the portrait loop, `cursor++` after
- *      `textY += 0x1E;` in case 6, and `nodes[0].y` before `nodes[0].x` in
- *      case 12.  672 is reachable but only through three moves that are
- *      SEMANTICALLY WRONG -- two put `nodes[1].texture = 0;` after the
- *      func_8002F618 call that walks the node list to its NULL terminator,
- *      and one moves `x = -x;` in front of a call that takes `x + 0xA0` as an
- *      argument.  They are rejected; 688 is the safe move-one optimum, and
- *      re-climbing from it finds only those same three moves again.
- *
- *  8.  THE COUNTED-LOOP EXIT REWRITE, 2026-09-12 (lane p12-whale).  688 ->
- *      634 at size delta 0, byte-exact 3144 -> 3260, naming 371 -> 247,
- *      immediate 24 -> 31, really different 88 -> 89, frame 0x138 both sides.
- *      uopt rewrites a provably counted loop's `< CONST` exit test into `!=`
- *      against a constant hoisted into a register, and it does so
- *      UNCONDITIONALLY at this loop's depth -- measured at bounds 0x9, 0xA,
- *      0xB and 0x40, and still with every other `0xA` in the procedure
- *      removed.  So no spelling of `opponent < 0xA` reaches the target's
- *      `slti $at,<index>,10`: `< 0xA`, `<= 9`, `< 10`, `!(>= 0xA)`,
- *      `0xA > opponent`, `< 0x000A`, `< 5 + 5`, `< 0xAL`, `< (s32) 0xAU` and
- *      `< 0xA && 1` all compile to ONE object, and so do the erase loop's
- *      `!= 0xA`, `< 0xA` and `<= 9`.  What the rewrite needs is a known
- *      initial value, so an OPAQUE ZERO retires it at no instruction cost.
- *      The old `(opponent - 1) < (0xA - 1)` bought the same `slti` by
- *      comparing a derived value, but its `addiu` spent one temp-ring draw
- *      and rotated the whole free list for the remaining 1,196 bytes: a
- *      closed nine-cycle t1->t5->t2->t6->t7->t8->t3->t4->t9->t1 carrying 150
- *      of the 212 differing register slots after +0x3148, and none before it.
- *
- *      The statement-order climb was re-run from the new shape (L146: an
- *      order optimum belongs to the shape) and found 634 -> 623 in two
- *      moves, both in case 10's node fill: `nodes[0].texture` to the head of
- *      the store group, and `nodes[0].x` before `nodes[0].y`.  No call sits
- *      between them and the NULL terminator is still stored before
- *      func_8002F618.  An opaque zero at each of the other 17 index resets
- *      x four carriers (69 cells) is inert or worse everywhere: the lever is
- *      site-specific to this one loop.
- *
- * The `if (i != 0);` statements below are discarded-expression probes
- * (ido-5.3 L37) -- zero instructions, one web occurrence each.  They were
- * found by a two-pass climb over 11,304 variants and are a local optimum;
- * a further 144-variant sweep (one probe at the top of each case body, for
- * twelve different locals) found every size-preserving one inert.
+ * The `if (i != 0);` statements below are discarded-expression probes (L37):
+ * no instructions, one web occurrence each. One loop starts its index from an
+ * opaque zero so that uopt keeps the bound test instead of rewriting it to
+ * `!=` against a hoisted constant.
  */
 
 /* Runtime relocation evidence, not a resident-address naming inference:
@@ -889,7 +796,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                      * the draw loop initialise its cursors from `i * 4` (two
                      * reaching definitions, no constant folding); any other
                      * lone index lets uopt delete the reset.  See
-                     * docs/history/whale-role-carriers.md. */
+                     * matching-complete:docs/history/whale-role-carriers.md. */
                     i = 0;
                     letter1 = 0;
                     do {
@@ -1093,7 +1000,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
          * blocks 181-183, on its own line or the call's, and spelled
          * `i = i & 0`, the result is byte-identical; without it the
          * delay-slot reset dies and the guard reset is emitted (46).
-         * Measured on a two-loop mini TU first; docs/history/whale-self-read.md. */
+         * Measured on a two-loop mini TU first; matching-complete:docs/history/whale-self-read.md. */
         fontColour(0xFF, 0x80, 0, 0xFF, (0xFF - (i = 0)));
         i &= 0;
         fontPrintXY(&D_800D3140_o058Reloc, o58RankX_o058Reloc + o58ScoreX_o058Reloc + 0xA0, 0x1E, D_8007C0B8[0x6E], 4);
@@ -1164,7 +1071,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
             /* An empty `if (columnCount != 0);` read stood here to keep the
              * `&o58ScoreX_o058Reloc` fragment from adjoining this block (-4 when it
              * was added).  On the current source shape it is byte-inert and
-             * was removed (lane c-1, 2026-10-08). */
+             * was removed (2026-10-08). */
             o58ScoreX_o058Reloc = 0;
             if (o58NextScreen_o058Reloc == 0) {
                 if (D_800D31B8_o058Reloc & 0x9000) {
@@ -1248,7 +1155,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                  * stride probe in case 12 keeps the stride above `i`.  A
                  * matching `if (columnCount != 0);` count probe stood here;
                  * on the current source shape it is byte-inert and was
-                 * removed (lane c-1, 2026-10-08). */
+                 * removed (2026-10-08). */
                 nodes[0].y = 0x37;
                 nodes[0].packedOffset = 0;
                 nodes[1].texture = 0;
@@ -1812,7 +1719,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                  * The former four discarded index probes are unnecessary
                  * on this source shape and have been removed, and so has
                  * the opaque `i += (i * 0) + 1` unit increment: plain `i++`
-                 * is byte-identical (lane c-1, 2026-10-08).
+                 * is byte-identical (2026-10-08).
                  */
                 sprintf(&text[0], D_o058_5DAC, (u8) D_o058_5C5C[columnX][i]);
                 if ((i == o58SelectedAlphabetColumn_o058Reloc) && (columnX == o58SelectedAlphabetRow_o058Reloc)) {
@@ -2079,8 +1986,8 @@ static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
  */
 
 /*
- * Matched by lane w1-b (2026-09-16) from the 21-word register-only plateau;
- * see docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
+ * Matched 2026-09-16 from the 21-word register-only plateau;
+ * see matching-complete:docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
  * once, all of them block structure rather than colour:
  *
  *  1. Both packet appends in ONE uopt block, and `vertices = cursor` in that
@@ -2096,7 +2003,7 @@ static void overlay58DrawSegmentStrip(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1,
  *     web, and the four coordinate expressions are single-block webs
  *     coloured v0/v1/a1/a2 in first-occurrence order.  An earlier
  *     straight-line spelling needed two empty `if (vertices != 0);`
- *     probes to cut those blocks (lane c-1, 2026-10-08, byte-identical).
+ *     probes to cut those blocks (2026-10-08, byte-identical).
  *  3. The call in its own `if (1)` region, arguments in source order.
  *     Spelled plainly the display-list `lui` is scheduled first (4 words
  *     differ).  Reading the render-state field in a region of its own
@@ -2157,8 +2064,8 @@ static void overlay58DrawPointQuad(s32 x, s32 y, s32 z) {
  */
 
 /*
- * Matched by lane w1-b (2026-09-16) from the 21-word register-only plateau;
- * see docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
+ * Matched 2026-09-16 from the 21-word register-only plateau;
+ * see matching-complete:docs/history/lastmile-block-budget-globals.md.  Three things had to hold at
  * once, all of them block structure rather than colour:
  *
  *  1. Both packet appends in ONE uopt block, and `vertices = cursor` in that
@@ -2174,7 +2081,7 @@ static void overlay58DrawPointQuad(s32 x, s32 y, s32 z) {
  *     web, and the four coordinate expressions are single-block webs
  *     coloured v0/v1/a1/a2 in first-occurrence order.  An earlier
  *     straight-line spelling needed two empty `if (vertices != 0);`
- *     probes to cut those blocks (lane c-1, 2026-10-08, byte-identical).
+ *     probes to cut those blocks (2026-10-08, byte-identical).
  *  3. The call in its own `if (1)` region, arguments in source order.
  *     Spelled plainly the display-list `lui` is scheduled first (4 words
  *     differ).  Reading the render-state field in a region of its own

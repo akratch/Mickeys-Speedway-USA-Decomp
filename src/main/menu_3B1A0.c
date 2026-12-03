@@ -48,7 +48,7 @@ extern Menu3B1A0KeyGroup D_8007C0E8[];
 extern Menu3B1A0KeyGroup D_8007C11C[];
 extern char D_80082714[];
 
-/* Matched 2026-09-12 (lane p12-tight).  The target walks the tables by INDEX,
+/* Matched 2026-09-12.  The target walks the tables by INDEX,
  * not with an explicit cursor/end pointer pair, and that one difference is the
  * whole of the nine-word residual the note below described.
  *
@@ -144,7 +144,7 @@ s32 func_8003A700(u8 character) {
 /* Clears ten 0x28-byte records: each record's half26, byte07 and bytes20[],
  * then the next record's byte00..byte03.  Matched 2026-09-11; three edits
  * closed the last twelve words and each is a measured reconstruction, not
- * recovered source (see docs/ido-learnings.md):
+ * recovered source (see docs/compiler/ido-learnings.md):
  *  - `zero`: the inner counter starts from a local copy of 0.  uopt's EQ_INEQ
  *    pass rewrites a basic induction variable's `i < 6` into `i != 6` with the
  *    6 hoisted to a register, and it runs BEFORE copy propagation; a

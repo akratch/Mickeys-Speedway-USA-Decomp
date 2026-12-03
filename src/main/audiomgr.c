@@ -117,7 +117,7 @@ extern void func_80002134(void);
  * and the DMA buffer chain); Jet Force Gemini efd5abb's amCreateAudioMgr is
  * still GLOBAL_ASM but has the same 0x150 frame. Mickey's config, heap sizes,
  * DMA stride and queue depth come from the ROM.
- * Matched 2026-10-02 (lane w2-audfont), 153 masked words at size delta -24 ->
+ * Matched 2026-10-02, 153 masked words at size delta -24 ->
  * 0, by rewriting the inherited shape from the listing: frameSize read and
  * written as its global (no int carrier), one allocation cursor `mem` for all
  * three heap blocks, the DMA chain as an indexed for loop over the array with
@@ -224,8 +224,8 @@ s32 func_80001BE8(void) {
  * Jet Force Gemini efd5abb's __amHandleFrameMsg is still GLOBAL_ASM but is the
  * same code. Mickey's manager fields, schedule state and task layout come from
  * the ROM. */
-/* Rewritten from the listing on 2026-10-02 (lane w2-audfont, 350 masked words
- * at +144 -> 161 at delta 0) and matched the same day (lane z-res) by:
+/* Rewritten from the listing on 2026-10-02 (350 masked words
+ * at +144 -> 161 at delta 0) and matched the same day by:
  * - the large-mode test's `D_80078DDC ^ 1` computed into a local BEFORE the
  *   outer mode test, so it is a web (v0) and not a ring temporary, which
  *   also puts the ring in phase for the rest of the function (161 -> 70);
@@ -388,7 +388,7 @@ void func_80001BF4(void) {
 }
 /* PROVENANCE: control-flow and audio-completion intent cross-checked against Jet Force Gemini's
  * public src/audiomgr.c::__amHandleDoneMsg; Mickey's ROM-derived globals remain authoritative. */
-/* Matched 2026-09-17 (lane w6-audio), 9 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 9 -> 0 masked words at delta 0,
  * frame 0x18, seven relocations, unforced. L131: two pointer names for
  * &D_80078EFC split the address range so the load is a folded %hi/%lo and
  * the store rematerializes through $at. One name CSEs and keeps a pointer. */

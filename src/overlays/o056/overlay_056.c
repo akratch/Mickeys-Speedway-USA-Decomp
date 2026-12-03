@@ -59,8 +59,8 @@ void overlay56ReleaseResource(void) {
     }
 }
 
-/* Matched 2026-10-07 (lane g-2), from the natural rewrite of lanes b-o056, d-mid3 and
- * e-big (GBI packet macros, one loop index per loop family, the colour word re-read at
+/* Matched 2026-10-07, from the natural rewrite of earlier passes
+ *  (GBI packet macros, one loop index per loop family, the colour word re-read at
  * each unpack, mapY rebased in place, -Wab,-r4300_mul, u8 colour parameters, the frame
  * ladder). The last 127 words were all declared-local identity:
  * - the AI marker's shade is a variable (one of the old frame pads), assigned and then

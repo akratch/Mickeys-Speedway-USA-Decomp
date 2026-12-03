@@ -205,7 +205,7 @@ extern s32 frontGetLanguage(void);
 /* PROVENANCE: adapted from Jet Force Gemini src/subtitles.c subtitleStart
  * and Diddy Kong Racing src/game_text.c set_current_text. Mickey's globals,
  * language addends, calls, and bytes remain authoritative. */
-/* Matched 2026-09-17 (lane w8-block), 28 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 28 -> 0 masked words at delta 0,
  * frame 0x20, 22 relocations, unforced. JFG carrier shape: named table
  * pointer, high-byte mask, and section size, with subscript access rather
  * than a walking pointer plus loaded-word CSE. That reorders ugen's

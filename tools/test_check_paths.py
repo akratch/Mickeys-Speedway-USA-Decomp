@@ -37,7 +37,7 @@ class NonOffenderTests(unittest.TestCase):
     def test_real_repository_paths_are_accepted(self):
         ordinary = [
             "src/main/models_5B300.c",
-            "docs/matching-triage-handoffs/func_8005A948.md",
+            "matching-complete:docs/matching-triage-handoffs/func_8005A948.md",
             "config/nonmatching-ranking.us.json",
             "mk/overlays.mk",
             ".github/workflows/scoreboard.yml",

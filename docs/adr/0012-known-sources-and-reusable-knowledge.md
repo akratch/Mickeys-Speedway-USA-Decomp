@@ -33,7 +33,7 @@ and improved when proven IDO behavior was collected into a generic playbook.
   authority, and no source is promoted without ADR 0001's full exact proof and
   ADR 0008's required provenance.
 - Reusable IDO behavior is promoted only from a Mickey-exact result or a
-  controlled Mickey toolchain experiment into `docs/ido-learnings.md`.
+  controlled Mickey toolchain experiment into `docs/compiler/ido-learnings.md`.
   Per-function scores, addresses, register assignments, and attempt history
   stay in their existing ledgers.
 - Each playbook entry states its symptom, mechanism, useful source lever,
@@ -46,7 +46,7 @@ and improved when proven IDO behavior was collected into a generic playbook.
 
 - `AGENTS.md` gains an explicit library-source-first branch before m2c or custom
   source reconstruction.
-- `docs/ido-learnings.md` becomes the compact reusable context loaded for IDO
+- `docs/compiler/ido-learnings.md` becomes the compact reusable context loaded for IDO
   matching work; the resident/overlay ledgers remain the detailed record.
 - This decision does not broaden the clean-room source list or permit bulk
   transcription. `docs/CLEANROOM.md` and ADR 0008 remain authoritative.

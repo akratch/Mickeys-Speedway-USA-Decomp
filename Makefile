@@ -40,7 +40,7 @@ VERSION  := us
 # ---------------------------------------------------------------------------
 
 # Compile-only escape hatch for the NON_MATCHING/GLOBAL_ASM functions (see
-# docs/acceleration-survey.md sec.13.2): `gmake NON_MATCHING=1` takes every
+# matching-complete:docs/acceleration-survey.md sec.13.2): `gmake NON_MATCHING=1` takes every
 # converted TU's real C body instead of its GLOBAL_ASM fallback, so the
 # functions queued for source restructuring keep compiling under IDO without
 # being claimed as matched. It never produces a byte-identical ROM -- `verify`
@@ -128,7 +128,7 @@ SURFACE_REBIND := @:
 STATIC_SYMBOLS := @:
 
 # Report-and-skip for the digest-guarded POSTPROCESS passes, for
-# tools/promotion_trial.py only. Unset (the default) every guard aborts the
+# matching-complete:tools/promotion_trial.py only. Unset (the default) every guard aborts the
 # build as it always has; set, a guard prints a `PROMOTION-TRIAL: ...` marker
 # and skips its pass, so a candidate whose codegen is the wrong *size* yields
 # `text-size-differs (+N bytes)` and a linked ROM to diff instead of a bare
@@ -753,7 +753,7 @@ $(BUILD_DIR)/%.bin.o: %.bin | $(ALL_DIRS) $(SPLAT_STAMP)
 # already-built .c.o holding a stale reference and an incremental build can
 # link a mismatched object, or fail outright, while a clean build passes --
 # this happened for real (overlay1GetEntry's pilot conversion sits right next
-# to this comment; runlink.c.o hit exactly this when another lane's re-split
+# to this comment; runlink.c.o hit exactly this when a later re-split
 # renamed func_8002B768). Depending on the stamp for real means *every*
 # .c.o rebuilds after any re-split, not just the ones that reference a moved
 # name -- coarser than necessary, but a full rebuild is ~17s and correctness
@@ -823,7 +823,7 @@ $(BUILD_DIR)/$(SRC_DIR)/libultra/xldtob.c.o: $(SRC_DIR)/libultra/xldtob.c $(H_FI
 # func_8000A62C reproduces three delay nops only with this measured flag.
 # It does NOT carry -Wo,-loopunroll,0: that override was added for a
 # NON_MATCHING candidate (func_80005548, commit 7adbef15), is byte-inert on
-# every matched function in the TU (lane s2-a, 2026-09-16: only six
+# every matched function in the TU (2026-09-16: only six
 # GLOBAL_ASM-backed candidates change without it), and is refuted by
 # func_8000590C, whose target copy loop is the unroller's own output (the
 # remainder loop, the bypass of the `i != n` test on the no-remainder path
@@ -844,7 +844,7 @@ $(BUILD_DIR)/$(SRC_DIR)/main/shadows.c.o: POSTPROCESS = \
 # Three more resident TUs on the same scheduler, kept on measurement rather
 # than on the signature alone.
 #
-# tools/mul_scheduler_scan.py finds the nop-separated adjacent multiply pair
+# matching-complete:tools/mul_scheduler_scan.py finds the nop-separated adjacent multiply pair
 # in 51 of 51 TUs that have such a pair, which means the signature is
 # necessary but does NOT discriminate -- it cannot tell a unit that needs the
 # flag from one that does not. Setting it on the six resident TUs the scan
@@ -866,7 +866,7 @@ $(BUILD_DIR)/$(SRC_DIR)/main/spranim.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/main/frontend_37D50.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/main/block_506D0.c.o: CFLAGS += -Wab,-r4300_mul
 
-# rcpFast3d.c on the same flag (2026-10-02, lane z-res). func_8002FB34 holds
+# rcpFast3d.c on the same flag (2026-10-02). func_8002FB34 holds
 # two adjacent single-precision multiplies ahead of its texture loop; without
 # the flag as1 sinks both past the prim-colour packet and into the loop
 # guard's delay slot, with it they sit where the ROM has them and the function
@@ -874,7 +874,7 @@ $(BUILD_DIR)/$(SRC_DIR)/main/block_506D0.c.o: CFLAGS += -Wab,-r4300_mul
 # (`gmake verify` passes with the object rebuilt).
 $(BUILD_DIR)/$(SRC_DIR)/main/rcpFast3d.c.o: CFLAGS += -Wab,-r4300_mul
 
-# One overlay TU on the same evidence (2026-09-12, lane p9-tight). The flag
+# One overlay TU on the same evidence (2026-09-12). The flag
 # buys the same class change here: overlay1FindType47ByAngle goes 18 masked
 # words to 10 at size delta 0, and what it removes is the whole structural
 # residual -- as1 stops hoisting the second float argument out of the
@@ -1091,11 +1091,11 @@ $(BUILD_DIR)/$(SRC_DIR)/libultra/ll.c.o: MIPSISET := -mips3 -32
 $(BUILD_DIR)/$(SRC_DIR)/libultra/ll.c.o: POSTPROCESS = $(HOST_PYTHON) \
 	$(TOOLS_DIR)/set_elf_flags.py $@ 0x10000000
 
-# --- n_audio flag group (lane/naudio) -------------------------------------
+# --- n_audio flag group ----------------------------------------------------
 # The n_audio synthesis library (ROM 0x5E6B0-0x6ACF0, docs/modules.md 4.2) was
 # built unoptimised with debug codegen: bare `OPT_FLAGS := -g` (no -O at all,
 # distinct from -O0), `-mips2 -32`. Verified byte-exact per TU as each is
-# matched; see docs/acceleration-survey.md 13.3 for the ruling that adopted
+# matched; see matching-complete:docs/acceleration-survey.md 13.3 for the ruling that adopted
 # JFG's n_audio bodies. Add a TU's object name to this list only once its
 # compiled bytes have been checked against the ROM.
 LIBULTRA_NAUDIO_BARE_TUS := n_cspsetvol n_csplayer n_cspgetstate n_cspmessage slHeap sl \
@@ -1409,7 +1409,7 @@ $(BUILD_DIR)/$(SRC_DIR)/main/anim.c.o: CFLAGS += -Wab,-r4300_mul
 # symbol sits under. Then drop the checked duplicate and its relocations.
 # No instruction word or addend is edited. The labels, sites and digest are
 # generated, and every discarded word proved equal to the pool word it
-# stands for, by tools/private_rodata_plan.py.
+# stands for, by matching-complete:tools/private_rodata_plan.py.
 $(BUILD_DIR)/$(SRC_DIR)/main/anim.c.o: $(TOOLS_DIR)/rebind_elf_relocations.py \
     $(TOOLS_DIR)/trim_elf_section.py
 $(BUILD_DIR)/$(SRC_DIR)/main/anim.c.o: POSTPROCESS = \

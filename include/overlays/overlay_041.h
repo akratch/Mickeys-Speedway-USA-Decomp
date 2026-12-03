@@ -262,7 +262,7 @@ void overlay41DrawItem(void *displayList, Overlay41DrawItem *item);
 /* The sampler is exported through the module's runtime table, so the path
  * updater's calls to it are SYMBOL records that store zero: they name the
  * module-local placeholder, not the definition, until the runlink packer
- * writes the tables (docs/OVERLAY_STRUCTURE_SPRINT.md, phase 4). */
+ * writes the tables (matching-complete:docs/OVERLAY_STRUCTURE_SPRINT.md, phase 4). */
 extern void func_overlay_041_F00002AC_18875E4_o041Reloc(
     Overlay41CurveNode *node, f32 t, f32 *valueOut, f32 *tangentOut,
     s32 component);

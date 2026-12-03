@@ -309,7 +309,7 @@ void ReleaseUnusedLinkSlots(void);
  *
  * The counter reset is on its own line, not in a `for` header, so `as1`
  * schedules it ahead of the loop preheader's hoisted D_800D20A8 address
- * instead of into the guard's delay slot (docs/ido-learnings.md, the source
+ * instead of into the guard's delay slot (docs/compiler/ido-learnings.md, the source
  * line stamped on each emitted record).
  */
 void mmFreeTick(void) {

@@ -126,7 +126,7 @@ s32 joyInit(void) {
  * PROVENANCE: body structure adapted from Jet Force Gemini src/joy.c::joyRead;
  * Mickey's save-flag calls and byte identity are decisive.
  *
- * Matched 2026-10-02 (lane w2-front) by three source facts, none of them
+ * Matched 2026-10-02 by three source facts, none of them
  * allocator work:
  *  - osContGetReadData has a real `void` prototype. Without one IDO treats
  *    the call as returning int, and the controller-array cursor web, which
@@ -209,9 +209,6 @@ s32 joyRead(s32 saveDataFlags, s32 updateRate) {
 
 /*
  * PROVENANCE: body adapted from JFG src/joy.c; Mickey byte identity is decisive.
- * Plateau: a fresh m2c tail-byte anchor still emits 10/9 words, with ten
- * positional differences from +0x0. Original TU-local BSS ownership is needed
- * for the shared HI16 and four distinct LO16 identities.
  */
 void joyResetMap(void) {
     s32 i;

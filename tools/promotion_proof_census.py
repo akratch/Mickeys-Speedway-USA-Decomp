@@ -42,7 +42,7 @@ surface, symbol table, Makefile fragments and both ROM images). Failures are nev
 warm run re-proves exactly the failing and the changed functions.
 The CLI checks build freshness even on a fully cached run. It also rejects
 the entire run, without updating the cache, if proof inputs change while
-functions are being enumerated or proved. Do not build in the census lane.
+functions are being enumerated or proved. Do not build in the same checkout meanwhile.
 
 Usage:
     tools/promotion_proof_census.py [-j N] [--no-build] [--no-cache]

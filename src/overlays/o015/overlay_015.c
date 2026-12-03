@@ -168,7 +168,7 @@ void overlay15MoveStars(f32 movementX, f32 movementY, f32 movementZ,
 }
 
 /*
- * Matched 2026-09-16 (lane nx-c). Two edits closed the last nine words:
+ * Matched 2026-09-16. Two edits closed the last nine words:
  * the fade scale is the float literal 255.0f / 292.0f (255 over the visible
  * depth range 300 - 8) assigned to a local, not a data global -- the shipped
  * value sits in this unit's own literal pool (data_rodata +0x40, the last
@@ -178,7 +178,7 @@ void overlay15MoveStars(f32 movementX, f32 movementY, f32 movementZ,
  * setup-command stores share one physical line (L59), which is what let as1
  * order the entry block once the fade load had left it. The pool the compiler
  * emits for the literal is externalized back onto the retained data word in
- * mk/overlays.mk. See docs/matching-triage-handoffs/overlay15DrawScreenStars.md.
+ * mk/overlays.mk. See matching-complete:docs/matching-triage-handoffs/overlay15DrawScreenStars.md.
  */
 void overlay15DrawScreenStars(Overlay15Gfx **displayList, f32 projectionScale) {
     Overlay15Gfx *command;

@@ -1,0 +1,669 @@
+# IDO 5.3 matching levers
+
+A condensed record of what moved code generation while matching this ROM with
+IDO 5.3. [ido-learnings.md](ido-learnings.md) holds the longer, controlled
+results. The entries below were collected during matching, so a number such as
+"57 -> 9" is the count of differing words in one function. Function names are
+examples, not scope limits.
+
+Tools written as `matching-complete:tools/...` were removed when matching
+finished. They are in the
+[`matching-complete` tag](https://github.com/akratch/Mickeys-Speedway-USA-Decomp/tree/matching-complete/tools).
+
+## Source shapes
+
+Each of these decided a byte match. They are shapes to try, not rules. Before any
+allocator work, read the target listing and write the function as its author
+plausibly did. Then measure a product of natural alternatives for each region:
+forms that regress alone are often exact together.
+
+1. **Carrier locals** holding a field, global or call result that the target
+   re-reads: read the field at each use (`g -= n; if (g <= 0)`, not
+   `v = (g -= n)`). The reload is then the same expression web, and a
+   store-then-reload spends the ring draw as1 folds away (L149).
+2. **Fake globals that are literals.** Any `D_`/`gScale`-style extern whose
+   relocation record is LOCAL against the module's own rodata is a float
+   literal in the TU's pool. Write the literal at each use; uopt hoists it as
+   a constant web and the float colours land.
+3. **Alias extern names for one object** (two names for one array, one timer
+   reached through seven aliases): one symbol everywhere.
+4. **Flag words tested by shift-and-sign and set by byte OR**: a bitfield
+   struct. The extract spends one more draw and the set is the shipped byte
+   update.
+5. **Loops**: `while (n--)`, `for (i = 0; i < count; i++)` reading the global
+   count, plain `while (*p)` string compares with no byte carriers, indexed
+   subscripts instead of walking pointers (uopt then creates the pointers and
+   the noalias facts). `goto` loops, hand-unrolled blocks and `volatile`
+   cursors are nearly always inherited.
+6. **Display-list code**: one packet macro per command, taking
+   `(*commands)++`, opcode word first (JFG `f3ddkr.h` operand order).
+7. **Frame homes**: plain locals in frame order, plus unused `s32` pads
+   counted with `matching-complete:tools/frame_census.py`; never a padded struct or a union
+   standing in for locals. Displaced homes that `-g3` does not attribute to
+   a declared local are uopt spill cells, moved by indexing loops.
+8. **Default-then-override** (`x = K; if (c) x = f;`) where the target shows a
+   branch over an empty arm is `if (c) x = f; else x = K;`; it moves saved
+   register order and several colours at once.
+9. **Call arity**: a candidate's "second argument" is often a leftover
+   intermediate the target leaves in a1; read the callee's real arity.
+10. **Static data reached through a pointer local taken at entry** gives
+    direct accesses that share one high half per aligned pair in every block
+    but the entry's (two o015 matches).
+11. **Per-file flag overrides inherited from an earlier attempt** (`-Olimit`, unroll
+    caps) hide the regime. `-Wo,-loopunroll,0` alone hid four matches
+    (o010, o050, o047 F0000000, o008 F0000058: the target's "hand-unrolled"
+    copies were IDO's default unroller). Before anything else, remove every
+    inherited override on the TU, re-score every function in it, and keep
+    the override only if some function regresses; `check_isa_overrides.py`
+    rules on what remains. Do this before the first source cycle, not
+    after a long search: o020 F000038C's inherited `-O2 -g3` hid 24 words
+    (68 -> 44 when dropped), none of which a source edit could reach.
+    A `-g3` alone also counts as an override.
+12. **The rotated, branch-likely float easing loop is `-Wab,-r4300_mul`.**
+    With that per-file flag IDO emits the shape from a plain `for` loop; no
+    source spelling reproduces it without the flag, and with it the
+    hand-unrolled copies written without it are wrong. It closed the two
+    6 KB initialisers (o054 from 851 words, o050 from 1,115) on 2026-10-02
+    and the same loop appears in overlays 47, 51, 52, 53, 55 and 84. Try the
+    flag first on any target whose listing has `bc1tl`/`bnezl` tails after
+    float compares; `tools/check_isa_overrides.py` must accept the override.
+13. **Write load-then-modify as one expression** (`v = load & m;`, not
+    `v = load; v &= m;`): the AND result becomes the register web and the
+    load a ring temporary (track, 148 -> 91).
+14. **One local reused across two regions is one allocator web** with the
+    merged priority class; where the target reads the raw load in the second
+    region, give it its own read (func_80020B10, the whole residual).
+15. **Early returns kept at the end instead of an else-if chain** can stop
+    uopt hoisting a constant and a table base into saved registers (the
+    allocator's cost of an extra saved register crossed 18.0:
+    overlay57UpdateSelection).
+16. **A narrowing cast or a masked store that the compiler deletes still
+    spends a ring draw**: `(u8)(x + 1) & 0xF` on a counter was worth 149
+    words on R8; `field = value & 0xFF` closed 109 -> 83 on o017 and
+    213 -> 190 on o068. The inverse also holds: a cast the target lacks
+    costs a draw.
+17. **Static data defined in the TU** (the overlay 54/50/52 move: `.data`
+    and `.bss` as typed statics in ROM order, a rebind spec binding the
+    section-relative records, sections dropped by POSTPROCESS) is what lets
+    an initialiser's loops index real arrays; three initialisers matched
+    only after it.
+18. **Basic-block count decides saved-register ties.** A web's save divisor
+    is `1 + floor((blocks + 2) / 4)` over the blocks its range spans, so two
+    webs tied on `totalsave` are ordered by how many blocks each spans. The
+    source supplies blocks at zero instruction cost with a one-line
+    `do { ... } while (0)` macro around a statement group (the GBI macros
+    are exactly this), an `if`/`else` the candidate folded into a
+    conditional expression, or a `&&` chain. o035 (77 -> 0) and o063
+    (104 -> 0) both closed on it; read the decision records' `nocs` for the
+    tied pair before choosing which statement to wrap.
+19. **A float value the target saves once across calls is a local assigned
+    once** before the first call and never re-read from its field (o087's
+    missing four words); a value the target SPILLS has few references, so
+    the target's source re-reads the field rather than holding it (o053).
+20. **Decode the overlay's relocation table before rewriting an m2c
+    candidate.** `tools/overlay_tables.py --json` names, per call site and
+    data site, which stored addends are one object and which call words
+    are one callee. Inherited candidates split one global across several
+    extern names, cross two tables, and call one callee under two names;
+    each of those is a web the target does not have. Two overlay 57
+    functions (585 and 356 words) matched in one pass once the table had
+    been read and the body rewritten in the matched sibling's shape.
+21. **A tie in uopt's expression table goes to the entry made first.** Two
+    pointer webs tied on save (600/2 against 900/3) took the wrong
+    registers until a dead read of the second element, placed before the
+    compare, entered it into the table first; the compiler deletes the
+    read and keeps the order (track.c func_8001398C, 45 -> 11).
+22. **An independent assignment after a call can fill that call's jal
+    delay slot.** uopt leaves the assignment as its own statement, and
+    as1 schedules it into the delay slot when it does not use the call's
+    result. Write it in the following loop's for-init, ahead of the
+    induction (`for (sum = 0, k = 0; ...)`), so it stays with the
+    induction and the delay slot keeps the argument copy. The reversed
+    comma makes the assignment the last init expression and it returns
+    to the delay slot. Nesting it in the guarding if, wrapping the call
+    or the assignment in a region, and folding it into the pointer do
+    not hold it there. If that assignment is already the instruction in
+    the delay slot, moving it into the for-init leaves the object
+    unchanged. This is statement placement. Checklist item 11, the
+    inherited unroll cap, is a separate measurement and is not this
+    lever.
+
+23. **A literal's type is part of its IR identity.** `== 2U` and `== 2`
+    are different constant webs, so typing one use's literal gives that use
+    a web of its own and moves which saved register each takes. One product
+    over `int` against `unsigned` literals at the kind tests and axis bounds
+    took func_80053868 from 522 to 438 (x-anim, 2026-10-02).
+24. **A cast round-trip gives a value its own IR name.**
+    `(void *)(s32)object->soundHandle` as a call argument splits the tested
+    load from the argument copy, so the load is offered v0 and the copy
+    fills the branch delay slot as shipped (func_80051364, 12 -> 9).
+25. **One extern name can stand for two ROM objects, and one object can
+    carry two names.** The relocation records decide it (item 20). Both
+    open residuals on o058 F00005FC were a case-3 table and a camera mode
+    word sharing a name with a different object (109 -> 89); o101 C6E8's
+    selector and queue were one symbol (106 -> 0); o051's sibling was
+    found from the records (only o050 and o051 call the same o059
+    functions), not from the opcode scan.
+26. **Sibling copy before reconstruction.** Run `matching-complete:tools/sibling_scan.py`
+    first. Leads of 0.48-0.78 against a matched function closed
+    o051 F00000D0, o002 F0001364, o011 F00022E8, o073 F0000D70,
+    func_8000F198, func_8000BB84 and fxScreenEffect, most in under ten
+    cycles. A donor in another decomp also counts: func_800180B4 is DKR's
+    `func_8002DE30` (DKR `src/tracks.c`), and `matching-complete:tools/donor_match.py` missed it
+    because the counterpart calls only unnamed helpers.
+
+27. **A dead store can stop uopt forwarding a conversion as a one-block
+    temporary.** R8's last three words (the count's first read in v0 where
+    the target has v1) closed by making the count the symbol web that owns
+    v1 and writing `update = 0.0f` after the conversion; uopt deletes the
+    store as redundant and no longer forwards `(s32) update`. Twenty-five
+    result-side kills, cast round-trips and literal types were inert there.
+28. **uopt numbers expressions at first occurrence, and a loop preheader
+    emits in that order.** Assigning `(width - 1)` and `(height - 1)` to
+    locals before the loop numbered them ahead of a table base and fixed
+    every register in fxMakeConeTextureCoords (33 -> 13); the same idea is item 21's
+    dead read.
+29. **What makes IDO unroll.** A `do { } while (0)` macro as the loop body
+    stops the unroller in a function that makes a call after the loop; the
+    same stores as bare statements unroll (o011 F0000150, 534 -> 0). A
+    `!= 0` countdown unrolls with the shipped negated remainder, while
+    `> 0` tests and `while (n--)` stay rolled (func_8000A39C). An explicit
+    init in the `for` is needed, and the unroller copies only the primary
+    induction variable (o015).
+30. **as1 shares one high half per access only for symbols the TU
+    defines.** A pointer local taken at entry (item 10) is not enough when
+    the object is extern; carve it into the TU's `.bss` first
+    (`D_800CB2C0` into charControl.c).
+
+31. **A global loaded through its held address but stored with a fresh
+    high half is a pointer read, a value copy, and a store by name.**
+    `p = &g; v = expr; n = v; if (*p < n) g = n;` is the statement group of
+    the matched `overlay1AssignRecordIndex`, and it closed
+    `overlay1LoadBuildRecords` from 6 words. The copy is the part that
+    matters: the pointer with one value local leaves the store going
+    through the register. The copy may reuse an existing integer local at
+    no cost; the first value local may not. Each new local is a frame
+    cell, so look for byte-neutral merges elsewhere (a dead float or
+    pointer local reused for a later role) before giving up on the frame.
+
+32. **A narrowing assignment into an existing narrow local supplies
+    scratch draws, evaluation order and operand order at once.** In the
+    overlay 26 update, `delta = (s32)(amplitude * x);` (delta is an `s16`
+    already declared for another role) followed by `heading + delta` was
+    the only exact form of twelve: the narrowing spends the two draws the
+    ring needed, the conversion is evaluated before the heading load, and
+    the add reads heading first. A mask or a `u16` cast on the conversion
+    gives the draws but not the operand order. Spelt inline with a call
+    in the expression, uopt canonicalises the operands and source order
+    does nothing; put the call result in a local first.
+33. **A float parameter passed plain `0` is its own immediate load.** With
+    the callee declared to take floats, `f(object, 0, 0, 0)` loads each
+    zero separately, as shipped; `0.0f` three times makes uopt share one
+    float zero and copy it (two instructions longer).
+
+34. **A three-float local declared as a struct forwards its expression as
+    a value; declared `f32 x[3]` it is computed in place.** With the
+    struct, uopt forwards an expression over the members, so the symbol
+    is filled by a copy (ugen emits the `mov`; `cc -S` shows it) and later
+    uses read the temporary. As an array the same expression is computed
+    straight into the symbol, as shipped. Eleven dot and abs spellings on
+    the struct shape were flat. charControl func_8001E5C4: 54 -> 43
+    aligned from the array alone (157 -> 8 overall), and the same
+    edit in func_8001DD70. Give the position offset the
+    same declaration for its load order (43 -> 8).
+35. **In a leaf function a GBI macro's cursor local emits nothing but is
+    still numbered and coloured.** Taking the display-list copy before the
+    first packet numbers the parameter's web (19) ahead of the packet's
+    `_g` web (22), so the parameter takes a2. Taking it after the first
+    packet lets `_g` take a2 first and the parameter lands in a3. A
+    placement grid found 0 for every placement after the first packet
+    (overlay83DrawStrip, 58 -> 0).
+36. **Priority colouring considers only webs with at least 22
+    interferences; the rest are coloured afterwards in web order.** In
+    func_80049B14 the nine hoisted constants had 21 each and fell behind
+    the variables. One more web live across the record loop, a state
+    local (`mode = record->state;`, `s32`; `u8` adds an `andi` per use,
+    `s16` falls back to 178-185), made every constant constrained, and
+    181 at 0 became 105 at +4. The finish used the same count in the
+    other direction: a limit local for case 2 returned the constants to
+    22 and carry to 21 (28 -> 0). Read the interference counts in the
+    records before choosing which web to add or remove.
+37. **Two constant terms grouped in parentheses draw one register;
+    ungrouped they draw two and fold afterwards (L149).** A
+    `FE_VERTEX`-style macro whose word 0 ORs `(3 << 9)` and `38` spent
+    eight draws against the first line's seven, so every later temporary
+    sat one register ahead. Writing the two terms as one parenthesised
+    group folds them in uopt: func_80037C74, 191 -> 19 -> 0
+    (`matching-complete:tools/draw_census.py --proc 10` found the line).
+38. **A call later in a block forbids only its argument registers for the
+    webs of that block; a call earlier in the block forbids v0.** The
+    instrumented allocator on o008 F00034A0 recorded `forbidden0
+    0x1c000000` (a0-a2) with the pair web still on v0 when the call
+    followed it, and `0x40000000` (v0 only) when a spare call preceded
+    it. v0 enters a block's mask only from an int-returning call
+    delivering into that block; a float result or float argument never
+    writes the integer mask, and parameter reads leave it empty. Look for the earlier call in the target's block,
+    not a later one.
+39. **One variable for several loops frees a register for another
+    value.** shadowGenerate's model-part loop, sort passes and final call
+    loop use one `k` (the target keeps all three in s2), and that frees
+    fp for `type`, whose `s16` home at +0xAA had been the spill and reload
+    pairs: 419 at +24 -> 318 at -8 -> 0.
+40. **A declared, unused local can be load-bearing for the frame.**
+    Deleting `distance` in func_80016890 moved cells (165 masked), and
+    deleting the unused `i` in shadowGenerate moved the frame (29). Every
+    declared local takes a home in declaration order, so remove one only
+    by measuring the frame.
+41. **`for (i = 0; i < n; i++, p++) { x = *p; }` is the pointer-walk
+    loop; `p[i]` is converted to a byte bound.** The indexed form shifts
+    the count by two and steps the index by four. The index-plus-cursor
+    form with both increments at the tail and `continue` on the skip
+    test reproduced func_8001B798's loop exactly, count reloaded from
+    its home each iteration.
+42. **The return type can decide an `||` chain.** `s32` is `long` here;
+    an `||` expression has type `int`, so returning it from an `s32`
+    function carries an int-to-long conversion. With `int` the bare
+    chain gives the target's 27 instructions (ring temps copied to v0 in
+    the delay slots); with `long` the 25-instruction a0 form that every
+    earlier spelling collapsed to. func_80028FCC, 10 -> 0 by declaring
+    it `int`. Bisect the TU's includes before calling a
+    form closed.
+43. **A redundant mask or cast the compiler deletes can still spend the
+    scratch draw the target spends.** `planes[edge & 0xFFFF]` in
+    func_80010654 put the edge-loop index temps on t6/t7 as shipped,
+    7 -> 0; `(u16)`, `(s32)`, `(u32)`, `^ 0`, a mask on the load and
+    eight more spellings stayed at 7, and `& 0x7FFF` or `(s16)` gave 125. The same draw is spent by `((f32 *) base)[node * 16]`:
+    ugen shifts the node by 4 and scales the subscript by 4 into a second
+    register, and as1 folds them into one shift but the draw stays.
+    func_8005AF14, 32 -> 0, which let the loop-0 node mask and the loop
+    1/2 vertex masks that had stood in for it go.
+44. **An assigned dead read into an existing local breaks a save tie; a
+    bare dead read is inert.** `lowerWord = settings->lower[tableFlags]
+    .words.w0;` took texDPTextureX from 5 to 0 at all five positions
+    tried, while the bare expression statement was dropped before uopt
+    numbered anything, and `lowerWord = tableFlags << 3` stayed 5: the
+    load's address expression entering the table first is what reorders
+    webs 226 and 233.
+45. **Reading a global pointer as a word changes evaluation order in the
+    block.** In the o001 switched block, `*(s32 *)&D_1DA0` as the
+    selector made ugen evaluate the base load first with the pointer
+    reading, and as1 then lifted it across a test; the pointer spelling
+    everywhere (`STATE`, the word spelling deleted) took
+    func_overlay_001_F0001D78_184E158 from 62 to 0, where the word
+    spelling in the switched block floored at 77.
+46. **as1 moves the `lui` of a hoisted global address into an earlier
+    block when a register is free; uopt does not.** In texDPTextureX the
+    high half lands at +0x60 as shipped when the table's register is free
+    through the frame block, and one block later when it took a register
+    the frame block uses. Look at which register the
+    address takes before placing the assignment.
+47. **A web splits only when totalsave <= bestcost, whatever wraps the
+    block count.** For overlay17CreateChain the size web (web 12) has
+    totalsave 4 against bestcost 3, so it does not split; block-count
+    wrappers left the rule alone. Compute both
+    numbers from the records before building a wrapper to force a split.
+48. **A no-op redefinition of a local kills uopt's forward substitution
+    into a later use.** `index = (s16)index;` (deleted by the compiler)
+    between the `atStart` statement and the call stopped uopt substituting
+    `index < 1` into the argument, so the symbol's call-block piece kept
+    a reference, was coloured v0 and saved with the call's spill group.
+    overlay68UpdateAnimation, 2 -> 0 masked (56-cell product, 16 exact
+    cells). Items 21 and 27 are the same family.
+
+## Compiler behaviour (laws)
+
+The `L` numbers are stable identifiers used in source comments. Full statements
+and evidence are in the
+[workbench law book](https://github.com/akratch/n64-decomp-workbench/blob/main/docs/compiler-laws/ido-5.3.md).
+
+- **L100** — a web's save is `totalsave/nocs`, and a symbol boundary moves both
+  terms at zero width. Merging a per-arm declaration to function scope raises a
+  save; naming what was one shared cfe temp splits it; a reference inside a
+  loop weighs ×10. Ties keep the incumbent, scanning in ascending web number.
+  One function went 21 → 5 on this where **each edit alone was a 31-word
+  regression** — do not discard a direction because one half regresses.
+- **L101** — a web whose span reaches a call result is not *offered* v0; it is
+  absent from the `p1cost` list rather than forbidden in it. A declined force
+  has three kinds: nothing in the record ⇒ split the web; a `forbidden` mask ⇒
+  genuine interference no ratio or spelling reaches; already forbidden at
+  decision time ⇒ the force never applied and **the object returns
+  byte-identical, so the experiment proved nothing**. Check a force was
+  *accepted* before reading an unchanged object.
+- **L114, corrected 2026-09-11** — globalcolor's colour table reaches further
+  down the caller-saved registers than this brief used to say, and **the
+  boundary is per procedure**. One procedure decodes as c1 `v0` … c9 `t2`, c10
+  `t3`, c11 `t4`, c12 `t5`, c13 unnamed, c14 `s0`, c15 `s1`, with two webs
+  carrying `color=10 reg=t3` outright — so `t3`–`t6` are priced candidates a
+  force can reach there, and only `t7`–`t9` and the float ring sit outside.
+  **Decode the table from the `p1color`/`p1cost` records on your own procedure**
+  rather than assuming a boundary. Splitting a naming residual by register bank
+  is still the right first move; just do not treat a `t`-register row as
+  unreachable until the records say so. Roughly a sixth of a naming residual is
+  colour, and that figure is a **floor** — a force sweep never offers a colour
+  another web has forbidden, so free the interferer before concluding a lever is
+  out of reach.
+- **L115 + L131** — a live range is formed per *IR name*, and interference is a
+  block-set intersection. Reusing a local that is already live elsewhere imports
+  its interference at zero width and no instruction; adding a fresh one does
+  not. Which existing local you pick is the whole decision.
+  **A repeated expression is one name** (L131, 2026-09-11): the same address
+  expression written at three sites is *one* range whose hull spans everything
+  between them, and whose uses are every site's uses, not the ones beside any
+  single occurrence. So deleting the local that holds it does not split it, and
+  neither does giving each site its own local — to split the range the
+  *spellings* must differ. Measured on the o101 quadruplet: removing the pointer
+  local moved nothing; changing the spelling at the store sites moved 8 words.
+- **L112** — an unobservable array length is a free parameter the frame identity
+  solves for: `frame = round8(fixed + block + temps)`, `block = base +
+  element_size × count`. Put the target's frame in, read the count out. Check
+  every dimension the ROM cannot see before concluding the frame has no cell to
+  give.
+- **L99** — stack homes descend from the frame top in declaration order, and
+  only a memory-class local gets one. The offset is a linear readout, so sweep
+  and solve rather than guess. Frame *size* is a count, not an order.
+  **Corrected 2026-09-23:** an unused `s32` is *not* reliably eliminated
+  before the frame is sized. Five Track B matches (`func_8000DB34`,
+  `func_800133FC`, `wakeDraw`, `fxMakeConeLength`, the overlay 20 match) depend
+  on unreferenced `s32` pads to land the target's homes; removing three from
+  `wakeDraw` moved its frame from 0x88 to 0x78. Treat unreferenced locals as
+  a frame lever, sweep their count and position with `matching-complete:tools/frame_census.py`, and
+  do not assume the compiler drops them. The condition, measured on mini TUs
+  with the tree's IDO (workbench law page, 2026-09-23): an unused local takes
+  a 4-byte cell only when the function already keeps some other value in its
+  own frame across a call (a declared local or a compiler temporary). Leaves,
+  frames holding only arrays or volatiles, and functions whose live values
+  all sit in callee-saved registers pay nothing. `align8(4N)` hides a
+  one-slot change.
+- **L150** — **a deleted no-op is not side-effect free.** as1 removes it *by
+  renaming its producer's destination*, so a no-op placed to buy a ring draw
+  also moves whatever produced its operand off the colour it held. That is why
+  this family keeps failing where it looks like it should work: the edit buys
+  the draw and breaks an agreeing register at once. Precondition: the operand's
+  producer must be a value whose destination you are willing to lose. Two facts
+  come with it — **ugen draws a ring register immediately before each
+  instruction it emits, so `cc -S`'s listing order IS the draw order** (read it
+  off the listing, do not infer phase from a census); and **L147 only opens a
+  function whose references are split across blocks** — where they already sit
+  in one block `nocs` is at its floor of 1 and a block reading can only divide
+  the save further.
+- **L149** — **count draws, not registers.** A ugen draw and the instruction
+  consuming it are separable: as1 can fold the operation into a neighbour and
+  delete it while the draw stays spent, so every later row is one position off
+  and nothing in the emitted code shows why. No register census or spelling
+  lattice can see it. Use `DKWB_UGEN_SCHED=1`'s `DKWB-FREELIST …
+  ALLOC_GP_RESULT` records, stamped per source line, and count draws per
+  iteration **before** classifying a per-row phase. The generator to recognise
+  on sight is a redundant mask on a narrow type: reading a `u8` local already
+  emits the `and`, so `(f32)(u32)(x & 0xFF)` masks twice and as1 folds the pair
+  into one `andi`. Removing the second mask emptied a naming bucket 87 → 0 and
+  closed three 1,520-byte siblings.
+- **L145** — **to put a value in a ring temp, delete the carrier.** A declared
+  local is a symbol and a symbol is *never* handed a ring temp (L130), so no
+  probe, no-op or qualifier placed through a local supplies a ring draw. Writing
+  the uses as the expression itself — the global's own subscript, with no
+  pointer or index local at all — makes the expression on both sides of a call
+  **one IR name** (L131), so it is one range and both occurrences take the one
+  caller-saved register, while the pre-call read lands in a ring temporary.
+  Split and merge are **not symmetric**: a spelling lattice explores only the
+  split side, and on the split shape a force onto the wanted colour is *declined
+  with a forbidden mask* because the two address webs genuinely interfere. Five
+  functions were promoted on this, priced at delta 0: index locals everywhere
+  179, mixed 165, **no locals at all 98**.
+- **L155 (2026-09-12)** — **a positional score counts the shadow of an
+  insertion, and no colour can move it.** One extra or missing word makes every
+  following word mismatch *by position* while aligning perfectly, so a
+  positional count charges the whole span to whatever window it falls in. On
+  the overlay 58 function 81 of 227 positional words sat in two windows
+  bracketed by one-word insertions; their aligned residual is 22 rows. A force
+  lattice that reads its floor off the positional score therefore reports a
+  floor that is partly unreachable *by any colour at all*: 185 there, of which
+  81 was insertion shadow that five forces could not and did not touch. **Rank
+  a window by `matching-complete:tools/residual_map.py`'s aligned rows, never by the positional
+  count**, and read the candidate-only/target-only offsets it lists first --
+  they are the source-shape questions, and they are usually separate
+  work from the colour questions.
+- **L156 (2026-09-12)** — **disjoint blast radii predict additivity, so n
+  measurements replace 2ⁿ.** A force's blast radius is the signed per-window
+  change in residual between its object and the unforced one
+  (`matching-complete:tools/force_lattice.py`). Where two forces' radii share no window, their
+  pair is additive. Measured on all ten pairs of the overlay 58 lattice: at a
+  window of `0x80` every pair reads disjoint and every pair measured an
+  interaction of exactly zero, and at word granularity no two of the five
+  forces move the same word. **The width is the whole reading**: at `0x200`
+  the two forces nearest the entry shared a window and read as contending
+  though their scores did not, so a collision at a coarse width is a question
+  for a narrower one, not a verdict. Use this to stop paying for the
+  higher-order cells, and to predict a pair before compiling it.
+  **Confirmed in both directions on a second lattice (2026-09-12).** Seven
+  forces on the same function, 21 pairs, 11 of them measured: nine read
+  disjoint and measured an interaction of exactly zero, and the two that read
+  as contending were the only two antagonistic pairs -- `w75+w950` collided in
+  three windows and measured `+43`, `w379+w963` collided in four and measured
+  `+10`. 11 of 11 predicted from 7 single measurements. The original five were
+  all additive, so "disjoint implies additive" had never been tested against a
+  positive case; it now is. The antagonistic pairs also read as near-duplicate
+  radii -- `w963` moves `0x1700-8 0x1780-2 0x1900-1`, exactly `w379`'s window
+  set -- which is the signature of two webs competing for one slot, so **a
+  radius that is a subset of another force's is a rival, not an addition.**
+- **L157 (2026-09-12)** — **the colours a web can be forced to are its own
+  `p1cost` table, not its `available0/1` mask.** The mask is the state at the
+  moment that web was decided and a force overrides the decision, so it
+  under-reports: on overlay 58 it called three of the five colours already
+  *successfully forced* illegal, while all 139 coloured webs list their own
+  final colour in their cost table. The `kind=` field on the same rows
+  separates caller-save from callee-save; probing a web across that boundary
+  rewrites the prologue, moves the function's size and shifts the insertion
+  shadow, which throws the cell away. **Screen a nominated force against the
+  web's cost table, and prefer its own kind.**
+- **L158 (2026-09-12)** — **nominating five webs out of 139 is not a floor, it
+  is a sample.** The overlay 58 procedure takes 431 p1 decisions and records
+  139 `p1color` rows; one pass hand-picked five from the cost table, swept all 31
+  subsets and reported "diagnostic floor 185". The five moved 10 of 22 windows
+  and left the two largest naming blocks (+0x800 with 11 aligned naming rows,
+  +0x1200 with 12) untouched, and one of them — the count/stride force — *added*
+  three naming rows at +0x1200 while saving ten overall, which score-level
+  additivity hides completely. `matching-complete:tools/web_footprint.py` probes every coloured
+  web once and inverts the result into a window→webs nomination table, which is
+  the step that was missing. **Before believing a lattice's floor, ask what
+  fraction of the coloured webs it sampled and which windows it never moved.**
+- **L159 (2026-09-12)** — **the best set of forces is a PACKING over blast
+  radii, not the top of the winners list, and a better single force can be a
+  worse member of a set.** Measured on the complete 1,875-probe landscape of
+  the overlay 58 procedure: `w225=c20` scores 217 alone and `w225=c14` scores
+  220, yet the five-force set holding c14 measures **185** and the one holding
+  c20 measures **192**. `w225=c20` shares its radius *byte for byte* with
+  `w379=c20`, so taking it duplicates a slot already covered and abandons the
+  separate region at `+0x780` that only c14 reaches. Greedy by single score
+  gets this wrong every time. Two constraints make the packing correct: radii
+  must not overlap, and **at most one colour per web** -- without the second
+  the packing cheerfully proposes `w225=c14` and `w225=c20` together and
+  predicts a score no compile can produce. `matching-complete:tools/web_footprint.py --report`
+  computes it; on this function it returns exactly the five forces found
+  by hand, and the 185 it predicts is the measured value. **A set of forces
+  whose radii are identical is one question with several handles** -- three
+  webs share the `+0x1700` radius here -- so nominating two of them pays for
+  both and gets neither.
+- **L160 (2026-09-12)** — **a declared carrier can HIDE the web the target
+  needs; delete the declaration and let IDO generate the value.** When the
+  decision records say a web took the lowest free colour and the ROM took a
+  different one, the usual cause is that our source DECLARES a cursor or an
+  intermediate that the target's source does not. Writing the access as an
+  indexed subscript instead of a walking pointer makes strength reduction
+  create the cursor, and the array-base web then survives to take the colour
+  the target wants. A named intermediate also changes which of two tied webs
+  comes first in the priority order, which is what decides the tie: on one
+  function the old declared scale had total save 11 and beat the input angle's
+  10, and removing it left the angle first among the tied FP webs so both took
+  their wanted colours with no force at all. This is L145 generalised off ring
+  temps -- **try it first on any "this web took the lowest free colour"
+  residual.** It matched `overlay1FindType47ByAngle` and
+  `overlay89InitializeEffect` in one edit each, both of which had first been
+  reduced to a proved zero-scoring force by the exhaustive landscape. The route
+  is: exhaust the colour axis, get a force that scores 0 at delta 0, then ask
+  which declaration is standing in the way of the compiler choosing it alone.
+- **L154 (2026-09-12)** — **a web's number follows its TYPE first and its first
+  USE second, and the source decides which type a value gets.** Measured on one
+  leaf with the decision records: its address constants are type-1 webs numbered
+  above every type-3 symbol web, and within type 1 they are numbered in order of
+  first occurrence in the INSTRUCTION STREAM, not by constant-table slot. A loop
+  bound written as a local initialised from an address constant is therefore
+  propagated away, re-created at its use in the loop tail, numbered last,
+  coloured last and hoisted last — three symptoms, one cause, and no
+  declaration, statement or grouping order touches any of them. The same bound
+  produced by linear-function-test replacement, from a source that declares only
+  an INDEX and lets uopt strength-reduce the subscript, is numbered with the
+  induction temporaries and takes the target's colour. 288 order and grouping
+  cells floored at 9 on the pointer-pair shape; the index shape was 0 first try
+  at delta 0. **Before sweeping any spelling axis on a walking pointer and its
+  bound, ask which of the two the source declares.** The general form: where a
+  residual is the colour ORDER of two values, check whether the target's source
+  declares them at all, because a value the compiler creates and a value the
+  source declares are numbered from different tables.
+- **L151 confirmed on two more functions (2026-09-12)** — a literal's type is
+  part of its IR identity, and it is the *literal's* type, not the variable's.
+  Giving two otherwise identical `- 1`s different types splits a common
+  subexpression that no carrier, order, scope or region edit splits; 96 cells
+  over signed/unsigned/16-bit declared types of the same variables were
+  byte-identical, so the declared type of a 32-bit local reaches nothing. Use it
+  when the residual is "uopt commoned two expressions the target keeps apart",
+  and price what the split costs before adopting: on both witnesses it bought
+  the target's shape and lost one instruction elsewhere.
+- **L146** — **a statement-order optimum belongs to the shape, not the
+  function.** After any edit that changes the carrier shape, every recorded
+  order sweep on that function is void and must be re-climbed. A 630-order
+  exhaustion naming a unique optimum was overturned the day the shape changed,
+  worth 98 → 26, and a second group then went 26 → 0. Conversely a closed residual
+  behind an exhausted order sweep is worth reopening the
+  moment a shape-changing edit lands.
+- **L144** — `volatile` does *two* things: it makes every read a load from the
+  value's home, and it emits scheduling edges pinning those loads in order.
+  **Taking the value's address (`*(s32 *)&param`) does only the first.** With no
+  edges a call-result copy ties with the reloads at `aftercycles` 0 and the
+  block collapses to **ugen's emission order** — so where the target's order is
+  ugen's, `volatile` overshoots and the address form lands exactly. A swept and
+  failed `volatile` axis therefore does **not** retire the reload: one function
+  had eight `volatile` forms measured flat and then **matched** on the address
+  form. Ask which of the two effects the target's shape needs; on three siblings
+  the address form failed for three different measured reasons.
+- **L110** — uopt never merges an address constant across a basic-block
+  boundary, and no read count produces a stack temporary. **Contested** — see
+  L138; an address constant has been observed copied across a boundary, and
+  preheader hoisting may explain it.
+- **L105** — uopt forwards a call's return register into every use in the call's
+  own block; move the assignment to a later block and it reaches the
+  callee-saved copy instead.
+- **L113** — a loop whose index dies at strength reduction emits no preheader
+  `move`. If the target's preheader has none and yours does, give the loop an
+  index of its own.
+- **L109** — a discarded-expression probe's weight is its loop depth, so a save
+  ratio is settable from source at zero instruction cost. Narrow: uopt counts
+  after copy propagation, a probe reading an already-read global is CSE'd away,
+  and only OR-with-zero, AND-with-minus-one and XOR-with-zero reliably count.
+  Verify a probe moves `totalsave` in the records before building on it.
+- **L107** — a uopt region boundary blocks address reassociation through a
+  pointer's own definition, costing 8 bytes of temp, payable by shrinking a
+  local aggregate. **L97** — `if (1) { }` or `do { } while (0)` opens a region;
+  a bare `{ }` does not. **L111** — as1 fills a delay slot when the block holds
+  a third node. **L59** — as1's tie-break reads physical source line numbers,
+  last key LIFO; folding two statements onto one line retires a tie while
+  swapping them only moves it. **L103** — the float constant pool is keyed on
+  the constant's *spelling*, not its value. **L44** — carrier identity is the
+  lever, not its presence. **L132** — a macro expansion carries the
+  invocation's line number, so it is exactly one folded source line:
+  rearranging statements *inside* a macro body is byte-inert, and "write it out
+  longhand" is only ever worth what splitting those statements across lines is
+  worth.
+
+## Overlay promotion traps
+
+1. A promoted overlay object that calls resident functions by their resident
+   names needs a `<n>=<n>_oNNNReloc` rename per callee. `gmake overlay-syms`
+   declares it in `mk/overlay_resident_rebinds.generated.mk` (unless the
+   object's POSTPROCESS rule already spells it), and the compile recipe
+   applies it, so rebuilds keep it; commit that file with the promotion.
+   (Until 2026-10-21 the renames were written into objects in place, and
+   `gmake verify`'s candidate guard discarded them.)
+2. Cross-overlay callees are `*Reloc` placeholder declarations in the C
+   (`overlay-syms` says so). Same-module calls can be direct or placeholder
+   per call site; read the target's call word.
+3. Compiler-emitted `.rodata` (float literals, jump tables) that already lives
+   in the retained overlay data: externalize by sha256 digest; for a jump
+   table use the overlay 14/46 form (add-symbol, rebind spec, drop
+   `.rel.rodata`, `True` on the atlas ownership row).
+4. A single-function overlay object usually needs
+   `trim_elf_section.py $@ .text <size>`.
+5. A header edit rebuilds the tree; the declared renames survive it. Run
+   `gmake overlay-syms` only when an overlay object's sites or resident calls
+   changed (`check-overlay-syms` tells you).
+6. Some TUs are hash-pinned by tests (`tools/test_resident_storage_view.py`,
+   `config/overlay_storage_bindings.us.json`): repin in the same commit, never
+   skip the test.
+7. `config/postprocess-audit.us.json` goes stale on any POSTPROCESS edit and
+   only `tools/postprocess_audit.py --write` fixes it.
+8. Resident C calls an overlay function by its real name: never write
+   `TrapDanglingJump(...)` and never add a typed weak alias. Declare the callee
+   in `include/game/overlay_exports.h`, using the definition's prototype with
+   overlay-private pointers as `void *`, or an old-style `T name();` tagged
+   `[arity]`, `[types]` or `[codegen]` when that prototype changes the shipped
+   call. A disagreement is usually one side's reconstruction: an argument
+   register the site never loads, an unused argument IDO homes whatever its
+   type, a cast that only matched the other side. Fix that side and keep the
+   tag only with evidence that the original call differed (116 of 117 were
+   reconciled on 2026-10-22). After the object compiles, `tools/trap_names.py` renames the listed
+   names (`config/overlay_funcs_to_trap.us.txt`) to `TrapDanglingJump`, and
+   `gmake verify` fails unless every site's name is the export its main-table
+   ORT row targets. The ROM hash cannot see a swapped callee. If you rename an
+   overlay export that resident code calls, run `gmake trap-names` and then
+   update the resident call and its declaration ([overlays.md](../overlays.md) §5.1).
+
+## Measurement traps
+
+1. **Never read target words from splat's `.s` annotation** — that is the ROM's
+   *linked* word. Assemble the listing and read the object.
+2. **Check size delta before word count.** A stale object reads as a plausible
+   coherent residual.
+3. **A forced-colour receipt is numbered against its own compilation.**
+   Re-derive any web number yourself and cite what you derived it from.
+4. **`wb_compare.sh --summary-json` refuses whenever a linked
+   `build/mickey.us.elf` exists** and blames your candidate. It is lying. Score
+   before a full build.
+5. **A lower positional count is not automatically closer once the schedule
+   moves.** One candidate scored 37 against 39 while emitting five loads where
+   the target emits three and filling both multiply-hazard `nop` slots the
+   target leaves open. Count instructions too.
+6. **The fast direct-compile loop needs the TU's own per-file flags.** Three TUs
+   here carry overrides; a missing `-Wab,-r4300_mul` changes multiply expansion
+   so the symbol scores as a *size* mismatch against a target it matches in
+   shape. Check your harness's base score equals `matching-complete:tools/score_symbol.py` once per TU.
+7. **A harness that re-prints the source destroys physical-line levers.** Same
+   check catches it.
+8. **A carrier sweep ranked by score will offer a semantically wrong candidate
+   that scores better.** One offered a loop's index carried by the x cursor
+   inside that same loop, five words better than the correct answer; it would
+   have compiled and verified against nothing. Require the candidate name to be
+   absent from the region's text, then read the winner against the whole
+   enclosing scope.
+9. **A same-module call can still be a `SYMBOL` relocation record.** A function
+   can score 0 masked words and still fail `verify` by exactly two, and
+   `reloc_surface.py` says nothing. See [CONTRIBUTING.md](../CONTRIBUTING.md#promoting-an-overlay-function).
+10. **A per-file flag override is a falsifiable claim.** If the target holds an
+    instruction the compiler cannot emit at that level — a branch-likely, or a
+    rounding-mode float conversion — the override is refuted whatever it scored.
+    `tools/check_isa_overrides.py` enforces this.
+11. **A debug dump's contents are evidence about the dump, not about the
+    decision.** Two halves of one closure fell to this in one session. An
+    `available` mask is written *after* the choice, recording what stays
+    consistent with it — the colours it clears were mostly outbid, not
+    forbidden, and the same build's cost list showed ten of them on offer at
+    4.0 each. An empty `colorcand` bitset likewise does not mean globalcolor
+    was idle; the instrumented records showed it colouring six webs. **Read the
+    cost list and the decision records.** A pass is idle when its *records* are
+    empty.
+    scored 24 masked again. `ec86246a2` restored it to 3. After any merge
+    that touches a function you matched, re-score it with
+    `matching-complete:tools/score_symbol.py` before believing the shard's number.
+12. **A stale per-file override hides words that are not the function's.**
+    o020 F000038C carried an inherited `-O2 -g3` override; dropping it
+    moved the function from 68 to 44 masked, 24 words that no source edit
+    had been able to touch. Item 11 of the shape checklist is therefore a
+    first step, not an optional one: strip every per-file `CFLAGS`

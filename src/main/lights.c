@@ -3,7 +3,7 @@
  *
  * The boundary and function comparison map are documented in
  * docs/modules.md section 3.4. The preceding four-function shadows TU uses
- * odd single-precision FP registers and remains assembly by section 6.2;
+ * odd single-precision FP registers (section 6.2);
  * none of the functions in this TU uses an odd FP register.
  *
  * PROVENANCE -- comparison names, declarations and future starting bodies
@@ -746,7 +746,7 @@ void lightUpdateObjects(void) {
  * layouts supply this source reconstruction.
  */
 /*
- * Matched 2026-10-07 (lane a-char) by a natural rewrite of the inherited
+ * Matched 2026-10-07 by a natural rewrite of the inherited
  * first draft: typed parameters, one switch with a single `distance`
  * accumulated per case and reused for its square root, one variable for the
  * candidate intensity and the closing delta (they share s1 in the target),
@@ -916,7 +916,7 @@ f32 lightDirectionCalc(f32 x, f32 y, f32 z, f32 directionX, f32 directionY, f32 
 }
 /* PROVENANCE: JFG public decomp src/lights.c names this routine lightObject; that entry is still assembly, so Mickey's fields, globals, and calls are authoritative below.
  *
- * Matched 2026-10-02 (lane x-res; earlier passes Track B, d-res2, e-res3).
+ * Matched 2026-10-02 (earlier passes).
  * lightData is assigned before the scale test and again after it (uopt sinks
  * the dead first definition into the scaled branch). The scale is read from
  * description->scale0 at both uses, with no local: as a local it swapped the

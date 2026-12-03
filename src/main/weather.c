@@ -740,7 +740,7 @@ void rain_update(s32 updateRate) {
  * src/weather.c::func_8005C188_5CD88 C body. Mickey's single height query,
  * random bounds, type test, and display-list words remain authoritative.
  *
- * Matched 2026-10-02 (lane x-res; earlier passes d-res1, e-res3, w6-rain).
+ * Matched 2026-10-02 (earlier passes).
  * What closed it, each measured as a product: the four splash vertices are
  * one counted loop over two four-float offset tables, which IDO's unroller
  * expands into the target's four copies (100 -> 8, the s1/s2/s3 ranking that

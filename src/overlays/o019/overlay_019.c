@@ -96,7 +96,7 @@ static void overlay19BuildOutput(
 }
 
 /*
- * Matched (lane w2-ovld, 2026-10-02) as the sibling of overlay 35's
+ * Matched (2026-10-02) as the sibling of overlay 35's
  * func_overlay_035_F0000B40_1882820, both adapted from Diddy Kong Racing's
  * collision-plane builder. Differences from the o035 copy that the listing
  * fixes: word copy of the records, 10.0f bisector scale, plane cross products

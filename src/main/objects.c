@@ -917,7 +917,7 @@ void *func_80004454(f32 x, f32 y, f32 z, u8 objectType) {
 /* Keep the preheader's three assignments on one physical line with `do {`:
  * splitting them costs two words at +0x74/+0x78. See func_8000471C, which is
  * the same function against a different object list and needs the same edit. */
-/* Lane w3-obj: u8 objectType emits the prologue andi plus the incoming a0 home
+/* u8 objectType emits the prologue andi plus the incoming a0 home
  * store. object->unk44 == objectType is the compare operand order. Unused pointer
  * pad places count at 0x40. 99/99 words, frame 0x50, 5 relocations. */
 s32 func_80004590(u8 objectType) {
@@ -1461,7 +1461,7 @@ void func_80004FE0(s32 groupId) {
     overlay1BuildObjectMappings((s8)level[0x83]);
     func_80058250();
 }
-/* Lane lm-obj: the ROM's two rank-copy loops are IDO's unroller output of a
+/* The ROM's two rank-copy loops are IDO's unroller output of a
  * plain `for (i = 0; i < playerCount; i++)` over each mode record. The hand-unrolled
  * remainder-plus-4x body grew 632 bytes under the unroller. unk5 is signed:
  * a u8 load left 10 structural words at delta 0. 87/87 words, frame 0x18,
@@ -1678,10 +1678,9 @@ extern s32 func_8000A830(Objects0A830Object *object, void *data);
 
 /* PROVENANCE: screened Jet Force Gemini, src/objects.c, at public revision
  * efd5abb1c79636e297b831f7c2d5bf47eac39c0c. Its objSetupObject counterpart
- * remains assembly-backed. No donor C was adopted; the existing Mickey
- * candidate and the unresolved header-scheduling mechanism are unchanged.
+ * is assembly-backed. No donor C was adopted.
  */
-/* Lane s1-c (2026-09-16): 99 -> 26 masked at delta 0, frame 0x90, no force.
+/* 2026-09-16: 99 -> 26 masked at delta 0, frame 0x90, no force.
  * The nested fixups declare no pointer: `object->unk4C` is stored and
  * re-read with one spelling, so uopt forwards the stored value into a temp
  * that ugen keeps in a ring register across the branch (the target's t8/t4).
@@ -1689,7 +1688,7 @@ extern s32 func_8000A830(Objects0A830Object *object, void *data);
  * re-read is a phantom web (coloured a0, never emitted) that outranks the
  * nested value on web number; a second spelling for the store splits it.
  *
- * Lane s2-a (2026-09-16): 26 -> 2 masked at delta 0, frame 0x90, no force.
+ * 2026-09-16: 26 -> 2 masked at delta 0, frame 0x90, no force.
  * Three mechanisms, all read off the allocator records:
  *  - The tail's three-way tie (`spawnFlags & 1`, &D_800C9498, &D_800C94A8 at 3/7)
  *    is broken by the overflow check after the special-list append, whose
@@ -1711,7 +1710,7 @@ extern s32 func_8000A830(Objects0A830Object *object, void *data);
  *    itself, not `offset`: a declared symbol is numbered with the type-3
  *    webs and wins the 1.5 tie against the unk48 value web on number where
  *    the ROM decides the value first (v1) and the nested read second (a0).
- * Lane lm-0590c: both nested adds commute temp-first while the operand is
+ * Both nested adds commute temp-first while the operand is
  * an ILOD off the forwarded relocated pointer (`uadd(cvt(ILOD(temp)),
  * isvar)`). Binding that operand to an isvar makes uopt emit object-first,
  * matching the plain fixups. A new local takes a home and moves the 0x90
@@ -3914,12 +3913,12 @@ void func_80009414(void **displayListPtr, void *vertexList, void *triangleList, 
     *displayListPtr = (void *)(command + 1);
     command->w0 = 0xFB000000; command->w1 = (u32)-0x100;
 
-    /* The trap loop has an index of its own (lane m-1, 28 -> 8): its web is
+    /* The trap loop has an index of its own (28 -> 8): its web is
      * the extra interferer that stops displayListPtr's first split piece at the sort
      * head (bb25), so displayListPtr, root and resource reload per render pass; the
      * render loop then takes its own `slot` (sort j in a0, as shipped). The
      * dead `k = 0` after it keeps uopt's `slti` exit test (a def of the index
-     * before the next loop; lane n-f1). */
+     * before the next loop). */
     for (k = 0; k < 4; k++) {
         if (*(void **)((u8 *)resource + 0x134 + (k * 4)) != NULL) {
             overlay17DrawStrip(displayListPtr, *(void **)((u8 *)resource + 0x134 + (k * 4)));
@@ -3934,8 +3933,8 @@ void func_80009414(void **displayListPtr, void *vertexList, void *triangleList, 
         /* An empty test of `vector` emits nothing, but makes it live from
          * entry: the zero-emission interferer that keeps rawObject's memory piece
          * out of the sort's inner block, so the dynamic loop reloads the
-         * object from its home (found by tools/lever_sweep.py against the
-         * forced split of rawObject's remainder, lane t-lever). */
+         * object from its home (found by matching-complete:tools/lever_sweep.py against the
+         * forced split of rawObject's remainder). */
         if (vector) {}
         staticEntry = (Objects09414StaticEntry *)((u8 *)resource + 0x34C);
         for (i = 0; i < 4; i++, staticEntry++) {
@@ -4362,7 +4361,7 @@ s32 func_8000A244(s32 *countOut) {
     D_800C94B2 = i;
     return i;
 }
-/* Matched 2026-10-02 (lane x-sib2) from 154 masked words.  The update pass is
+/* Matched 2026-10-02 from 154 masked words.  The update pass is
  * the countdown `for (count = n; count != 0; count--)` on the same local the
  * sort pass counts with (IDO unrolls it with the shipped negated remainder;
  * the earlier `> 0` and `while (n--)` forms stay rolled and `i` from zero gives
@@ -5311,7 +5310,7 @@ void func_8000B3CC(Objects0B3CCObject *object, s32 updateRate) {
         }
     }
 }
-/* Matched 2026-10-02 (lane x-sib2) from 61 masked words.  Three edits, each
+/* Matched 2026-10-02 from 61 masked words.  Three edits, each
  * measured: one local carries the reflection factor and then the time scale,
  * and with the two pointer locals that makes ten locals, the 0x28 frame and
  * the shipped homes for the reflected vector, normal and dot; an empty

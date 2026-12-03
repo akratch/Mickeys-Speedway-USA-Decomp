@@ -282,7 +282,7 @@ void func_80045CAC(void) {
  * control flow. The redraw flag is dead while it holds the pool base; the
  * row/column storage is reused for the later digit display and page label.
  * Their shared storage recovers the frame without inventing stack padding.
- * Matched 2026-10-07 (lane i-4): u16 joyGetPressed, the editor stepping
+ * Matched 2026-10-07: u16 joyGetPressed, the editor stepping
  * the printed-value home, redraw set after the decrement clamp, the slot
  * step index first, and the counter reached through an opaque zero
  * subscript. */

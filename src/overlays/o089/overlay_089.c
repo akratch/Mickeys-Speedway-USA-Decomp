@@ -194,7 +194,7 @@ void overlay89InitializeEffect(Overlay89Object *object,
 }
 
 /* DKR v77/v80 and JFG contain no exact donor for this state updater. */
-/* Matched 2026-09-23 (lane B2-ov2). Four source facts, each read off the
+/* Matched 2026-09-23. Four source facts, each read off the
  * instrumented allocator records against a forced-zero object first:
  *   - The loop is `if (count--) { randomScale = ...; do { } while (count--); }`
  *     with `count` assigned inside the particleCount test, so the load is one

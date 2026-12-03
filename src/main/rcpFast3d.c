@@ -253,8 +253,8 @@ void func_8002EBD4(u32 value) {
 /*
  * Draws the sky gradient: eight bands per screen, split for two players. A
  * band either fills flat or steps its colour every two lines toward the next
- * entry's. Written from the listing on 2026-10-02 (lane w2-front) and matched
- * the same day (lane z-res) by three edits: the gradient step packs its
+ * entry's. Written from the listing on 2026-10-02 and matched
+ * the same day by three edits: the gradient step packs its
  * colour inline twice in the fill-colour packet, while the flat band names
  * it in an s32 local (so uopt saves the packed value only in the loop); the
  * step loop sits in an `if (1)` region, which puts its first test in a block
@@ -570,7 +570,7 @@ void func_8002F618(RcpCommand **dlistPtr, RcpTextureNode *nodes, s32 xPos,
  * table select. Mickey's texture fetch helper, its DMA command and its prim
  * colour reset differ from DKR. Mickey's target decides those.
  *
- * Matched 2026-10-02 (lane z-res) from lane w2-front's 155-word body by:
+ * Matched 2026-10-02 from an earlier 155-word body by:
  * - the double mask on the table index, which spends the ring draw the
  *   target spends before the masked index (155 -> 39);
  * - each packet's cursor and two stores on one source line, as a macro
@@ -583,7 +583,7 @@ void func_8002F618(RcpCommand **dlistPtr, RcpTextureNode *nodes, s32 xPos,
  * - `-Wab,-r4300_mul` on the unit (Makefile), which places the two scale
  *   multiplies.
  * The flip and position setup stays inside `if (tex != NULL)`: it removes a
- * basic block, so xScale and yScale take f20/f22 (lane w2-front).
+ * basic block, so xScale and yScale take f20/f22.
  */
 void func_8002FB34(RcpCommand **dlistPtr, RcpTextureNode *nodes, f32 xPos, f32 yPos,
                    f32 xScale, f32 yScale, u32 colour, s32 flags) {

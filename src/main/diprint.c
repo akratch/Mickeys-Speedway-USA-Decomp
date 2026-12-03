@@ -911,7 +911,7 @@ void diPrintfSetXY(u16 x, u16 y) {
     D_8007CE94++;
 }
 /* PROVENANCE: body adapted from DKR src/printf.c:debug_text_width. */
-/* Matched 2026-09-12, lane p9-tight. Four edits, each measured load-bearing:
+/* Matched 2026-09-12. Four edits, each measured load-bearing:
  *
  * 1. The `if (1)` region [L97]. The two-web form -- raw byte in `charIndex`,
  *    copied into `pad` at the loop top -- is an exact v0/v1 transposition of

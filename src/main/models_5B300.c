@@ -264,7 +264,7 @@ void func_8005A770(void) {
  * PROVENANCE: Mickey-derived. JFG src/models.c::modLoadModel remains assembly
  * and supplies role/TU context only; no donor body was imported.
  *
- * Matched 2026-09-16 (lane w1-a), 10 -> 0 masked words at delta 0 in four
+ * Matched 2026-09-16, 10 -> 0 masked words at delta 0 in four
  * measured batches, no colour force. The ten words were the frame (0x50
  * against 0x38), the colour of `firstAnimation & 3` (ours v1, the ROM s0)
  * and the spill placed around the wrong call. Read off the ROM: the value
@@ -457,7 +457,7 @@ void camConvertMatrixList(Matrix *mtx, s32 count) {
 
 /* Exact stock C output proved 2026-09-30: 111/111 words, frameless, zero relocations.
  * The empty `instance` guard the search left in the non-transition branch was
- * byte-inert and is gone (lane c-4, 2026-10-09). */
+ * byte-inert and is gone (2026-10-09). */
 /* PROVENANCE: Mickey-only reconstruction from func_8005ABA8.s and the
  * existing models TU layouts; no external function body is copied. */
 s32 func_8005ABA8(ModelAnimationInstance *instance, f32 speed, f32 timeStep) {
@@ -577,13 +577,7 @@ void func_8005AD64(ModelAnimationInstance *instance, s32 frame, s32 blendTime,
     }
 }
 
-/*
- * Plateau: the animation-frame update's closest reconstruction emits 110
- * instructions against 111 and follows the broad target CFG, but diverges at
- * +0x38 before cascading through the FP allocator. The 119-combination flag
- * lattice found no exact result; its closest alternate still differs in 59
- * words and would also perturb this TU's already-exact functions.
- */
+
 /*
  * PROVENANCE: field roles were cross-checked against Jet Force Gemini's
  * permitted public decomp at pinned commit c82affff, specifically
@@ -592,7 +586,7 @@ void func_8005AD64(ModelAnimationInstance *instance, s32 frame, s32 blendTime,
  * selection, control flow, and call sequence are reconstructed from Mickey.
  */
 /* The TU uses -Wab,-r4300_mul for the target multiply-hazard spacing.
- * Rewritten plainly (lane b-models, 2026-10-07): the slot arrays as
+ * Rewritten plainly (2026-10-07): the slot arrays as
  * matrices[2]/counts[2], the head and neck as &matrices[slot][8] and [9],
  * node 9's position read through a pointer, the three point loops indexed,
  * both clamp arms updating clampedAngle in place (the narrowing frees the
@@ -603,7 +597,7 @@ void func_8005AD64(ModelAnimationInstance *instance, s32 frame, s32 blendTime,
  * [node * 16]: ugen shifts the node by 4 and the subscript multiplies by 4,
  * and as1 folds the two into one sll while the second draw stays spent
  * (L149), which is the ring draw the target spends before the node load in
- * every loop (lane h-4, 2026-10-07; 32 to 0). */
+ * every loop (2026-10-07; 32 to 0). */
 void func_8005AF14(ModelRenderInstance *instance, ModelRenderContext *context,
                    ModelRenderModel *model) {
     ModelRenderAsset *asset;

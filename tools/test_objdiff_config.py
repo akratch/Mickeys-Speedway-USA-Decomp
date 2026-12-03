@@ -121,15 +121,6 @@ class ObjdiffConfigTests(unittest.TestCase):
         again, _, _ = oc.build_config(root, flags=FLAGS)
         self.assertEqual(oc.render(cfg), oc.render(again))
 
-    def test_exclusions_apply_only_on_request(self):
-        root, cfg, _, _, _ = self.build()
-        (root / "tools").mkdir()
-        (root / "tools/objdiff_exclude.txt").write_text("src/main/game.c.o\n")
-        plain, _, _ = oc.build_config(root, flags=FLAGS)
-        self.assertEqual(oc.render(plain), oc.render(cfg))
-        cut, _, _ = oc.build_config(root, flags=FLAGS, apply_excludes=True)
-        self.assertNotIn("src/main/game.c", [u["name"] for u in cut["units"]])
-
     def test_base_dir_swaps_only_the_base_side(self):
         root, _, _, _, _ = self.build()
         cfg, _, _ = oc.build_config(root, base_dir="build_non_matching", flags=FLAGS)

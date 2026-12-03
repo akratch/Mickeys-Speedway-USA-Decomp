@@ -28,7 +28,6 @@ compiler flags, but no executable-complete claim.
     tools/objdiff_config.py               # write objdiff.json
     tools/objdiff_config.py --check       # reject drift or unplaced split files
     tools/objdiff_config.py --stdout      # print instead of writing
-    tools/objdiff_config.py --apply-excludes --stdout   # what objdiff-cli is fed
     tools/objdiff_config.py --verify-built  # also require build/ objects exist
     tools/objdiff_config.py --base-dir build_non_matching --stdout
     tools/objdiff_config.py --orphans     # split files the linker script never places
@@ -53,7 +52,6 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXCLUDE_FILE = "tools/objdiff_exclude.txt"
 OVERLAY_RE = re.compile(r"(?:^|/)overlays/(o\d{3})/")
 GLOBAL_ASM_RE = re.compile(r"^\s*#\s*pragma\s+GLOBAL_ASM\b", re.M)
 SCRATCH_COMPILER = "ido5.3"
@@ -260,15 +258,7 @@ def compile_flags(root, c_sources, make="gmake"):
     return flags
 
 
-def load_excludes(root):
-    p = root / EXCLUDE_FILE
-    if not p.is_file():
-        return set()
-    return {l.strip() for l in p.read_text().splitlines()
-            if l.strip() and not l.startswith("#")}
-
-
-def build_config(root, base_dir="build", flags=None, make="gmake", apply_excludes=False):
+def build_config(root, base_dir="build", flags=None, make="gmake"):
     y = load_yaml(root / "mickey.us.yaml")
     atlas_file = root / "config" / "overlays.us.json"
     atlas = json.loads(atlas_file.read_text()) if atlas_file.is_file() else None
@@ -279,13 +269,10 @@ def build_config(root, base_dir="build", flags=None, make="gmake", apply_exclude
                       if t == "c")
     if flags is None:
         flags = compile_flags(root, c_src, make)
-    excludes = load_excludes(root) if apply_excludes else set()
     units = []
     used = set()
     for path in sorted(set(c_src) | set(others)):
         rel = f"{path}.o"
-        if rel in excludes:
-            continue
         is_c = path in set(c_src)
         cats = categories_for(path)
         used.update(cats)
@@ -324,10 +311,6 @@ def main(argv=None):
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--stdout", action="store_true")
     ap.add_argument("--verify-built", action="store_true")
-    ap.add_argument("--apply-excludes", action="store_true",
-                    help="drop objects listed in tools/objdiff_exclude.txt (a local, "
-                    "gitignored list objdiff_report.sh maintains); never used for "
-                    "the committed objdiff.json")
     ap.add_argument("--base-dir", default="build")
     ap.add_argument("--root", default=str(ROOT))
     ap.add_argument("--orphans", action="store_true",
@@ -341,7 +324,7 @@ def main(argv=None):
             print("objdiff-config: no orphaned split files")
         return 1 if orphans else 0
     base_dir = a.base_dir.strip("/")
-    config, orphans, problems = build_config(root, base_dir, apply_excludes=a.apply_excludes)
+    config, orphans, problems = build_config(root, base_dir)
     text = render(config)
     status = 0
     for p in problems:

@@ -419,10 +419,10 @@ void func_overlay_008_F0000F1C_185EC74(Overlay8ActivationOwner *owner,
     overlay7DispatchSelection(owner, 0x17);
 }
 
-/* Matched 2026-09-23 (lane A2-ov), 165/165 words at frame 0x18, unforced.
- * The empty `if (unused)` closes the unused-a0 home (lane w32-o008) and the
+/* Matched 2026-09-23, 165/165 words at frame 0x18, unforced.
+ * The empty `if (unused)` closes the unused-a0 home and the
  * flags-before-countdown order in case 2 closes the t6/t7/t8 ring phase
- * (lane B-ovsmall). The rollover default 120 is the else arm of the control
+ *. The rollover default 120 is the else arm of the control
  * test, not an initialiser: the shipped b is the control arm's jump over that
  * else, which ugen emits and as1 then empties by hoisting its 120 above the
  * test, and the clamp itself has no else. The sample is assigned straight to
@@ -533,7 +533,7 @@ extern s32 mathDiffAngle(s32 current, s32 target);
 /* Scalar parameters use the shared record's fields. Indexed samples stay
  * within its one response array, including the shared-role endpoints. */
 
-/* Matched 2026-10-02 (lane x-near) and promoted: 1259 words, the 0xB0 frame,
+/* Matched 2026-10-02 and promoted: 1259 words, the 0xB0 frame,
  * 137 relocations.  The last three words were the update count's first read
  * (v0 for v1): the count is `index` (the one symbol web coloured v1 here),
  * and the dead store `update = 0.0f` after the conversion is what keeps it
@@ -549,10 +549,10 @@ extern s32 mathDiffAngle(s32 current, s32 target);
  * place; the pre-loop factor is its own symbol, so the loop's scale outranks
  * the cached state->unk4 web; and integer carriers are shared the way the
  * shipped registers share them (noted on the declarations).
- * 275 to 78 (lane d-o008): the stick test is a plain compare; the turn
+ * 275 to 78: the stick test is a plain compare; the turn
  * limit, the yaw step and the drift step take the carriers the shipped
  * registers imply; the curve sum adds the base first.
- * 78 to 16 (lane e-o008, 2026-10-02): the tuning block is a struct read by
+ * 78 to 16 (2026-10-02): the tuning block is a struct read by
  * field (0x40 is the last element of the 0x20 array), so the pre-loop factor
  * is value * 0.5f * tuning->slopeFactor with the product on the left; the
  * owner->unk80 updates are |=; the selector default is assigned in both arms;
@@ -561,13 +561,13 @@ extern s32 mathDiffAngle(s32 current, s32 target);
  * draw the turn conversion spends); the spin-out negation reads unk100
  * directly; unkFC is updated before the drift step; the brake result
  * borrows angle's symbol and its test reads the input bit directly.
- * 16 to 7 (lane h-r8, 2026-10-02): no driftDirection local, state->unk100 is
+ * 16 to 7 (2026-10-02): no driftDirection local, state->unk100 is
  * read at each use; the stick is not copied into a carrier before the clamp
  * (steeringTarget = state->unk428, first test on the field), so uopt keeps
  * the copy and the later clamp tests read it; the spin-arming tests read the
  * stick directly; the wobble term rides angleStep; modeFlags is s16; the
  * 1.6 clamp is one source line.
- * 7 to 3 (lane x-near, 2026-10-02), both from the decision records: the
+ * 7 to 3 (2026-10-02), both from the decision records: the
  * pre-loop factor test reads the field (that is the shipped c.eq.s operand
  * order) and the field's load web outranks the factor's only when the
  * factor web spans six blocks, so its clamp and its use each sit in a
@@ -1467,7 +1467,7 @@ void overlay8ScaleOutputs(void *unused, Overlay8ScaleState *state,
     }
 }
 
-/* Matched 2026-10-08 (lane j-7).  The float constants are this function's
+/* Matched 2026-10-08.  The float constants are this function's
  * own literal pool, one entry per use; the effect call is
  * overlay7DispatchSelection with two arguments; `limit` is read plainly; the
  * approach loop is `while (index--)` on one physical line (as1 orders the
@@ -1829,7 +1829,7 @@ f32 func_overlay_008_F00034A0_18611F8(O8P34A0Owner *owner,
     return result;
 }
 
-/* Matched 2026-10-08 (lane m-f1).  The tables are real data symbols (D_2188,
+/* Matched 2026-10-08.  The tables are real data symbols (D_2188,
  * D_21C8, D_2208, D_2220) and the float constants are this function's own
  * literal pool, one entry per use.  One float local carries the phase, the
  * velocity reduction, the blend constant, the +-10 height target and the

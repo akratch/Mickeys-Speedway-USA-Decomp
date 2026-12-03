@@ -429,7 +429,7 @@ static Overlay31Record *overlay31CreateRecords(s32 count) {
 }
 
 /* DKR v77/v80 and JFG contain no exact donor for this pool allocator. */
-/* Matched 2026-09-17 (lane w6-o031), 11 -> 0 masked words at delta 0,
+/* Matched 2026-09-17, 11 -> 0 masked words at delta 0,
  * frame 0x38, four relocations, unforced. An inner-loop OR-zero on a
  * last-declared s32 is an L109 probe: it creates a phantom a0 web
  * (save 100.5) so record is forbidden c3 and takes a1, and i takes a2.

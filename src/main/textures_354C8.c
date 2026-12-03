@@ -102,10 +102,6 @@ typedef struct TextureRenderSettings {
 
 extern TextureRenderSettings D_8007BA80[];
 
-#ifdef NON_MATCHING
-#define TEXTURE_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
-#endif
-
 extern u8 D_8007BDA0;
 extern TextureRenderSettings D_8007B680[];
 extern TextureRenderSettings D_8007B980[];
@@ -166,13 +162,13 @@ void texDPInit(Gfx **dlist) {
  * PROVENANCE: Jet Force Gemini's public texDPTextureX establishes the related
  * texture/render-state role.  This body's fields, tables, control flow, and
  * display-list commands were reconstructed from Mickey's own function.
- * 2026-10-07, lane c-res: 162 -> 62 masked at delta 0. The saved
+ * 2026-10-07: 162 -> 62 masked at delta 0. The saved
  * D_8007BD90 rides in numTextures (dead at that point), which gives the
  * target its v1 web spilled to a temp across texDPInit instead of a
  * memory-resident local; `table = D_8007B680` is assigned at the merge
  * after the frame block (the target materialises its low half there);
  * and the state key is compared as `stateKey != D_800D302C`.
- * 2026-10-07, lane e-res1: 62 -> 5. The next frame is frameIndex itself
+ * 2026-10-07: 62 -> 5. The next frame is frameIndex itself
  * (`frameIndex++`, clamped in place): that frees v0 for it and shifts
  * textureSize, the flags and the table to t0, t1, t2, and with t2 free
  * through the frame block as1 hoists the table's lui to the first tex block
@@ -349,7 +345,7 @@ void sprClearIA2ColOverride(void) {
  * asm/nonmatchings/textures/sprDPset.s. Mickey's fields, globals, calls, and
  * compiler output remain authoritative.
  *
- * Matched 2026-10-02 (lanes o-res6, o-tex, p-tex2): the wrap quotient is its
+ * Matched 2026-10-02: the wrap quotient is its
  * own local; frameIndex is assigned once after the wrap with an empty test on
  * it (keeps the truncation in the join block); frame counts are read from the
  * sprite at each use; the next-frame wrap is if/else; the colour bytes are
@@ -509,7 +505,7 @@ void sprDPset(Gfx **dlist, Sprite *sprite, s32 flags, f32 frame, u8 alpha) {
  * Gemini's public texLoadSprite object. Mickey's allocation layout, fields,
  * globals, calls, and compiler output remain authoritative.
  *
- * Matched 2026-10-02 (lanes w30-tex, d-res1, e-res3, x-res). The six word
+ * Matched 2026-10-02. The six word
  * locals are declared in the order of their stack homes (cacheNum 0x5C down
  * to commandOffset 0x48) with the small scalars after them. What closed it:
  * the free-slot scan and the ROM table read their globals directly (no node
@@ -997,7 +993,7 @@ void func_80035F48(u8 **dlist, TextureFrameHeader *tex, s32 rtile,
 }
 extern f32 D_80082670;
 
-/* Matched 2026-10-02 (lane x-res), from the m2c body at size delta +80: the
+/* Matched 2026-10-02, from the m2c body at size delta +80: the
  * mode bits are read from *flags at each use (a local copy let uopt
  * rematerialise every mask at its use; reading the flags word keeps the
  * three masks in v1/a0/a2 from the top, which is why the sprite, speed and
@@ -1174,6 +1170,3 @@ void texAnimateTexture(TextureFrameHeader *texture, u32 *triangleBatchInfoFlags,
     *framePtr = frame;
     *triangleBatchInfoFlags = flags;
 }
-#ifdef NON_MATCHING
-#undef TEXTURE_FIELD
-#endif

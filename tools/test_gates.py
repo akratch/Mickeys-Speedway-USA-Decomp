@@ -122,7 +122,7 @@ class GateStatusTests(unittest.TestCase):
                 f'if [ "$n" -eq 0 ]; then {CHANGED}; exit 2; fi; exit 0')
         out = run(body, ["check-promotion-proofs"])
         self.assertEqual(out.returncode, 0, out.stdout)
-        self.assertIn("a source changed mid-census: stop lanes compiling in this tree and rerun", out.stdout)
+        self.assertIn("a source changed mid-census: stop other builds in this tree and rerun", out.stdout)
         self.assertIn("PASS", out.stdout)
         self.assertIn("on retry", out.stdout)
 
@@ -130,7 +130,7 @@ class GateStatusTests(unittest.TestCase):
         out = run(f"{CHANGED}; exit 2", ["check-promotion-proofs"])
         self.assertEqual(out.returncode, 1)
         self.assertIn("FAIL", out.stdout)
-        self.assertEqual(out.stdout.count("stop lanes compiling in this tree"), 2)
+        self.assertEqual(out.stdout.count("stop other builds in this tree"), 2)
 
     def test_other_census_failures_are_not_retried(self) -> None:
         body = ('n=$(cat "$STUB_DIR/count" 2>/dev/null || echo 0); echo $((n+1)) > "$STUB_DIR/count"; '

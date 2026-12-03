@@ -1,14 +1,14 @@
 # 0005. Work prioritisation
 
-Status: Accepted
+Status: Retired (December 2026, matching complete)
 Date: 2026-08-24
 
 ## Context
 
-The campaign queue (`docs/campaigns.md` Epochs 3-12) ranked overlay
+The campaign queue (`matching-complete:docs/campaigns.md` Epochs 3-12) ranked overlay
 campaigns by "expected exact bytes per unit time" and sent essentially all
 of August's effort into overlays, while the resident segment's matched-count
-grew by seven functions over the same period. `docs/acceleration-survey.md`
+grew by seven functions over the same period. `matching-complete:docs/acceleration-survey.md`
 §2.1 measured why that was backwards: a masked-skeleton fingerprint scan
 (opcode/funct/fmt kept, registers/immediates/jump-targets masked) against
 the five reference builds found
@@ -52,7 +52,7 @@ raw byte count. Concretely, in order:
 
 ## Consequences
 
-- `docs/campaigns.md`'s epoch planning re-ranks around this rule; existing
+- `matching-complete:docs/campaigns.md`'s epoch planning re-ranks around this rule; existing
   overlay epochs are not invalidated, but new epoch selection follows donor
   availability first.
 - The resident split gets drawn along JFG's own translation-unit boundaries

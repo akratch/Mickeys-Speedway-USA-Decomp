@@ -375,7 +375,7 @@ void func_overlay_027_F0000624_187BFFC(O27Command **commands, void *mtx,
 }
 
 /* DKR v77/v80 and JFG contain no exact donor for this table transform. */
-/* Matched 2026-09-16 (lane s1-a). The last 19 words were the leaf's p2 web
+/* Matched 2026-09-16. The last 19 words were the leaf's p2 web
  * numbering: the countdown's post-decrement temp must be numbered ahead of the
  * loop's index expressions, which a `while (remaining--)` condition does (it is
  * created before the body) and a `do ... while (remaining--)` cannot. uopt peels

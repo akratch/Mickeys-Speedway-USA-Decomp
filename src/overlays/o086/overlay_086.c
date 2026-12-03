@@ -77,7 +77,7 @@ void overlay86BuildTransform(Overlay86Object *object,
 }
 
 /*
- * Near-miss exactness note: IDO assigns the five homed locals in reverse
+ * Exactness note: IDO assigns the five homed locals in reverse
  * declaration order here; keeping the owner comparison in node-first order
  * also preserves the target's two-load schedule.
  */
@@ -149,9 +149,9 @@ M2C_UNK func_8005ABA8(void *, M2C_UNK, f32);        /* extern */
 void func_8005AD64(void *, M2C_UNK, s32, f32);   /* extern */
 M2C_UNK overlay7CommitSelection(M2C_UNK);                       /* extern */
 
-/* Matched 2026-09-16 (lane lm-a), 662/662 words at frame 0xA8, unforced.
+/* Matched 2026-09-16, 662/662 words at frame 0xA8, unforced.
  * The fact the score does not show, measured on the allocator's own records
- * (docs/history/lastmile-region-boundary.md; the shard has the seven passes before):
+ * (matching-complete:docs/history/lastmile-region-boundary.md):
  * a call's unused result is a v0 web that occupies the call's whole basic
  * block, so a pointer loaded after the call in that block is denied v0 (L101
  * is block-granular).  `func_8005AD64` is the last call before both the

@@ -1117,6 +1117,7 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o063/overlay_063.c.o: SURFACE_REBIND = $(OBJCOP
 
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o065/overlay65Initialize.c.o: SURFACE_REBIND = $(OBJCOPY) \
 	--redefine-sym mmAlloc=mmAlloc_o065Reloc \
+	--redefine-sym o65ParticleTexture=o65ParticleTexture_o065Reloc \
 	--redefine-sym texLoadTexture=texLoadTexture_o065Reloc $@
 
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o065/overlay_065.c.o: SURFACE_REBIND = $(OBJCOPY) \
@@ -1128,6 +1129,14 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o065/overlay_065.c.o: SURFACE_REBIND = $(OBJCOP
 	--redefine-sym func_80021970=func_80021970_o065Reloc \
 	--redefine-sym mathRnd=mathRnd_o065Reloc \
 	--redefine-sym mmFree=mmFree_o065Reloc \
+	--redefine-sym o65BillboardCorners=o65BillboardCorners_o065Reloc \
+	--redefine-sym o65CameraMotionActive=o65CameraMotionActive_o065Reloc \
+	--redefine-sym o65ParticleColors=o65ParticleColors_o065Reloc \
+	--redefine-sym o65ParticleTexture=o65ParticleTexture_o065Reloc \
+	--redefine-sym o65TrailGravity=o65TrailGravity_o065Reloc \
+	--redefine-sym o65TrailHorizontalSpeedRange=o65TrailHorizontalSpeedRange_o065Reloc \
+	--redefine-sym o65TrailVerticalSpeedBase=o65TrailVerticalSpeedBase_o065Reloc \
+	--redefine-sym o65VertexBufferIndex=o65VertexBufferIndex_o065Reloc \
 	--redefine-sym pointListRPY=pointListRPY_o065Reloc \
 	--redefine-sym texDPTextureX=texDPTextureX_o065Reloc \
 	--redefine-sym texFreeTexture=texFreeTexture_o065Reloc $@

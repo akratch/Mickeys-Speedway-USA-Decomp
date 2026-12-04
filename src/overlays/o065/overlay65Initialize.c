@@ -5,7 +5,7 @@ extern u8 gOverlay65InitFlag1;
 extern O65Particle gOverlay65Records[148];
 /* Legacy link marker at the one-past end of the particle pool. */
 extern u8 gOverlay65RecordsEnd[];
-extern TextureHeader *gOverlay65Handle;
+extern TextureHeader *o65ParticleTexture;
 extern u8 *gOverlay65Buffers[2];
 
 TextureHeader *texLoadTexture(s32 textureId);
@@ -26,7 +26,7 @@ void overlay65Initialize(void) {
         record[0x1B] = 0;
         record += 0x70;
     } while (record != end);
-    gOverlay65Handle = texLoadTexture(0x91);
+    o65ParticleTexture = texLoadTexture(0x91);
     overlay65ResetSlots();
     buffer = mmAlloc(0x7530, 0x87);
     bufferEnd = buffer + 0x3A98;

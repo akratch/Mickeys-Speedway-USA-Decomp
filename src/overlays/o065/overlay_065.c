@@ -23,11 +23,11 @@ O65Vertex *o65VertexCursor;
 
 
 extern O65Particle D_1908[150];
-extern O65Color D_1C0[7];
-extern O65Vec3f D_1D8[4];
-extern void *D_208;
-extern s32 D_20C;
-extern s32 D_210;
+extern O65Color o65ParticleColors[7];
+extern O65Vec3f o65BillboardCorners[4];
+extern TextureHeader *o65ParticleTexture;
+extern s32 o65CameraMotionActive;
+extern s32 o65VertexBufferIndex;
 extern f32 o65PreviousCameraX_o065Reloc;
 extern f32 o65PreviousCameraZ_o065Reloc;
 extern f32 o65CameraDeltaX_o065Reloc;
@@ -57,8 +57,8 @@ extern void func_overlay_065_F0000C38_18C4EA0(Gfx **, Mtx **, s32);
 #define O65_POLYGON(dl, ptr, numTris, texEnabled) { Gfx *_g = (Gfx *)(dl); _g->words.w0 = O65_SHIFTL((((numTris) - 1) << 4) | (texEnabled), 16, 8) | O65_SHIFTL(5, 24, 8) | O65_SHIFTL(((numTris)*16), 0, 16); _g->words.w1 = (unsigned int)(ptr); }
 #define O65_K0(x) (void *)(((u32)(x)+0x80000000))
 
-#define O65_MODE D_20C
-#define O65_INPUT D_208
+#define O65_MODE o65CameraMotionActive
+#define O65_INPUT o65ParticleTexture
 #define O65_CAMERA_X o65PreviousCameraX_o065Reloc
 #define O65_CAMERA_Z o65PreviousCameraZ_o065Reloc
 #define O65_DELTA_X o65CameraDeltaX_o065Reloc
@@ -95,8 +95,8 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
 
     commands = *commandList;
     cursor = *cursorPtr;
-    D_2988 = O65_BUFFER_TABLE[D_210];
-    D_210 ^= 1;
+    D_2988 = O65_BUFFER_TABLE[o65VertexBufferIndex];
+    o65VertexBufferIndex ^= 1;
     particle = D_1908;
     spawnCount = 4;
     remaining = 6;
@@ -165,7 +165,7 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
                 particle->floorY = (s16)(camera->y - 300.0f);
             }
 
-            colors = &D_1C0[mathRnd(0, 6)];
+            colors = &o65ParticleColors[mathRnd(0, 6)];
             particle->r = colors->red;
             particle->g = colors->green;
             particle->b = colors->blue;
@@ -175,7 +175,7 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
 
         if (particle->active != 0) {
             radius = (s16)(Sinf(particle->angle) * 50.0f);
-            pointListRPY(4, &particle->dx, D_1D8, transformed);
+            pointListRPY(4, &particle->dx, o65BillboardCorners, transformed);
             remaining--;
             groundIndex = 0;
             for (groundCount = 4; groundCount != 0; groundCount--) {
@@ -214,13 +214,13 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
 
 
 
-extern TextureHeader *gOverlay65Resource208;
+extern TextureHeader *o65ParticleTexture;
 extern void *gOverlay65Resource2980;
 extern void texFreeTexture(TextureHeader *texture);
 extern void mmFree(void *data);
 
 void overlay65Release(void) {
-    texFreeTexture(gOverlay65Resource208);
+    texFreeTexture(o65ParticleTexture);
     mmFree(gOverlay65Resource2980);
 }
 
@@ -244,7 +244,7 @@ void overlay65ResetSlots(void) {
 
 
 
-extern f32 D_214;
+extern f32 o65TrailGravity;
 extern O65Vertex *D_2988;
 extern O65Triangle D_800000C0[16];
 
@@ -253,7 +253,7 @@ extern O65Triangle D_800000C0[16];
  * active-camera setter, view setup, random range, sine, cosine and render-state
  * calls below; their zero-offset assembly carrier is not a shared callee.
  * The spawn call is a same-overlay JUMP to the adjacent record initializer.
- * LOCAL records bind D_1900, o65CameraDeltaX_o065Reloc, o65CameraDeltaZ_o065Reloc and D_2988 to BSS, D_214 and
+ * LOCAL records bind D_1900, o65CameraDeltaX_o065Reloc, o65CameraDeltaZ_o065Reloc and D_2988 to BSS, o65TrailGravity and
  * the triangle command address to data. The record pool starts at BSS zero.
  */
 
@@ -336,7 +336,7 @@ void func_overlay_065_F0000C38_18C4EA0(Gfx **commandPtr,
                     record->x[pointIndex] += o65CameraDeltaX_o065Reloc;
                     record->z[pointIndex] += o65CameraDeltaZ_o065Reloc;
                 }
-                record->velocityY -= D_214;
+                record->velocityY -= o65TrailGravity;
                 if (record->y[0] < record->floorY) {
                     record->active = 0;
                 }
@@ -383,9 +383,9 @@ void func_overlay_065_F0000C38_18C4EA0(Gfx **commandPtr,
 #define FIELD(base, type, off) (*(type *)((u8 *)(base) + (off)))
 
 
-extern O65Color D_1C0[7];
-extern s32 D_218;
-extern s32 D_21C;
+extern O65Color o65ParticleColors[7];
+extern s32 o65TrailHorizontalSpeedRange;
+extern s32 o65TrailVerticalSpeedBase;
 
 
 
@@ -416,10 +416,10 @@ void func_overlay_065_F0001A14_18C5C7C(f32 baseX, f32 baseY, f32 baseZ) {
                 }
                 break;
             }
-            record->velocityX = (f32)mathRnd(-D_218, D_218);
-            record->velocityY = (f32)mathRnd(D_21C, D_21C + 5);
-            record->velocityZ = (f32)mathRnd(-D_218, D_218);
-            colors = &D_1C0[mathRnd(0, 6)];
+            record->velocityX = (f32)mathRnd(-o65TrailHorizontalSpeedRange, o65TrailHorizontalSpeedRange);
+            record->velocityY = (f32)mathRnd(o65TrailVerticalSpeedBase, o65TrailVerticalSpeedBase + 5);
+            record->velocityZ = (f32)mathRnd(-o65TrailHorizontalSpeedRange, o65TrailHorizontalSpeedRange);
+            colors = &o65ParticleColors[mathRnd(0, 6)];
             record->red = colors->red;
             record->green = colors->green;
             record->blue = colors->blue;

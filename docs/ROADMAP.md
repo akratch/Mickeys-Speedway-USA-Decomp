@@ -29,7 +29,7 @@ The matching build still takes some identities and layout from the retail ROM.
 | --- | --- |
 | Initialized overlay bytes with a C owner | 55,488 of 61,312 (90.5%) |
 | Data-bearing modules: complete, partial, none | 51, 19, 17 |
-| Relocation records that borrow retail authority | 2,190 |
+| Relocation records that borrow retail authority | 2,158 |
 | Modules whose BSS size is borrowed | 27 |
 
 The [borrowing ledger](../config/runlink-residuals.us.json) names every

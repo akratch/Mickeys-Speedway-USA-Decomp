@@ -1,4 +1,4 @@
-#include "PR/ultratypes.h"
+#include "overlays/overlay_012.h"
 
 /* Tier B: each actual polygon path consumes two sixteen-byte triangles
  * over four vertices. The resident SpriteTriangle grammar establishes
@@ -7,11 +7,6 @@
  * constructors. Original names/declarations and flag bit meaning are
  * Tier D; this does not establish resource/graphics/native lifetime safety.
  */
-typedef struct O12Triangle {
-    u8 flags, vertex0, vertex1, vertex2;
-    s16 s0, t0, s1, t1, s2, t2;
-} O12Triangle;
-
 O12Triangle o12TrianglesA[2] = {
     { 64, 0, 1, 2, 0, 480, 0, 0, 2016, 512 },
     { 64, 1, 3, 2, 0, 0, 2016, 0, 2016, 512 },

@@ -5,6 +5,14 @@
 #include "game/track.h"
 #include "game/math.h"
 
+/* One SpriteTriangle-grammar record: flags, three vertex indices and three
+ * signed texture-coordinate pairs. overlay12TriangleData.c defines the
+ * effect lists. */
+typedef struct O12Triangle {
+    u8 flags, vertex0, vertex1, vertex2;
+    s16 s0, t0, s1, t1, s2, t2;
+} O12Triangle;
+
 typedef struct Overlay12Effect {
     f32 x0;
     f32 y0;
@@ -50,7 +58,7 @@ typedef struct Overlay12Particle {
     u8 pad17;
 } Overlay12Particle;
 
-extern s32 gOverlay12Ready;
+extern s32 o12Ready;
 
 typedef struct Overlay12TrackHeight {
     u8 pad00[0x24];
@@ -79,8 +87,8 @@ extern void *gOverlay12Resources[];
 extern s32 gOverlay12EffectColors[];
 extern s32 gOverlay12ParticleColors[];
 extern u8 gOverlay12QuadTriangles[];
-extern u8 gOverlay12TrianglesA[];
-extern u8 gOverlay12TrianglesB[];
+extern O12Triangle o12TrianglesA[2];
+extern O12Triangle o12TrianglesB[2];
 
 struct TextureHeader;
 struct Sprite;

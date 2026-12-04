@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "tools/runlink_pack.py compare --write-residuals",
   "about": "Residuals of the runlink packer against the shipped tables. `gmake check-runlink-tables` fails on any difference or borrowing not listed here and on any listed entry that no longer occurs; regenerate with `gmake runlink-residuals` only to record progress.",
-  "totals": {"differences": 0, "borrowed_records": 2190},
+  "totals": {"differences": 0, "borrowed_records": 2158},
   "differences": {
   },
   "borrowed": {
@@ -53,7 +53,7 @@
     },
     "placeholder": {
       "about": "identity of a symbol the source names only by placeholder (module, symbol, sites)",
-      "count": 674,
+      "count": 663,
       "entries": [
         [1, "D_0", 4],
         [1, "D_1DA0_array", 8],
@@ -199,10 +199,7 @@
         [12, "gOverlay12EffectColors", 4],
         [12, "gOverlay12ParticleColors", 2],
         [12, "gOverlay12QuadTriangles", 2],
-        [12, "gOverlay12Ready", 10],
         [12, "gOverlay12Resources", 4],
-        [12, "gOverlay12TrianglesA", 2],
-        [12, "gOverlay12TrianglesB", 2],
         [13, "D_80000000", 2],
         [14, "D_FC", 2],
         [14, "gOverlay14CommandHeader", 4],
@@ -667,14 +664,6 @@
         [71, "D_80000008", 2],
         [71, "D_80000028", 2],
         [71, "D_800000D8", 2],
-        [71, "gOverlay71InitialResourceReloc", 4],
-        [71, "gOverlay71Offset", 2],
-        [71, "gOverlay71PrimaryCoordinates", 2],
-        [71, "gOverlay71PrimaryRecords", 2],
-        [71, "gOverlay71Scale0", 2],
-        [71, "gOverlay71Scale1", 2],
-        [71, "gOverlay71SecondaryCoordinates", 2],
-        [71, "gOverlay71SecondaryRecords", 2],
         [79, "gOverlay79CounterReloc", 2],
         [79, "gOverlay79InitScaleReloc", 2],
         [83, "D_80000000", 2],

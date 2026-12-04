@@ -12,7 +12,7 @@ void func_overlay_071_F0000000_18C9B20(O71Object *object, O71Input *input,
     data = object->state;
     object->value02 = input->value20;
     object->value04 = input->value1F << 6;
-    object->value08 = gOverlay71Scale0;
+    object->value08 = o71ObjectScale;
 
     data->centerX = (f32)input->value0E * 10.0f;
     data->centerY = (f32)input->value10 * 10.0f;
@@ -20,7 +20,7 @@ void func_overlay_071_F0000000_18C9B20(O71Object *object, O71Input *input,
     data->extentX = (f32)input->value0A * 10.0f;
     data->extentY = (f32)input->value0C * 10.0f;
     data->radius = (f32)input->value1A * 10.0f;
-    scale = gOverlay71Scale1;
+    scale = o71InputScale;
     data->scaleX = (f32)input->value1C * scale;
     data->scaleY = (f32)input->value1D * scale;
     data->lowerLimit = (f32)input->value14 * scale;
@@ -74,7 +74,7 @@ void func_overlay_071_F0000278_18C9D98(O71Object *object) {
     O71State *state;
     O71Vertex *vertex;
 
-    SetLinkSlot(gOverlay71InitialResourceReloc, 2, 2);
+    SetLinkSlot(o71ResourceSlot, 2, 2);
     state = object->state;
     state->bank ^= 1;
     state->status = 0;
@@ -156,27 +156,27 @@ void func_overlay_071_F0000278_18C9D98(O71Object *object) {
 }
 
 void overlay71UpdateCoordinates(s32 amount) {
-    Overlay71SourceCoordinate *coordinate;
-    Overlay71CoordinateRecord *record;
+    O71TextureTTriplet *coordinate;
+    O71Triangle *record;
     register s32 previous;
     s16 remaining;
     s16 group;
 
-    gOverlay71Offset = (gOverlay71Offset + (amount * 2)) & 0x3FF;
+    o71TexturePhase = (o71TexturePhase + (amount * 2)) & 0x3FF;
     group = 0; do {
         if (group == 0) {
-            record = gOverlay71PrimaryRecords;
-            coordinate = gOverlay71PrimaryCoordinates;
+            record = o71PrimaryTriangles;
+            coordinate = o71PrimaryTextureT;
         } else {
-            record = gOverlay71SecondaryRecords;
-            coordinate = gOverlay71SecondaryCoordinates;
+            record = o71SecondaryTriangles;
+            coordinate = o71SecondaryTextureT;
         }
         previous = 7;
         remaining = previous;
         do {
-            record->x = coordinate->x + gOverlay71Offset;
-            record->y = coordinate->y + gOverlay71Offset;
-            record->z = coordinate->z + gOverlay71Offset;
+            record->t0 = coordinate->t0 + o71TexturePhase;
+            record->t1 = coordinate->t1 + o71TexturePhase;
+            record->t2 = coordinate->t2 + o71TexturePhase;
             coordinate++;
             record++;
             previous = remaining;
@@ -227,7 +227,7 @@ void func_overlay_071_F0000870_18CA390(Overlay71Command **commands,
                                        O71Object *object) {
     O71State *state;
 
-    SetLinkSlot(gOverlay71InitialResourceReloc, 2, 2);
+    SetLinkSlot(o71ResourceSlot, 2, 2);
     state = object->state;
     if (state->flags != 0) {
         camPushModelMtx(commands, context, object, 1.0f, 0.0f);

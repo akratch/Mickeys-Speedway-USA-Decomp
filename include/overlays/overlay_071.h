@@ -84,30 +84,24 @@ typedef struct Overlay71Command {
     u32 w1;
 } Overlay71Command;
 
-typedef struct Overlay71SourceCoordinate {
-    s16 x;
-    s16 y;
-    s16 z;
-} Overlay71SourceCoordinate;
+/* One SpriteTriangle-grammar record: flags, three vertex indices and three
+ * signed texture-coordinate pairs. */
+typedef struct O71Triangle {
+    u8 flags, vertex0, vertex1, vertex2;
+    s16 s0, t0, s1, t1, s2, t2;
+} O71Triangle;
+/* The T coordinates the updater writes into one triangle record. */
+typedef struct O71TextureTTriplet { s16 t0, t1, t2; } O71TextureTTriplet;
 
-typedef struct Overlay71CoordinateRecord {
-    u8 pad0[6];
-    s16 x;
-    u8 pad8[2];
-    s16 y;
-    u8 padC[2];
-    s16 z;
-} Overlay71CoordinateRecord;
-
-/* Module data, still owned by the raw image (phase 3). */
-extern const f32 gOverlay71Scale0;
-extern const f32 gOverlay71Scale1;
-extern s32 gOverlay71InitialResourceReloc;
-extern s16 gOverlay71Offset;
-extern Overlay71CoordinateRecord gOverlay71PrimaryRecords[];
-extern Overlay71CoordinateRecord gOverlay71SecondaryRecords[];
-extern Overlay71SourceCoordinate gOverlay71PrimaryCoordinates[];
-extern Overlay71SourceCoordinate gOverlay71SecondaryCoordinates[];
+/* Module data: overlay71Scales.c and overlay71EffectData.c. */
+extern const f32 o71ObjectScale;
+extern const f32 o71InputScale;
+extern s32 o71ResourceSlot;
+extern s16 o71TexturePhase;
+extern O71Triangle o71PrimaryTriangles[8];
+extern O71Triangle o71SecondaryTriangles[8];
+extern O71TextureTTriplet o71PrimaryTextureT[8];
+extern O71TextureTTriplet o71SecondaryTextureT[8];
 extern u8 D_80000008[];
 extern u8 D_80000028[];
 extern u8 D_800000D8[];

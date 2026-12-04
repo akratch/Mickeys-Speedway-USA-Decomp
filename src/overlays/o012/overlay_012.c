@@ -42,7 +42,7 @@ static void overlay12Initialize(void) {
     }
 
     gOverlay12Particles_o012Reloc[0].active = 0;
-    gOverlay12Ready = 1;
+    o12Ready = 1;
     o12EffectCount_o012Reloc = 0;
     o12ParticleCount_o012Reloc = 0;
     /* The zero goes through the loop counter: a literal store loads it in a
@@ -55,7 +55,7 @@ void func_overlay_012_F00000C4_186D344(void) {
     s32 i;
     Overlay12Effect *entry;
 
-    if (gOverlay12Ready != 0) {
+    if (o12Ready != 0) {
         if (o12TextureF3_o012Reloc != 0) {
             texFreeTexture(o12TextureF3_o012Reloc);
         }
@@ -93,7 +93,7 @@ void func_overlay_012_F00000C4_186D344(void) {
         gOverlay12Particles_o012Reloc[0].active = 0;
     }
 
-    gOverlay12Ready = 0;
+    o12Ready = 0;
     o12EffectCount_o012Reloc = 0;
     o12ParticleCount_o012Reloc = 0;
 }
@@ -105,7 +105,7 @@ void func_overlay_012_F00001B4_186D434(f32 x, f32 y, f32 z, f32 x2, f32 y2,
     Overlay12Effect *effect;
     s32 i;
 
-    if (gOverlay12Ready == 0) {
+    if (o12Ready == 0) {
         overlay12Initialize();
     }
     if (o12EffectCount_o012Reloc < 64) {
@@ -144,7 +144,7 @@ void func_overlay_012_F00002E4_186D564(f32 x, f32 y, f32 z, s32 type,
     s32 i;
     Overlay12Particle *particle;
 
-    if (gOverlay12Ready == 0) {
+    if (o12Ready == 0) {
         overlay12Initialize();
     }
     if (o12ParticleCount_o012Reloc < 5) {
@@ -467,7 +467,7 @@ void func_overlay_012_F0000910_186DB90(Overlay12Gfx **displayListPtr,
             previous[2] = effect->z0 - velocityZ;
             func_800084C4(&displayList, &vertices,
                           gOverlay12Resources[2 + effect->kind1],
-                          effect->kind1 == 0 ? gOverlay12TrianglesA : gOverlay12TrianglesB,
+                          effect->kind1 == 0 ? o12TrianglesA : o12TrianglesB,
                           effect, previous, effect->value * 8.0f,
                           primary, secondary, 0x200);
             break;

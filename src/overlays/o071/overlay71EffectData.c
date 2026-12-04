@@ -1,4 +1,4 @@
-#include "PR/ultratypes.h"
+#include "overlays/overlay_071.h"
 
 /* Tier B: the polygon commands consume 2/8/8 sixteen-byte records; the
  * updater consumes eight signed T-coordinate triplets for each record bank.
@@ -7,11 +7,6 @@
  * Original names/declarations are Tier D. The signed link-slot cell is passed
  * by value to SetLinkSlot; this source does not establish native address or
  * external vertex/state lifetime contracts. */
-typedef struct O71Triangle {
-    u8 flags, vertex0, vertex1, vertex2;
-    s16 s0, t0, s1, t1, s2, t2;
-} O71Triangle;
-typedef struct O71TextureTTriplet { s16 t0, t1, t2; } O71TextureTTriplet;
 
 s32 o71ResourceSlot = 71;
 s16 o71TexturePhase = 0;

@@ -1292,51 +1292,43 @@ typedef struct Overlay1CallbackObject {
     Overlay1CallbackState *state;
 } Overlay1CallbackObject;
 
-/* The body matches all 56 words and all 13 relocation identities, including
- * the empty post-callback mode-mask test. Its form is not natural C and is
- * listed in docs/cleanup-queue.md. */
+/* Runs the test callback of action mode 5 when the active mode is not 5 and
+ * its mask allows the active mode, then the active mode's update callback.
+ * The empty test of the mask after the test call keeps the target's
+ * allocation; it is listed in docs/cleanup-queue.md. */
 extern s32 overlay1ActivateObject(void *object);
 
-void overlay1StartTimerCallbacks(Overlay1CallbackObject *object, s32 amount)
-{
-  O1ActionModeData *entry;
-  s32 (*testCallback)(void);
-  s32 (*loadedTestCallback)(void);
-  void (*updateCallback)(void);
-  s32 index;
-  u8 mode;
-  if (overlay1ActivateObject(object) != 0)
-  {
-    gOverlay1TickRate_o001Reloc = amount;
-    gOverlay1FrameTicks_o001Reloc = amount;
-    entry = o1ActionModes_o001Reloc;
-    for (index = 5; index != 6; index++, entry++)
-    {
-      mode = ((Overlay1CallbackState *) gOverlay1ActiveState_o001Reloc)->mode;
-      if (index != mode)
-      {
-        loadedTestCallback = entry->test;
-        testCallback = loadedTestCallback;
-        if (testCallback != 0)
-        {
-          if ((entry->mask & (1 << mode)) != 0)
-          {
-            testCallback();
-            if (entry->mask)
-            {
-            }
-          }
-        }
-      }
-    }
+void overlay1StartTimerCallbacks(Overlay1CallbackObject *object, s32 amount) {
+    O1ActionModeData *entry;
+    s32 (*testCallback)(void);
+    void (*updateCallback)(void);
+    s32 index;
+    u8 mode;
 
-    mode = ((Overlay1CallbackState *) gOverlay1ActiveState_o001Reloc)->mode;
-    updateCallback = o1ActionModes_o001Reloc[mode].update;
-    if (updateCallback != 0)
-    {
-      updateCallback();
+    if (overlay1ActivateObject(object) != 0) {
+        gOverlay1TickRate_o001Reloc = amount;
+        gOverlay1FrameTicks_o001Reloc = amount;
+        entry = o1ActionModes_o001Reloc;
+        for (index = 5; index != 6; index++, entry++) {
+            mode = ((Overlay1CallbackState *)gOverlay1ActiveState_o001Reloc)->mode;
+            if (index != mode) {
+                testCallback = entry->test;
+                if (testCallback != 0) {
+                    if ((entry->mask & (1 << mode)) != 0) {
+                        testCallback();
+                        if (entry->mask) {
+                        }
+                    }
+                }
+            }
+        }
+
+        mode = ((Overlay1CallbackState *)gOverlay1ActiveState_o001Reloc)->mode;
+        updateCallback = o1ActionModes_o001Reloc[mode].update;
+        if (updateCallback != 0) {
+            updateCallback();
+        }
     }
-  }
 }
 
 /* ---- overlay1FindDirectionalObject ---- */

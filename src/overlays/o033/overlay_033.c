@@ -8,12 +8,14 @@
 /*
  * `original = allocation;` is hoisted above the null test inside `if (1) { }`.
  * The hoist puts the copy in the branch delay slot, and the region boundary
- * (L97) stops uopt deleting the matching move at the join.
+ * (L97) stops uopt deleting the matching move at the join. `unused` is never
+ * read; its home puts `status` at the target's offset. Both are
+ * listed in docs/cleanup-queue.md.
  */
 void overlay33InitializeBuffers(void) {
     s32 width;
     s32 height;
-    volatile s32 unused;
+    s32 unused;
     s32 status;
     s32 allocation;
     s32 original;
@@ -40,11 +42,7 @@ void overlay33InitializeBuffers(void) {
                 (void *)((s32)allocation + (width * height * 2));
             gOverlay33ActiveBuffer =
                 D_800D1C28[D_800D1C38];
-            if (osRecvMesg(&D_800D2CD0,
-                                                &status, 0) == 0) {
-                do {
-                } while (osRecvMesg(
-                             &D_800D2CD0, &status, 0) == 0);
+            while (osRecvMesg(&D_800D2CD0, &status, 0) == 0) {
             }
             gOverlay33Initialized[0x3790] = 1;
         } else {

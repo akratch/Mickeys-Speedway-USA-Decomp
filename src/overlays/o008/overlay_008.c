@@ -1403,10 +1403,12 @@ void func_overlay_008_F0003278_1860FD0(void *unused0,
     }
 }
 
-/* Loading the lower threshold through upperThreshold before
- * overwriting it preserves IDO's copy-coalescing order ($f2, then $f0).
- * The complete TU, four runtime LOCAL identities and configured ROM are
- * freshly proved with the restored literal-pool source. */
+/*
+ * Writes each pair's two scaled values to the active output buffer. A pair
+ * whose selector has bit 20 set first takes its value from the state's flags
+ * and position. The selector is read through the `output` parameter, which is
+ * dead by then.
+ */
 void overlay8ScaleOutputs(void *unused, Overlay8ScaleState *state,
                           Overlay8ScaleContext *context,
                           Overlay8ScaleOutput *output) {
@@ -1423,14 +1425,13 @@ void overlay8ScaleOutputs(void *unused, Overlay8ScaleState *state,
     i = 0;
 
     if (context->count > 0) {
-        upperThreshold = 0.2f;
-        lowerThreshold = upperThreshold;
+        lowerThreshold = 0.2f;
         upperThreshold = -0.2f;
         do {
             output = (Overlay8ScaleOutput *)pair->selector;
             index = (u32)output & 0xFF;
-            /* Inert allocation aid retained by exact C; tracked in
-             * docs/cleanup-queue.md. */
+            /* The empty test gives `index` a second use, which keeps it in
+             * a1 (listed in docs/cleanup-queue.md). */
             if (!index) {}
             record = context->slots[index].record;
 

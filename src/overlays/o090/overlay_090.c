@@ -356,10 +356,10 @@ void func_overlay_090_F00000FC_18D4BF4(Overlay90Owner *owner,
     *sound++ = state->value36;
     *sound = 0x2000;
 
-    sine = func_8002A8BC(state->angle);
-    cosine = func_8002A8C0(state->angle);
+    sine = Cosf(state->angle);
+    cosine = Sinf(state->angle);
     side = state->value18;
-    radial = func_8002A8C0(state->value34) * state->value30 +
+    radial = Sinf(state->value34) * state->value30 +
              (state->value1C + 80.0f);
     forward = state->value20 + -100.0f;
     owner->x = side * sine + forward * cosine + state->x;

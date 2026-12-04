@@ -40,12 +40,12 @@ void overlay25InitializeEffect(Overlay25Object *object,
 
         state->activeDuration = 60;
         state->velocityX =
-            (func_8002A8C0(combinedAngle) * ownerState->scale) +
-            (func_8002A8C0(ownerState->baseAngle) * -32.0f);
+            (Sinf(combinedAngle) * ownerState->scale) +
+            (Sinf(ownerState->baseAngle) * -32.0f);
         state->lift = 16.0f;
         state->velocityZ =
-            (func_8002A8BC(combinedAngle) * ownerState->scale) +
-            (func_8002A8BC(ownerState->baseAngle) * -32.0f);
+            (Cosf(combinedAngle) * ownerState->scale) +
+            (Cosf(ownerState->baseAngle) * -32.0f);
     } else {
         state->activeDuration = 0;
         object->flags |= 0x0800;

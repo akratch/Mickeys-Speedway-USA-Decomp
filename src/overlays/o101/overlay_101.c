@@ -1731,23 +1731,23 @@ void overlay101DrawClock(Overlay101Gfx **displayList, Mtx **matrices, Overlay101
     if (item == 2)
     {
       angle = (s32) ((major * 65536.0f) / 24.0f);
-      scaledA = func_8002A8BC(angle) * 10.0f;
-      scaledB = func_8002A8C0(angle) * 10.0f;
+      scaledA = Cosf(angle) * 10.0f;
+      scaledB = Sinf(angle) * 10.0f;
       point = 4;
     }
     else if (item == 1)
     {
       angle = (s32) ((middle * 65536.0f) / 60.0f);
-      scaledA = func_8002A8BC(angle) * 10.0f;
+      scaledA = Cosf(angle) * 10.0f;
       scaledB = 10.0f;
-      scaledB = func_8002A8C0(angle) * scaledB;
+      scaledB = Sinf(angle) * scaledB;
       point = 4;
     }
     else
     {
       angle = (((s32) phaseSpill.minor.read) << 16) / 60;
-      scaledA = func_8002A8BC(angle) * 10.0f;
-      scaledB = func_8002A8C0(angle) * 10.0f;
+      scaledA = Cosf(angle) * 10.0f;
+      scaledB = Sinf(angle) * 10.0f;
       point = 4;
     }
     if (point--)

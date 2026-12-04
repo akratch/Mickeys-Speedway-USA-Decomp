@@ -489,7 +489,7 @@ void func_overlay_045_F0000764_188CBBC(
                     }
                 }
 
-                element->unk12 = (s32)(func_8002A8C0(element->unk0C) * 5.0f);
+                element->unk12 = (s32)(Sinf(element->unk0C) * 5.0f);
                 remaining--;
                 element++;
             }
@@ -725,9 +725,9 @@ static void func_overlay_045_F0001158_188D5B0(
 
                     upper = (0x78 - top) + element->unk12 + element->unk1E;
                     lower = (0x78 - bottom) + element->unk12 + element->unk1E;
-                    sine = func_8002A8BC(
+                    sine = Cosf(
                         element->unk0A + ((s16)element->unk20 << 8));
-                    cosine = func_8002A8C0(
+                    cosine = Sinf(
                         element->unk0A + ((s16)element->unk20 << 8));
                     screenLeft = left - 0xA0U;
                     screenRight = right - 0xA0U;

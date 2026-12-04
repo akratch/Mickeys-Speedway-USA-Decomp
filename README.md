@@ -11,7 +11,7 @@ from the original stub but have not been modernized or verified.
 <!-- SCOREBOARD_BEGIN -->
 ## Progress
 
-[![resident functions](https://img.shields.io/badge/resident_functions_matched-1353_of_1460_(92.67%25)-blue)](#progress) [![bytes](https://img.shields.io/badge/code_bytes_resolved-943640_of_943640_(100.00%25)-blue)](#progress) [![names](https://img.shields.io/badge/symbols_named-1503_adopted-blue)](#progress)
+[![resident functions](https://img.shields.io/badge/resident_functions_matched-1353_of_1460_(92.67%25)-blue)](#progress) [![bytes](https://img.shields.io/badge/code_bytes_resolved-943640_of_943640_(100.00%25)-blue)](#progress) [![names](https://img.shields.io/badge/symbols_named-1514_adopted-blue)](#progress)
 
 Physical text: 944,316 bytes; reviewed nonexecutable alignment: 676 bytes.
 
@@ -22,16 +22,16 @@ Physical text: 944,316 bytes; reviewed nonexecutable alignment: 676 bytes.
 | Verified assembly | 29,740 | 475,048 | 6.26% |
 | Overlay C | 468,592 | 468,592 | 100.00% |
 | Resident functions matched | 1,353 | 1,460 | 92.67% |
-| Resident functions named | 1,434 | 1,460 | 98.22% |
+| Resident functions named | 1,445 | 1,460 | 98.97% |
 
-Whole program is resident C plus verified assembly plus overlay C. Totals exclude [reviewed nonexecutable alignment](docs/executable-accounting.md). Function and naming ratios cover the resident segment; overlay progress is measured separately in executable bytes. A function counts only when the ROM rebuilds byte-identically with its C compiled in place of its assembly, so a `NON_MATCHING` body counts as unmatched exactly like extracted assembly. Verified assembly is 107 hand-written functions kept as assembly on purpose; [the proof for each](docs/VERIFIED_ASSEMBLY.md) is re-derived from the ROM by `tools/hasm_audit.py`. 1,503 symbols are adopted in `symbol_addrs.us.txt`.
+Whole program is resident C plus verified assembly plus overlay C. Totals exclude [reviewed nonexecutable alignment](docs/executable-accounting.md). Function and naming ratios cover the resident segment; overlay progress is measured separately in executable bytes. A function counts only when the ROM rebuilds byte-identically with its C compiled in place of its assembly, so a `NON_MATCHING` body counts as unmatched exactly like extracted assembly. Verified assembly is 107 hand-written functions kept as assembly on purpose; [the proof for each](docs/VERIFIED_ASSEMBLY.md) is re-derived from the ROM by `tools/hasm_audit.py`. 1,514 symbols are adopted in `symbol_addrs.us.txt`.
 
 | Resident area | Functions | Matched to C | Named, still asm | Unnamed | Identified |
 | :--- | ---: | ---: | ---: | ---: | :--- |
 | libultra corridor | 300 | 271 | 29 | 0 | `██████████████████▓▓` 100.0% |
-| game code, TU identified | 1160 | 1082 | 52 | 26 | `███████████████████▓` 97.8% |
+| game code, TU identified | 1160 | 1082 | 63 | 15 | `███████████████████▓` 98.7% |
 | game code, not yet split | 0 | 0 | 0 | 0 | `░░░░░░░░░░░░░░░░░░░░` 0.0% |
-| **total** | 1460 | 1353 | 81 | 26 | `███████████████████▓` 98.2% |
+| **total** | 1460 | 1353 | 92 | 15 | `███████████████████▓` 99.0% |
 
 `█` matched to C · `▓` named but still assembly · `░` neither. Naming runs ahead of matching: a function is decompiled against an already-identified translation unit.
 

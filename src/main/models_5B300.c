@@ -221,10 +221,10 @@ extern ConvListEntry D_800D78F0[];
 s32 mmAlloc(s32 size, s32 tag);
 void *mmAlloc2(s32 size, u32 colourTag);
 void func_80058FF0(ConvListEntry *entries, s32 count);
-void func_8002A82C(void *mtx);
+void matrixID(void *mtx);
 void mtxf_mul(void *lhs, void *rhs, void *dest);
 void func_8002AA50(void *transform, void *matrix);
-void func_80029AB8(void *matrix, f32 scale);
+void mathSquashY(void *matrix, f32 scale);
 void mtxf_transform_point(Matrix matrix, f32 x, f32 y, f32 z,
                           f32 *outX, f32 *outY, f32 *outZ);
 ModelRenderCamera *camGetListPtr(void);
@@ -621,7 +621,7 @@ void func_8005AF14(ModelRenderInstance *instance, ModelRenderContext *context,
         func_8002AA50(&asset->transform, matrix);
         if (asset->scale != 1.0f) {
             scale = asset->scale;
-            func_80029AB8(matrix, asset->scale);
+            mathSquashY(matrix, asset->scale);
         }
     } else {
         func_8002AA50(model, matrix);
@@ -681,8 +681,8 @@ void func_8005AF14(ModelRenderInstance *instance, ModelRenderContext *context,
         pitch = Arctanf(dy, (dx * dx) + (dz * dz));
         func_8002B040(head, Z1, Z1, 1.0f, &dx, &dy, &dz);
         angle = -yaw;
-        sine = func_8002A8C0(angle);
-        cosine = func_8002A8BC(angle);
+        sine = Sinf(angle);
+        cosine = Cosf(angle);
         rawAngle = Arctanf(-((dx * cosine) + (dz * sine)), (dz * cosine) - (dx * sine));
         clampedAngle = rawAngle;
         if (rawAngle > 0x4000) {
@@ -694,8 +694,8 @@ void func_8005AF14(ModelRenderInstance *instance, ModelRenderContext *context,
         }
         clampedAngle = ((f32) clampedAngle / 16384.0f) * 8192.0f;
         func_8002B040(head, Z2, 1.0f, Z2, &dx, &dy, &dz);
-        sine = func_8002A8C0(angle);
-        cosine = func_8002A8BC(angle);
+        sine = Sinf(angle);
+        cosine = Cosf(angle);
         rawAngle = Arctanf(-((dx * cosine) + (dz * sine)), dy);
         transform.rotation2 = (clampedAngle + rawAngle) & 0xFFFF;
         transform.rotation0 = yaw;
@@ -705,7 +705,7 @@ void func_8005AF14(ModelRenderInstance *instance, ModelRenderContext *context,
         mtxf_transform_point(*head, node->x, node->y, node->z,
                              &transform.x, &transform.y, &transform.z);
         func_8002AA50(&transform, neck);
-        func_80029AB8(neck, scale);
+        mathSquashY(neck, scale);
     }
 
     if (model->type == 1 && func_800290A0() == 0) {
@@ -751,7 +751,7 @@ void func_8005B644(Matrix *matrices, Matrix *root, ModelMatrixNode *node, s32 co
     i = 0;
     if (count > 0) {
         do {
-            func_8002A82C(temp);
+            matrixID(temp);
             temp[3][0] = node->x;
             temp[3][1] = node->y;
             temp[3][2] = node->z;

@@ -838,11 +838,11 @@ void func_overlay_047_F0000B30_1891948(s32 updateRate) {
         }
         ov47Bss_1C0[count].texture = NULL;
         func_8002FB34(&D_800D3140, ov47Bss_1C0, 320.0f, 0, 1.0f, 1.0f, -2, 0x1003);
-        func_8002A82C(localMatrix);
+        matrixID(localMatrix);
         matrixTranslate(icon->x, icon->y, 0.0f, localMatrix);
         scale = icon->scale / 1.16f;
         matrixScale(scale, scale, scale, localMatrix);
-        func_8002A604(icon->rotationZ, localMatrix);
+        matrixRoll(icon->rotationZ, localMatrix);
         camCopyOrthoMatrix(cameraMatrix);
         mtxf_mul(localMatrix, cameraMatrix, resultMatrix);
         mtxf_to_mtx(resultMatrix, D_800D3144);

@@ -143,7 +143,7 @@ void func_overlay_009_F0000000_1866678(O9Object *object, s32 steps) {
             params->bobOffset = current;
         }
         object->y +=
-            params->bobOffset * func_8002A8C0(params->angle2A);
+            params->bobOffset * Sinf(params->angle2A);
         func_8005AF14(savedEntry, entryData, object);
         lightObject(object, savedEntry, object->unk50,
                       ((O9Entry *)savedEntry)->items[((O9Entry *)savedEntry)->index]);
@@ -194,7 +194,7 @@ static void func_overlay_009_F0000540_1866BB8(O9Angle *angle, void *unused,
             motion->velocity = 0.0f;
             motion->angle28 = -angle->angle;
         } else {
-            motion->velocity += 20.0f * func_8002A8C0(delta);
+            motion->velocity += 20.0f * Sinf(delta);
             motion->angle28 += (s32) motion->velocity;
         }
         motion->velocity *= 0.995f;
@@ -371,14 +371,14 @@ static void func_overlay_009_F0000CE4_186735C(O9IntegrateOutput *out, O9Integrat
         }
         fraction = 1.0f - (control->velocity / control->speedLimit);
         control->velocity += control->acceleration * step;
-        xVelocity = func_8002A8C0(angle) * control->scaleX * fraction;
-        zVelocity = func_8002A8BC(angle) * control->scaleX * fraction;
+        xVelocity = Sinf(angle) * control->scaleX * fraction;
+        zVelocity = Cosf(angle) * control->scaleX * fraction;
     } else {
         xExtra = 0.0f;
         yExtra = 0.0f;
         zExtra = 0.0f;
-        xVelocity = func_8002A8C0(angle) * control->scaleX;
-        zVelocity = func_8002A8BC(angle) * control->scaleX;
+        xVelocity = Sinf(angle) * control->scaleX;
+        zVelocity = Cosf(angle) * control->scaleX;
     }
     yVelocity = 0.0f;
     out->zero = 0.0f;
@@ -495,10 +495,10 @@ void func_overlay_009_F00010B4_186772C(O9MotionResult *out, O9MotionOwner *owner
         i = steps - 1;
     }
 
-    trigA = func_8002A8C0(0x8000 - state->angle);
-    trigB = func_8002A8BC(0x8000 - state->angle);
-    yawA = func_8002A8C0(out->targetAngle - targetAngle);
-    yawB = func_8002A8BC(out->targetAngle - targetAngle);
+    trigA = Sinf(0x8000 - state->angle);
+    trigB = Cosf(0x8000 - state->angle);
+    yawA = Sinf(out->targetAngle - targetAngle);
+    yawB = Cosf(out->targetAngle - targetAngle);
     /* baseX, not a cross of its own: its live range already overlaps
      * blend's c27 web, so the merged symbol inherits that edge (L115).
      * And smoothY is cached for this one use only.  The copy is deleted by
@@ -525,8 +525,8 @@ void func_overlay_009_F00010B4_186772C(O9MotionResult *out, O9MotionOwner *owner
     baseX = owner->x + (state->axisX * state->tilt);
     baseY = owner->y + (state->axisY * state->tilt);
     baseZ = owner->z + (state->axisZ * state->tilt);
-    trigA = func_8002A8C0(state->angle + 0x4000);
-    trigB = func_8002A8BC(state->angle + 0x4000);
+    trigA = Sinf(state->angle + 0x4000);
+    trigB = Cosf(state->angle + 0x4000);
     blend = D_78;
     speedTarget = state->input;
     if (speedTarget < 0.0f) speedTarget = -speedTarget;

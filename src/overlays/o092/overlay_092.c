@@ -142,7 +142,7 @@ void func_overlay_092_F0000308_18D6228(Overlay92Owner *owner,
                 blend = 0.0f;
             }
             blend = 1.0f - (blend / 150.0f);
-            wave = (func_8002A8C0((s32)((blend * 32767.0f) + 16384.0f)) *
+            wave = (Sinf((s32)((blend * 32767.0f) + 16384.0f)) *
                     -0.5f) +
                    0.5f;
             if (state->timer == 0) {
@@ -160,7 +160,7 @@ void func_overlay_092_F0000308_18D6228(Overlay92Owner *owner,
              * Retains the stack-backed float lifetime; see cleanup queue. */
             x.bits = x.bits;
             x.value = ((pathX - x.value) * wave) + x.value;
-            y = ((((func_8002A8BC((s32)(wave * 65535.0f)) * -0.5f) +
+            y = ((((Cosf((s32)(wave * 65535.0f)) * -0.5f) +
                     0.5f) *
                    30.0f) +
                  (y + ((pathY - y) * wave)));

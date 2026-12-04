@@ -148,10 +148,10 @@ extern void texDPTextureX(Overlay47Command **commands, void *texture, s32 flags,
 extern void texDPInit(Overlay47Command **commands);
 extern void func_8002FB34(Overlay47Command **commands, Overlay47TextureNode *textures,
                         f32 x, f32 y, f32 scaleX, f32 scaleY, s32 mode, s32 flags);
-extern void func_8002A82C(MtxF matrix);
+extern void matrixID(MtxF matrix);
 extern void matrixTranslate(f32 x, f32 y, f32 z, MtxF matrix);
 extern void matrixScale(f32 x, f32 y, f32 z, MtxF matrix);
-extern void func_8002A604(s16 rotation, MtxF matrix);
+extern void matrixRoll(s16 rotation, MtxF matrix);
 extern void camCopyOrthoMatrix(MtxF matrix);
 extern void mtxf_mul(MtxF lhs, MtxF rhs, MtxF dest);
 extern void mtxf_to_mtx(MtxF source, Mtx *dest);

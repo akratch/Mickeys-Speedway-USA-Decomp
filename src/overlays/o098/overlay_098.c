@@ -213,7 +213,7 @@ void overlay98RenderReflections(Gfx **dl, Mtx **matrixHeap,
                     inverse.rot4 = -object->rotZ;
                     inverse.rot2 = -object->rotY;
                     inverse.rot0 = -object->rotX;
-                    emittedReflection = 1; func_8002AC84(&inverse, matrixC);
+                    emittedReflection = 1; matrix_XYZ_YPR_SCL(&inverse, matrixC);
                     transform.x = object->x;
                     transform.y = referenceY - distance;
                     transform.z = object->z;

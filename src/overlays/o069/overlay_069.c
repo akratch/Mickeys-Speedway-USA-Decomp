@@ -25,9 +25,9 @@ void overlay69UpdateAnchor(Overlay69AnchorObject *object, s32 updateContext) {
         func_8002B040(matrix, 0.0f, 0.0f, 1.0f,
                                    &forwardX, &forwardY, &forwardZ);
         angle = Arctanf(forwardX, forwardZ);
-        state->x = (*matrix)[3][0] - func_8002A8C0(angle) * 18.0f;
+        state->x = (*matrix)[3][0] - Sinf(angle) * 18.0f;
         state->y = object->y;
-        state->z = (*matrix)[3][2] - func_8002A8BC(angle) * 18.0f;
+        state->z = (*matrix)[3][2] - Cosf(angle) * 18.0f;
         state->angle = angle;
     } else {
         state->x = object->x;

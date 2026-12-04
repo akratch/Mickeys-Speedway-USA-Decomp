@@ -263,7 +263,7 @@ s32 func_overlay_043_F0000324_188A2F4(Overlay43ProjectInput *input, s32 useNodes
         gO43Fallback.alpha = level->priority;
         recordCount = 1;
         record = records[0];
-        func_8002A82C(record->matrix);
+        matrixID(record->matrix);
         record->matrix[1][1] = 0.0f;
     } else {
         return 0;
@@ -275,7 +275,7 @@ s32 func_overlay_043_F0000324_188A2F4(Overlay43ProjectInput *input, s32 useNodes
     transform.roll = 0;
     transform.pitch = 0;
     transform.yaw = 0;
-    func_8002AE10(&transform, state->transform);
+    matrix_XYZ_YPR(&transform, state->transform);
 
     if (state->boundsMode == 0) {
         extent = input->scaleSource->scale * input->scale;
@@ -337,7 +337,7 @@ s32 func_overlay_043_F0000324_188A2F4(Overlay43ProjectInput *input, s32 useNodes
         extent = state->fallbackScale;
     }
 
-    func_8002A82C(matrix);
+    matrixID(matrix);
     matrix[0][0] = extent;
     matrix[1][1] = extent;
     matrix[2][2] = extent;
@@ -448,7 +448,7 @@ static void func_overlay_043_F00010A8_188B078(Overlay43RotationInput *input,
     y = direction.y;
     z = direction.z;
     output->owner = owner;
-    func_8002A82C(output);
+    matrixID(output);
 
     output->unk00 = 1.2f;
     output->unk10 = -(x / y);

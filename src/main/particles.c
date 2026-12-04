@@ -574,10 +574,10 @@ void func_8003D4FC(void **dListArg, void **verticesArg, ParticleRenderGroup *gro
                     geometryFlags = entry->geometryFlags;
                     vertexAlpha = entry->alphaWord >> 8;
                     if (geometryFlags & 1) {
-                        sine1 = func_8002A8BC(entry->rotation2);
-                        cosine1 = func_8002A8C0(entry->rotation2);
-                        sine0 = func_8002A8BC(entry->rotation0);
-                        cosine0 = func_8002A8C0(entry->rotation0);
+                        sine1 = Cosf(entry->rotation2);
+                        cosine1 = Sinf(entry->rotation2);
+                        sine0 = Cosf(entry->rotation0);
+                        cosine0 = Sinf(entry->rotation0);
                         if (pointCount > 0) {
                             do {
                                 xScaled = (f32)points[0] * entry->scale;
@@ -597,10 +597,10 @@ void func_8003D4FC(void **dListArg, void **verticesArg, ParticleRenderGroup *gro
                             } while (emitted != pointCount);
                         }
                     } else if (geometryFlags & 2) {
-                        sine1 = func_8002A8BC(entry->rotation1);
-                        cosine1 = func_8002A8C0(entry->rotation1);
-                        sine0 = func_8002A8BC(entry->rotation0);
-                        cosine0 = func_8002A8C0(entry->rotation0);
+                        sine1 = Cosf(entry->rotation1);
+                        cosine1 = Sinf(entry->rotation1);
+                        sine0 = Cosf(entry->rotation0);
+                        cosine0 = Sinf(entry->rotation0);
                         if (pointCount > 0) {
                             do {
                                 xScaled = (f32)points[0] * entry->scale;
@@ -620,8 +620,8 @@ void func_8003D4FC(void **dListArg, void **verticesArg, ParticleRenderGroup *gro
                             } while (emitted != pointCount);
                         }
                     } else if (geometryFlags & 4) {
-                        sine1 = func_8002A8BC(entry->rotation0);
-                        cosine1 = func_8002A8C0(entry->rotation0);
+                        sine1 = Cosf(entry->rotation0);
+                        cosine1 = Sinf(entry->rotation0);
                         if (pointCount > 0) {
                             do {
                                 xScaled = (f32)points[0] * entry->scale;

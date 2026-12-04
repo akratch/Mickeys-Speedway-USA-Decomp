@@ -136,8 +136,8 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
             particle->y = (s16)((f32)mathRnd(200, 250) + camera->y);
             lateralX = (f32)mathRnd(-500, 500);
             lateralZ = (f32)mathRnd(-500, 500);
-            sinAngle = func_8002A8BC(camera->angle);
-            cosAngle = func_8002A8C0(camera->angle);
+            sinAngle = Cosf(camera->angle);
+            cosAngle = Sinf(camera->angle);
             particle->x = (s16)((camera->x + lateralX * sinAngle) -
                                 lateralZ * cosAngle);
             particle->z = (s16)(camera->z + lateralZ * sinAngle +
@@ -174,7 +174,7 @@ void overlay65UpdateParticles(Gfx **commandList, Mtx **cursorPtr,
         }
 
         if (particle->active != 0) {
-            radius = (s16)(func_8002A8C0(particle->angle) * 50.0f);
+            radius = (s16)(Sinf(particle->angle) * 50.0f);
             pointListRPY(4, &particle->dx, D_1D8, transformed);
             remaining--;
             groundIndex = 0;
@@ -298,8 +298,8 @@ void func_overlay_065_F0000C38_18C4EA0(Gfx **commandPtr,
     } else {
         randomX = (f32)mathRnd(-500, 500);
         randomZ = (f32)mathRnd(-500, 500);
-        sinAngle = func_8002A8BC(camera->angle);
-        cosAngle = func_8002A8C0(camera->angle);
+        sinAngle = Cosf(camera->angle);
+        cosAngle = Sinf(camera->angle);
         spawnX = (camera->x + (randomX * sinAngle)) -
                  (randomZ * cosAngle);
         spawnY = (f32)mathRnd(-100, -50) + camera->y;

@@ -140,8 +140,8 @@ static void func_overlay_031_F0000000_187F520(void) {
         angle = 0;
         D_8007CA98[level - 2] = out;
         for (i = 0; i < level; i++) {
-            s = func_8002A8BC(angle);
-            c = func_8002A8C0(angle);
+            s = Cosf(angle);
+            c = Sinf(angle);
             *out++ = s * 2.0f + c * 2.0f;
             *out++ = s * 2.0f - c * 2.0f;
             angle += (s16)(0xFFFF / level);

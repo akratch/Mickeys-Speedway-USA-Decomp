@@ -58,8 +58,8 @@ void func_overlay_079_F0000000_18CCFA0(Overlay79Object *object,
     state->effectTimer = 0xF0;
     random = mathRnd(-0x7FFF, 0x8000);
     range = mathRnd(0, (s32)state->travelRadius);
-    state->targetX = state->homeX - (func_8002A8C0(random) * range);
-    state->targetZ = state->homeZ - (func_8002A8BC(random) * range);
+    state->targetX = state->homeX - (Sinf(random) * range);
+    state->targetZ = state->homeZ - (Cosf(random) * range);
     func_8005AD64(object, 0, -1, 0.0f);
 }
 
@@ -270,8 +270,8 @@ void func_overlay_079_F0000134_18CD0D4(Overlay79Object *object,
                 state->step = 0;
                 angle = mathRnd(-0x7FFF, 0x8000);
                 range = mathRnd(0, (s32)state->travelRadius);
-                state->targetX = state->homeX - (func_8002A8C0(angle) * range);
-                state->targetZ = state->homeZ - (func_8002A8BC(angle) * range);
+                state->targetX = state->homeX - (Sinf(angle) * range);
+                state->targetZ = state->homeZ - (Cosf(angle) * range);
                 dx = object->x - state->targetX;
                 dz = object->z - state->targetZ;
                 state->targetAngle = Arctanf(dx, dz);
@@ -281,8 +281,8 @@ void func_overlay_079_F0000134_18CD0D4(Overlay79Object *object,
             if (state->step == 0) {
                 angle = mathRnd(-0x7FFF, 0x8000);
                 range = mathRnd(0, (s32)state->travelRadius);
-                state->targetX = state->homeX - (func_8002A8C0(angle) * range);
-                state->targetZ = state->homeZ - (func_8002A8BC(angle) * range);
+                state->targetX = state->homeX - (Sinf(angle) * range);
+                state->targetZ = state->homeZ - (Cosf(angle) * range);
                 dx = object->x - state->targetX;
                 dz = object->z - state->targetZ;
                 state->targetAngle = Arctanf(dx, dz);
@@ -312,9 +312,9 @@ void func_overlay_079_F0000134_18CD0D4(Overlay79Object *object,
                 desc.objectId = 0x144;
                 desc.kind = 0x14;
                 desc.flags = 0;
-                desc.x = (func_8002A8C0(object->angle) * 18.0f) + object->x;
+                desc.x = (Sinf(object->angle) * 18.0f) + object->x;
                 desc.y = object->y;
-                desc.z = (func_8002A8BC(object->angle) * 18.0f) + object->z;
+                desc.z = (Cosf(object->angle) * 18.0f) + object->z;
                 desc.parent = object;
                 desc.scale = object->scale;
                 spawned = func_8000590C(&desc, 1);
@@ -350,8 +350,8 @@ void func_overlay_079_F0000134_18CD0D4(Overlay79Object *object,
     dy = (object->velocityY * update) +
          (O79_GRAVITY_HALF * update * update);
     object->velocityY += O79_GRAVITY * update;
-    dx = func_8002A8C0(object->angle) * distance;
-    dz = func_8002A8BC(object->angle) * distance;
+    dx = Sinf(object->angle) * distance;
+    dz = Cosf(object->angle) * distance;
 
     start[0] = object->x;
     start[1] = object->y + state->heightOffset;
@@ -474,7 +474,7 @@ void func_overlay_079_F0000FA0_18CDF40(
         dy = pos->y - v;
         dz = pos->z - w;
         len = sqrtf((dx * dx) + (dz * dz));
-        angle = func_8002A8BC((s16) Arctanf(dy, len));
+        angle = Cosf((s16) Arctanf(dy, len));
         if (angle != 0.0f) {
             value = delta / angle;
             len = sqrtf((nx * nx) + (nz * nz));

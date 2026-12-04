@@ -147,7 +147,7 @@ extern void viGetCurrentSize_o011Reloc(u32 *width, u32 *height);
 extern void camStandardOrtho_o011Reloc(Overlay11Gfx **displayList, Mtx **matrix);
 extern void texDPTextureX_o011Reloc(Overlay11Gfx **displayList, void *texture,
                                     s32 flags, s16 parameter);
-extern f32 func_8002A8C0_o011Reloc(s32 angle);
+extern f32 Sinf_o011Reloc(s32 angle);
 extern u32 joyGetPressed_o011Reloc(s32 controller);
 extern void func_800290AC_o011Reloc(s32 mode);
 extern void func_800291D8_o011Reloc(s32 value);

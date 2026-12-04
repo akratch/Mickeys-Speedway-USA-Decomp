@@ -55,8 +55,11 @@ one shared type before the record can have a C owner.
 
 - 97 entries in the [source review queue](cleanup-queue.md) are exact matches
   written in a form a reviewer would question.
-- 26 resident functions have no semantic name. An address label is correct
-  until there is evidence for a better one.
+- 15 resident functions keep address labels. All are verified assembly: 11
+  have no reference identity, one matches a JFG routine that JFG also leaves
+  on an address label, and 3 match JFG routines too short to pass the
+  [tier-A threshold](modules.md#the-tier-a-adoption-threshold). An address
+  label is correct until there is evidence for a better one.
 - Overlay 1 has 11 text translation units and overlay 65 has two. Their
   boundaries and flags still need ownership evidence.
 

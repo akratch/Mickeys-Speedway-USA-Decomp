@@ -192,8 +192,8 @@ void func_overlay_087_F0000128_18D3090(Overlay87Object *object,
                 (state->verticalAcceleration + gOverlay87Gravity) * update;
         }
 
-        dx = func_8002A8C0(state->angle) * distance;
-        moveZ = func_8002A8BC(state->angle) * distance;
+        dx = Sinf(state->angle) * distance;
+        moveZ = Cosf(state->angle) * distance;
         func_80008128(object, dx, verticalDelta, moveZ);
         newAngle = (state->angle - oldAngle) & 0xFFFF;
         crossed = (oldAngle - state->angle) & 0xFFFF;

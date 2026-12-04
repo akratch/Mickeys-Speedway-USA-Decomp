@@ -7,7 +7,7 @@
 
 /* Called with a matrix by the projection builder and with the motion output
  * block by the motion helper; unprototyped so both views pass a pointer. */
-extern void func_8002A82C();
+extern void matrixID();
 
 /* ---- overlay43InitializeState ---- */
 typedef struct Overlay43Command {
@@ -272,7 +272,7 @@ extern Overlay43Record gO43FallbackReloc;
 extern Overlay43Level *levelGetLevel(void);
 extern f32 sqrtf(f32 value);
 extern s16 dAngle(s16 from, s16 to, f32 fraction);
-extern void func_8002AE10(Overlay43Transform *transform, MtxF matrix);
+extern void matrix_XYZ_YPR(Overlay43Transform *transform, MtxF matrix);
 extern void mtxf_mul(MtxF a, MtxF b, MtxF out);
 extern void mtxf_transform_point(MtxF matrix, f32 x, f32 y, f32 z,
                                  f32 *outX, f32 *outY, f32 *outZ);
@@ -509,7 +509,7 @@ typedef struct Vec3f {
 } Vec3f;
 
 extern void func_80029FE4(Overlay43RotationInput *input, Vec3f *direction);
-extern void func_8002A82C(Overlay43MotionOutput *output);
+extern void matrixID(Overlay43MotionOutput *output);
 
 /* ---- overlay43AllocateResources ---- */
 typedef struct Overlay43AllocInput {

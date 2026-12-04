@@ -794,8 +794,8 @@ void rain_render_splashes(s32 updateRate) {
                 if (found != 0) {
                     temp = func_800299E8(0, 0xFFFF);
                     radius = (f32) func_800299E8(0x26, 0xFF);
-                    x = (func_8002A8C0(temp) * radius) + player->x;
-                    z = (func_8002A8BC(temp) * radius) + player->z;
+                    x = (Sinf(temp) * radius) + player->x;
+                    z = (Cosf(temp) * radius) + player->z;
                     if (func_8001398C(x, z, 0x800, &heightResult) != 0) {
                         splash->x = x;
                         splash->z = z;
@@ -892,8 +892,8 @@ void rain_sound(s32 updateRate) {
     f32 sinOffset;
 
     length = 1152.0f - (f32) (D_8007C6EC >> 6);
-    cosOffset = func_8002A8C0(-0x8000 - D_800D40DC->rotationX);
-    sinOffset = func_8002A8BC(-0x8000 - D_800D40DC->rotationX);
+    cosOffset = Sinf(-0x8000 - D_800D40DC->rotationX);
+    sinOffset = Cosf(-0x8000 - D_800D40DC->rotationX);
     x = D_800D40DC->x - (length * cosOffset);
     y = D_800D40DC->y;
     z = D_800D40DC->z - (length * sinOffset);

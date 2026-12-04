@@ -18,11 +18,11 @@ void overlay21RegisterPlane(Overlay21Object *object, Overlay21Init *init) {
     object->unused4 = 0;
     plane = object->plane;
     plane->id = object->id;
-    value = func_8002A8C0(object->angle0);
-    plane->normalX = func_8002A8BC(object->angle1) * value;
-    plane->normalY = -func_8002A8C0(object->angle1);
-    value = func_8002A8BC(object->angle0);
-    plane->normalZ = func_8002A8BC(object->angle1) * value;
+    value = Sinf(object->angle0);
+    plane->normalX = Cosf(object->angle1) * value;
+    plane->normalY = -Sinf(object->angle1);
+    value = Cosf(object->angle0);
+    plane->normalZ = Cosf(object->angle1) * value;
     plane->distance = -((plane->normalX * object->x) +
                         (plane->normalY * object->y) +
                         (plane->normalZ * object->z));

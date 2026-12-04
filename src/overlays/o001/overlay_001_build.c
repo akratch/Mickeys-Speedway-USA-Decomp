@@ -57,8 +57,8 @@ void overlay1BuildPointRecord(Overlay1PointRecord *output,
 
     (void)unused;
 
-    angleComponent0 = func_8002A8C0(source->angle);
-    angleComponent1 = func_8002A8BC(source->angle);
+    angleComponent0 = Sinf(source->angle);
+    angleComponent1 = Cosf(source->angle);
 
     if (source->flags & 2) {
         scale = -16.0f;

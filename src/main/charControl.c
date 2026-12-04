@@ -921,7 +921,7 @@ void func_8001CB84(ControlActor *actor, s32 updateRate) {
             player->unk154 = 0.0f;
             player->unk150 = 0.0f;
         }
-        tiltCos = func_8002A8BC(player->unk162) * func_8002A8BC(player->unk164);
+        tiltCos = Cosf(player->unk162) * Cosf(player->unk164);
         if (tiltCos < 0.0f) {
             bounce = 0.0f;
         } else {
@@ -1390,8 +1390,8 @@ void func_8001DCD0(s16 rotation, ControlVector3 *vector, s16 *pitch, s16 *yaw) {
     f32 transformedX;
 
     angle = -rotation;
-    cosine = func_8002A8C0(angle);
-    transformedX = func_8002A8BC(angle);
+    cosine = Sinf(angle);
+    transformedX = Cosf(angle);
     y = vector->y;
     pitchX = (vector->z * cosine) + (vector->x * transformedX);
     transformedX = (vector->z * transformedX) - (vector->x * cosine);
@@ -1881,7 +1881,7 @@ void func_8001EC44(s32 unused, ControlVector3 *pos, ControlVector3 *vel,
         dy = pos->y - v;
         dz = pos->z - w;
         len = sqrtf((dx * dx) + (dz * dz));
-        angle = func_8002A8BC((s16) Arctanf(dy, len));
+        angle = Cosf((s16) Arctanf(dy, len));
         if (angle != 0.0f) {
             value = delta / angle;
             len = sqrtf((nx * nx) + (nz * nz));

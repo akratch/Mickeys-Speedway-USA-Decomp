@@ -357,8 +357,8 @@ common:
         if (limit < object->velocityY) {
             object->velocityY = limit;
         }
-        object->velocityX = func_8002A8C0(object->angle) * -state->timer;
-        object->velocityZ = func_8002A8BC(object->angle) * -state->timer;
+        object->velocityX = Sinf(object->angle) * -state->timer;
+        object->velocityZ = Cosf(object->angle) * -state->timer;
         func_80008128(object, object->velocityX, object->velocityY,
                       object->velocityZ);
     }
@@ -366,8 +366,8 @@ common:
     state->vertexBank = 1 - state->vertexBank;
     vertex = &state->vertices[state->vertexBank * 6];
     phase = (s32)(object->timer * 32768.0f);
-    horizontal = (s32)(func_8002A8C0(phase) * 64.0f);
-    vertical = (s32)(func_8002A8BC(phase) * 64.0f);
+    horizontal = (s32)(Sinf(phase) * 64.0f);
+    vertical = (s32)(Cosf(phase) * 64.0f);
     if (horizontal < 0) {
         horizontal = -horizontal;
     }

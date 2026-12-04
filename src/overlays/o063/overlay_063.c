@@ -180,7 +180,7 @@ void overlay63UpdateEffects(s32 updateRate) {
                 particle->height = 0x1000;
                 particle->heightRate = -mathRnd(0x100, 0x200);
             }
-            particle->jitter = (s8)(s32)(func_8002A8C0(particle->angle) * 5.0f);
+            particle->jitter = (s8)(s32)(Sinf(particle->angle) * 5.0f);
             pos.posX = (f32)particle->x;
             pos.posY = (f32)(particle->y + particle->jitter);
             pos.posZ = 0.0f;

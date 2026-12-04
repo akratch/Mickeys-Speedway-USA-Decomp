@@ -279,10 +279,10 @@ void func_8004FAD0(MtxF matrix, u16 *perspNorm, f32 fovy, f32 aspect,
                    f32 nearPlane, f32 farPlane, f32 scale);
 void mtxf_transform_point(MtxF matrix, f32 x, f32 y, f32 z,
                           f32 *outX, f32 *outY, f32 *outZ);
-void func_80029AB8(MtxF matrix, f32 scale);
+void mathSquashY(MtxF matrix, f32 scale);
 void func_8002AA50(CameraScaledTransform *transform, MtxF matrix);
-void func_8002AB78(CameraTransform *transform, MtxF matrix);
-void func_8002AE10(CameraTransform *transform, MtxF matrix);
+void matrix_RPY_XYZ(CameraTransform *transform, MtxF matrix);
+void matrix_XYZ_YPR(CameraTransform *transform, MtxF matrix);
 void camCopyOrthoMatrix(MtxF matrix);
 void sprDPset(Gfx **dlist, u8 *spriteData, s32 flags,
                    f32 frame, s32 alpha);
@@ -893,7 +893,7 @@ void camSetProjMtx(Gfx **dlist, Mtx **mtx) {
         D_800CEC68.y -= camera->shakeY;
         D_800CEC68.z -= camera->shakeZ;
     }
-    func_8002AE10(&D_800CEC68, D_800CF1A0);
+    matrix_XYZ_YPR(&D_800CEC68, D_800CF1A0);
     mtxf_mul(D_800CF1A0, D_800CEC98, D_800CED18);
 
     if (dlist != NULL) {
@@ -915,7 +915,7 @@ void camSetProjMtx(Gfx **dlist, Mtx **mtx) {
         D_800CEC68.y += camera->shakeY;
         D_800CEC68.z += camera->shakeZ;
     }
-    func_8002AB78(&D_800CEC68, D_800CF1E0);
+    matrix_RPY_XYZ(&D_800CEC68, D_800CF1E0);
     mtxf_to_mtx(D_800CF1E0, &D_800CF160);
 }
 /* PROVENANCE: adapted from JFG's public decomp, src/camera.c:camOrthoYAspect. */
@@ -953,7 +953,7 @@ void camStandardOrtho(Gfx **dlist, Mtx **mtx) {
 /* PROVENANCE: adapted from JFG's public decomp, src/camera.c:camStandardPersp. */
 void camStandardPersp(Gfx **dlist, Mtx **mtx) {
     gSPPerspNormalize((*dlist)++, D_800CEC94);
-    func_8002AE10(&D_80079F18, D_800CF220);
+    matrix_XYZ_YPR(&D_80079F18, D_800CF220);
     mtxf_mul(D_800CF220, D_800CEC98, D_800CED18);
     mtxf_to_mtx(D_800CED18, *mtx);
     gSPMatrix((*dlist)++, (u32) *mtx + 0x80000000, 0);
@@ -1015,7 +1015,7 @@ void func_80022E80(CameraScaledTransform *transform) {
     inverse.transform.z = 0.0f;
     inverse.transform.scale = 1.0f;
     func_8002AA50(transform, D_800CF2B8);
-    func_8002AE10((CameraTransform *) &inverse.transform, D_800CF2F8);
+    matrix_XYZ_YPR((CameraTransform *) &inverse.transform, D_800CF2F8);
     D_800CF2B0 = 1.0f / transform->scale;
     x = D_800CEA20[D_800CEC64].transform.x - transform->x;
     y = D_800CEA20[D_800CEC64].transform.y - transform->y;
@@ -1076,13 +1076,13 @@ void func_80022FD4(Gfx **dlist, Mtx **mtx, void *vertices,
     localY = D_800CF2A8 - transformedY;
     localZ = D_800CF2AC - transformedZ;
 
-    cosine = func_8002A8C0(sprite->angle);
-    sine = func_8002A8BC(sprite->angle);
+    cosine = Sinf(sprite->angle);
+    sine = Cosf(sprite->angle);
     rotatedX = (localX * sine) + (localZ * cosine);
     rotatedZ = (localZ * sine) - (localX * cosine);
     angle = Arctanf(rotatedX,
                     sqrtf((localY * localY) + (rotatedZ * rotatedZ)));
-    cosine = -func_8002A8C0(Arctanf(rotatedX, rotatedZ));
+    cosine = -Sinf(Arctanf(rotatedX, rotatedZ));
     if (rotatedZ < 0.0f) {
         rotatedZ = -rotatedZ;
         cosine = -cosine;
@@ -1129,7 +1129,7 @@ void func_80022FD4(Gfx **dlist, Mtx **mtx, void *vertices,
         D_800CF220[0][2] = -D_800CF220[0][2];
     }
     if (sprite->matrixScale != 1.0f) {
-        func_80029AB8(D_800CF220, sprite->matrixScale);
+        mathSquashY(D_800CF220, sprite->matrixScale);
     }
     mtxf_mul(D_800CF220, D_800CF2B8, D_800CECD8);
     mtxf_mul(D_800CECD8, D_800CED18, D_800CF220);
@@ -1281,7 +1281,7 @@ void func_80023598(Gfx **dlist, Mtx **mtx, CameraVertex **vertices,
 
     func_80034434(1);
     camDoSpriteDirect(dlist, mtx, vertices, spriteData, x, y, z,
-                  func_8002A8BC(angle) * zRotation, scale, matrixScale,
+                  Cosf(angle) * zRotation, scale, matrixScale,
                   mirroredFrame, 0x10E, alpha);
     func_80034434(0);
 
@@ -1333,7 +1333,7 @@ void camDoSprite(Gfx **dlist, Mtx **mtx, CameraVertex **vertices,
         D_800CECD8[0][1] = -D_800CECD8[0][1];
     }
     if (flags & 0x8000) {
-        func_80029AB8(D_800CECD8, -segment->transform.scale);
+        mathSquashY(D_800CECD8, -segment->transform.scale);
     }
     mtxf_to_mtx(D_800CECD8, *mtx);
     D_800CED58 = *mtx;
@@ -1408,10 +1408,10 @@ void camDoSpriteDirect(Gfx **dlist, Mtx **mtx, CameraVertex **vertices,
         D_800CECD8[0][1] = -D_800CECD8[0][1];
     }
     if (flags & 0x8000) {
-        func_80029AB8(D_800CECD8, -scale);
+        mathSquashY(D_800CECD8, -scale);
     }
     if (matrixScale != 1.0f) {
-        func_80029AB8(D_800CECD8, matrixScale);
+        mathSquashY(D_800CECD8, matrixScale);
     }
     mtxf_to_mtx(D_800CECD8, *mtx);
     D_800CED58 = *mtx;
@@ -1501,7 +1501,7 @@ void camDo2DSprite(Gfx **dlist, Mtx **mtx, CameraVertex **vertices,
         mathScaleMtx(D_800CF220, scale, scale, 1.0f);
     }
 
-    func_8002AE10(&D_800CEC68, matrices.aspectMatrix);
+    matrix_XYZ_YPR(&D_800CEC68, matrices.aspectMatrix);
     mtxf_mul(D_800CF220, matrices.aspectMatrix, D_800CECD8);
     mtxf_to_mtx(D_800CECD8, *mtx);
     D_800CED58 = *mtx;
@@ -1612,7 +1612,7 @@ void camPushModelMtx(Gfx **dlist, Mtx **mtx, CameraScaledTransform *transform,
         mtxf_translate_y(D_800CECD8, scaleY);
     }
     if (scale != 1.0f) {
-        func_80029AB8(D_800CECD8, scale);
+        mathSquashY(D_800CECD8, scale);
     }
     mtxf_mul(D_800CECD8, D_800CED18, D_800CF260);
     mtxf_to_mtx(D_800CF260, *mtx);
@@ -1898,9 +1898,9 @@ void func_80024ED8(CameraTransform *source, s32 unused, Camera *dest) {
     } else {
         distance = 150.0f;
     }
-    targetX = source->x - (func_8002A8C0(source->yRotation) * distance);
+    targetX = source->x - (Sinf(source->yRotation) * distance);
     targetY = source->y + (distance * D_80081A48);
-    targetZ = source->z - (func_8002A8BC(source->yRotation) * distance);
+    targetZ = source->z - (Cosf(source->yRotation) * distance);
     dest->transform.x = targetX;
     dest->unk18 = targetX;
     dest->unk1C = targetY;

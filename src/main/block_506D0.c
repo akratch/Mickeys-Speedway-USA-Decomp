@@ -24,8 +24,8 @@ void func_8004FAD0(MtxF mf, u16 *perspNorm, f32 fovy, f32 aspect,
     s32 angle;
 
     angle = (s32)(fovy * D_80083F60);
-    sine = func_8002A8BC(angle);
-    cot = (sine / func_8002A8C0(angle)) * scale;
+    sine = Cosf(angle);
+    cot = (sine / Sinf(angle)) * scale;
     aspectCot = cot / aspect;
     deltaZ = scale / (nearPlane - farPlane);
     mf[0][0] = aspectCot;

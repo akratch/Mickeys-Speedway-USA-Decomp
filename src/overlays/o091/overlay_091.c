@@ -55,7 +55,7 @@ void overlay91UpdateTimeline(Overlay91TimelineObject *object, s32 elapsed) {
                 } else {
                     fraction = (value << 14) / 60;
                     elapsed = 0;
-                    ratio = func_8002A8C0(fraction);
+                    ratio = Sinf(fraction);
                     object->minValue = ((-(-225.0f)) * ratio) + minimum;
                     object->currentValue =
                         ((0.0f - 0.0f) * ratio) + 0.0f;
@@ -77,7 +77,7 @@ void overlay91UpdateTimeline(Overlay91TimelineObject *object, s32 elapsed) {
                 } else {
                     fraction = (value << 14) / 120;
                     elapsed = 0;
-                    ratio = func_8002A8C0(fraction);
+                    ratio = Sinf(fraction);
                     object->value0 = (s16)(32768.0f * ratio);
                 }
                 break;
@@ -148,7 +148,7 @@ void overlay91UpdateTimeline(Overlay91TimelineObject *object, s32 elapsed) {
                 } else {
                     fraction = (value << 14) / 60;
                     elapsed = 0;
-                    ratio = func_8002A8BC(fraction);
+                    ratio = Cosf(fraction);
                     object->minValue = 225.0f + (minimum * ratio);
                     object->currentValue =
                         ((0.0f - 0.0f) * ratio) + 0.0f;

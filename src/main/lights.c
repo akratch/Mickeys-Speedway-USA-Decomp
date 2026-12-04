@@ -886,10 +886,10 @@ f32 func_80019934(f32 maxValue, f32 distance, f32 inverseRange, s32 falloffType)
             temp = 1.0f - sqrtf(temp);
             break;
         case 3:
-            temp = func_8002A8BC(temp * 16384.0f);
+            temp = Cosf(temp * 16384.0f);
             break;
         case 4:
-            temp = func_8002A8BC(temp * 16384.0f);
+            temp = Cosf(temp * 16384.0f);
             temp *= temp;
             break;
         case 5:

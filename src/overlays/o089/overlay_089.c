@@ -26,10 +26,10 @@ static void overlay89UpdateEffect(const Overlay89Object *transform,
         return;
     }
 
-    trigA0 = func_8002A8C0(transform->angleA);
-    trigB0 = func_8002A8BC(transform->angleA);
-    trigA1 = func_8002A8C0(transform->angleB);
-    trigB1 = func_8002A8BC(transform->angleB);
+    trigA0 = Sinf(transform->angleA);
+    trigB0 = Cosf(transform->angleA);
+    trigA1 = Sinf(transform->angleB);
+    trigB1 = Cosf(transform->angleB);
 
     scaleValue = (scaleArg = effect->scale);
     scaleValue *= gOverlay89EffectScale;

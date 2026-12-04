@@ -193,9 +193,9 @@ static void func_overlay_084_F0000314_18D07F4(Overlay84Object *object,
             }
         }
 
-        baseX = func_8002A8C0(state->angle) * scale->radius + object->x;
+        baseX = Sinf(state->angle) * scale->radius + object->x;
         baseY = state->height + object->y;
-        baseZ = func_8002A8BC(state->angle) * scale->radius + object->z;
+        baseZ = Cosf(state->angle) * scale->radius + object->z;
         targetX = baseX + state->blend * (node->x - baseX);
         targetY = baseY + state->blend * (node->y - baseY);
         targetZ = baseZ + state->blend * (node->z - baseZ);

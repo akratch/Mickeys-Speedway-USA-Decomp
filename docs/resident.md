@@ -313,7 +313,7 @@ They are shorter revisions of JFG's `trackasm.s` and stay assembly.
 `shadows.c` allocates and switches the shadow buffers (`shadowInitBuffers`,
 `shadowChangeBuffer`) and generates shadow geometry (`shadowGenerate`). The four
 routines that follow it, `shadowBoxPolyOverlap`, `shadowBoundingBox`,
-`func_80018544` and `func_80018654`, use odd single-precision FP registers and
+`func_80018544` and `shadowMakeYs`, use odd single-precision FP registers and
 stay assembly. In JFG they are the `shadows_214A0.c` unit.
 
 `lights.c` manages light objects: `setupLights`, `addObjectLight`,
@@ -571,7 +571,7 @@ Each routine's proof is in [verified assembly](VERIFIED_ASSEMBLY.md).
 |---|---|
 | `entrypoint` | Reset entry |
 | `main/trackasm` | `trackMakePolylist`, `getXZCompareMask`, `getYCompareMask`, `trackLightAsm` |
-| `main/shadows_fp`, `_19144`, `_19254` | `shadowBoxPolyOverlap`, `shadowBoundingBox`, `func_80018544`, `func_80018654` |
+| `main/shadows_fp`, `_19144`, `_19254` | `shadowBoxPolyOverlap`, `shadowBoundingBox`, `func_80018544`, `shadowMakeYs` |
 | `main/lights2` | Nine lighting and drawing routines |
 | `main/math_util` | The maths library |
 | `main/matrix`, `main/math_matrix`, `main/matrix_2BC40` | Matrix construction |

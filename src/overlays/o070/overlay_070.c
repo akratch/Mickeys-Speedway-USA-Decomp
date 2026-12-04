@@ -70,8 +70,8 @@ void func_overlay_070_F00000D8_18C92A0(O70Object *object, s32 ticks) {
             }
         }
 
-        sine = func_8002A8BC(-related->angle);
-        cosine = func_8002A8C0(-related->angle);
+        sine = Cosf(-related->angle);
+        cosine = Sinf(-related->angle);
         pair = (O70Pair *)&gOverlay70PairTableReloc[state->type * 2];
         pairX = (f32)pair->x;
         pairZ = (f32)pair->z;

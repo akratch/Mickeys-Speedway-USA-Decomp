@@ -214,7 +214,7 @@ void func_overlay_086_F0000474_18D22AC(Overlay86Object *object, s32 steps) {
                         amSndStopXYZ(result);
                     }
                 }
-                shake = (s32) (func_8002A8C0(state->wobblePhase) * 1024.0f);
+                shake = (s32) (Sinf(state->wobblePhase) * 1024.0f);
                 *cursor++ = 0xC;
                 cursor += 5;
                 cursor[-5] = (s16) state->shakeLevel;

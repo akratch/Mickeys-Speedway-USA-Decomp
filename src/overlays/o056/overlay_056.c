@@ -140,9 +140,9 @@ extern void func_8002F618(O56Gfx **displayList, O56Marker *marker, s32 x, s32 y,
                          u8 red, u8 green, u8 blue, s32 alpha);
 extern void texDPTextureX(O56Gfx **displayList, void *texture, s32 mode,
                          s32 flags);
-extern void func_8002A82C(MtxF matrix);
+extern void matrixID(MtxF matrix);
 extern void matrixTranslate(f32 x, f32 y, f32 z, MtxF matrix);
-extern void func_8002A604(s16 angle, MtxF matrix);
+extern void matrixRoll(s16 angle, MtxF matrix);
 extern void camCopyOrthoMatrix(MtxF matrix);
 extern void mtxf_mul(MtxF lhs, MtxF rhs, MtxF dest);
 extern void mtxf_to_mtx(MtxF src, Mtx *dest);
@@ -261,8 +261,8 @@ void func_overlay_056_F00001A0_18A2F18(O56Gfx **displayList, Mtx **matrixCursor,
     }
     viGetCurrentSize((s32 *) &screenWidth, (s32 *) &screenHeight);
     dot = D_800D31C8[22];
-    c = func_8002A8BC(level->angle);
-    sinA = func_8002A8C0(level->angle);
+    c = Cosf(level->angle);
+    sinA = Sinf(level->angle);
     cosA = c;
     alpha = o56MinimapFadeState_o056Reloc * 2;
     alpha = (alpha > 255) ? 255 : alpha;
@@ -281,7 +281,7 @@ void func_overlay_056_F00001A0_18A2F18(O56Gfx **displayList, Mtx **matrixCursor,
         }
         if (i < D_8007BEF4) {
             texDPTextureX(&dl, NULL, 5, 0);
-            func_8002A82C(mtxA);
+            matrixID(mtxA);
             if (D_8007BF08 != 0) {
                 mapX += (f32)(o56LayoutXOffsets_o056Reloc[slot] - level->offsetX + 520);
             } else {
@@ -292,9 +292,9 @@ void func_overlay_056_F00001A0_18A2F18(O56Gfx **displayList, Mtx **matrixCursor,
                             (f32)(screenHeight >> 1) - mapY,
                             0.0f, mtxA);
             if (D_8007BF08 != 0) {
-                func_8002A604(-(obj->angle - level->angle), mtxA);
+                matrixRoll(-(obj->angle - level->angle), mtxA);
             } else {
-                func_8002A604(obj->angle - level->angle, mtxA);
+                matrixRoll(obj->angle - level->angle, mtxA);
             }
             camCopyOrthoMatrix(mtxB);
             mtxf_mul(mtxA, mtxB, mtxC);

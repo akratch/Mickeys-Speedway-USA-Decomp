@@ -141,7 +141,7 @@ void overlay99ApplySegment(Overlay99Influence *influence, f32 t) {
                 if (distance > 0.0f) {
                     along = distance * invLength;
                     if ((along > 0.0f) && (along < 1.0f)) {
-                        wave = func_8002A8BC(
+                        wave = Cosf(
                             (s32)(distance * invLength * 16384.0f));
                         width = influence->widthScale * along;
                         t = overlay99ProjectVector(normalZ, deltaX, sideD,
@@ -153,9 +153,9 @@ void overlay99ApplySegment(Overlay99Influence *influence, f32 t) {
                             t = width - t;
                             edge = influence->edgeWidth;
                             if (t < edge) {
-                                along = func_8002A8BC(
+                                along = Cosf(
                                     (s32)((t * 16384.0f) / edge));
-                                amount = func_8002A8C0(
+                                amount = Sinf(
                                              (s32)(t * 65536.0f *
                                                    invAngle) +
                                              phase) *

@@ -214,8 +214,8 @@ void overlay100DrawMotion(Gfx **dList, Overlay100Motion *motion) {
         alphaStep = motion->remaining * 4;
     }
     angle = camGetPtr();
-    sinAngle = func_8002A8BC(*angle + 0x8000);
-    cosAngle = func_8002A8C0(*angle + 0x8000);
+    sinAngle = Cosf(*angle + 0x8000);
+    cosAngle = Sinf(*angle + 0x8000);
     row = motion->bank;
     phase = motion->nextBank;
     while (row--) {

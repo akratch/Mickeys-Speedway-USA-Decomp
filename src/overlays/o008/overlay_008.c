@@ -1764,9 +1764,9 @@ f32 func_overlay_008_F00034A0_18611F8(O8P34A0Owner *owner,
             if (trigA <= state->phase3F0) {
                 state->phase3F0 -= trigA;
             }
-            trigA = func_8002A8C0(
+            trigA = Sinf(
                 (s32)((state->phase3EC / trigA) * 65536.0f));
-            trigB = func_8002A8C0(
+            trigB = Sinf(
                 (s32)((state->phase3F0 / 6.283185f) * 65536.0f));
             strength *= 4096.0f;
             state->output3F4 = outputAngle + (s16)(strength * trigA);
@@ -1805,7 +1805,7 @@ f32 func_overlay_008_F00034A0_18611F8(O8P34A0Owner *owner,
             if (factor <= state->phase3EC) {
                 state->phase3EC -= factor;
             }
-            trigA = func_8002A8C0(
+            trigA = Sinf(
                 (s32)((state->phase3EC / factor) * 65536.0f));
             state->output3F4 = (s32)(8192.0f * strength * trigA);
         } else {
@@ -1969,10 +1969,10 @@ void func_overlay_008_F00042A8_1862000(O8P42A8Actor *actor,
         actor->motion28 += (targetHeight - actor->motion28) * smoothing;
     }
 
-    firstTrig = func_8002A8C0(0x8000 - state->directionDC);
-    secondTrig = func_8002A8BC(0x8000 - state->directionDC);
-    relativeFirst = func_8002A8C0(actor->angle2 - tableAngle);
-    relativeSecond = func_8002A8BC(actor->angle2 - tableAngle);
+    firstTrig = Sinf(0x8000 - state->directionDC);
+    secondTrig = Cosf(0x8000 - state->directionDC);
+    relativeFirst = Sinf(actor->angle2 - tableAngle);
+    relativeSecond = Cosf(actor->angle2 - tableAngle);
     lateral = (actor->motion24 * relativeSecond) -
               (actor->motion28 * relativeFirst);
     baseX = lateral * firstTrig;
@@ -1994,8 +1994,8 @@ void func_overlay_008_F00042A8_1862000(O8P42A8Actor *actor,
     posX = owner->xC + (state->offset14 * state->heightE8);
     posY = owner->y10 + (state->offset18 * state->heightE8);
     posZ = owner->z14 + (state->offset1C * state->heightE8);
-    firstTrig = func_8002A8C0(state->directionDC + 0x4000);
-    secondTrig = func_8002A8BC(state->directionDC + 0x4000);
+    firstTrig = Sinf(state->directionDC + 0x4000);
+    secondTrig = Cosf(state->directionDC + 0x4000);
 
     if (state->modifier100 != 0) {
         smoothing = (f32)(state->modifier100 * -12);
@@ -2186,8 +2186,8 @@ static void func_overlay_008_F0004CF0_1862A48(O8P4CF0Actor *actor,
             s32 targetA;
             f32 factor;
 
-            axisA = func_8002A8C0(-actor->angle000);
-            axisB = func_8002A8BC(-actor->angle000);
+            axisA = Sinf(-actor->angle000);
+            axisB = Cosf(-actor->angle000);
             horizontalA = normalPtr->z * axisA + normalPtr->x * axisB;
             horizontalB = normalPtr->z * axisB - normalPtr->x * axisA;
             targetA = Arctanf(-horizontalA, normalPtr->y);

@@ -424,7 +424,7 @@ Baseline: every detector over IDO-compiled functions (`tools/hasm_audit.py --bas
 | `mathRnd` | `main/math_util` | 1 | 0x2a57c | 108 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 26 words, 4 masked; trapping signed add/sub x3 | supported |
 | `func_800299E8` | `main/math_util` | 3 | 0x2a5e8 | 72 | trapping signed add/sub x1 | supported |
 | `vec3s_reflect` | `main/math_util` | 1 | 0x2a630 | 136 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 34 words, 0 masked; trapping signed add/sub x5 | supported |
-| `func_80029AB8` | `main/math_util` | 1 | 0x2a6b8 | 44 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 11 words, 0 masked | supported |
+| `mathSquashY` | `main/math_util` | 1 | 0x2a6b8 | 44 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 11 words, 0 masked | supported |
 | `mtxf_translate_y` | `main/math_util` | 1 | 0x2a6e4 | 68 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 17 words, 0 masked | supported |
 | `mtxf_from_inverse_transform` | `main/math_util` | 1 | 0x2a728 | 484 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 120 words, 6 masked; non-leaf frame below 0x18 x1 | supported |
 | `func_80029D0C` | `main/math_util` | 1 | 0x2a90c | 216 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 53 words, 6 masked; non-leaf frame below 0x18 x1 | supported |
@@ -443,22 +443,22 @@ Baseline: every detector over IDO-compiled functions (`tools/hasm_audit.py --bas
 | `func_8002A414` | `main/math_util` | 3 | 0x2b014 | 236 | non-leaf frame below 0x18 x1, odd single-precision FP operands x28 | supported |
 | `matrixScale` | `main/math_util` | 1 | 0x2b100 | 116 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 29 words, 0 masked; odd single-precision FP operands x8 | supported |
 | `matrixTranslate` | `main/math_util` | 1 | 0x2b174 | 144 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 36 words, 0 masked; odd single-precision FP operands x22 | supported |
-| `func_8002A604` | `main/math_util` | 1 | 0x2b204 | 184 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 45 words, 2 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x27 | supported |
-| `func_8002A6BC` | `main/math_util` | 1 | 0x2b2bc | 184 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 45 words, 2 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x27 | supported |
+| `matrixRoll` | `main/math_util` | 1 | 0x2b204 | 184 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 45 words, 2 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x27 | supported |
+| `matrixPitch` | `main/math_util` | 1 | 0x2b2bc | 184 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 45 words, 2 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x27 | supported |
 | `matrixYaw` | `main/math_util` | 1 | 0x2b374 | 184 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 45 words, 2 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x27 | supported |
-| `func_8002A82C` | `main/math_util` | 1 | 0x2b42c | 76 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 19 words, 0 masked | supported |
+| `matrixID` | `main/math_util` | 1 | 0x2b42c | 76 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 19 words, 0 masked | supported |
 | `Powerf` | `main/math_util` | 1 | 0x2b478 | 68 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 16 words, 0 masked | supported |
-| `func_8002A8BC` | `main/math_util` | 1 | 0x2b4bc | 4 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 1 words, 0 masked; falls through into the next routine x1 | supported |
-| `func_8002A8C0` | `main/math_util` | 1 | 0x2b4c0 | 80 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 19 words, 2 masked; trapping signed add/sub x1 | supported |
+| `Cosf` | `main/math_util` | 1 | 0x2b4bc | 4 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 1 words, 0 masked; falls through into the next routine x1 | supported |
+| `Sinf` | `main/math_util` | 1 | 0x2b4c0 | 80 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 19 words, 2 masked; trapping signed add/sub x1 | supported |
 | `Arctanf` | `main/math_util` | 1 | 0x2b510 | 252 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 62 words, 5 masked; odd single-precision FP operands x4, trapping signed add/sub x2 | supported |
 | `mathDiffAngle` | `main/math_util` | 1 | 0x2b60c | 56 | identical to `jfg/build/src/hasm/ido/math_util.s.o` (handwritten-source), 14 words, 0 masked; trapping signed add/sub x3 | supported |
-| `func_8002AB78` | `main/math_matrix` | 1 | 0x2b778 | 268 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 66 words, 6 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x28 | supported |
-| `func_8002AC84` | `main/math_matrix` | 1 | 0x2b884 | 396 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 98 words, 6 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x69 | supported |
-| `func_8002AE10` | `main/math_matrix` | 1 | 0x2ba10 | 348 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 86 words, 6 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x52 | supported |
-| `func_8002AF6C` | `main/math_matrix` | 1 | 0x2bb6c | 212 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 53 words, 0 masked; odd single-precision FP operands x24 | supported |
+| `matrix_RPY_XYZ` | `main/math_matrix` | 1 | 0x2b778 | 268 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 66 words, 6 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x28 | supported |
+| `matrix_XYZ_YPR_SCL` | `main/math_matrix` | 1 | 0x2b884 | 396 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 98 words, 6 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x69 | supported |
+| `matrix_XYZ_YPR` | `main/math_matrix` | 1 | 0x2ba10 | 348 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 86 words, 6 masked; non-leaf frame below 0x18 x1, odd single-precision FP operands x52 | supported |
+| `matrixTransposeVectorMultiply` | `main/math_matrix` | 1 | 0x2bb6c | 212 | identical to `jfg/build/asm/hasm/math_matrix.s.o` (reference-hasm), 53 words, 0 masked; odd single-precision FP operands x24 | supported |
 | `shadowBoxPolyOverlap` | `main/shadows_fp` | 2 | 0x18ff0 | 196 | identical to `jfg/build/src/shadows_214A0.c.o` (global-asm), 48 words, 0 masked; odd single-precision FP operands x15 | supported |
 | `shadowBoundingBox` | `main/shadows_fp` | 2 | 0x190b4 | 144 | identical to `jfg/build/src/shadows_214A0.c.o` (global-asm), 36 words, 0 masked; odd single-precision FP operands x11 | supported |
-| `func_80018654` | `main/shadows_fp_19254` | 2 | 0x19254 | 188 | identical to `jfg/build/src/shadows_214A0.c.o` (global-asm), 46 words, 0 masked; odd single-precision FP operands x10 | supported |
+| `shadowMakeYs` | `main/shadows_fp_19254` | 2 | 0x19254 | 188 | identical to `jfg/build/src/shadows_214A0.c.o` (global-asm), 46 words, 0 masked; odd single-precision FP operands x10 | supported |
 | `lightSingleLight` | `main/lights2` | 1 | 0x1ae60 | 484 | identical to `jfg/build/asm/hasm/lights2.s.o` (reference-hasm), 121 words, 3 masked; leaf saves an otherwise-unwritten $ra x1, trapping signed add/sub x4 | supported |
 | `lightTwoLights` | `main/lights2` | 1 | 0x1b044 | 724 | identical to `jfg/build/asm/hasm/lights2.s.o` (reference-hasm), 181 words, 1 masked; leaf saves an otherwise-unwritten $ra x1, trapping signed add/sub x6 | supported |
 | `lightMultiLight` | `main/lights2` | 1 | 0x1b318 | 728 | identical to `jfg/build/asm/hasm/lights2.s.o` (reference-hasm), 182 words, 5 masked; leaf saves an otherwise-unwritten $ra x1, trapping signed add/sub x4 | supported |

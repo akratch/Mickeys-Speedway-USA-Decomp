@@ -69,7 +69,7 @@ void overlay4UpdateObjectMotion(Overlay4MotionObject *object, s32 updateRate)
 
   object->angle = (s16) (((f32) object->angle) + motion->increment);
   motion->phase += (updateRate * config->phaseSpeed) * 10;
-  object->outputAngle = (s16) (((func_8002A8C0(motion->phase) * ((f32) config->amplitude)) + ((f32) config->baseAngle)) * 256.0f);
+  object->outputAngle = (s16) (((Sinf(motion->phase) * ((f32) config->amplitude)) + ((f32) config->baseAngle)) * 256.0f);
   if (motion->trigger != 0)
   {
     motion->trigger = 0;

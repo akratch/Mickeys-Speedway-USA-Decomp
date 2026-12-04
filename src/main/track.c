@@ -403,7 +403,7 @@ extern u8 D_800C9B90[];
 extern void *D_800C9CD0[];
 extern s32 D_800C9D24;
 
-void func_8002AB78(TrackLocalTransform *transform, MtxF matrix);
+void matrix_RPY_XYZ(TrackLocalTransform *transform, MtxF matrix);
 void mtxf_transform_point(MtxF matrix, f32 x, f32 y, f32 z,
                           f32 *outX, f32 *outY, f32 *outZ);
 ControlSpawned *func_8000590C(ControlSpawnPacket *packet, s32 mode);
@@ -802,8 +802,8 @@ void func_8000C5F4(void) {
 
     maskS = (texture->width << 5) - 1;
     maskT = (texture->height << 5) - 1;
-    xSin = func_8002A8C0(-camera->rotationX);
-    xCos = func_8002A8BC(-camera->rotationX);
+    xSin = Sinf(-camera->rotationX);
+    xCos = Cosf(-camera->rotationX);
 
     scaledXSin = xSin * 1280.0f;
     scaledXCos = xCos * 1280.0f;
@@ -3306,7 +3306,7 @@ void func_800115E4(s32 mode, TrackRayPoint *pos, TrackRayPoint *vel,
         dy = pos->y - v;
         dz = pos->z - w;
         len = sqrtf((dx * dx) + (dz * dz));
-        angle = func_8002A8BC((s16) Arctanf(dy, len));
+        angle = Cosf((s16) Arctanf(dy, len));
         if (angle != 0.0f) {
             value = delta / angle;
             len = sqrtf((nx * nx) + (nz * nz));
@@ -5116,7 +5116,7 @@ void func_80014DE4(void) {
     transform.x = 0.0f;
     transform.y = 0.0f;
     transform.z = 0.0f;
-    func_8002AB78(&transform, matrix);
+    matrix_RPY_XYZ(&transform, matrix);
     mtxf_transform_point(matrix, x, y, z, &x, &y, &z);
     D_800C9B40.x = (s32)x;
     D_800C9B40.y = (s32)y;

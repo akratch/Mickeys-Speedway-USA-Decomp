@@ -244,8 +244,8 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_head.c.o: POSTPROCESS = \
 		--redefine-sym func_overlay_001_F0000614_184C9F4=overlay1ModeResolverReloc \
 		--redefine-sym sqrtf=sqrtf_o001Reloc \
 		--redefine-sym splinePos=splinePos_o001Reloc \
-		--redefine-sym func_8002A8BC=func_8002A8BC_o001Reloc \
-		--redefine-sym func_8002A8C0=func_8002A8C0_o001Reloc $@ && \
+		--redefine-sym Cosf=Cosf_o001Reloc \
+		--redefine-sym Sinf=Sinf_o001Reloc $@ && \
 	$(OBJCOPY) --redefine-sym overlay1PreviousIndex=func_overlay_001_F0000000_184C3E0 $@ && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .text 0x11A4 && \
 	$(HOST_PYTHON) $(TOOLS_DIR)/trim_elf_section.py $@ .rodata 0x1C --compiler-end-padding && \
@@ -365,8 +365,8 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o001/overlay_001_tail.c.o: POSTPROCESS = \
 		--redefine-sym func_8002A878=func_8002A878_o001Reloc \
 		--redefine-sym func_8002AA0C=func_8002AA0C_o001Reloc \
 		--redefine-sym func_8003EDEC=func_8003EDEC_o001Reloc \
-		--redefine-sym func_8002A8BC=func_8002A8BC_o001Reloc \
-		--redefine-sym func_8002A8C0=func_8002A8C0_o001Reloc \
+		--redefine-sym Cosf=Cosf_o001Reloc \
+		--redefine-sym Sinf=Sinf_o001Reloc \
 		--redefine-sym func_overlay_001_F0007130_1853510=overlay1UpdateTransient \
 		--redefine-sym func_overlay_001_F00072A4_1853684=overlay1AllocateRecord \
 		--redefine-sym func_overlay_001_F0007344_1853724=overlay1CloneRecord \

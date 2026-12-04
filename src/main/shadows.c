@@ -470,7 +470,7 @@ extern void shadowBoundingBox(s32 count, f32 *points, f32 *xMin,
                               f32 *zMin, f32 *xMax, f32 *zMax);
 extern void func_80017140();
 extern s32 func_80017BCC(void *query, void *angles, void *surface);
-extern void func_80018654();
+extern void shadowMakeYs();
 extern f32 D_800817A4;
 extern s32 D_800CB264;
 
@@ -588,9 +588,9 @@ void func_80016890(void *arg0, void *arg1, void *arg2p, f32 arg3, f32 arg4,
     query.halfZ38 = query.inverseScale2C * 10.0f;
     query.expanded3C = 1.0f;
     if (arg1 != NULL) {
-        point0 = func_8002A8BC(SH168_S16(arg1, 2));
+        point0 = Cosf(SH168_S16(arg1, 2));
         if (point0 > 0.0f) {
-            sine = func_8002A8C0(SH168_S16(arg1, 2));
+            sine = Sinf(SH168_S16(arg1, 2));
             if (sine != 0.0f) {
                 point0 = point0 / sine;
                 if (point0 > 2.0f) {
@@ -622,8 +622,8 @@ void func_80016890(void *arg0, void *arg1, void *arg2p, f32 arg3, f32 arg4,
     }
 
     if (arg1 != NULL) {
-        sine = func_8002A8C0(SH168_S16(arg1, 0));
-        cosine = func_8002A8BC(SH168_S16(arg1, 0));
+        sine = Sinf(SH168_S16(arg1, 0));
+        cosine = Cosf(SH168_S16(arg1, 0));
         point2 = query.halfX34 * cosine;
         point4 = query.halfZ38 * sine;
         point6 = query.expanded3C * sine;
@@ -657,8 +657,8 @@ void func_80016890(void *arg0, void *arg1, void *arg2p, f32 arg3, f32 arg4,
                 point4 *= -10.0f;
                 point6 *= -10.0f;
             }
-            sine = func_8002A8C0(SH168_S16(arg0, 0));
-            cosine = func_8002A8BC(SH168_S16(arg0, 0));
+            sine = Sinf(SH168_S16(arg0, 0));
+            cosine = Cosf(SH168_S16(arg0, 0));
             query.halfX34 = (point0 - point4) * 0.5f;
             query.halfZ38 = (point2 - point6) * 0.5f;
             query.expanded3C = query.halfZ38;
@@ -713,7 +713,7 @@ void func_80016890(void *arg0, void *arg1, void *arg2p, f32 arg3, f32 arg4,
     }
     active = 1;
     if (D_800CAF58 > 0) {
-        func_80018654(D_800C9D40, D_800C9D48, D_800C9F48, D_800C9F58);
+        shadowMakeYs(D_800C9D40, D_800C9D48, D_800C9F48, D_800C9F58);
         if (func_80017BCC(&query, arg1, arg2p) == 0) {
             active = 0;
         }
@@ -1144,11 +1144,11 @@ s32 func_80017BCC(void *arg0, void *arg1, void *arg2) {
         cosine = 1.0f;
     } else {
         if (arg1 != NULL) {
-            sine = func_8002A8C0(*(s16 *) ((u8 *) arg1 + 0x0));
-            cosine = func_8002A8BC(*(s16 *) ((u8 *) arg1 + 0x0));
+            sine = Sinf(*(s16 *) ((u8 *) arg1 + 0x0));
+            cosine = Cosf(*(s16 *) ((u8 *) arg1 + 0x0));
         } else {
-            sine = func_8002A8C0(*(s16 *) ((u8 *) arg0 + 0x14));
-            cosine = func_8002A8BC(*(s16 *) ((u8 *) arg0 + 0x14));
+            sine = Sinf(*(s16 *) ((u8 *) arg0 + 0x14));
+            cosine = Cosf(*(s16 *) ((u8 *) arg0 + 0x14));
         }
     }
     texture = *(u8 **) ((u8 *) arg0 + 0x0);

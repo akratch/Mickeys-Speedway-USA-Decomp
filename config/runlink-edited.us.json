@@ -1123,11 +1123,11 @@
       },
       {
         "row": 279,
-        "name": "func_8002A8C0"
+        "name": "Sinf"
       },
       {
         "row": 280,
-        "name": "func_8002A8BC"
+        "name": "Cosf"
       },
       {
         "row": 281,
@@ -1307,7 +1307,7 @@
       },
       {
         "row": 325,
-        "name": "func_8002AB78"
+        "name": "matrix_RPY_XYZ"
       },
       {
         "row": 326,
@@ -1327,7 +1327,7 @@
       },
       {
         "row": 330,
-        "name": "func_80018654"
+        "name": "shadowMakeYs"
       },
       {
         "row": 331,
@@ -1887,7 +1887,7 @@
       },
       {
         "row": 470,
-        "name": "func_8002AE10"
+        "name": "matrix_XYZ_YPR"
       },
       {
         "row": 471,
@@ -1907,7 +1907,7 @@
       },
       {
         "row": 475,
-        "name": "func_80029AB8"
+        "name": "mathSquashY"
       },
       {
         "row": 476,
@@ -2815,11 +2815,11 @@
       },
       {
         "row": 702,
-        "name": "func_8002A604"
+        "name": "matrixRoll"
       },
       {
         "row": 703,
-        "name": "func_8002A6BC"
+        "name": "matrixPitch"
       },
       {
         "row": 704,
@@ -2827,7 +2827,7 @@
       },
       {
         "row": 705,
-        "name": "func_8002A82C"
+        "name": "matrixID"
       },
       {
         "row": 706,
@@ -2839,11 +2839,11 @@
       },
       {
         "row": 708,
-        "name": "func_8002AC84"
+        "name": "matrix_XYZ_YPR_SCL"
       },
       {
         "row": 709,
-        "name": "func_8002AF6C"
+        "name": "matrixTransposeVectorMultiply"
       },
       {
         "row": 710,

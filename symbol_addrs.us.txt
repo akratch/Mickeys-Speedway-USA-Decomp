@@ -417,6 +417,19 @@ mtxf_translate_y = 0x80029AE4; // type:func size:0x44   ROM 0x2a6e4  hasm/ido/ma
 mtxf_from_inverse_transform = 0x80029B28; // type:func size:0x1E4   ROM 0x2a728  hasm/ido/math_util.s.o  masked=6/121
 coss_s16 = 0x8002A1A0; // type:func size:0x60   ROM 0x2ada0  hasm/ido/math_util.s.o  masked=2/24
 coss_2 = 0x8002A200; // type:func size:0x44   ROM 0x2ae00  hasm/ido/math_util.s.o  masked=2/17
+// Routines DKR's math_util.s.o lacks but JFG's src/hasm/ido/math_util.s.o has,
+// byte-identical in JFG's order (docs/VERIFIED_ASSEMBLY.md, class 1). Tier A
+// each: at least 6 unmasked words, unique in the ROM, one candidate name. Cosf
+// is one word that falls into Sinf; JFG's Cosf symbol spans both (21 words,
+// 2 masked, unique), and JFG's math_matrix relocations name Cosf and Sinf at
+// these two addresses. setIntDisFlag (0x800296A4), mathSeed (0x80029970) and
+// mathBreakPoint (0x8002A244) fall below the threshold and keep address labels.
+mathSquashY = 0x80029AB8; // type:func size:0x2C ROM 0x2a6b8 tier-A JFG src/hasm/ido/math_util.s.o masked=0/11 romocc=1
+matrixRoll = 0x8002A604; // type:func size:0xB8 ROM 0x2b204 tier-A JFG src/hasm/ido/math_util.s.o masked=2/46 romocc=1
+matrixPitch = 0x8002A6BC; // type:func size:0xB8 ROM 0x2b2bc tier-A JFG src/hasm/ido/math_util.s.o masked=2/46 romocc=1
+matrixID = 0x8002A82C; // type:func size:0x4C ROM 0x2b42c tier-A JFG src/hasm/ido/math_util.s.o masked=0/19 romocc=1
+Cosf = 0x8002A8BC; // type:func ROM 0x2b4bc tier-A JFG src/hasm/ido/math_util.s.o, JFG symbol spans Cosf+Sinf masked=2/21 romocc=1, unsized because a sized fall-through makes splat file the routines after it as interior labels
+Sinf = 0x8002A8C0; // type:func size:0x50 ROM 0x2b4c0 tier-A JFG src/hasm/ido/math_util.s.o masked=2/20 romocc=1
 
 // main/trackasm and main/shadows -- PROVENANCE: names borrowed from JFG's
 // public decomp, asm/hasm/trackasm.s and src/shadows.c.  Tier B: Mickey has
@@ -975,8 +988,7 @@ linkSlotTable = 0x800D2E48;
 //   0x8002AF6C matrixTransposeVectorMultiply masked=0/53 romocc=1
 // and every masked word is a jal whose JFG relocation names Cosf or Sinf,
 // landing here on 0x8002A8BC or 0x8002A8C0 respectively (JFG also places
-// Cosf four bytes before Sinf). The JFG names are tier A for these bytes but
-// are not adopted in this change, which only moves ownership.
+// Cosf four bytes before Sinf). The four JFG names are adopted at tier A.
 // 0x8002AA50 is JFG's matrix_SCL_RPY_XYZ in a shorter revision (0x128 against
 // 0x148; identical through +0x48, different after) and 0x8002B040 has no
 // counterpart. Both are verified assembly under evidence class 3 (proved
@@ -985,6 +997,10 @@ linkSlotTable = 0x800D2E48;
 // threshold"), and
 // both stay unnamed.
 // ---------------------------------------------------------------------------
+matrix_RPY_XYZ = 0x8002AB78; // type:func size:0x10C ROM 0x2b778 tier-A verified assembly class 1, JFG asm/hasm/math_matrix.s.o masked=6/67 romocc=1
+matrix_XYZ_YPR_SCL = 0x8002AC84; // type:func size:0x18C ROM 0x2b884 tier-A verified assembly class 1, JFG asm/hasm/math_matrix.s.o masked=6/99 romocc=1
+matrix_XYZ_YPR = 0x8002AE10; // type:func size:0x15C ROM 0x2ba10 tier-A verified assembly class 1, JFG asm/hasm/math_matrix.s.o masked=6/87 romocc=1
+matrixTransposeVectorMultiply = 0x8002AF6C; // type:func size:0xD4 ROM 0x2bb6c tier-A verified assembly class 1, JFG asm/hasm/math_matrix.s.o masked=0/53 romocc=1
 func_8002B040 = 0x8002B040; // type:func size:0x88 ROM 0x2bc40 tier-D verified assembly class 3, BK ultralib guMtxXFMF object minus its six translation-term instructions, 0/34 words differ, frameless, zero relocs, 4 overlay callers, and no C reaches it (best 16/34, FP register numbers only, by tools/fp_queue_model.py --rom)
 
 // ---------------------------------------------------------------------------
@@ -2350,8 +2366,8 @@ func_80017660 = 0x80017660; // type:func size:0x56C tier-A ROM 0x18260 src/main/
 // routine four stands alone because routine three, func_80018544
 // (main/shadows_fp_19144, JFG's shadowYHeight, 68 against 69 words, first
 // divergence +0x0), is a shorter revision and is not proved.
-// func_80018654 (ROM 0x19254, 0xBC) is JFG's shadowMakeYs, masked=0/47 romocc=1;
-// the JFG name is tier A for these bytes but is not adopted in this change.
+// Routine four takes JFG's name at tier A.
+shadowMakeYs = 0x80018654; // type:func size:0xBC ROM 0x19254 tier-A verified assembly class 2, JFG src/shadows_214A0.c.o (GLOBAL_ASM) masked=0/47 romocc=1
 shadowBoxPolyOverlap = 0x800183F0; // type:func size:0xC4   ROM 0x18ff0  src/shadows_214A0.c.o  masked=0/49 romocc=1
 shadowBoundingBox = 0x800184B4; // type:func size:0x90   ROM 0x190b4  src/shadows_214A0.c.o  masked=0/36 romocc=1
 // jfg:src/lights.c.o -- tier A, ROM-wide unique; body adapted in src/main/lights.c

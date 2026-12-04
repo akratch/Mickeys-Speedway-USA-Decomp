@@ -221,7 +221,7 @@ segments:
       # odd single-precision operands in 15 instructions, a leaf with no
       # frame (33 in 21 if six odd 32-bit moves are also counted).
       #
-      # main/shadows_fp_19254: func_80018654, JFG's routine four
+      # main/shadows_fp_19254: shadowMakeYs, JFG's routine four
       # shadowMakeYs, 47/47 words with 0 masked [romocc=1]; JFG's three
       # further words are its zero section-alignment padding. Verified
       # assembly (evidence class 2). 6.2 evidence: 10 odd single-precision

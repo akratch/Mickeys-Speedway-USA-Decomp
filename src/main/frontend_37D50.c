@@ -259,7 +259,7 @@ void func_800376CC(s32 updateRate) {
 }
 /* The front-end backdrop's radial shading pass: a 17x17 vertex grid whose
  * greyscale falls off with distance from the centre, modulated by an angle
- * table (func_8002A8C0) and the caller's intensity.
+ * table (Sinf) and the caller's intensity.
  *
  * `amountI` is the untruncated amount captured before the parameter is scaled
  * in place, and `base` is deliberately computed inside the null guard rather
@@ -294,7 +294,7 @@ void func_800378A4(f32 amount, s32 intensity) {
                 if (scale < 0.0f) {
                     scale = 0.0f;
                 }
-                height = (s32) (func_8002A8C0((s32) (distance * 1000.0f) + D_8007BEB4) * scale);
+                height = (s32) (Sinf((s32) (distance * 1000.0f) + D_8007BEB4) * scale);
                 value = (s32) ((base + height) * intensity) >> 8;
                 if (value < 0) {
                     value = 0;
@@ -343,7 +343,7 @@ void func_80037AEC(f32 amplitude, s32 intensity) {
             column = 0;
             angle = phase;
             do {
-                height = (s32) (func_8002A8C0(angle) * amplitude);
+                height = (s32) (Sinf(angle) * amplitude);
                 column++;
                 angle += 0x2000;
                 vertex->unk4 = (s16) (height + 5);

@@ -108,7 +108,7 @@ void func_overlay_022_F0000000_1878108(void *object, void *init) {
  * -accelerationY in the X/Z products; the reflection reads -dot at each use;
  * vel.z, the slide divide and the friction step read (f32)updateRate. The
  * elevation's sqrtf result goes through its own local, because
- * func_8002A8C0(Arctanf(slopeY, sqrtf(...))) makes cfe pool a temp the
+ * Sinf(Arctanf(slopeY, sqrtf(...))) makes cfe pool a temp the
  * target does not have and grows the 0x90 frame to 0x98. */
 void func_overlay_022_F00002B0_18783B8(O22Object *object, s32 updateRate) {
     O22State *state;
@@ -153,9 +153,9 @@ void func_overlay_022_F00002B0_18783B8(O22Object *object, s32 updateRate) {
         slopeZ = state->up.y * x;
         angle = Arctanf(slopeX, slopeZ);
         length = sqrtf(slopeX * slopeX + slopeZ * slopeZ);
-        accelerationY = func_8002A8C0((s16)Arctanf(slopeY, length));
-        accelerationX = func_8002A8C0(angle) * -accelerationY;
-        accelerationZ = func_8002A8BC(angle) * -accelerationY;
+        accelerationY = Sinf((s16)Arctanf(slopeY, length));
+        accelerationX = Sinf(angle) * -accelerationY;
+        accelerationZ = Cosf(angle) * -accelerationY;
     } else {
         accelerationX = 0.0f;
         accelerationZ = 0.0f;

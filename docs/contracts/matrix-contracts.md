@@ -72,20 +72,20 @@ With other rotations zero, a positive quarter-turn in the first field sends
 under this row-vector convention. Camera calls these y/x/z rotation. This does
 not establish every caller's axis naming or global scene handedness.
 
-For each angle the routine calls `func_8002A8C0` then `func_8002A8BC`.
-C0 is sine-phase lookup; BC adds a quarter-turn and falls into it. These are
+For each angle the routine calls `Sinf` then `Cosf`.
+`Sinf` is a sine-phase lookup; `Cosf` adds a quarter-turn and falls into it. These are
 table-based approximations, not permission to substitute host libm. Their
 internal requirements go beyond their C parameter/result declarations:
 
 | Requirement | Reason |
 |---|---|
-| C0 preserves a0 | The following BC call needs the same angle. |
+| `Sinf` preserves a0 | The following `Cosf` call needs the same angle. |
 | Both preserve a1/a2 | Destination/source pointers remain live across all six calls. |
 | Both preserve accumulated FP temporaries | The six call sites retain respectively none, f2, f2–f3, f2–f4, f2–f5 and f2–f6. Current trig bodies change only f0 among those FP registers. |
 | Both avoid stack writes | The caller allocates eight bytes, with saved ra at sp+4; it has no ordinary sixteen-byte argument-home area. |
 
 The existing leaf trig bodies satisfy those requirements. An otherwise ordinary
-ABI-compatible replacement need not. AA50 itself uses a0/a2, at/t0–t2 and
+ABI-compatible replacement need not. `func_8002AA50` itself uses a0/a2, at/t0–t2 and
 f0–f19 as temporaries, preserves ra/sp and leaves saved GPRs and f20–f31 alone.
 Every numerical temporary it uses is defined internally.
 

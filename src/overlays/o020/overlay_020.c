@@ -427,7 +427,7 @@ void overlay20UpdateGrid(Overlay20Grid *grid) {
                     if (distanceSquared < entry->radiusSquared) {
                         distance = sqrtf(distanceSquared);
                         amplitude = (entry->radius - distance) * entry->radiusRatio;
-                        total += func_8002A8C0(entry->phase + (s32)(entry->frequency * distance)) * amplitude;
+                        total += Sinf(entry->phase + (s32)(entry->frequency * distance)) * amplitude;
                     }
                 }
             }

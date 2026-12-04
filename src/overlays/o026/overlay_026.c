@@ -213,8 +213,8 @@ void func_overlay_026_F00001A0_187A598(O26ObjectUpdate *object,
         }
     }
 
-    object->velocity.x = func_8002A8C0(state->heading2C) * -33.0f;
-    object->velocity.z = func_8002A8BC(state->heading2C) * -33.0f;
+    object->velocity.x = Sinf(state->heading2C) * -33.0f;
+    object->velocity.z = Cosf(state->heading2C) * -33.0f;
     object->velocity.y += -1.0f * (f32)updateRate;
     oldPosition.x = object->position.x;
     oldPosition.y = object->position.y;
@@ -231,7 +231,7 @@ void func_overlay_026_F00001A0_187A598(O26ObjectUpdate *object,
         if (6.283185f <= state->phase20) {
             state->phase20 -= 6.283185f;
         }
-        x = func_8002A8C0((s32)((state->phase20 / 6.283185f) * 65536.0f));
+        x = Sinf((s32)((state->phase20 / 6.283185f) * 65536.0f));
         delta = (s32)(state->amplitude24 * x);
         object->rotationX = state->heading2C + delta;
 

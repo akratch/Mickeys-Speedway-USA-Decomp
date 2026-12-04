@@ -214,8 +214,8 @@ void func_800470B0(FxCone *cone, s16 arg1, s16 arg2, s16 arg3, s16 arg4,
     angle = 0;
     n = cone->segmentCount;
     while (n--) {
-        point->x = func_8002A8C0(angle) * arg6;
-        point->y = func_8002A8BC(angle) * arg7;
+        point->x = Sinf(angle) * arg6;
+        point->y = Cosf(angle) * arg7;
         point->z = z1;
         point++;
         angle += step;
@@ -265,8 +265,8 @@ void func_80047304(FxCone *cone, s16 arg1, s16 arg2, s16 arg3, s16 arg4,
     points[0].z = -arg8;
     point = &points[1];
     for (i = 0; i < 8; i++) {
-        sine = func_8002A8C0(i << 13);
-        cosine = func_8002A8BC(i << 13);
+        sine = Sinf(i << 13);
+        cosine = Cosf(i << 13);
         point->x = arg6 * sine;
         point->y = arg7 * cosine;
         point->z = 0.0f;
@@ -351,8 +351,8 @@ void fxMakeConeTextureCoords(FxCone *cone, s16 angle) {
         widthEdge = width - 1;
         heightEdge = height - 1;
         for (i = 0; i != 8; i++) {
-            sine = func_8002A8C0(segmentCount);
-            cosine = func_8002A8BC(segmentCount);
+            sine = Sinf(segmentCount);
+            cosine = Cosf(segmentCount);
             s[i + 1] = (s32) (102.4f * sine) + width;
             t[i + 1] = (s32) (102.4f * cosine) + height;
             s[i + 9] = (s32) (widthEdge * sine) + width;
@@ -378,8 +378,8 @@ void fxMakeConeTextureCoords(FxCone *cone, s16 angle) {
     i = 0;
     if (segmentCount >= 0) {
         do {
-            s[i] = (s32) (func_8002A8C0(angle) * (f32) (width - 1)) + width;
-            t[i] = (s32) (func_8002A8BC(angle) * (f32) (height - 1)) + height;
+            s[i] = (s32) (Sinf(angle) * (f32) (width - 1)) + width;
+            t[i] = (s32) (Cosf(angle) * (f32) (height - 1)) + height;
             angle += step;
             i++;
         } while (i <= segmentCount);
@@ -430,8 +430,8 @@ void fxMakeConeLength(FxCone *cone, s16 height, f32 radius, f32 depth,
             i = cone->segmentCount;
             step = -0x10000 / i;
             while (i--) {
-                point->x = func_8002A8C0(angle) * radius;
-                temp = func_8002A8BC(angle) * depth;
+                point->x = Sinf(angle) * radius;
+                temp = Cosf(angle) * depth;
                 point->z = (f32) -height;
                 point++;
                 angle += step;
@@ -467,8 +467,8 @@ void fxMakeConeLength(FxCone *cone, s16 height, f32 radius, f32 depth,
             temp = -originZ;
             do {
                 angle = i << 0xD;
-                point->x = func_8002A8C0(angle) * scaleX;
-                originZ = func_8002A8BC(angle) * scaleY;
+                point->x = Sinf(angle) * scaleX;
+                originZ = Cosf(angle) * scaleY;
                 i++;
                 point->z = temp;
                 point++;
@@ -618,10 +618,10 @@ void func_80048080(s32 count, s16 x, s16 y, s16 z, s16 angle0, s16 angle1,
     f32 rotatedZ;
     f32 rotatedY;
 
-    cos1 = func_8002A8C0(angle1);
-    sin1 = func_8002A8BC(angle1);
-    cos0 = func_8002A8C0(angle0);
-    sin0 = func_8002A8BC(angle0);
+    cos1 = Sinf(angle1);
+    sin1 = Cosf(angle1);
+    cos0 = Sinf(angle0);
+    sin0 = Cosf(angle0);
     while (count--) {
         inputX = input->x;
         inputY = input->y;
@@ -1105,9 +1105,9 @@ void wakeUpdate(Wake *wake, f32 arg1, f32 arg2, f32 arg3, s16 angle, s32 arg5) {
                 sample[0] -= arg5;
                 *(f32 *) (sample + 0x10) += wake->valueC * (f32) arg5;
                 *(s16 *) (sample + 4) -= *(s16 *) ((u8 *) wake + 0xA) * arg5;
-                sine = func_8002A8C0(*(s16 *) (sample + 2));
+                sine = Sinf(*(s16 *) (sample + 2));
                 sine *= *(f32 *) (sample + 0x10);
-                cosine = func_8002A8BC(*(s16 *) (sample + 2));
+                cosine = Cosf(*(s16 *) (sample + 2));
                 cosine *= *(f32 *) (sample + 0x10);
                 /* the strip alpha in mark, dead since the new sample: its own web, v1 as shipped, apart from the height */
                 mark = ((sample[1] & 0x7F) * wake->value3C) >> 7;

@@ -151,7 +151,7 @@ void func_overlay_011_F0000150_1868998(Overlay11Gfx **displayList, Mtx **matrix,
         for (column = 0; column < 17; column++) {
             gOverlay11StoragePhases_o011Reloc[row][column] += updateRate << 8;
             alpha[row][column] =
-                (u8)((func_8002A8C0_o011Reloc(gOverlay11StoragePhases_o011Reloc[row][column]) * 32.0f +
+                (u8)((Sinf_o011Reloc(gOverlay11StoragePhases_o011Reloc[row][column]) * 32.0f +
                       96.0f) *
                      gOverlay11StorageFade_o011Reloc);
         }

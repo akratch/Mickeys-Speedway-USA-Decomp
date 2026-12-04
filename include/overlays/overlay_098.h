@@ -104,7 +104,7 @@ extern void func_8002AA50(O98Transform *, MtxF destination);
 
 extern void mtxf_mul(MtxF left, MtxF right, MtxF destination);
 
-extern void func_8002AC84(O98Transform *, MtxF destination);
+extern void matrix_XYZ_YPR_SCL(O98Transform *, MtxF destination);
 
 /* The resident object-view contract remains a separate legacy debt. */
 extern void func_80009E78(Gfx **, Mtx **, struct TrackVertex **, O98Object *);

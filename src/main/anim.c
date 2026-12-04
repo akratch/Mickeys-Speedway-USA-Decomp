@@ -1454,8 +1454,8 @@ void func_800517E0(void) {
                     packedField = *((u16 *) ((u8 *) cursor + 0xE)) & 0xFF;
                     index = cursor->command << 8;
                     cursor = (AnimStreamEntry *) ((u8 *) cursor + 0x10);
-                    target = func_8002A8C0(index) * end;
-                    end = func_8002A8BC(index) * end;
+                    target = Sinf(index) * end;
+                    end = Cosf(index) * end;
                     overlay100InitializeMotion(target, color, end,
                                                motionCount * 2, high, high2,
                                                low2, pathIndex, low, packedField,
@@ -3595,8 +3595,8 @@ void func_80056DD8(HitCopyState *first, HitCopyState *second,
         firstSource->unk63 = 1;
         secondSource->unk63 = 1;
         secondSource->unk64 = speed;
-        cosine = -func_8002A8C0(*(s16 *) first);
-        factor = -func_8002A8BC(*(s16 *) first);
+        cosine = -Sinf(*(s16 *) first);
+        factor = -Cosf(*(s16 *) first);
         target->unk90 = normal->z * cosine - normal->x * factor;
         target->unk8C = normal->z * factor + cosine * normal->x;
         /* `cosine` carries the x offset in both arms. */

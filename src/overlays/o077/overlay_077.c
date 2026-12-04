@@ -33,8 +33,8 @@ void overlay77Init(Overlay77Object *object, Overlay77Init *init, s32 preserveSeq
     state->targetYCopy = object->y.value;
     state->targetZ = object->z.value;
     object->angle = init->angle;
-    object->velocityX = func_8002A8C0(object->angle) * -20.0f;
-    object->velocityZ = func_8002A8BC(object->angle) * -20.0f;
+    object->velocityX = Sinf(object->angle) * -20.0f;
+    object->velocityZ = Cosf(object->angle) * -20.0f;
     if (preserveSequence == 0) {
         state->sequence = gOverlay77Sequence;
         gOverlay77Sequence++;

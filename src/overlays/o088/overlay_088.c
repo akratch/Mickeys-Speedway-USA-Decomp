@@ -33,9 +33,9 @@ void overlay88UpdateAnchor(Overlay88Object *object, s32 updateContext) {
     func_8002B040(transform, 0.0f, 0.0f, 1.0f,
                                 &forwardX, &forwardY, &forwardZ);
     angle = Arctanf(forwardX, forwardZ);
-    anchor->x = transform->x - func_8002A8C0(angle) * 18.0f;
+    anchor->x = transform->x - Sinf(angle) * 18.0f;
     anchor->y = object->y;
-    anchor->z = transform->z - func_8002A8BC(angle) * 18.0f;
+    anchor->z = transform->z - Cosf(angle) * 18.0f;
     anchor->angle = angle;
 }
 

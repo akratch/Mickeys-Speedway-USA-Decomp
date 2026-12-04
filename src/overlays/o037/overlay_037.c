@@ -73,7 +73,7 @@ void overlay37Update(Overlay37Object *object, s32 ticks) {
         if (period <= state->phase) {
             state->phase -= period;
         }
-        sine = func_8002A8C0(
+        sine = Sinf(
             (s32)((state->phase / period) * 65536.0f));
         callObject->wave = (s32)(4096.0f * sine);
         if (resource->flags1A8 & 1) {

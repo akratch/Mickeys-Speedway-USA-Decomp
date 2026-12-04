@@ -165,7 +165,7 @@ extern f32 overlay1WrapOffset(f32 first, f32 second);
  *    transition step reads `gOverlay1TickRate_o001Reloc * 8` twice, and the selection loop is a
  *    `for`.
  *  - callee identities are the shipped ones: FindType47ByAngle takes only
- *    the progress, the wave is func_8002A8BC, the object list
+ *    the progress, the wave is Cosf, the object list
  *    func_80005750, and the submit call is overlay 36's CallModeZero.
  * Relocation order: the control table is read as
  * gOverlay1EndPathRecord_o001Reloc at every use, with no `table` carrier and no second alias for it.
@@ -192,7 +192,7 @@ void overlay1ChoosePath(f32 *outX, f32 *outZ) {
     f32 difference;
 
     if (CHOICE_WORLD->transition != 0) {
-        weight = (func_8002A8BC((CHOICE_WORLD->transition << 7) + 0x8000) +
+        weight = (Cosf((CHOICE_WORLD->transition << 7) + 0x8000) +
                   1.0f) * 0.5f;
         overlay1InterpolatePath(outX, outZ, CHOICE_WORLD->previousSelector, 0.5f);
         overlay1InterpolatePath(&temporaryX, &temporaryZ, CHOICE_WORLD->selector,
@@ -1068,7 +1068,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
             extraScale = -2.0f - state->forwardVelocity;
             state->steeringAngle = (s16) (state->steeringAngle + ((s32) (steering - state->steeringAngle) >> 1));
             if (extraScale > 0.0f) {
-                extraScale = (func_8002A8BC((s32) (extraScale * 1310.72f)) * 0.25f) + 0.75f;
+                extraScale = (Cosf((s32) (extraScale * 1310.72f)) * 0.25f) + 0.75f;
             } else {
                 if (extraScale < 0) {
                     extraScale = -extraScale;
@@ -1076,7 +1076,7 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
                 if (extraScale > 2.0f) {
                     extraScale = 2.0f;
                 }
-                extraScale = (func_8002A8BC((s32) (extraScale * 16384)) + 1.0f) * 0.5f;
+                extraScale = (Cosf((s32) (extraScale * 16384)) + 1.0f) * 0.5f;
             }
             if (state->forwardVelocity > 0.0f) {
                 extraScale = -extraScale;
@@ -1135,18 +1135,18 @@ void overlay1UpdateObjectPhysics(O1PhysicsObject *object, s32 updateRate) {
             }
             scale = 1.0f - (state->impulseVelocity / state->impulseInitial);
             state->impulseVelocity += state->impulseAcceleration * gOverlay1FrameTicks_o001Reloc;
-            velocityX = func_8002A8C0(heading) * state->forwardVelocity * scale;
-            velocityZ = func_8002A8BC(heading) * state->forwardVelocity * scale;
+            velocityX = Sinf(heading) * state->forwardVelocity * scale;
+            velocityZ = Cosf(heading) * state->forwardVelocity * scale;
         } else {
             impulseX = 0.0f;
             impulseY = 0.0f;
             impulseZ = 0.0f;
-            velocityX = func_8002A8C0(heading) * state->forwardVelocity;
-            velocityZ = func_8002A8BC(heading) * state->forwardVelocity;
+            velocityX = Sinf(heading) * state->forwardVelocity;
+            velocityZ = Cosf(heading) * state->forwardVelocity;
         }
 
-        velocityX += state->sideVelocity * func_8002A8BC(heading);
-        velocityZ -= state->sideVelocity * func_8002A8C0(heading);
+        velocityX += state->sideVelocity * Cosf(heading);
+        velocityZ -= state->sideVelocity * Sinf(heading);
         deltaX = (velocityX * gOverlay1FrameTicks_o001Reloc) + impulseX;
         deltaY = ((object->velocityY * gOverlay1FrameTicks_o001Reloc) - (0.5f * D_800CB304 * gOverlay1FrameTicks_o001Reloc * gOverlay1FrameTicks_o001Reloc)) + impulseY;
         deltaZ = (velocityZ * gOverlay1FrameTicks_o001Reloc) + impulseZ;
@@ -1387,8 +1387,8 @@ active:
             dx /= distance;
             dz /= distance;
         }
-        directionX = -func_8002A8C0(object->angle);
-        directionY = -func_8002A8BC(object->angle);
+        directionX = -Sinf(object->angle);
+        directionY = -Cosf(object->angle);
         dot = (directionX * dx) + (directionY * dz);
         if (DOT_CONDITION) {
             entry = &gOverlay1PairMetrics_o001Reloc.byPlayer[*(s8 *)gOverlay1ActiveState_o001Reloc][otherState->tableIndex];
@@ -2360,20 +2360,20 @@ void overlay1UpdateAimedTransient(void) {
                 object->x, object->y, object->z,
                 predictedX, predictedY, predictedZ,
                 30.0f, -*object->extra->value, 0);
-            trig = func_8002A8BC(objectAngle);
-            object->velocityX = func_8002A8C0(sourceAngle) * trig * 30.0f;
-            object->velocityY = func_8002A8C0(objectAngle) * 30.0f;
-            trig = func_8002A8BC(objectAngle);
-            object->velocityZ = func_8002A8BC(sourceAngle) * trig * 30.0f;
+            trig = Cosf(objectAngle);
+            object->velocityX = Sinf(sourceAngle) * trig * 30.0f;
+            object->velocityY = Sinf(objectAngle) * 30.0f;
+            trig = Cosf(objectAngle);
+            object->velocityZ = Cosf(sourceAngle) * trig * 30.0f;
         } else {
             state->linkedIndex = -1;
-            factor = func_8002A8C0(((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->angle);
+            factor = Sinf(((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->angle);
             trig = overlay1AimedTrigReloc;
             if (1) {
                 object->velocityX = factor * trig * -30.0f;
                 object->velocityY = overlay1AimedVelocityYReloc;
                 object->velocityZ =
-                    func_8002A8BC(((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->angle) * trig *
+                    Cosf(((Overlay1TransientOwner *)gOverlay1ActiveObject_o001Reloc)->angle) * trig *
                     -30.0f;
             }
         }
@@ -2690,8 +2690,8 @@ void overlay1BendPathPoint(s16 *x, s16 *y, u8 index, u8 selector) {
                         0x8000);
     midpointAngle = firstAngle +
         (mathDiffAngle(firstAngle, secondAngle) >> 1);
-    *x = (s16)((f32)*x - func_8002A8BC(midpointAngle) * 50.0f);
-    *y = (s16)((f32)*y - func_8002A8C0(midpointAngle) * 50.0f);
+    *x = (s16)((f32)*x - Cosf(midpointAngle) * 50.0f);
+    *y = (s16)((f32)*y - Sinf(midpointAngle) * 50.0f);
 }
 
 /* ---- overlay1AdvancePath ---- */

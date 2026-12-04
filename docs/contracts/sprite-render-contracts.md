@@ -98,7 +98,7 @@ and their remaining FP/capacity limits.
 
 The camera copies the consumed rotations into shared `D_800CEC68`, reverses the
 first two signs and sets its translation to zero. Planar scaling may also
-include the current camera aspect. `func_8002AE10` reads signed rotations and
+include the current camera aspect. `matrix_XYZ_YPR` reads signed rotations and
 translation from this camera scratch, writes a float matrix, and never receives
 O60's original argument. Its six trig calls retain destination/source pointers
 in a1/a2 and accumulated FP temporaries; each cosine-phase call also needs the

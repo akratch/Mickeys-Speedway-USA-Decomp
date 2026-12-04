@@ -77,13 +77,13 @@ void overlay28UpdateVertices(Overlay28VertexState *state) {
     yScale = state->yScale;
     remaining = 15;
     do {
-        xWave = func_8002A8C0(xAngle);
-        scale = (func_8002A8C0(yAngle) * yScale) +
+        xWave = Sinf(xAngle);
+        scale = (Sinf(yAngle) * yScale) +
                 ((8.0f * state->baseScale) + (xScale * xWave));
         xAngle += state->xStep;
         yAngle += state->yStep;
-        point->x = (s32)(func_8002A8C0(angle) * scale);
-        point->y = (s32)(func_8002A8BC(angle) * scale);
+        point->x = (s32)(Sinf(angle) * scale);
+        point->y = (s32)(Cosf(angle) * scale);
         angle += 0x1000;
         point++;
     } while (remaining--);

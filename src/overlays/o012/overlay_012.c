@@ -246,12 +246,12 @@ void func_overlay_012_F00003A8_186D628(s32 updateRate) {
                                     0x4000;
                             yaw = Arctanf(-collision[4], -collision[6]);
                             randomAngle = (s16)mathRnd(-0x8000, 0x7FFF);
-                            sineRandom = func_8002A8BC(randomAngle);
-                            cosineRandom = func_8002A8C0(randomAngle);
-                            sinePitch = func_8002A8BC(-pitch);
-                            cosinePitch = func_8002A8C0(-pitch);
-                            sineYaw = func_8002A8BC(yaw);
-                            cosineYaw = func_8002A8C0(yaw);
+                            sineRandom = Cosf(randomAngle);
+                            cosineRandom = Sinf(randomAngle);
+                            sinePitch = Cosf(-pitch);
+                            cosinePitch = Sinf(-pitch);
+                            sineYaw = Cosf(yaw);
+                            cosineYaw = Sinf(yaw);
 
                             tempA = ((-10.0f * sineRandom) +
                                      (10.0f * cosineRandom)) * effect->value;

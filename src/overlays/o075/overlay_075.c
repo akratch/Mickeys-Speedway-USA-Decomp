@@ -31,9 +31,9 @@ void overlay75Init(Overlay75Object *object, Overlay75InitData *init, s32 skip) {
     state->baseX = object->x;
     state->baseY = object->y;
     state->baseZ = object->z;
-    state->endpointX = state->baseX - (func_8002A8C0(object->angle) * state->progressLimit);
+    state->endpointX = state->baseX - (Sinf(object->angle) * state->progressLimit);
     state->endpointY = state->baseY;
-    state->endpointZ = state->baseZ - (func_8002A8BC(object->angle) * state->progressLimit);
+    state->endpointZ = state->baseZ - (Cosf(object->angle) * state->progressLimit);
 
     if (state->slot >= 2) {
         state->advanceRate = 20.0f;
@@ -125,8 +125,8 @@ void overlay75UpdateMovingObject(Overlay75Object *object,
                 state->progress = limit;
                 state->phase = 1;
             } else {
-                locals.moveX = -(func_8002A8C0(object->angle) * locals.delta);
-                moveZ = -(func_8002A8BC(object->angle) * locals.delta);
+                locals.moveX = -(Sinf(object->angle) * locals.delta);
+                moveZ = -(Cosf(object->angle) * locals.delta);
             }
             func_80008128(object, locals.moveX, 0.0f, moveZ);
         } else if (state->phase == 1) {
@@ -175,8 +175,8 @@ void overlay75UpdateMovingObject(Overlay75Object *object,
                 state->phase = 0;
                 state->active = 0;
             } else {
-                locals.moveX = func_8002A8C0(object->angle) * locals.delta;
-                moveZ = func_8002A8BC(object->angle) * locals.delta;
+                locals.moveX = Sinf(object->angle) * locals.delta;
+                moveZ = Cosf(object->angle) * locals.delta;
                 locals.moved = 1;
             }
             func_80008128(object, locals.moveX, 0.0f, moveZ);

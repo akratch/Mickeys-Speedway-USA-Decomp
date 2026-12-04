@@ -237,9 +237,9 @@ void overlay46InitializeParticles(void) {
         particle->angle18 = mathRnd(0, 0x8000);
         particle->angle1A = mathRnd(0x600, 0xA00);
         particle->positionX1C =
-            func_8002A8C0(magnitude) * 400.0f +
+            Sinf(magnitude) * 400.0f +
             particle->baseX0C;
-        offsetY = func_8002A8BC(magnitude) * 400.0f;
+        offsetY = Cosf(magnitude) * 400.0f;
         baseY = particle->baseY10;
         particle->value28 = 0.0f;
         particle->positionY20 = offsetY + baseY;
@@ -359,7 +359,7 @@ static s32 func_overlay_046_F0000874_188EC6C(s32 updateRate) {
 
             particle->baseX0C = particle->targetX2C;
             particle->baseY10 =
-                (func_8002A8C0((u16)particle->angle18) *
+                (Sinf((u16)particle->angle18) *
                  particle->progress24 * 5.0f) + particle->targetY30;
             particle->value04 =
                 (s16)((f32)particle->angle34 * particle->progress24);
@@ -601,10 +601,10 @@ static void func_overlay_046_F0001228_188F620(s32 updateRate) {
         for (i = 0; i < updateRate; i++) {
             if (D_1450->vertexCount < 400) {
                 vertex = &D_498[D_1450->vertexCount];
-                D_1450->x += D_1450->speed * func_8002A8C0(D_1450->angle);
-                D_1450->y += D_1450->speed * func_8002A8BC(D_1450->angle);
-                halfX = func_8002A8C0(D_1450->angle + 0x4000) * 5.0f;
-                halfY = func_8002A8BC(D_1450->angle + 0x4000) * 5.0f;
+                D_1450->x += D_1450->speed * Sinf(D_1450->angle);
+                D_1450->y += D_1450->speed * Cosf(D_1450->angle);
+                halfX = Sinf(D_1450->angle + 0x4000) * 5.0f;
+                halfY = Cosf(D_1450->angle + 0x4000) * 5.0f;
                 vertex->x = D_1450->x - halfX;
                 vertex->y = D_1450->y - halfY;
                 vertex->z = D_1450->z;

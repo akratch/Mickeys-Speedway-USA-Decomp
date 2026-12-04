@@ -123,9 +123,9 @@ void overlay1ResolveMotionPoint(O1PathOwner *owner, s32 path, f32 *outX,
         *outY = owner->y + D_B4;
         *outZ = owner->z + (dz * 150.0f);
     } else {
-        *outX = owner->x + (func_8002A8C0(owner->angle) * 150.0f);
+        *outX = owner->x + (Sinf(owner->angle) * 150.0f);
         *outY = owner->y + D_B8;
-        *outZ = owner->z + (func_8002A8BC(owner->angle) * 150.0f);
+        *outZ = owner->z + (Cosf(owner->angle) * 150.0f);
     }
 }
 

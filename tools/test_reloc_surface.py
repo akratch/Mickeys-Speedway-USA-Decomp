@@ -279,11 +279,16 @@ class OverlayRealNameRebindTests(unittest.TestCase):
             [("overlay14Helper", 0x10, rs.R_MIPS_26)],
             [self.rec(0x110, "JUMP")], {"overlay14Helper": {(14, "text")}}))
 
-    def test_same_module_local_data_keeps_its_name(self):
-        self.assertEqual(({}, []), self.plan(
-            [("gOverlay14State", 0x10, rs.R_MIPS_HI16)],
-            [self.rec(0x110, "LOCAL", rs.R_MIPS_HI16)],
-            {"gOverlay14State": {(14, "data")}}))
+    def test_same_module_local_data_is_renamed(self):
+        # Another input of the module defines the data. A value line under
+        # the name itself would turn that definition into an absolute symbol.
+        renames, refusals = self.plan(
+            [("gOverlay14State", 0x10, rs.R_MIPS_HI16),
+             ("gOverlay14State", 0x14, rs.R_MIPS_LO16)],
+            [self.rec(0x110, "LOCAL", rs.R_MIPS_HI16), self.rec(0x114, "LOCAL", rs.R_MIPS_LO16)],
+            {"gOverlay14State": {(14, "data")}})
+        self.assertEqual({"gOverlay14State": "gOverlay14State_o014Reloc"}, renames)
+        self.assertEqual([], refusals)
 
     def test_same_module_function_address_is_renamed(self):
         # The surface never values a name the module's own .text defines, so

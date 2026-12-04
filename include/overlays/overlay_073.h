@@ -11,6 +11,14 @@ typedef struct Overlay73Command {
     u32 w1;
 } Overlay73Command;
 
+/* One of the twelve signed XYZ seeds the initializer copies into the quad
+ * vertices. overlay73Geometry.c defines the table. */
+typedef struct Overlay73VertexSeed {
+    s16 x, y, z;
+} Overlay73VertexSeed;
+
+extern Overlay73VertexSeed o73VertexSeeds[12];
+
 typedef struct Overlay73Vertex {
     s16 x;
     s16 y;
@@ -89,7 +97,6 @@ typedef struct Overlay73Target {
 
 struct HitCopyState;
 
-extern s16 D_80[12][3];
 extern u8 D_80000000[];
 
 extern s32 func_8005776C(f32 x, f32 y, f32 z, f32 radius, s32 mode,

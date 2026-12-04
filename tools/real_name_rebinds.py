@@ -115,11 +115,12 @@ def real_aliases(elf, overlay, base, records, overlay_defs, undo=None):
     * A name defined by another module is always renamed (a value line under
       the name itself would move the definition for its own module).
     * A name defined by this module is renamed only when its corroborated
-      sites need the stored addend: a `SYMBOL` record, or the address (HI/LO)
-      of a function, since the surface never values a name the module's own
-      `.text` defines.  A `JUMP` call already stores the offset the synthetic
-      VMA produces, and a `LOCAL` reference to data is valued under its own
-      name (section 5.2), so both keep it.
+      sites need the stored addend: a `SYMBOL` record, or any address (HI/LO).
+      The surface never values a name the module's own `.text` defines, and
+      a value line under a data name would override the real definition in
+      the module's other input, leaving an absolute symbol where the
+      ordinary-data proof requires the linked object.  Only a `JUMP` call,
+      whose stored offset the synthetic VMA already produces, keeps it.
 
     Refused, with the reason: a name more than one module defines (no single
     identity); a name whose corroborated sites in this object mix sites that
@@ -169,17 +170,16 @@ def real_aliases(elf, overlay, base, records, overlay_defs, undo=None):
         if base is None:
             continue
         # What each site needs: "bare" (the name links as it stands) or
-        # "addend" (a value line, so a placeholder).  A JUMP call and a LOCAL
-        # data reference are bare; a SYMBOL site needs its addend, and so does
-        # a text name's address (HI/LO), which the surface never values under
-        # a name defined in the module's own .text.
-        text = any(kind == "text" for _ov, kind in overlay_defs[name])
+        # "addend" (a value line, so a placeholder).  A JUMP call is bare; a
+        # SYMBOL site needs its addend, and so does any address (HI/LO): the
+        # surface never values a text name, and a value line under a data
+        # name would replace another input's definition with an absolute.
         needs = set()
         for off, rtype in by_symbol[name]:
             for r in table.get(base + off, []):
                 if r["mode"] != rtype:
                     continue
-                if r["op_name"] == "SYMBOL" or (text and rtype != R_MIPS_26):
+                if r["op_name"] == "SYMBOL" or rtype != R_MIPS_26:
                     needs.add(("addend", r["op_name"]))
                 else:
                     needs.add(("bare", r["op_name"]))

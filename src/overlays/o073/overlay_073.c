@@ -9,8 +9,8 @@ extern unsigned char o73TriangleCommandWord[];
  * multiply-by-zero state store is the unnatural form this function keeps;
  * it is listed in docs/cleanup-queue.md.
  *
- * Runtime table 2 resolves D_80 through LOCAL base +0xEB0/addend +0x80
- * (module +0xF30), while D_0/D_4/D_8 use LOCAL base +0xF80 and addends
+ * Runtime table 2 resolves o73VertexSeeds through LOCAL base +0xEB0/addend
+ * +0x80 (module +0xF30), while D_0/D_4/D_8 use LOCAL base +0xF80 and addends
  * 0/+4/+8. The 16 zero-immediate calls that a disassembly labels with this
  * module-zero symbol are outgoing SYMBOL relocations, not callers. ORT 1248
  * exports +0; resident relocation 90 at func_8000AA38+0x42C is the sole
@@ -21,7 +21,7 @@ void func_overlay_073_F0000000_18CAAC0(Overlay73Object *object, Overlay73Header 
   s32 i;
   Overlay73State *state;
   Overlay73Vertex *vertex;
-  s16 (*source)[3];
+  Overlay73VertexSeed *source;
   state = object->state;
   if (preserveState == 0)
   {
@@ -33,13 +33,13 @@ void func_overlay_073_F0000000_18CAAC0(Overlay73Object *object, Overlay73Header 
     state->angle = 0x180;
     state->timer = 0.0f;
     vertex = state->vertices;
-    source = D_80;
+    source = o73VertexSeeds;
     i = 11;
     do
     {
-      vertex->x = (*source)[0];
-      vertex->y = (*source)[1];
-      vertex->z = (*source)[2];
+      vertex->x = source->x;
+      vertex->y = source->y;
+      vertex->z = source->z;
       vertex->r = 0xFF;
       vertex->g = 0xFF;
       vertex->b = 0xFF;

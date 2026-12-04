@@ -110,7 +110,11 @@ A name the C itself defines still gets a value line when it is data. The
 runtime places module data, so a reference to it must carry the offset within
 the module's data region, not the address `ld` gives the definition. A
 linker-script assignment overrides the definition, which is what makes this
-expressible.
+expressible. This applies to a name the referencing object defines itself.
+Data that another input of the same module defines is reached through a
+per-module placeholder instead (see [Real overlay names](#real-overlay-names)),
+because an assignment would also turn that input's definition into an
+absolute symbol.
 
 Three further rules keep a value line from changing anything outside its
 object:
@@ -170,9 +174,13 @@ the runtime adds the export's address to. `real_name_rebinds.real_aliases()`
 
 - a name another overlay module defines, for any reference;
 - a name this module defines, when the shipped records at its corroborated
-  sites are `SYMBOL`.
+  sites are `SYMBOL`, or when its sites are addresses (`HI16`/`LO16`). A
+  function address would otherwise link at the synthetic VMA, and a value
+  line under a data name would replace the defining input's real object
+  with an absolute symbol, which the ordinary-data proof in
+  `tools/runlink_pack.py` refuses.
 
-A `JUMP` call and a `LOCAL` data reference keep the bare name. A short
+A `JUMP` call keeps the bare name. A short
 `D_<hex>` defined by another module is not a real name; that spelling is
 per-module. The real name stays in the C, where the runlink packer reads it.
 

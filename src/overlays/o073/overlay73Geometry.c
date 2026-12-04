@@ -1,4 +1,4 @@
-#include "PR/ultratypes.h"
+#include "overlays/overlay_073.h"
 
 /* Tier B: the renderer submits eight SpriteTriangle-grammar records over
  * six vertices; initialization reads twelve signed XYZ triples. These are
@@ -11,10 +11,6 @@ typedef struct Overlay73Triangle {
     u8 flags, vertex0, vertex1, vertex2;
     s16 s0, t0, s1, t1, s2, t2;
 } Overlay73Triangle;
-
-typedef struct Overlay73VertexSeed {
-    s16 x, y, z;
-} Overlay73VertexSeed;
 
 Overlay73Triangle o73Triangles[8] = {
     { 0, 0, 3, 1, 0, 0, 1023, 1023, 0, 1023 },

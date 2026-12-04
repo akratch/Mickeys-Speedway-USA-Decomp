@@ -108,59 +108,41 @@ s32 overlay3RunCachedModeAction(Overlay3Object *anchor, Overlay3State *control) 
     return 0;
 }
 
-/* 77 words with a 0x78 frame. Two inert allocation/block aids are tracked in
- * docs/cleanup-queue.md: the empty `!cursor` test and the `if (1)` around the
- * loop body each swap the index and cursor registers (s3/s4) when deleted.
- * The pad holds the 0x78 frame. */
-static Overlay3Object *overlay3FindClosestObject(Overlay3Object *anchor, Overlay3State *unused)
-{
-  s32 pad;
-  s32 start;
-  s32 end;
-  f32 distance;
-  f32 bestDistance;
-  Overlay3Object **objects;
-  Overlay3Object **cursor;
-  Overlay3Object *object;
-  Overlay3Object *best;
-  Overlay3State *state;
-  s32 index;
-  objects = func_8000572C(&start, &end);
-  bestDistance = gOverlay3SearchMaxDistance_o003Reloc;
-  best = 0;
-  index = start;
-  if (start < end)
-  {
-    cursor = objects;
-    cursor += start;
-    if (!cursor)
-    {
-    }
-    do
-    {
-      object = *cursor;
-      if (1)
-      {
-        if ((object->type == 0x86) || (object->type == 0xEB))
-        {
-          state = object->state;
-          if ((overlay3ContainsValue(anchor, object) == 0) && (state->flags == 0))
-          {
-            distance = func_8000BD0C(object->x, object->y, object->z, anchor->x, anchor->y, anchor->z);
-            if (distance < bestDistance)
-            {
-              bestDistance = distance;
-              best = object;
+/*
+ * Returns the nearest object of type 0x86 or 0xEB that the anchor does not
+ * already hold and whose state flags are clear, or NULL when none is nearer
+ * than gOverlay3SearchMaxDistance. `pad` is never used; its home holds the
+ * 0x78 frame. Listed in docs/cleanup-queue.md.
+ */
+static Overlay3Object *overlay3FindClosestObject(Overlay3Object *anchor, Overlay3State *unused) {
+    s32 pad;
+    s32 start;
+    s32 end;
+    f32 distance;
+    f32 bestDistance;
+    Overlay3Object **objects;
+    Overlay3Object *object;
+    Overlay3Object *best;
+    Overlay3State *state;
+    s32 index;
+
+    objects = func_8000572C(&start, &end);
+    bestDistance = gOverlay3SearchMaxDistance_o003Reloc;
+    best = NULL;
+    for (index = start; index < end; index++) {
+        object = objects[index];
+        if ((object->type == 0x86) || (object->type == 0xEB)) {
+            state = object->state;
+            if ((overlay3ContainsValue(anchor, object) == 0) && (state->flags == 0)) {
+                distance = func_8000BD0C(object->x, object->y, object->z, anchor->x, anchor->y, anchor->z);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = object;
+                }
             }
-          }
         }
-        index++;
-        cursor++;
-      }
     }
-    while (index < end);
-  }
-  return best;
+    return best;
 }
 
 /*

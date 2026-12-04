@@ -1271,8 +1271,8 @@ s32 func_80017BCC(void *arg0, void *arg1, void *arg2) {
  * PROVENANCE: adapted from the public Diddy Kong Racing decompilation,
  * src/tracks.c func_8002DE30 (the object-under-shadow shade update): same
  * loops, same per-face mask test and the same reuse of the sector index as
- * the mask temporary, including its empty `if`.  Mickey's offsets, flag mask,
- * shade shift and globals are authoritative.
+ * the mask temporary.  Mickey's offsets, flag mask, shade shift and globals
+ * are authoritative.
  *
  * The loops are DKR's indexed `sector->batches[i]` form, with no block
  * offset carrier, triangle-vertex cursor or address-form sector index.
@@ -1280,6 +1280,7 @@ s32 func_80017BCC(void *arg0, void *arg1, void *arg2) {
  * inside the face loop (that reuse is what spills it across the
  * getXZCompareMask call instead of giving it s0), and the declaration order,
  * which puts the index at home +0x84, `i` at +0x74 and the mask at +0x64.
+ * The high-half test shifts the unsigned masked face word, not the signed index.
  */
 void func_800180B4(ShadowQuery *query) {
     s32 yMax;
@@ -1313,8 +1314,7 @@ void func_800180B4(ShadowQuery *query) {
                 for (j = sector->batches[i].facesOffset;
                      j < sector->batches[i + 1].facesOffset && !done; j++) {
                     sectorIndex = sector->faceMasks[j] & mask;
-                    if (sectorIndex) {}
-                    if (((sector->faceMasks[j] & mask) & 0xFFFF) &&
+                    if ((sectorIndex & 0xFFFF) &&
                         ((sector->faceMasks[j] & mask) >> 16)) {
                         triangle = &sector->triangles[j];
                         lowY = vertices[triangle->verticesArray[1]].y;

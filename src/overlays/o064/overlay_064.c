@@ -41,12 +41,11 @@
  *   unroller's `j + 2`, and spilltemps serves slots in that order, so it
  *   takes 0x1C. Reached by propagating the copy, it is numbered after
  *   `j + 2` and shares 0x18 with `width >> 1` as shipped.
- * - `k |= 0` at the top of the row loop is deleted by as1 and puts k in t5
- *   and width in ra. `lo |= temp * 0` is a use of the nibble that lengthens
- *   its web, which lowers its save estimate and keeps the nibble out of a3.
+ * - `lo |= temp * 0` is a use of the nibble that lengthens its web, which
+ *   lowers its save estimate and keeps the nibble out of a3.
  *
- * ADR 0017: k |= 0 and lo |= temp * 0 are initialized integer identities,
- * retained for exact allocation; cleaner forms remain in docs/cleanup-queue.md.
+ * ADR 0017: lo |= temp * 0 is an initialized integer identity, retained for
+ * exact allocation; a cleaner form remains in docs/cleanup-queue.md.
  */
 
 void func_overlay_064_F0000000_18C3B28(s32 index, O64Image *image, s32 unused)
@@ -171,7 +170,6 @@ void func_overlay_064_F0000000_18C3B28(s32 index, O64Image *image, s32 unused)
     i = width;
     k = height;
     while (k--) {
-        k |= 0;
         dst = (u8 *)pixels;
         if (k & 1) {
             j = width;

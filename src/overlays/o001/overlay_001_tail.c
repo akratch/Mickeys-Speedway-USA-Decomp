@@ -2490,8 +2490,8 @@ void overlay1UpdateTransient(void) {
 
 
 
-/* The redundant width mask is semantically inert for the u16 value; it
- * preserves IDO's shipped temporary-FIFO phase. See docs/cleanup-queue.md. */
+/* The 0xFFFF mask on the u16 flags is redundant: it spends one temporary
+ * draw (L65) that keeps the target's ring phase. Listed in docs/cleanup-queue.md. */
 Overlay1PoolRecord *overlay1AllocateRecord(void) {
     Overlay1PoolRecord *cursor;
     Overlay1PoolRecord *result;
@@ -2508,7 +2508,7 @@ Overlay1PoolRecord *overlay1AllocateRecord(void) {
             gOverlay1PathPoolExhausted_o001Reloc = 1;
             return 0;
         }
-    } while ((((u32)*((u8 *)cursor + 0xC1) >> 2) == gOverlay1PathPoolGroup_o001Reloc) &&
+    } while ((cursor->flags.bits.group == gOverlay1PathPoolGroup_o001Reloc) &&
              (((cursor->flags.value & 0xFFFF) & 1) == 0));
 
     result->flags.bits.group = gOverlay1PathPoolGroup_o001Reloc;

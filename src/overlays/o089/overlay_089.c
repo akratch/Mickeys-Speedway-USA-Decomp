@@ -159,12 +159,12 @@ void overlay89InitializeEffect(Overlay89Object *object,
     state->scale = (f32)(init->scale * 8);
     state->radius = (f32)(init->radius * 8);
 
-    /* Inert region: preserves IDO's caller-saved state allocation. The
-     * ordinary nested-if spelling changes its register bank. Cleanup queued. */
-    if (1) {
-        if (init->descriptorMode == 3 && !(init->flags & 0x40)) {
+    switch (init->descriptorMode) {
+    case 3:
+        if (!(init->flags & 0x40)) {
             overlay89UpdateEffect(object, state);
         }
+        break;
     }
 
     object->status->initialized = 1;

@@ -359,12 +359,13 @@ void overlay101UpdateEntry8(Overlay101TimedEntry8 *entry, s32 step) {
 
 void overlay101ScheduleLinkedPair(s32 index, s32 key, s32 x, s32 y,
                                   f32 seconds, s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedSlot *slot;
     Overlay101LinkedEntry *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m7, 1, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 1, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -417,12 +418,13 @@ void overlay101UpdateEntry8B(Overlay101TimedEntry8 *entry, s32 step) {
 
 void overlay101ScheduleLinkedPair2(s32 index, s32 key, s32 x, s32 y,
                                    f32 seconds, s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedSlot2 *slot;
     Overlay101LinkedEntry2 *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m8, 2, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 2, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -470,12 +472,13 @@ void overlay101UpdateFloat12(Overlay101FloatEntry *entry, s32 step) {
 
 void overlay101ScheduleLinkedFloat(s32 index, s32 key, f32 value, f32 seconds,
                                    s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedFloatSlot *slot;
     Overlay101LinkedFloatEntry *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m9, 2, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 2, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -519,12 +522,13 @@ void overlay101UpdateDelta16(Overlay101DeltaEntry *entry, s32 step) {
 
 void overlay101ScheduleLinkedScaled(s32 index, s32 key, f32 value, f32 seconds,
                                     s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedScaledSlot *slot;
     Overlay101LinkedScaledEntry *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m10, 2, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 2, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -569,12 +573,13 @@ void overlay101UpdateByte18(Overlay101Byte18Entry *entry, s32 step) {
 
 void overlay101ScheduleLinkedByte(s32 index, s32 key, s32 value, f32 seconds,
                                   s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedByteSlot *slot;
     Overlay101LinkedByteEntry *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m11, 2, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 2, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -624,12 +629,13 @@ void overlay101UpdateEntry8C(Overlay101TimedEntry8 *entry, s32 step) {
 
 void overlay101ScheduleLinkedPair3(s32 index, s32 key, s32 x, s32 y,
                                    f32 seconds, s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedSlot3 *slot;
     Overlay101LinkedEntry3 *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m12, 3, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 3, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -692,12 +698,13 @@ void overlay101UpdateColor(Overlay101ColorEntry *entry, s32 step) {
 void overlay101ScheduleLinkedColor(s32 index, s32 key, s32 red, s32 green,
                                    s32 blue, s32 alpha, f32 seconds,
                                    s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101LinkedColorSlot *slot;
     Overlay101LinkedColorEntry *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m13, 3, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 3, key);
     if (slot != NULL) {
         duration = seconds * 60.0f;
         if (duration > 0) {
@@ -758,12 +765,13 @@ void overlay101UpdateFrames(Overlay101FrameEntry *entry, s32 step) {
 
 void overlay101ScheduleFrames(s32 index, s32 key, f32 fraction, f32 rate,
                               f32 seconds, s32 submitValue) {
-    volatile s16 reservation;
+    Overlay101Node *head;
     Overlay101FrameSlot *slot;
     Overlay101FrameSchedule *entry;
     s32 duration;
 
-    slot = overlay101FindEntry(&D_0.el[index].m14, 3, key);
+    head = (Overlay101Node *)&D_0.el[index];
+    slot = overlay101FindEntry(head, 3, key);
     if (slot != NULL) {
         if (fraction >= 0.0f && fraction <= 1.0f) {
             slot->frame = (s32)(slot->frameCount * fraction);

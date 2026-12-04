@@ -262,7 +262,6 @@ Overlay1PathRecord *overlay1GetRecord(s32 index) {
 
 /* ---- overlay1FindType5ByKey ---- */
 
-
 typedef struct Overlay1SearchRecord {
     u8 pad00[0x44];
     s16 type;
@@ -270,30 +269,31 @@ typedef struct Overlay1SearchRecord {
     s32 key;
 } Overlay1SearchRecord;
 
-
-/* Evaluate the bounds before offsetting the cursor: this orders IDO's initial
- * temporary demands. The single-execution do/while and packed statement lines
- * below are inert source-shaping forms retained for exact compiler output;
- * see docs/cleanup-queue.md for the natural-spelling follow-up. */
+/* The single-pass do/while opens a uopt region (L97) that keeps the cursor in
+ * a0 and the record in v1. `(*record).key` reaches cfe as a different tree from
+ * `record->key`; only it loads the key byte ahead of the field. */
 Overlay1SearchRecord *overlay1FindType5ByKey(const s8 *key) {
-  s32 start;
-  s32 end;
-  int typeMatches;
+    s32 start, end;
+    int typeMatches;
+    Overlay1SearchRecord *record, **cursor;
 
-  Overlay1SearchRecord *record;
-  Overlay1SearchRecord **cursor;
-  cursor = ((Overlay1SearchRecord **) func_8000572C(&start, &end));
-  if (start < end)
-  {
-    cursor += start; do
-    {
-      record = *(cursor++);
-      start++;
- do { typeMatches = record->type == 5; if (typeMatches) { ; if ((*key) == (*record).key) { return record; } } } while (0);
+    cursor = (Overlay1SearchRecord **)func_8000572C(&start, &end);
+    if (start < end) {
+        cursor += start;
+        do {
+            record = *cursor++;
+            start++;
+            do {
+                typeMatches = record->type == 5;
+                if (typeMatches) {
+                    if (*key == (*record).key) {
+                        return record;
+                    }
+                }
+            } while (0);
+        } while (end > start);
     }
-    while (end > start);
-  }
-  return (void *) 0;
+    return NULL;
 }
 
 /* ---- overlay1FindPreviousUsable ---- */

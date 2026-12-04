@@ -493,19 +493,20 @@ $(BUILD_DIR)/$(SRC_DIR)/overlays/o036/overlay_036.c.o: CFLAGS += -Wab,-r4300_mul
 MODULE_LINKED_OVERLAYS += 027
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o027/overlay_027.c.o: CFLAGS += -Wab,-r4300_mul
 # Overlay 41 is one translation unit at the overlay flag set, filling the
-# module's text exactly. The whole module's .rodata (the sampler's
-# jump table and literals, the path updater's literals, the fade scale, the
-# spawn switch table and its constant) is byte-identical to the module's
-# initialized range, which stays a retained blob: assert it by
-# digest, anchor its section symbol at the loader's zero base so every
-# section-relative %hi/%lo keeps its stored offset, and drop the jump-table
-# relocations whose words the blob already carries. No instruction is edited.
+# module's text exactly. Its compiler .rodata (the sampler's jump table and
+# literals, the path updater's literals, the fade scale, the spawn switch table
+# and its constant) is the module's whole initialized range, and the object
+# keeps it as that range's owner. The digest asserts the pool; the zero section
+# anchor keeps every section-relative %hi/%lo at its stored offset, and the
+# jump-table words already hold their stored text offsets, so the linked object
+# drops those relocations. The raw object keeps them for the runtime records.
+# No instruction is edited.
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o041/overlay_041.c.o: CFLAGS += -Wab,-r4300_mul
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o041/overlay_041.c.o: \
 	$(TOOLS_DIR)/externalize_elf_section.py
 $(BUILD_DIR)/$(SRC_DIR)/overlays/o041/overlay_041.c.o: POSTPROCESS = \
 	$(HOST_PYTHON) $(TOOLS_DIR)/externalize_elf_section.py $@ .rodata \
-		sha256:11717def9b3693b05fbb74a032a7280f9579104310696d672798e29ae4898a3f && \
+		sha256:11717def9b3693b05fbb74a032a7280f9579104310696d672798e29ae4898a3f 0 keep && \
 	$(OBJCOPY) --remove-section .rel.rodata $@
 # Overlay 53 is one translation unit at the overlay flag set (the HUD easing
 # needs -Wab,-r4300_mul); its .text carries the trailing pad, so nothing is

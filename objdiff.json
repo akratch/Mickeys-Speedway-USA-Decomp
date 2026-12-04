@@ -2228,16 +2228,6 @@
       }
     },
     {
-      "name": "assets/overlays/o041/overlay_041_data_rodata.bin",
-      "target_path": "expected/build/assets/overlays/o041/overlay_041_data_rodata.bin.o",
-      "metadata": {
-        "progress_categories": [
-          "overlay",
-          "overlay-o041"
-        ]
-      }
-    },
-    {
       "name": "assets/overlays/o041/overlay_041_reloc1.bin",
       "target_path": "expected/build/assets/overlays/o041/overlay_041_reloc1.bin.o",
       "metadata": {

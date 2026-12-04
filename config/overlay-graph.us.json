@@ -4,7 +4,7 @@
   "source": {
     "mickey_atlas": "config/overlays.us.json",
     "mickey_rom_available": true,
-    "mickey_graph_sha256": "41d37cc550776f2e0068df544db561d85109e482ccac6e50151ee0a047c563e9",
+    "mickey_graph_sha256": "6ac156b0dabf95ba5508eed209932d31f2e7a0091ad95d3ba573fdac814f61f8",
     "jfg_root": "$JFG_ROOT",
     "jfg_root_available": true,
     "jfg_rom_available": true
@@ -13,7 +13,7 @@
   "totals": {
     "mickey_overlays": 107,
     "jfg_modules_available": 155,
-    "confident_matches": 12,
+    "confident_matches": 11,
     "mickey_overlays_with_named_resident_calls": 100,
     "jfg_modules_with_named_resident_calls": 151
   },
@@ -96,6 +96,8 @@
         "splinePos": 8,
         "Arctanf": 10,
         "mathDiffAngle": 4,
+        "Sinf": 10,
+        "Cosf": 14,
         "sqrtf": 12,
         "GetRomlistInfo": 2,
         "mmFree": 6,
@@ -116,22 +118,15 @@
         "Powerf": 3,
         "partUpdateTriggers": 1
       },
-      "mickey_resident_opaque_call_count": 78,
+      "mickey_resident_opaque_call_count": 54,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 3,
-          "score": 0.2025,
+          "score": 0.2047,
           "jfg_text_size": 96784,
           "jfg_function_count": 67,
-          "resident_named_jaccard": 0.012
-        },
-        {
-          "jfg_module": 11,
-          "score": 0.1908,
-          "jfg_text_size": 7264,
-          "jfg_function_count": 8,
-          "resident_named_jaccard": 0.269
+          "resident_named_jaccard": 0.016
         },
         {
           "jfg_module": 18,
@@ -139,6 +134,13 @@
           "jfg_text_size": 26224,
           "jfg_function_count": 22,
           "resident_named_jaccard": 0.002
+        },
+        {
+          "jfg_module": 11,
+          "score": 0.1871,
+          "jfg_text_size": 7264,
+          "jfg_function_count": 8,
+          "resident_named_jaccard": 0.262
         }
       ]
     },
@@ -167,10 +169,10 @@
       "candidates": [
         {
           "jfg_module": 142,
-          "score": 0.3181,
+          "score": 0.3185,
           "jfg_text_size": 5200,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.235
+          "resident_named_jaccard": 0.236
         },
         {
           "jfg_module": 135,
@@ -221,10 +223,10 @@
         },
         {
           "jfg_module": 151,
-          "score": 0.2866,
+          "score": 0.287,
           "jfg_text_size": 4064,
           "jfg_function_count": 7,
-          "resident_named_jaccard": 0.016
+          "resident_named_jaccard": 0.017
         }
       ]
     },
@@ -239,9 +241,10 @@
       "in_degree": 2,
       "mickey_resident_named_calls": {
         "mathDiffAngle": 2,
+        "Sinf": 1,
         "sqrtf": 1
       },
-      "mickey_resident_opaque_call_count": 11,
+      "mickey_resident_opaque_call_count": 10,
       "confident": false,
       "candidates": [
         {
@@ -253,17 +256,17 @@
         },
         {
           "jfg_module": 151,
-          "score": 0.2828,
+          "score": 0.2883,
           "jfg_text_size": 4064,
           "jfg_function_count": 7,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.01
         },
         {
-          "jfg_module": 118,
-          "score": 0.2803,
-          "jfg_text_size": 2304,
+          "jfg_module": 146,
+          "score": 0.2828,
+          "jfg_text_size": 3360,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.01
         }
       ]
     },
@@ -415,10 +418,10 @@
         },
         {
           "jfg_module": 107,
-          "score": 0.2726,
+          "score": 0.273,
           "jfg_text_size": 4224,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.045
+          "resident_named_jaccard": 0.046
         },
         {
           "jfg_module": 58,
@@ -447,6 +450,8 @@
         "amSndStopXYZ": 7,
         "amSndPlayXYZ": 6,
         "lightObject": 1,
+        "Cosf": 9,
+        "Sinf": 12,
         "partUpdateTriggers": 1,
         "amSndSetXYZ": 2,
         "mathDiffAngle": 7,
@@ -460,7 +465,7 @@
         "runlinkIsModuleLoaded": 1,
         "pointListRPY": 1
       },
-      "mickey_resident_opaque_call_count": 45,
+      "mickey_resident_opaque_call_count": 24,
       "confident": false,
       "candidates": [
         {
@@ -472,17 +477,17 @@
         },
         {
           "jfg_module": 67,
-          "score": 0.2555,
+          "score": 0.2573,
           "jfg_text_size": 17456,
           "jfg_function_count": 15,
-          "resident_named_jaccard": 0.043
+          "resident_named_jaccard": 0.046
         },
         {
           "jfg_module": 31,
-          "score": 0.227,
+          "score": 0.2282,
           "jfg_text_size": 15744,
           "jfg_function_count": 26,
-          "resident_named_jaccard": 0.014
+          "resident_named_jaccard": 0.016
         }
       ]
     },
@@ -499,6 +504,7 @@
         "controlReadJoypad": 1,
         "controlFSUvels": 1,
         "mathOneFloatYPR": 1,
+        "Sinf": 7,
         "lightObject": 1,
         "amSndStopXYZ": 1,
         "amSndPlayXYZ": 2,
@@ -506,25 +512,26 @@
         "mathDiffAngle": 4,
         "amSndSetXYZ": 1,
         "amSndSetPitchXYZ": 1,
+        "Cosf": 5,
         "camSetFOV": 1,
         "camGetMode": 1
       },
-      "mickey_resident_opaque_call_count": 20,
+      "mickey_resident_opaque_call_count": 8,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 75,
-          "score": 0.3219,
+          "score": 0.3246,
           "jfg_text_size": 5088,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.034
+          "resident_named_jaccard": 0.039
         },
         {
           "jfg_module": 28,
-          "score": 0.2891,
+          "score": 0.2933,
           "jfg_text_size": 7088,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.031
+          "resident_named_jaccard": 0.039
         },
         {
           "jfg_module": 69,
@@ -613,6 +620,7 @@
         "viGetCurrentSize": 1,
         "camStandardOrtho": 1,
         "texDPTextureX": 1,
+        "Sinf": 1,
         "joyGetPressed": 9,
         "amTuneSetFadeScaled": 7,
         "sprintf": 2,
@@ -622,29 +630,29 @@
         "mainChangeCameras": 6,
         "levelGetNumber": 3
       },
-      "mickey_resident_opaque_call_count": 31,
+      "mickey_resident_opaque_call_count": 30,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 62,
-          "score": 0.313,
+          "score": 0.3137,
           "jfg_text_size": 10176,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.154
+          "resident_named_jaccard": 0.155
         },
         {
           "jfg_module": 42,
-          "score": 0.2877,
+          "score": 0.2887,
           "jfg_text_size": 11424,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.051
+          "resident_named_jaccard": 0.053
         },
         {
           "jfg_module": 31,
-          "score": 0.269,
+          "score": 0.2693,
           "jfg_text_size": 15744,
           "jfg_function_count": 26,
-          "resident_named_jaccard": 0.062
+          "resident_named_jaccard": 0.063
         }
       ]
     },
@@ -665,6 +673,8 @@
         "trackGetTrack": 1,
         "sqrtf": 2,
         "Arctanf": 2,
+        "Cosf": 3,
+        "Sinf": 3,
         "texAnimateSprite": 2,
         "texDPTextureX": 1,
         "camGetProjZ": 1,
@@ -672,15 +682,15 @@
         "camDoSpriteDirect": 2,
         "sprClearIA2ColOverride": 2
       },
-      "mickey_resident_opaque_call_count": 12,
+      "mickey_resident_opaque_call_count": 6,
       "confident": true,
       "candidates": [
         {
           "jfg_module": 8,
-          "score": 0.7106,
+          "score": 0.7307,
           "jfg_text_size": 5728,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.73,
+          "resident_named_jaccard": 0.766,
           "name_proposals": [
             {
               "mickey_source": "func_overlay_012_F00000C4_186D344",
@@ -723,9 +733,11 @@
               "jfg_name": "bloodSpurtUpdateAll",
               "jfg_offset": "0x40c",
               "jfg_size": "0x6a8",
-              "resident_callee_jaccard": 0.539,
+              "resident_callee_jaccard": 0.729,
               "shared_resident_callees": [
                 "Arctanf",
+                "Cosf",
+                "Sinf",
                 "sqrtf",
                 "texAnimateSprite",
                 "trackGetTrack"
@@ -758,18 +770,18 @@
           ]
         },
         {
-          "jfg_module": 1,
-          "score": 0.3695,
-          "jfg_text_size": 3120,
-          "jfg_function_count": 5,
-          "resident_named_jaccard": 0.223
-        },
-        {
           "jfg_module": 152,
-          "score": 0.3587,
+          "score": 0.3786,
           "jfg_text_size": 3776,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.139
+          "resident_named_jaccard": 0.176
+        },
+        {
+          "jfg_module": 1,
+          "score": 0.3663,
+          "jfg_text_size": 3120,
+          "jfg_function_count": 5,
+          "resident_named_jaccard": 0.217
         }
       ]
     },
@@ -878,17 +890,17 @@
         },
         {
           "jfg_module": 131,
-          "score": 0.3563,
+          "score": 0.3567,
           "jfg_text_size": 1984,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.122
+          "resident_named_jaccard": 0.123
         },
         {
           "jfg_module": 117,
-          "score": 0.3431,
+          "score": 0.344,
           "jfg_text_size": 2944,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.119
+          "resident_named_jaccard": 0.12
         }
       ]
     },
@@ -933,10 +945,10 @@
         },
         {
           "jfg_module": 75,
-          "score": 0.3009,
+          "score": 0.301,
           "jfg_text_size": 5088,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.115
+          "resident_named_jaccard": 0.116
         },
         {
           "jfg_module": 136,
@@ -1399,28 +1411,29 @@
         "mmAlloc": 3,
         "trackGetTrack": 1,
         "sqrtf": 3,
-        "texDPTextureX": 1
+        "texDPTextureX": 1,
+        "Sinf": 1
       },
-      "mickey_resident_opaque_call_count": 2,
+      "mickey_resident_opaque_call_count": 1,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 5,
-          "score": 0.3078,
+          "score": 0.3077,
           "jfg_text_size": 3344,
           "jfg_function_count": 12,
           "resident_named_jaccard": 0.036
         },
         {
           "jfg_module": 29,
-          "score": 0.304,
+          "score": 0.3069,
           "jfg_text_size": 3984,
           "jfg_function_count": 9,
-          "resident_named_jaccard": 0.013
+          "resident_named_jaccard": 0.019
         },
         {
           "jfg_module": 95,
-          "score": 0.2711,
+          "score": 0.271,
           "jfg_text_size": 6192,
           "jfg_function_count": 7,
           "resident_named_jaccard": 0.034
@@ -1437,29 +1450,31 @@
       "out_degree": 0,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 2,
+        "Cosf": 3,
         "camGetPtr": 1
       },
-      "mickey_resident_opaque_call_count": 5,
+      "mickey_resident_opaque_call_count": 0,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 88,
-          "score": 0.427,
+          "score": 0.4237,
           "jfg_text_size": 752,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.063
+          "resident_named_jaccard": 0.057
+        },
+        {
+          "jfg_module": 145,
+          "score": 0.4059,
+          "jfg_text_size": 928,
+          "jfg_function_count": 2,
+          "resident_named_jaccard": 0.226
         },
         {
           "jfg_module": 93,
           "score": 0.3871,
           "jfg_text_size": 688,
-          "jfg_function_count": 2,
-          "resident_named_jaccard": 0.0
-        },
-        {
-          "jfg_module": 27,
-          "score": 0.3507,
-          "jfg_text_size": 1088,
           "jfg_function_count": 2,
           "resident_named_jaccard": 0.0
         }
@@ -1480,34 +1495,36 @@
         "partUpdateTriggers": 4,
         "Arctanf": 2,
         "sqrtf": 5,
+        "Sinf": 2,
+        "Cosf": 1,
         "amSndStopXYZ": 1,
         "amSndPlayXYZ": 3,
         "amSndSetVolXYZ": 1,
         "texAnimateSprite": 1
       },
-      "mickey_resident_opaque_call_count": 12,
+      "mickey_resident_opaque_call_count": 9,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 83,
-          "score": 0.4538,
+          "score": 0.453,
           "jfg_text_size": 4608,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.112
+          "resident_named_jaccard": 0.111
         },
         {
           "jfg_module": 126,
-          "score": 0.4178,
+          "score": 0.4211,
           "jfg_text_size": 4688,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.006
+          "resident_named_jaccard": 0.012
         },
         {
-          "jfg_module": 109,
-          "score": 0.4173,
-          "jfg_text_size": 2960,
+          "jfg_module": 113,
+          "score": 0.4209,
+          "jfg_text_size": 3264,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.081
+          "resident_named_jaccard": 0.106
         }
       ]
     },
@@ -1600,31 +1617,33 @@
       "out_degree": 3,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 2,
+        "Cosf": 2,
         "trackMakePolylist": 1
       },
-      "mickey_resident_opaque_call_count": 12,
+      "mickey_resident_opaque_call_count": 8,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 92,
-          "score": 0.4675,
+          "score": 0.4426,
           "jfg_text_size": 816,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.269
+          "resident_named_jaccard": 0.224
         },
         {
           "jfg_module": 104,
-          "score": 0.4283,
+          "score": 0.4255,
           "jfg_text_size": 1696,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.085
+          "resident_named_jaccard": 0.08
         },
         {
-          "jfg_module": 150,
-          "score": 0.3887,
-          "jfg_text_size": 768,
+          "jfg_module": 141,
+          "score": 0.3898,
+          "jfg_text_size": 944,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.238
+          "resident_named_jaccard": 0.186
         }
       ]
     },
@@ -1645,6 +1664,8 @@
         "sqrtf": 4,
         "Arctanf": 3,
         "mathDiffAngle": 1,
+        "Sinf": 2,
+        "Cosf": 1,
         "Powerf": 2,
         "dAngle": 2,
         "amSndPlayXYZ": 2,
@@ -1653,29 +1674,29 @@
         "camRestoreModelMtx": 1,
         "texDPInit": 1
       },
-      "mickey_resident_opaque_call_count": 23,
+      "mickey_resident_opaque_call_count": 20,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 83,
-          "score": 0.436,
+          "score": 0.4351,
           "jfg_text_size": 4608,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.132
+          "resident_named_jaccard": 0.131
         },
         {
           "jfg_module": 112,
-          "score": 0.4279,
+          "score": 0.4277,
           "jfg_text_size": 5088,
           "jfg_function_count": 6,
           "resident_named_jaccard": 0.058
         },
         {
           "jfg_module": 127,
-          "score": 0.412,
+          "score": 0.4183,
           "jfg_text_size": 4432,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.085
+          "resident_named_jaccard": 0.096
         }
       ]
     },
@@ -1713,10 +1734,10 @@
         },
         {
           "jfg_module": 107,
-          "score": 0.381,
+          "score": 0.382,
           "jfg_text_size": 4224,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.15
+          "resident_named_jaccard": 0.152
         },
         {
           "jfg_module": 44,
@@ -1737,6 +1758,8 @@
       "out_degree": 0,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 3,
+        "Cosf": 1,
         "resetColourCycle": 1,
         "updateColourCycle": 1,
         "amSndPlayXYZ": 1,
@@ -1749,29 +1772,29 @@
         "texDPTextureX": 1,
         "camPopModelMtx": 1
       },
-      "mickey_resident_opaque_call_count": 6,
+      "mickey_resident_opaque_call_count": 2,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 76,
-          "score": 0.4813,
+          "score": 0.4771,
           "jfg_text_size": 3344,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.177
-        },
-        {
-          "jfg_module": 73,
-          "score": 0.3888,
-          "jfg_text_size": 1888,
-          "jfg_function_count": 4,
-          "resident_named_jaccard": 0.027
+          "resident_named_jaccard": 0.169
         },
         {
           "jfg_module": 131,
-          "score": 0.3874,
+          "score": 0.3928,
           "jfg_text_size": 1984,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.025
+          "resident_named_jaccard": 0.035
+        },
+        {
+          "jfg_module": 73,
+          "score": 0.3886,
+          "jfg_text_size": 1888,
+          "jfg_function_count": 4,
+          "resident_named_jaccard": 0.026
         }
       ]
     },
@@ -1813,7 +1836,7 @@
           "score": 0.285,
           "jfg_text_size": 4272,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.05
+          "resident_named_jaccard": 0.051
         },
         {
           "jfg_module": 112,
@@ -1877,6 +1900,8 @@
       "in_degree": 1,
       "mickey_resident_named_calls": {
         "mmAlloc": 9,
+        "Cosf": 1,
+        "Sinf": 1,
         "piRomLoad": 5,
         "initColourCycle": 1,
         "updateColourCycle": 1,
@@ -1886,29 +1911,29 @@
         "modLoadModel": 1,
         "mmFree": 1
       },
-      "mickey_resident_opaque_call_count": 3,
+      "mickey_resident_opaque_call_count": 1,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 26,
-          "score": 0.5575,
+          "score": 0.5614,
           "jfg_text_size": 4080,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.329
+          "resident_named_jaccard": 0.336
         },
         {
           "jfg_module": 29,
-          "score": 0.4213,
+          "score": 0.4245,
           "jfg_text_size": 3984,
           "jfg_function_count": 9,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.006
         },
         {
           "jfg_module": 81,
-          "score": 0.3965,
+          "score": 0.3987,
           "jfg_text_size": 3040,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.016
+          "resident_named_jaccard": 0.02
         }
       ]
     },
@@ -2154,6 +2179,7 @@
       "out_degree": 0,
       "in_degree": 2,
       "mickey_resident_named_calls": {
+        "Sinf": 1,
         "camGetPtr": 1,
         "camGetNo": 1,
         "pointListRPY": 1,
@@ -2161,15 +2187,15 @@
         "texDPTextureX": 1,
         "camPopModelMtx": 1
       },
-      "mickey_resident_opaque_call_count": 2,
+      "mickey_resident_opaque_call_count": 1,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 76,
-          "score": 0.4682,
+          "score": 0.4653,
           "jfg_text_size": 3344,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.288
+          "resident_named_jaccard": 0.282
         },
         {
           "jfg_module": 23,
@@ -2347,7 +2373,7 @@
         },
         {
           "jfg_module": 77,
-          "score": 0.3698,
+          "score": 0.3701,
           "jfg_text_size": 2112,
           "jfg_function_count": 5,
           "resident_named_jaccard": 0.026
@@ -2476,6 +2502,8 @@
         "Arctanf": 4,
         "sqrtf": 2,
         "dAngle": 4,
+        "matrixID": 3,
+        "matrix_XYZ_YPR": 1,
         "mtxf_mul": 5,
         "mtxf_transform_point": 1,
         "diRcpTrace": 2,
@@ -2485,29 +2513,29 @@
         "mathOneFloatPY": 1,
         "mmAlloc": 3
       },
-      "mickey_resident_opaque_call_count": 6,
+      "mickey_resident_opaque_call_count": 2,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 4,
-          "score": 0.4047,
+          "score": 0.4543,
           "jfg_text_size": 5728,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.175
+          "resident_named_jaccard": 0.265
         },
         {
           "jfg_module": 75,
-          "score": 0.3064,
+          "score": 0.3058,
           "jfg_text_size": 5088,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.01
+          "resident_named_jaccard": 0.009
         },
         {
           "jfg_module": 80,
-          "score": 0.2974,
+          "score": 0.2966,
           "jfg_text_size": 5264,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.01
+          "resident_named_jaccard": 0.009
         }
       ]
     },
@@ -2632,28 +2660,30 @@
         "fontUseFont": 1,
         "camSetView": 1,
         "camStandardOrtho": 1,
-        "fontColour": 1
+        "fontColour": 1,
+        "Sinf": 2,
+        "Cosf": 1
       },
-      "mickey_resident_opaque_call_count": 27,
+      "mickey_resident_opaque_call_count": 24,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 28,
-          "score": 0.2832,
+          "score": 0.2873,
           "jfg_text_size": 7088,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.007
         },
         {
           "jfg_module": 6,
-          "score": 0.2759,
+          "score": 0.2797,
           "jfg_text_size": 6560,
           "jfg_function_count": 22,
-          "resident_named_jaccard": 0.031
+          "resident_named_jaccard": 0.038
         },
         {
           "jfg_module": 5,
-          "score": 0.2716,
+          "score": 0.2715,
           "jfg_text_size": 3344,
           "jfg_function_count": 12,
           "resident_named_jaccard": 0.018
@@ -2683,6 +2713,8 @@
         "mmFree": 2,
         "frontRecallScreenMode": 1,
         "frontSetScreenMode": 1,
+        "Sinf": 4,
+        "Cosf": 3,
         "texDPInit": 2,
         "camStandardOrtho": 1,
         "fontPrintXY": 2,
@@ -2694,29 +2726,29 @@
         "camDoSprite": 2,
         "texDPTextureX": 1
       },
-      "mickey_resident_opaque_call_count": 40,
+      "mickey_resident_opaque_call_count": 33,
       "confident": false,
       "candidates": [
         {
-          "jfg_module": 40,
-          "score": 0.3042,
-          "jfg_text_size": 9424,
-          "jfg_function_count": 4,
-          "resident_named_jaccard": 0.146
-        },
-        {
           "jfg_module": 47,
-          "score": 0.3039,
+          "score": 0.3037,
           "jfg_text_size": 9632,
           "jfg_function_count": 12,
           "resident_named_jaccard": 0.032
         },
         {
-          "jfg_module": 12,
-          "score": 0.3025,
-          "jfg_text_size": 6432,
-          "jfg_function_count": 13,
-          "resident_named_jaccard": 0.021
+          "jfg_module": 40,
+          "score": 0.3031,
+          "jfg_text_size": 9424,
+          "jfg_function_count": 4,
+          "resident_named_jaccard": 0.144
+        },
+        {
+          "jfg_module": 75,
+          "score": 0.3024,
+          "jfg_text_size": 5088,
+          "jfg_function_count": 5,
+          "resident_named_jaccard": 0.126
         }
       ]
     },
@@ -2748,8 +2780,10 @@
         "camSetView": 2,
         "camStandardOrtho": 2,
         "texDPTextureX": 1,
+        "matrixID": 1,
         "matrixTranslate": 1,
         "matrixScale": 1,
+        "matrixRoll": 1,
         "camCopyOrthoMatrix": 1,
         "mtxf_mul": 1,
         "mtxf_to_mtx": 1,
@@ -2759,29 +2793,29 @@
         "texAnimateTexSprite": 1,
         "mainChangeLevel": 2
       },
-      "mickey_resident_opaque_call_count": 33,
+      "mickey_resident_opaque_call_count": 31,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 42,
-          "score": 0.3809,
+          "score": 0.3871,
           "jfg_text_size": 11424,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.059
+          "resident_named_jaccard": 0.07
         },
         {
           "jfg_module": 40,
-          "score": 0.3739,
+          "score": 0.3669,
           "jfg_text_size": 9424,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.171
+          "resident_named_jaccard": 0.159
         },
         {
           "jfg_module": 62,
-          "score": 0.3393,
+          "score": 0.3372,
           "jfg_text_size": 10176,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.073
+          "resident_named_jaccard": 0.069
         }
       ]
     },
@@ -2914,17 +2948,17 @@
         },
         {
           "jfg_module": 75,
-          "score": 0.3155,
+          "score": 0.3156,
           "jfg_text_size": 5088,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.069
+          "resident_named_jaccard": 0.07
         },
         {
           "jfg_module": 42,
-          "score": 0.3004,
+          "score": 0.301,
           "jfg_text_size": 11424,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.046
+          "resident_named_jaccard": 0.048
         }
       ]
     },
@@ -3147,7 +3181,7 @@
         },
         {
           "jfg_module": 37,
-          "score": 0.3141,
+          "score": 0.3142,
           "jfg_text_size": 7856,
           "jfg_function_count": 4,
           "resident_named_jaccard": 0.078
@@ -3232,35 +3266,39 @@
         "texFreeTexture": 1,
         "camStandardOrtho": 1,
         "frontGet2PlayerSplit": 1,
+        "Cosf": 1,
+        "Sinf": 1,
         "texDPTextureX": 1,
+        "matrixID": 1,
         "matrixTranslate": 1,
+        "matrixRoll": 2,
         "camCopyOrthoMatrix": 1,
         "mtxf_mul": 1,
         "mtxf_to_mtx": 1
       },
-      "mickey_resident_opaque_call_count": 11,
+      "mickey_resident_opaque_call_count": 6,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 1,
-          "score": 0.3089,
+          "score": 0.2979,
           "jfg_text_size": 3120,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.073
+          "resident_named_jaccard": 0.053
         },
         {
           "jfg_module": 5,
-          "score": 0.2835,
+          "score": 0.2823,
           "jfg_text_size": 3344,
           "jfg_function_count": 12,
-          "resident_named_jaccard": 0.01
+          "resident_named_jaccard": 0.008
         },
         {
           "jfg_module": 81,
-          "score": 0.2787,
+          "score": 0.2786,
           "jfg_text_size": 3040,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.029
+          "resident_named_jaccard": 0.028
         }
       ]
     },
@@ -3383,7 +3421,7 @@
         },
         {
           "jfg_module": 22,
-          "score": 0.2854,
+          "score": 0.2855,
           "jfg_text_size": 12768,
           "jfg_function_count": 12,
           "resident_named_jaccard": 0.035
@@ -3491,17 +3529,17 @@
       "candidates": [
         {
           "jfg_module": 37,
-          "score": 0.3959,
+          "score": 0.396,
           "jfg_text_size": 7856,
           "jfg_function_count": 4,
           "resident_named_jaccard": 0.361
         },
         {
           "jfg_module": 42,
-          "score": 0.3178,
+          "score": 0.3183,
           "jfg_text_size": 11424,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.065
+          "resident_named_jaccard": 0.066
         },
         {
           "jfg_module": 62,
@@ -3648,12 +3686,13 @@
         "texAnimateTexSprite": 1,
         "texDPInit": 1,
         "camStandardOrtho": 1,
+        "Sinf": 1,
         "camDo2DSprite": 2,
         "freeFrontEndList": 1,
         "joyGetPressed": 1,
         "fontPrintXY": 2
       },
-      "mickey_resident_opaque_call_count": 18,
+      "mickey_resident_opaque_call_count": 17,
       "confident": false,
       "candidates": [
         {
@@ -3665,17 +3704,17 @@
         },
         {
           "jfg_module": 40,
-          "score": 0.3088,
+          "score": 0.3086,
           "jfg_text_size": 9424,
           "jfg_function_count": 4,
           "resident_named_jaccard": 0.119
         },
         {
           "jfg_module": 63,
-          "score": 0.303,
+          "score": 0.304,
           "jfg_text_size": 3168,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.08
+          "resident_named_jaccard": 0.082
         }
       ]
     },
@@ -3730,33 +3769,35 @@
         "texDPTextureX": 2,
         "camSetNo": 2,
         "camSetView": 2,
+        "Cosf": 2,
+        "Sinf": 3,
         "pointListRPY": 1,
         "texFreeTexture": 1,
         "mmFree": 1
       },
-      "mickey_resident_opaque_call_count": 28,
+      "mickey_resident_opaque_call_count": 23,
       "confident": false,
       "candidates": [
         {
+          "jfg_module": 101,
+          "score": 0.3193,
+          "jfg_text_size": 4160,
+          "jfg_function_count": 4,
+          "resident_named_jaccard": 0.09
+        },
+        {
           "jfg_module": 8,
-          "score": 0.3075,
+          "score": 0.3181,
           "jfg_text_size": 5728,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.044
+          "resident_named_jaccard": 0.063
         },
         {
-          "jfg_module": 11,
-          "score": 0.2987,
-          "jfg_text_size": 7264,
-          "jfg_function_count": 8,
-          "resident_named_jaccard": 0.008
-        },
-        {
-          "jfg_module": 10,
-          "score": 0.2982,
-          "jfg_text_size": 1680,
+          "jfg_module": 28,
+          "score": 0.3029,
+          "jfg_text_size": 7088,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.184
+          "resident_named_jaccard": 0.01
         }
       ]
     },
@@ -3895,7 +3936,7 @@
         },
         {
           "jfg_module": 6,
-          "score": 0.3379,
+          "score": 0.338,
           "jfg_text_size": 6560,
           "jfg_function_count": 22,
           "resident_named_jaccard": 0.008
@@ -3913,10 +3954,12 @@
       "in_degree": 0,
       "mickey_resident_named_calls": {
         "Arctanf": 1,
+        "Sinf": 1,
+        "Cosf": 1,
         "camGetProjZ": 2,
         "fxDrawCone": 1
       },
-      "mickey_resident_opaque_call_count": 5,
+      "mickey_resident_opaque_call_count": 3,
       "confident": false,
       "candidates": [
         {
@@ -3928,17 +3971,17 @@
         },
         {
           "jfg_module": 73,
-          "score": 0.3631,
+          "score": 0.3627,
           "jfg_text_size": 1888,
           "jfg_function_count": 4,
           "resident_named_jaccard": 0.092
         },
         {
-          "jfg_module": 57,
-          "score": 0.3542,
-          "jfg_text_size": 2464,
-          "jfg_function_count": 3,
-          "resident_named_jaccard": 0.0
+          "jfg_module": 99,
+          "score": 0.3543,
+          "jfg_text_size": 1744,
+          "jfg_function_count": 2,
+          "resident_named_jaccard": 0.02
         }
       ]
     },
@@ -3952,31 +3995,33 @@
       "out_degree": 1,
       "in_degree": 1,
       "mickey_resident_named_calls": {
+        "Cosf": 1,
+        "Sinf": 1,
         "texAnimateSprite": 1
       },
-      "mickey_resident_opaque_call_count": 16,
+      "mickey_resident_opaque_call_count": 14,
       "confident": false,
       "candidates": [
         {
+          "jfg_module": 141,
+          "score": 0.4118,
+          "jfg_text_size": 944,
+          "jfg_function_count": 3,
+          "resident_named_jaccard": 0.145
+        },
+        {
           "jfg_module": 104,
-          "score": 0.388,
+          "score": 0.3867,
           "jfg_text_size": 1696,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.072
+          "resident_named_jaccard": 0.07
         },
         {
           "jfg_module": 147,
-          "score": 0.3718,
+          "score": 0.3836,
           "jfg_text_size": 1456,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.0
-        },
-        {
-          "jfg_module": 57,
-          "score": 0.3679,
-          "jfg_text_size": 2464,
-          "jfg_function_count": 3,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.021
         }
       ]
     },
@@ -4015,10 +4060,10 @@
         },
         {
           "jfg_module": 66,
-          "score": 0.3961,
+          "score": 0.3966,
           "jfg_text_size": 2544,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.043
+          "resident_named_jaccard": 0.044
         }
       ]
     },
@@ -4070,76 +4115,35 @@
       "mickey_resident_named_calls": {
         "Arctanf": 2,
         "sqrtf": 1,
+        "Sinf": 2,
+        "Cosf": 2,
         "camPushModelMtx": 1,
         "texDPTextureX": 1,
         "camPopModelMtx": 1
       },
-      "mickey_resident_opaque_call_count": 13,
-      "confident": true,
+      "mickey_resident_opaque_call_count": 9,
+      "confident": false,
       "candidates": [
         {
           "jfg_module": 76,
-          "score": 0.7005,
+          "score": 0.655,
           "jfg_text_size": 3344,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.599,
-          "name_proposals": [
-            {
-              "mickey_source": "func_overlay_073_F0000D70_18CB830",
-              "mickey_offset": "0xd70",
-              "mickey_size": "0x138",
-              "jfg_name": "beamDraw",
-              "jfg_offset": "0xa34",
-              "jfg_size": "0x2dc",
-              "resident_callee_jaccard": 0.754,
-              "shared_resident_callees": [
-                "camPopModelMtx",
-                "camPushModelMtx",
-                "texDPTextureX"
-              ],
-              "evidence_tier": "B",
-              "note": "both functions call the same named resident function(s) -- call-graph evidence, not shape"
-            },
-            {
-              "mickey_source": "func_overlay_073_F0000190_18CAC50",
-              "mickey_offset": "0x190",
-              "mickey_size": "0xbe0",
-              "jfg_name": "beamControl",
-              "jfg_offset": "0x2a8",
-              "jfg_size": "0x6c4",
-              "resident_callee_jaccard": 0.179,
-              "shared_resident_callees": [
-                "sqrtf"
-              ],
-              "evidence_tier": "B",
-              "note": "both functions call the same named resident function(s) -- call-graph evidence, not shape"
-            },
-            {
-              "mickey_source": "func_overlay_073_F0000000_18CAAC0",
-              "mickey_offset": "0x0",
-              "mickey_size": "0x190",
-              "jfg_name": "beamInit",
-              "jfg_offset": "0x0",
-              "jfg_size": "0x2a8",
-              "size_ratio": 0.588,
-              "evidence_tier": "D",
-              "note": "rank-order position + size agreement only; not a byte or call-graph claim"
-            }
-          ]
+          "resident_named_jaccard": 0.516
+        },
+        {
+          "jfg_module": 101,
+          "score": 0.4429,
+          "jfg_text_size": 4160,
+          "jfg_function_count": 4,
+          "resident_named_jaccard": 0.142
         },
         {
           "jfg_module": 64,
-          "score": 0.4352,
+          "score": 0.4347,
           "jfg_text_size": 3168,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.021
-        },
-        {
-          "jfg_module": 91,
-          "score": 0.414,
-          "jfg_text_size": 3872,
-          "jfg_function_count": 3,
-          "resident_named_jaccard": 0.025
+          "resident_named_jaccard": 0.02
         }
       ]
     },
@@ -4191,6 +4195,8 @@
       "out_degree": 0,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 3,
+        "Cosf": 3,
         "lightObject": 1,
         "amSndPlayXYZ": 2,
         "amSndSetXYZ": 1,
@@ -4198,19 +4204,19 @@
         "camScreenShake": 1,
         "partUpdateTriggers": 1
       },
-      "mickey_resident_opaque_call_count": 14,
+      "mickey_resident_opaque_call_count": 8,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 130,
-          "score": 0.3808,
+          "score": 0.3804,
           "jfg_text_size": 1504,
           "jfg_function_count": 3,
           "resident_named_jaccard": 0.024
         },
         {
           "jfg_module": 86,
-          "score": 0.3786,
+          "score": 0.3782,
           "jfg_text_size": 1472,
           "jfg_function_count": 3,
           "resident_named_jaccard": 0.024
@@ -4272,20 +4278,22 @@
       "out_degree": 0,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 1,
+        "Cosf": 1,
         "texAnimateSprite": 1,
         "amSndPlayXYZ": 1,
         "amSndSetXYZ": 1,
         "amSndStopXYZ": 2
       },
-      "mickey_resident_opaque_call_count": 5,
+      "mickey_resident_opaque_call_count": 3,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 20,
-          "score": 0.4331,
+          "score": 0.4318,
           "jfg_text_size": 1072,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.045
+          "resident_named_jaccard": 0.043
         },
         {
           "jfg_module": 89,
@@ -4296,10 +4304,10 @@
         },
         {
           "jfg_module": 97,
-          "score": 0.385,
+          "score": 0.3841,
           "jfg_text_size": 960,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.036
+          "resident_named_jaccard": 0.034
         }
       ]
     },
@@ -4349,6 +4357,8 @@
       "out_degree": 0,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 5,
+        "Cosf": 6,
         "sqrtf": 6,
         "amSndStopXYZ": 1,
         "amSndPlayXYZ": 8,
@@ -4361,29 +4371,29 @@
         "partUpdateTriggers": 1,
         "amSndPlay": 1
       },
-      "mickey_resident_opaque_call_count": 47,
+      "mickey_resident_opaque_call_count": 36,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 83,
-          "score": 0.4339,
+          "score": 0.4314,
           "jfg_text_size": 4608,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.103
+          "resident_named_jaccard": 0.098
         },
         {
           "jfg_module": 29,
-          "score": 0.4165,
+          "score": 0.4254,
           "jfg_text_size": 3984,
           "jfg_function_count": 9,
-          "resident_named_jaccard": 0.132
+          "resident_named_jaccard": 0.148
         },
         {
           "jfg_module": 28,
-          "score": 0.3999,
+          "score": 0.4043,
           "jfg_text_size": 7088,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.036
+          "resident_named_jaccard": 0.044
         }
       ]
     },
@@ -4583,17 +4593,17 @@
         },
         {
           "jfg_module": 117,
-          "score": 0.4291,
+          "score": 0.4316,
           "jfg_text_size": 2944,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.21
+          "resident_named_jaccard": 0.215
         },
         {
           "jfg_module": 131,
-          "score": 0.4092,
+          "score": 0.4101,
           "jfg_text_size": 1984,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.206
+          "resident_named_jaccard": 0.208
         }
       ]
     },
@@ -4610,28 +4620,30 @@
         "Arctanf": 4,
         "amSndPlay": 3,
         "mathDiffAngle": 1,
+        "Sinf": 1,
+        "Cosf": 1,
         "camSetNo": 1,
         "camGetPtr": 1,
         "dAngle": 2,
         "animseqStopPath": 3,
         "animseqStartPath": 2
       },
-      "mickey_resident_opaque_call_count": 11,
+      "mickey_resident_opaque_call_count": 9,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 137,
-          "score": 0.33,
+          "score": 0.3302,
           "jfg_text_size": 5968,
           "jfg_function_count": 3,
           "resident_named_jaccard": 0.005
         },
         {
           "jfg_module": 29,
-          "score": 0.3183,
+          "score": 0.3237,
           "jfg_text_size": 3984,
           "jfg_function_count": 9,
-          "resident_named_jaccard": 0.067
+          "resident_named_jaccard": 0.077
         },
         {
           "jfg_module": 95,
@@ -4697,34 +4709,35 @@
         "amSndPlayXYZ": 3,
         "amSndSetXYZ": 2,
         "amSndStopXYZ": 3,
+        "Sinf": 1,
         "controlPlayerReInit": 1,
         "mathOneFloatPY": 1,
         "amSndSetVolXYZ": 2,
         "amSndSetPitchXYZ": 1
       },
-      "mickey_resident_opaque_call_count": 16,
+      "mickey_resident_opaque_call_count": 15,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 107,
-          "score": 0.4051,
+          "score": 0.4076,
           "jfg_text_size": 4224,
           "jfg_function_count": 6,
-          "resident_named_jaccard": 0.085
+          "resident_named_jaccard": 0.089
         },
         {
           "jfg_module": 122,
-          "score": 0.38,
+          "score": 0.3809,
           "jfg_text_size": 4272,
           "jfg_function_count": 5,
-          "resident_named_jaccard": 0.003
+          "resident_named_jaccard": 0.004
         },
         {
-          "jfg_module": 112,
-          "score": 0.3796,
-          "jfg_text_size": 5088,
-          "jfg_function_count": 6,
-          "resident_named_jaccard": 0.034
+          "jfg_module": 127,
+          "score": 0.3797,
+          "jfg_text_size": 4432,
+          "jfg_function_count": 4,
+          "resident_named_jaccard": 0.037
         }
       ]
     },
@@ -4743,31 +4756,33 @@
         "Powerf": 3,
         "dAngle": 3,
         "sqrtf": 1,
+        "Sinf": 1,
+        "Cosf": 1,
         "amSndStopXYZ": 1
       },
-      "mickey_resident_opaque_call_count": 10,
+      "mickey_resident_opaque_call_count": 8,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 131,
-          "score": 0.3651,
+          "score": 0.3688,
           "jfg_text_size": 1984,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.007
         },
         {
           "jfg_module": 91,
-          "score": 0.3629,
+          "score": 0.3664,
           "jfg_text_size": 3872,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.118
+          "resident_named_jaccard": 0.124
         },
         {
-          "jfg_module": 109,
-          "score": 0.3342,
-          "jfg_text_size": 2960,
-          "jfg_function_count": 3,
-          "resident_named_jaccard": 0.062
+          "jfg_module": 77,
+          "score": 0.3484,
+          "jfg_text_size": 2112,
+          "jfg_function_count": 5,
+          "resident_named_jaccard": 0.102
         }
       ]
     },
@@ -4783,10 +4798,12 @@
       "mickey_resident_named_calls": {
         "lightObject": 1,
         "Arctanf": 1,
+        "Sinf": 1,
+        "Cosf": 1,
         "camGetProjZ": 2,
         "fxDrawCone": 1
       },
-      "mickey_resident_opaque_call_count": 7,
+      "mickey_resident_opaque_call_count": 5,
       "confident": false,
       "candidates": [
         {
@@ -4798,7 +4815,7 @@
         },
         {
           "jfg_module": 73,
-          "score": 0.3656,
+          "score": 0.3652,
           "jfg_text_size": 1888,
           "jfg_function_count": 4,
           "resident_named_jaccard": 0.091
@@ -4822,21 +4839,23 @@
       "out_degree": 1,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 2,
+        "Cosf": 2,
         "trackLightMove": 1,
         "trackLightAdd": 1,
         "addObjectLight": 1,
         "changeLightIntensity": 2,
         "trackLightColour": 2
       },
-      "mickey_resident_opaque_call_count": 11,
+      "mickey_resident_opaque_call_count": 7,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 124,
-          "score": 0.5353,
+          "score": 0.5419,
           "jfg_text_size": 2480,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.33
+          "resident_named_jaccard": 0.342
         },
         {
           "jfg_module": 102,
@@ -4846,11 +4865,11 @@
           "resident_named_jaccard": 0.0
         },
         {
-          "jfg_module": 96,
-          "score": 0.3988,
-          "jfg_text_size": 1568,
+          "jfg_module": 131,
+          "score": 0.3991,
+          "jfg_text_size": 1984,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.056
+          "resident_named_jaccard": 0.111
         }
       ]
     },
@@ -4870,34 +4889,36 @@
         "levelGetLevel": 1,
         "amTunePlay": 2,
         "amSndStopXYZ": 1,
+        "Cosf": 1,
+        "Sinf": 2,
         "amSndPlayXYZ": 1,
         "amSndSetXYZ": 1,
         "amSndSetVolXYZ": 1,
         "amSndSetPitchXYZ": 1
       },
-      "mickey_resident_opaque_call_count": 17,
+      "mickey_resident_opaque_call_count": 14,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 99,
-          "score": 0.4015,
+          "score": 0.4069,
           "jfg_text_size": 1744,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.01
         },
         {
           "jfg_module": 124,
-          "score": 0.3888,
+          "score": 0.3923,
           "jfg_text_size": 2480,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.003
+          "resident_named_jaccard": 0.01
         },
         {
           "jfg_module": 125,
           "score": 0.3771,
           "jfg_text_size": 1424,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.01
+          "resident_named_jaccard": 0.009
         }
       ]
     },
@@ -4911,34 +4932,36 @@
       "out_degree": 1,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 2,
         "amSndPlay": 4,
+        "Cosf": 1,
         "viGetCurrentSize": 1,
         "rcpClearZBuffer": 1,
         "camStandardPersp": 1,
         "camResetView": 1
       },
-      "mickey_resident_opaque_call_count": 6,
+      "mickey_resident_opaque_call_count": 3,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 104,
-          "score": 0.4563,
+          "score": 0.4556,
           "jfg_text_size": 1696,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.05
+          "resident_named_jaccard": 0.049
+        },
+        {
+          "jfg_module": 147,
+          "score": 0.4172,
+          "jfg_text_size": 1456,
+          "jfg_function_count": 3,
+          "resident_named_jaccard": 0.021
         },
         {
           "jfg_module": 96,
           "score": 0.4072,
           "jfg_text_size": 1568,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.0
-        },
-        {
-          "jfg_module": 147,
-          "score": 0.4059,
-          "jfg_text_size": 1456,
-          "jfg_function_count": 3,
           "resident_named_jaccard": 0.0
         }
       ]
@@ -4955,33 +4978,35 @@
       "mickey_resident_named_calls": {
         "sqrtf": 5,
         "mathDiffAngle": 2,
+        "Sinf": 1,
+        "Cosf": 1,
         "Arctanf": 6,
         "levelGetNumber": 1,
         "_bcopy": 1
       },
-      "mickey_resident_opaque_call_count": 8,
+      "mickey_resident_opaque_call_count": 6,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 153,
-          "score": 0.3322,
+          "score": 0.332,
           "jfg_text_size": 1104,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.031
+          "resident_named_jaccard": 0.03
         },
         {
           "jfg_module": 113,
-          "score": 0.3231,
+          "score": 0.3275,
           "jfg_text_size": 3264,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.058
+          "resident_named_jaccard": 0.066
         },
         {
           "jfg_module": 124,
-          "score": 0.3214,
+          "score": 0.3235,
           "jfg_text_size": 2480,
           "jfg_function_count": 2,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.004
         }
       ]
     },
@@ -5162,10 +5187,10 @@
         },
         {
           "jfg_module": 131,
-          "score": 0.3139,
+          "score": 0.3141,
           "jfg_text_size": 1984,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.04
+          "resident_named_jaccard": 0.041
         },
         {
           "jfg_module": 23,
@@ -5186,6 +5211,8 @@
       "out_degree": 0,
       "in_degree": 0,
       "mickey_resident_named_calls": {
+        "Sinf": 2,
+        "Cosf": 3,
         "SetLinkSlot": 1,
         "amSoundIsLooped": 1,
         "amCreateAudioPoint": 2,
@@ -5194,29 +5221,29 @@
         "camlightAdd": 1,
         "mathOneFloatRPY": 1
       },
-      "mickey_resident_opaque_call_count": 7,
+      "mickey_resident_opaque_call_count": 2,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 136,
-          "score": 0.4591,
+          "score": 0.4662,
           "jfg_text_size": 7600,
           "jfg_function_count": 21,
-          "resident_named_jaccard": 0.44
+          "resident_named_jaccard": 0.452
         },
         {
           "jfg_module": 113,
-          "score": 0.3528,
+          "score": 0.3582,
           "jfg_text_size": 3264,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.024
+          "resident_named_jaccard": 0.034
         },
         {
           "jfg_module": 117,
-          "score": 0.3505,
+          "score": 0.3581,
           "jfg_text_size": 2944,
           "jfg_function_count": 3,
-          "resident_named_jaccard": 0.0
+          "resident_named_jaccard": 0.014
         }
       ]
     },
@@ -5234,17 +5261,25 @@
         "camGetProjectionMtx": 1,
         "mtxf_to_mtx": 3,
         "mtxf_mul": 3,
+        "matrix_XYZ_YPR_SCL": 1,
         "texDPInit": 1
       },
-      "mickey_resident_opaque_call_count": 6,
+      "mickey_resident_opaque_call_count": 5,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 55,
-          "score": 0.3384,
+          "score": 0.3378,
           "jfg_text_size": 2944,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.007
+          "resident_named_jaccard": 0.006
+        },
+        {
+          "jfg_module": 137,
+          "score": 0.3293,
+          "jfg_text_size": 5968,
+          "jfg_function_count": 3,
+          "resident_named_jaccard": 0.151
         },
         {
           "jfg_module": 81,
@@ -5252,13 +5287,6 @@
           "jfg_text_size": 3040,
           "jfg_function_count": 5,
           "resident_named_jaccard": 0.0
-        },
-        {
-          "jfg_module": 77,
-          "score": 0.3045,
-          "jfg_text_size": 2112,
-          "jfg_function_count": 5,
-          "resident_named_jaccard": 0.008
         }
       ]
     },
@@ -5274,6 +5302,8 @@
       "mickey_resident_named_calls": {
         "viFrameRateReset": 1,
         "sqrtf": 2,
+        "Cosf": 2,
+        "Sinf": 1,
         "camGetProjZ": 1,
         "camGetPtr": 1,
         "mtxf_transform_point": 1,
@@ -5283,29 +5313,29 @@
         "Arctanf": 1,
         "camStandardPersp": 1
       },
-      "mickey_resident_opaque_call_count": 10,
+      "mickey_resident_opaque_call_count": 7,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 29,
-          "score": 0.3921,
+          "score": 0.399,
           "jfg_text_size": 3984,
           "jfg_function_count": 9,
-          "resident_named_jaccard": 0.015
+          "resident_named_jaccard": 0.028
         },
         {
           "jfg_module": 55,
-          "score": 0.3879,
+          "score": 0.386,
           "jfg_text_size": 2944,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.167
+          "resident_named_jaccard": 0.164
         },
         {
           "jfg_module": 101,
-          "score": 0.348,
+          "score": 0.3586,
           "jfg_text_size": 4160,
           "jfg_function_count": 4,
-          "resident_named_jaccard": 0.018
+          "resident_named_jaccard": 0.037
         }
       ]
     },
@@ -5323,11 +5353,20 @@
         "mathOneFloatPY": 1,
         "mmFree": 1,
         "camGetPtr": 1,
+        "Cosf": 1,
+        "Sinf": 1,
         "texDPInit": 1
       },
-      "mickey_resident_opaque_call_count": 6,
+      "mickey_resident_opaque_call_count": 4,
       "confident": false,
       "candidates": [
+        {
+          "jfg_module": 131,
+          "score": 0.3311,
+          "jfg_text_size": 1984,
+          "jfg_function_count": 4,
+          "resident_named_jaccard": 0.029
+        },
         {
           "jfg_module": 120,
           "score": 0.3302,
@@ -5336,18 +5375,11 @@
           "resident_named_jaccard": 0.0
         },
         {
-          "jfg_module": 131,
-          "score": 0.3269,
-          "jfg_text_size": 1984,
-          "jfg_function_count": 4,
-          "resident_named_jaccard": 0.021
-        },
-        {
-          "jfg_module": 10,
-          "score": 0.3099,
-          "jfg_text_size": 1680,
-          "jfg_function_count": 6,
-          "resident_named_jaccard": 0.115
+          "jfg_module": 77,
+          "score": 0.3214,
+          "jfg_text_size": 2112,
+          "jfg_function_count": 5,
+          "resident_named_jaccard": 0.069
         }
       ]
     },
@@ -5377,6 +5409,8 @@
         "frontDrawRectangles": 3,
         "camStandardOrtho": 2,
         "texDPTextureX": 1,
+        "Cosf": 3,
+        "Sinf": 3,
         "texAnimateSprite": 1,
         "texLoadSprite": 71,
         "levelGetNumber": 1,
@@ -5388,29 +5422,29 @@
         "mmFree": 1,
         "texFreeSprite": 1
       },
-      "mickey_resident_opaque_call_count": 34,
+      "mickey_resident_opaque_call_count": 28,
       "confident": false,
       "candidates": [
         {
           "jfg_module": 68,
-          "score": 0.2119,
+          "score": 0.2127,
           "jfg_text_size": 70560,
           "jfg_function_count": 36,
-          "resident_named_jaccard": 0.004
+          "resident_named_jaccard": 0.005
         },
         {
           "jfg_module": 3,
-          "score": 0.2082,
+          "score": 0.2087,
           "jfg_text_size": 96784,
           "jfg_function_count": 67,
-          "resident_named_jaccard": 0.001
+          "resident_named_jaccard": 0.002
         },
         {
           "jfg_module": 31,
-          "score": 0.149,
+          "score": 0.15,
           "jfg_text_size": 15744,
           "jfg_function_count": 26,
-          "resident_named_jaccard": 0.042
+          "resident_named_jaccard": 0.044
         }
       ]
     },

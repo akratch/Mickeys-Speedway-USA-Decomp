@@ -27,8 +27,8 @@ The matching build still takes some identities and layout from the retail ROM.
 
 | Measure | Now |
 | --- | --- |
-| Initialized overlay bytes with a C owner | 55,488 of 61,312 (90.5%) |
-| Data-bearing modules: complete, partial, none | 51, 19, 17 |
+| Initialized overlay bytes with a C owner | 55,600 of 61,312 (90.7%) |
+| Data-bearing modules: complete, partial, none | 52, 19, 16 |
 | Relocation records that borrow retail authority | 2,158 |
 | Modules whose BSS size is borrowed | 27 |
 

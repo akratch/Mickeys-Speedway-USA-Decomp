@@ -310,6 +310,7 @@ CANONICAL_FIXED_DATA_RODATA_OWNERSHIP = {
     83: [(0x0, 0x100, "overlay83StripTriangles", ".data")],
     75: [(0x0, 0x10, "overlay_075", ".rodata")],
     44: [(0x0, 0x50, "overlay_044", ".rodata")],
+    41: [(0x0, 0x70, "overlay_041", ".rodata")],
     8: [
         (0x02D0, 0x0310, "overlay8SurfaceNameTable", ".data"),
         (0x0310, 0x0360, "overlay8SelectorTables", ".data"),

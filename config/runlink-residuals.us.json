@@ -722,13 +722,12 @@
     },
     "placement": {
       "about": "object data section placed from the shipped references (module, object, section, offset, evidence)",
-      "count": 16,
+      "count": 15,
       "entries": [
         [1, "overlay_001_tail", ".rodata", "0x8318", 66],
         [15, "overlay_015", ".rodata", "0xCB0", 2],
         [22, "overlay_022", ".rodata", "0xEE4", 6],
         [29, "overlay_029", ".rodata", "0x16D0", 10],
-        [41, "overlay_041", ".rodata", "0x1DE0", 38],
         [43, "overlay_043", ".rodata", "0x1520", 4],
         [45, "overlay_045", ".rodata", "0x1C94", 6],
         [46, "overlay_046", ".rodata", "0x1C9C", 14],

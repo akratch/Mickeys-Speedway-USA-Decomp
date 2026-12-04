@@ -583,10 +583,8 @@ static void overlay58SetNodeValue(s32 id, s32 argument, f32 value) {
  * D_o058 names identify byte offsets in overlay 58, including its BSS.
  */
 /*
- * The `if (i != 0);` statements below are discarded-expression reads (L37):
- * no instructions, one web occurrence each. One loop starts its index from an
- * opaque zero so that uopt keeps the bound test instead of rewriting it to
- * `!=` against a hoisted constant.
+ * One loop starts its index from an opaque zero so that uopt keeps the bound
+ * test instead of rewriting it to `!=` against a hoisted constant.
  */
 
 /* Runtime relocation evidence, not a resident-address naming inference:
@@ -602,7 +600,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
     s32 textY;
     s32 columnX;
     s32 x;
-    char **cursor;   /* unused: one frame cell */
+    s32 slotIndex;
     s32 portraitX;   /* unused: the loop indices below ride on letter1 and textY */
     s32 columnStep;
     s32 portraitIndex;
@@ -1015,7 +1013,6 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 fontPrintXY(&D_800D3140_o058Reloc, opponent, 0x37, D_o058_5C98[i], 4);
                 i += 1;
                 opponent += columnStep;
-                if (columnStep != 0); /* +10 to the stride web: decided before the count (see case 13). */
             } while (i < (s32) D_8007BEF8_o058Reloc);
         }
         savedPosition = o58RankX_o058Reloc;
@@ -1138,11 +1135,7 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                 nodes[0].alternate = NULL;
                 nodes[0].x = opponent;
                 /* Stride in `columnStep` (shared with case 12, s5) and count
-                 * in `columnCount` (s6), as the target colours them.  The
-                 * stride read in case 12 keeps the stride above `i`.  A
-                 * discarded `if (columnCount != 0);` read here would be
-                 * byte-inert on this source shape, so the count needs no
-                 * such read. */
+                 * in `columnCount` (s6), as the target colours them. */
                 nodes[0].y = 0x37;
                 nodes[0].packedOffset = 0;
                 nodes[1].texture = 0;
@@ -1574,12 +1567,12 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
                             o58NextScreen_o058Reloc = 0xA;
                             saves = func_800291C4();
                             /* Slot address as overlay60Prefix spells it: the index
-                             * through a dead local AND byte arithmetic.  Either alone is
-                             * byte-identical to `&saves[f()]`; together they put
-                             * `saves` first in the addu, as the target has it
-                             * (the operand order is the tree's evaluation
-                             * order, not a canonical sum). */
-                            portraitIndex = levelGetBlurEffect(D_800D304E_o058Reloc); slot = (SavesSlot *) ((u8 *) saves + portraitIndex * 32);
+                             * in its own local and byte arithmetic put `saves`
+                             * first in the addu, as the target has it (the operand
+                             * order is the tree's evaluation order, not a canonical
+                             * sum); `&saves[slotIndex]` reverses it. */
+                            slotIndex = levelGetBlurEffect(D_800D304E_o058Reloc);
+                            slot = (SavesSlot *) ((u8 *) saves + slotIndex * 32);
                             if (gOverlay58FloorChoice_o058Reloc != -1) {
                                 slot->records[3].name[0] = func_8003A6B0(D_800D31C4_o058Reloc[0]);
                                 slot->records[3].name[1] = func_8003A6B0(D_800D31C4_o058Reloc[1]);
@@ -1758,7 +1751,8 @@ static void func_overlay_058_F000138C_18B0574(s32 ticks) {
         fontColour(0xFF, 0xFF, 0xFF, 0xFF, 0xFF);
         saves = func_800291C4();
 
-        erase = levelGetBlurEffect(D_800D304E_o058Reloc); slot = (SavesSlot *) ((u8 *) saves + erase * 32); /* see case 9 */
+        slotIndex = levelGetBlurEffect(D_800D304E_o058Reloc);
+        slot = (SavesSlot *) ((u8 *) saves + slotIndex * 32); /* see case 9 */
 
         if (o58ResultBadgeState_o058Reloc != 0) {
             if ((o58ResultBadgeState_o058Reloc >= 2) && (x == 0)) {

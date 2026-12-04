@@ -12,7 +12,7 @@ void overlay53Initialize(void) {
     s32 i;
 
     loadFrontEndList(gOverlay53Resource0);
-    setupFrontEndList(gOverlay53Resource14);
+    setupFrontEndList(o53SetupObjectIds);
     amTunePlay(4);
     gOverlay53Value280 = 0x104;
     runlinkDownloadCode(11);
@@ -56,11 +56,11 @@ static void overlay53CopyOffsetEntries(Overlay53Entry *source,
         index += 8;
     }
     if (selection == 0) {
-        offsets = &gOverlay53Offsets[index];
+        offsets = &o53HudOffsets[index];
         xOffset = offsets[0];
         yOffset = offsets[1];
     } else {
-        offsets = &gOverlay53Offsets[index];
+        offsets = &o53HudOffsets[index];
         xOffset = offsets[2];
         yOffset = offsets[3];
     }
@@ -118,8 +118,8 @@ void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
     }
     hudOffset = (s32)gOverlay53HudHeight;
     level = levelGetLevel();
-    gOverlay53BlinkCounter++;
-    gOverlay53BlinkCounter %= 10;
+    o53BlinkCounter++;
+    o53BlinkCounter %= 10;
     desiredItems[0] = -1;
     desiredItems[1] = -1;
 
@@ -187,7 +187,7 @@ void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
             if (D_800C947C == 0 && racer->lap != level->laps &&
                 func_800290A0() == 0 && racer->time != 0x83D60) {
                 hundredths -= hundredths % 10;
-                hundredths += gOverlay53BlinkCounter;
+                hundredths += o53BlinkCounter;
             }
             overlay53CopyOffsetEntries(gOverlay53TimeTemplate, gOverlay53TimeDigits[player], player, 0);
             gOverlay53TimeDigits[player][0].value8 = (minutes / 10) << 16;
@@ -208,11 +208,11 @@ void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
             func_8002F618(&D_800D3140, gOverlay53TimeDigits[player], 0, hudOffset, 255, 255, 255, 255);
             texDPInit(&D_800D3140);
             if (frontGetScreenMode() == 1) {
-                D_800D3550[4].unkC = gOverlay53ClockSplitX[player];
+                D_800D3550[4].unkC = o53ClockSplitX[player];
                 D_800D3550[4].unk10 = 80 - hudOffset;
             } else {
                 D_800D3550[4].unkC = -44.0f;
-                D_800D3550[4].unk10 = gOverlay53HudRowY[player] - hudOffset + 92;
+                D_800D3550[4].unk10 = o53HudRows[player] - hudOffset + 92;
             }
             D_800D3550[4].unk4 = racer->time * -65536 / 300;
             frontDrawObj(4);
@@ -221,18 +221,18 @@ void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
         if (gOverlay53IconAlpha[player] > 0 && gOverlay53Items[player] != -1) {
             if (frontGet2PlayerSplit() != 0) {
                 if (gOverlay53Items[player] == 53) {
-                    icon[0].x = gOverlay53IconSplitX[player];
+                    icon[0].x = o53IconSplitX[player];
                     icon[0].y = 180;
                 } else {
-                    icon[0].x = gOverlay53ItemSplitX[player];
+                    icon[0].x = o53ItemSplitX[player];
                     icon[0].y = 186;
                 }
             } else if (gOverlay53Items[player] == 53) {
                 icon[0].x = 25;
-                icon[0].y = 62 - gOverlay53HudRowY[player];
+                icon[0].y = 62 - o53HudRows[player];
             } else {
                 icon[0].x = 31;
-                icon[0].y = 68 - gOverlay53HudRowY[player];
+                icon[0].y = 68 - o53HudRows[player];
             }
             icon[0].value8 = 0;
             icon[0].alternate = NULL;
@@ -240,14 +240,14 @@ void func_overlay_053_F0000240_189DBE8(s32 updateRate) {
             icon[0].resource = D_800D31C8[gOverlay53Items[player]];
             func_8002F618(&D_800D3140, icon, 0, 0, 255, 255, 255, gOverlay53IconAlpha[player]);
         }
-        if (mainGetMode() == 0 && *func_80028F54() == 5 && gOverlay1UnfinishedCount == 0 && gOverlay53TransitionDone == 0) {
+        if (mainGetMode() == 0 && *func_80028F54() == 5 && gOverlay1UnfinishedCount == 0 && o53TransitionDone == 0) {
             mainChangeCameras(1);
             func_800016EC(1);
             func_8003A590();
             func_80037414(2, 4.0f, -1.0f, 0, 0, 0, 0);
             mainChangeLevel(18, 0, 0, 7, 1, 1);
             amTuneSetFade(3.0f, 0);
-            gOverlay53TransitionDone = 1;
+            o53TransitionDone = 1;
         }
     }
     camStandardOrtho(&D_800D3140, &D_800D3144);

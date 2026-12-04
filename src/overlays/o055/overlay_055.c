@@ -16,7 +16,7 @@ void overlay55Initialize(void) {
 
     loadFrontEndList(gOverlay55SetupBase);
     loadFrontEndList(gOverlay55ExternalSetupTarget);
-    setupFrontEndList(gOverlay55SetupSecondary);
+    setupFrontEndList(o55SetupObjectIds);
     amTunePlay(4);
     gOverlay55StateWord = 0x104;
     runlinkDownloadCode(11);
@@ -67,7 +67,7 @@ static void overlay55CopyOffsetRecords(OverlayOffsetRecord *src, OverlayOffsetRe
         index += 4;
     }
 
-    offsets = &gOverlay55Offsets[index];
+    offsets = &o55HudOffsets[index];
     if (mode < 2) {
         yOffset = offsets[1];
     } else {
@@ -100,7 +100,7 @@ static void overlay55GetOffsets(s32 mode, s32 index, s32 *xOffset, s32 *yOffset)
         index += 4;
     }
 
-    offsets = &gOverlay55Offsets[index];
+    offsets = &o55HudOffsets[index];
     if (mode < 2) {
         *yOffset = offsets[1];
     } else {

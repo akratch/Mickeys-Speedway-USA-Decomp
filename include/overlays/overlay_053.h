@@ -14,7 +14,7 @@ typedef struct Overlay53Config {
 
 extern s16 gOverlay53Resource0[];
 
-extern s16 gOverlay53Resource14[];
+extern s16 o53SetupObjectIds[3];
 
 extern u8 gOverlay53PatchTableA[];
 
@@ -54,7 +54,7 @@ typedef struct Overlay53Entry {
     s16 y;
 } Overlay53Entry;
 
-extern s16 gOverlay53Offsets[];
+extern s16 o53HudOffsets[16];
 
 extern s32 frontGetScreenMode(void);
 
@@ -145,19 +145,19 @@ extern Overlay53Entry gOverlay53ClockDigits[2][10];
 
 extern Overlay53Entry gOverlay53TimeTemplate[];
 
-extern s32 gOverlay53TransitionDone;
+extern s32 o53TransitionDone;
 
-extern s8 gOverlay53BlinkCounter;
+extern s8 o53BlinkCounter;
 
 extern s32 gOverlay53IconAlpha[2];
 
-extern s16 gOverlay53HudRowY[];
+extern s16 o53HudRows[2];
 
-extern s16 gOverlay53IconSplitX[];
+extern s16 o53IconSplitX[2];
 
-extern s16 gOverlay53ItemSplitX[];
+extern s16 o53ItemSplitX[2];
 
-extern s16 gOverlay53ClockSplitX[];
+extern s16 o53ClockSplitX[2];
 
 extern s32 gOverlay53Items[2];
 

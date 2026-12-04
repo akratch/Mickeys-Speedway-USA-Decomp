@@ -73,7 +73,7 @@ typedef struct Overlay55DisplayCommand {
 extern s16 gOverlay55SetupBase[];
 extern u8 gOverlay55SourceBase[];
 extern s16 gOverlay55ExternalSetupTarget[];
-extern s16 gOverlay55SetupSecondary[];
+extern s16 o55SetupObjectIds[3];
 extern OverlayOffsetRecord gOverlay55RecordsA[];
 extern OverlayOffsetRecord gOverlay55RecordsB[];
 extern u8 gOverlay55SourceB[];
@@ -81,7 +81,7 @@ extern s8 gOverlay55Status[];
 extern s32 gOverlay55StateWord;
 extern f32 gOverlay55StateValue;
 extern s16 gOverlay55Result;
-extern s16 gOverlay55Offsets[];
+extern s16 o55HudOffsets[8];
 extern Overlay55Digit gOverlay55TimeDigits[4][10];
 extern Overlay55Digit gOverlay55ClockDigits[4][2];
 extern Overlay55Digit gOverlay55TimeTemplate[];

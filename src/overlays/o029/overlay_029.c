@@ -416,14 +416,14 @@ void func_overlay_029_F00005C4_187D874(Overlay29TailObject *object,
     }
 }
 
-/* Exact configured IDO output: 121 words, a 0x68 frame, and all three
- * static relocation identities. The linked owned range and full US ROM
- * are byte-identical.
- * Keep the apparently redundant single-precision multiply by 1.0f:
- * in the proved context it changes one product's emitted operand order
- * without adding an instruction. Its optimization-pass mechanism is
- * untraced; this is not a general floating-point simplification rule.
- * Retain this spelling until a naturalized form repeats the full proof. */
+/* Moves the transform's position by `height - transform->height` along the
+ * unit component of `axis` perpendicular to the transform's direction, or
+ * copies the position when that component vanishes.
+ * The middle cross-product term is written as `-(axis->z * dirX) +
+ * (dirZ * axis->x)`: cfe then emits the `dirZ * axis->x` product with dirZ
+ * as its first operand, as shipped, where `dirZ * axis->x - ...` puts the
+ * load first. `lengthSquared` also carries axis->y into the first and third
+ * terms. */
 void func_overlay_029_F0000EE0_187E190(s32 unused, Vec3f *output, Vec3f *axis, f32 height, Overlay29Transform *transform, Overlay29ProjectionOwner *owner)
 {
   Overlay29PathState *state;
@@ -444,7 +444,7 @@ void func_overlay_029_F0000EE0_187E190(s32 unused, Vec3f *output, Vec3f *axis, f
   if (((*((f32 *) (gOverlay29MinimumYReloc + 0x14))) <= dirY) || ((transform->flags & 0x10000000) != 0))
   {
     crossX = (dirY * axis->z) - ((lengthSquared = axis->y) * dirZ);
-    crossY = ((dirZ * 1.0f) * axis->x) - (axis->z * dirX);
+    crossY = -(axis->z * dirX) + (dirZ * axis->x);
     crossZ = (dirX * lengthSquared) - (axis->x * dirY);
     projectedX = (crossY * dirZ) - (crossZ * dirY);
     projectedY = (crossZ * dirX) - (crossX * dirZ);

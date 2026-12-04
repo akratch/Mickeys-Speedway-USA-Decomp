@@ -907,14 +907,14 @@ void freeFrontEndList(s16 *assetGroup) {
 /* PROVENANCE: name and ordered role compared with JFG's public decomp,
  * src/menu.c::freeFrontEndItem; the body is derived from Mickey. */
 #pragma weak func_80039A9C = freeFrontEndItem
-/* ADR 0017: keep these target-o32 value conversions for late call-argument
- * allocation. Cache objects are read and cleared as pointers, without an
- * integer-lvalue alias. The compatibility casts remain in the cleanup queue. */
+/* ADR 0017: the four call arguments keep a target-o32 round trip through s32
+ * for late call-argument allocation; without it each argument loads straight
+ * into a0. The compatibility casts remain in the cleanup queue. */
 void freeFrontEndItem(s32 assetId) {
     if (D_800D3498[assetId] != 0) {
-        if ((s32) D_800D31C8[assetId] != 0) {
+        if (D_800D31C8[assetId] != NULL) {
             if (((D_8007C1B8[assetId] & 0xC000) == 0xC000) &&
-                ((s32) D_800D31C8[assetId] != 0)) {
+                (D_800D31C8[assetId] != NULL)) {
                 texFreeTexture((void *) (s32) D_800D31C8[assetId]);
             } else if (D_8007C1B8[assetId] & 0x8000) {
                 texFreeSprite((void *) (s32) D_800D31C8[assetId]);
@@ -924,7 +924,7 @@ void freeFrontEndItem(s32 assetId) {
                 modFreeModel((void *) (s32) D_800D31C8[assetId]);
             }
         }
-        D_800D31C8[assetId] = 0;
+        D_800D31C8[assetId] = NULL;
         D_800D3498[assetId] = 0;
         D_8007C1C0--;
         func_80006FA0();

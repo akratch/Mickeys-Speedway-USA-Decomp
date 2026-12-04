@@ -293,11 +293,13 @@ static void overlay13DrawRecord(
     }
 }
 
-/* Frame 0x168 is the two pointer pads plus indices[26] and distances[35].
+/* Draws the records in use in order of distance from the camera, nearest
+ * first: they are collected with their squared camera distances and
+ * bubble-sorted. IDO unrolls the collection loop by two.
+ * Frame 0x168 is the two pointer pads plus indices[26] and distances[35].
  * temporaryDistance = 0 before the branch takes the first FP colour. The
- * collection walk reuses i, so that web is coloured before record. if (1)
- * is the region boundary that rematerializes the record base. The view is
- * the resident camGetPtr (shipped SYMBOL record, resident +0x241DC). */
+ * collection walk reuses i, so that web is coloured before record. The view
+ * is the resident camGetPtr (shipped SYMBOL record, resident +0x241DC). */
 void overlay13DrawActive(void *commands, void *mtx, void *vertices) {
     s32 i;
     void *pad0;
@@ -317,31 +319,17 @@ void overlay13DrawActive(void *commands, void *mtx, void *vertices) {
     temporaryDistance = 0.0f;
     if (gOverlay13Active_o013Reloc != 0 && gOverlay13ActiveCount_o013Reloc != 0) {
         view = camGetPtr();
-        if (1) {
-            record = gOverlay13Records_o013Reloc;
-            i = 0;
-            count = 0;
-            do {
-                if (record->state != 0) {
-                    dx = record->x - view->x;
-                    dz = record->z - view->z;
-                    dy = record->y - view->y;
-                    indices[count] = i;
-                    distances[count] = dx * dx + dz * dz + dy * dy;
-                    count++;
-                }
-                record++;
-                if (record->state != 0) {
-                    dx = record->x - view->x;
-                    dz = record->z - view->z;
-                    dy = record->y - view->y;
-                    indices[count] = i + 1;
-                    distances[count] = dx * dx + dz * dz + dy * dy;
-                    count++;
-                }
-                record++;
-                i += 2;
-            } while (i != 32);
+        record = gOverlay13Records_o013Reloc;
+        for (i = 0, count = 0; i < 32; i++) {
+            if (record->state != 0) {
+                dx = record->x - view->x;
+                dz = record->z - view->z;
+                dy = record->y - view->y;
+                indices[count] = i;
+                distances[count] = dx * dx + dz * dz + dy * dy;
+                count++;
+            }
+            record++;
         }
         if (count >= 2) {
             do {

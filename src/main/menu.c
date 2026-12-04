@@ -1130,34 +1130,24 @@ s32 frontGetScreenMode(void) {
     }
     return mode;
 }
-/* The guard keeps two carriers of the masked mode alive: the int, which the
- * equality test and the store read, and the byte copy the two bit tests read.
- * Naming the byte copy as the comparison's operand is what the plain spelling
- * does, and it reads the byte where the target reads the int; the comma's
- * second operand restores the int at the use without moving the schedule.
- * The store then needs the int too, and spelling it as a third bare
- * `screenMode & 3` gives the global's address a later pool colour -- `^ 0`
- * breaks the lock at that use instead, which costs no colour. Either edit
- * alone is a regression; the pair is exact. */
 /* PROVENANCE: ordered accessor-family role rechecked against JFG efd5abb's
  * assembly-backed src/menu.c::frontSetScreenMode; mask, guard, and packed fields
  * are Mickey-derived. */
+/* Sets the two-bit screen mode and mirrors its bits into D_800D3128.
+ *
+ * The bit tests read the mode back from D_8007C090. IDO forwards the stored
+ * value into them, so they test its byte-truncated copy, while the comparison
+ * and the store use the masked int. The masked argument is the comparison's
+ * left operand, as the target orders the operands. */
 void frontSetScreenMode(s32 screenMode) {
-    u8 *modeBitPtr;
-    u8 *modeState;
-    u8 modeBits;
-
-    modeState = &D_8007C090;
-    modeBitPtr = &modeBits;
-    if (*modeState != (modeBits = screenMode & 3, screenMode & 3)) {
-        D_8007C090 = (screenMode & 3) ^ 0;
-        if (*modeBitPtr & 1) {
+    if ((screenMode & 3) != D_8007C090) {
+        D_8007C090 = screenMode & 3;
+        if (D_8007C090 & 1) {
             D_800D3128.bits.modeBit0 = 1;
         } else {
             D_800D3128.bits.modeBit0 = 0;
         }
-        modeBits = screenMode & 3;
-        if (modeBits & 2) {
+        if (D_8007C090 & 2) {
             D_800D3128.bits.modeBit1 = 1;
         } else {
             D_800D3128.bits.modeBit1 = 0;

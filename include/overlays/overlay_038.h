@@ -57,11 +57,6 @@ typedef struct O38Descriptor {
     s16 angle;
 } O38Descriptor;
 
-typedef struct O38DirectionInput {
-    u8 pad00[0x4];
-    s16 angles[2];
-} O38DirectionInput;
-
 /* Overlay 38's own vertex and triangle data, reached through the module's
  * LOCAL relocation records. */
 typedef struct O38Vertex {

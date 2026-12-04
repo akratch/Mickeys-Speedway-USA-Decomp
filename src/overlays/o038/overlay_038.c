@@ -30,55 +30,27 @@ typedef char O38AddressWordWidth[(sizeof(void *) == 4 && sizeof(s32) == 4) ? 1 :
      (u32)(geometryAddress.bits ^ (-2147483647 - 1)))
 
 /* Emit one burst of particles for an object, seeding each with a random
- * horizontal offset, speed and pitch.
- *
- * Three source facts are needed together:
- *
- * 1. `direction` is initialised inside a `if (1) { }` region. Written as a
- *    plain statement, uopt reassociates `particle + 16` through `particle`'s
- *    own definition into `pool + 24`, and the direction cursor stops
- *    depending on the particle cursor -- which is what reorders the whole
- *    six-instruction preheader. Only control flow opens a uopt region, and a
- *    region boundary anywhere between the two definitions blocks the fold; a
- *    bare block does not, and neither does any spelling of the address.
- *
- * 2. The scratch rotation aggregate is eight bytes, not sixteen. The region
- *    costs eight bytes of compiler temporary below the declared block, so the
- *    aggregate has to give the same eight back for the frame to stay 0x60 and
- *    for its address to stay at sp+76.
- *
- * 3. `offset = 0;` and the region sit on one physical line. as1 breaks a tie
- *    between two ready nodes on their source line numbers, and on separate
- *    lines it emits the counter's clear ahead of the direction cursor; equal
- *    line numbers drop the tie to ready-list position, which is the shipped
- *    order. Reversing the two statements instead of folding them does not
- *    match, because the definition order is also what assigns s2 and s3.
- */
-void func_overlay_038_F0000000_1885D10(O38Object *object,
-                                       O38Descriptor *descriptor)
-{
+ * horizontal offset, speed and pitch. mathOneFloatPY turns the first two
+ * rotation angles into the particle's direction. */
+void func_overlay_038_F0000000_1885D10(O38Object *object, O38Descriptor *descriptor) {
     O38Pool *pool = object->pool;
     O38Particle *particle;
-    s32 offset;
-    f32 *direction;
-    O38DirectionInput randomDirection;
+    s32 i;
+    s16 angles[3];
 
     object->trans.rotationY = descriptor->angle;
-    particle = pool->particles;
-    offset = 0; if (1) { direction = &particle->dx; }
     pool->count = 60;
     pool->alpha = 255;
-    for (; offset != 0x230; offset += sizeof(O38Particle)) {
+    for (i = 0; i < 20; i++) {
+        particle = &pool->particles[i];
         particle->x = object->trans.x + (f32)mathRnd(-20, 20);
         particle->y = object->trans.y;
         particle->z = object->trans.z + (f32)mathRnd(-20, 20);
         particle->scale = (f32)mathRnd(1, 10) / 10.0f;
-        randomDirection.angles[0] = mathRnd(-0x7FFF, 0x7FFF);
-        randomDirection.angles[1] = mathRnd(0x2000, 0x4000);
+        angles[0] = mathRnd(-0x7FFF, 0x7FFF);
+        angles[1] = mathRnd(0x2000, 0x4000);
         particle->dz = (f32)mathRnd(20, 50) / -10.0f;
-        mathOneFloatPY(randomDirection.angles, direction);
-        particle++;
-        direction += sizeof(O38Particle) / sizeof(f32);
+        mathOneFloatPY(angles, &particle->dx);
     }
 }
 

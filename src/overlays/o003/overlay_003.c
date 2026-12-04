@@ -146,21 +146,34 @@ static Overlay3Object *overlay3FindClosestObject(Overlay3Object *anchor, Overlay
 }
 
 /*
- * Two facts decide the match (matching-complete:docs/history/lastmile-region-boundary.md):
- *   - the loop subscripts `objects[index]` and lets strength reduction own
- *     the walking cursor (L160). With a declared cursor the helper result
- *     is one web coloured v0 unopposed; generated, uopt keeps the call
- *     result for the cached path, copies it into a1 before the guard, and
- *     both reloads of `count` take v0, which is the ROM's shape;
- *   - the frame is 0x80 only with one more pointer-typed declaration than
- *     the body uses: `cursor` is kept, unused, for that reason. An unused
- *     f32 in its place is eliminated and the frame falls to 0x78. Listed in
- *     docs/cleanup-queue.md.
+ * Picks a target by score: a cached choice is reused until its timer runs
+ * out, otherwise every eligible object is scored from a random base, its
+ * state's high/low difference, its distance from the anchor and the search
+ * weight of its group, and the best is cached for three to six seconds.
+ *
+ * The loop subscripts `objects[index]` and lets strength reduction own the
+ * walking cursor (L160; matching-complete:docs/history/lastmile-region-boundary.md):
+ * the call result is kept for the cached path and copied into a1 before the
+ * guard, and both reloads of `count` take v0.
+ * `cursor` is never used. The frame is 0x80 only with one more pointer-typed
+ * declaration than the body uses; an unused f32 in its place is eliminated
+ * and the frame falls to 0x78. Listed in docs/cleanup-queue.md.
  */
 static Overlay3Object *overlay3SelectScoredObject(Overlay3Object *anchor, Overlay3State *search, s32 elapsed) {
-    s32 count; Overlay3Object **objects; Overlay3Object **cursor; Overlay3Object *result;
-    Overlay3Object *object; Overlay3State *state; s32 index; s32 bestScore;
-    s32 bestIndex; s32 score; f32 dx; f32 dz; u16 timer; u8 cachedIndex;
+    s32 count;
+    Overlay3Object **objects;
+    Overlay3Object **cursor;
+    Overlay3Object *result;
+    Overlay3Object *object;
+    Overlay3State *state;
+    s32 index;
+    s32 bestScore;
+    s32 bestIndex;
+    s32 score;
+    f32 dx;
+    f32 dz;
+    u8 cachedIndex;
+
     objects = func_80005750(&count);
     result = 0;
     if ((elapsed < search->timer) && ((cachedIndex = search->cachedIndex) != 0x7F)) {

@@ -549,18 +549,18 @@ static void func_overlay_041_F0001298_18885D0(Overlay41Input *input,
  *   - `scaled = (s32)(input->scale * 60.0f)` before the alternateMode test
  *     (delete remat): input stays in a3 instead of its incoming home, which
  *     would add a word at +0x10 and overrun the size (L155).
- *   - unused `pad` declared first (L99): an unused pointer is not eliminated
- *     and occupies +0x44 so mode/child sit at +0x40/+0x38. Listed in
- *     docs/cleanup-queue.md.
+ *   - declaration order (L99): `state` is declared first and takes +0x44,
+ *     a home the body never uses, so the homes it does use, `mode` and
+ *     `child`, sit at +0x40 and +0x38. Each declaration reserves a home
+ *     whether or not the local reaches memory.
  */
 static void func_overlay_041_F0001464_188879C(Overlay41Input *input,
                                               Overlay41Object *context,
                                               s32 argument) {
-    Overlay41Input *pad;
+    Overlay41Header *state;
     s32 mode;
     Overlay41Entry *entry;
     Overlay41Child *child;
-    Overlay41Header *state;
     s32 selected;
     Overlay41Entry *firstEntry;
     s32 scaled;

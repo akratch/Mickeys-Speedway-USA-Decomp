@@ -398,6 +398,26 @@ typedef struct {
     f32 unk8;
 } Objects06B04Entry;
 
+/* One 0x34-byte slot built by func_80006B04 from an Objects06B04Entry. */
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+    s8 unk8;
+    u8 unk9;
+    u16 unkA;
+    u8 pad0C[0x18];
+    f32 unk24;
+    f32 unk28;
+    u16 unk2C;
+    u8 unk2E;
+    u8 unk2F;
+    u8 flag80 : 1;
+    u8 flag40 : 1;
+    u8 unk30 : 6;
+} Objects06B04Slot;
+
 typedef struct {
     u8 pad00[0x2F];
     u8 unk2F;
@@ -2236,13 +2256,13 @@ s32 func_800069E8(Objects069E8Object *object, Objects069E8Target *target) {
 }
 s32 func_80006B04(Objects06B04Object *object, Objects06B04Output *outputBase, volatile s32 packetId) {
     s16 slotCount;
-    s32 sourceOffset;
     s32 index;
     s32 size;
     s32 count;
     Objects06B04Asset *asset;
     Objects06B04Output *output;
-    u8 *slots;
+    Objects06B04Slot *slots;
+    Objects06B04Slot *slot;
 
     object->unk48 = outputBase;
     size = 0x7C;
@@ -2266,31 +2286,27 @@ s32 func_80006B04(Objects06B04Object *object, Objects06B04Output *outputBase, vo
             do { } while (0);
             output->unkA = count;
             slotCount = output->unkA;
-            slots = output->unk74;
+            slots = (Objects06B04Slot *)output->unk74;
             index = 0;
             size = (slotCount * 0x34) + 0x7C;
             if (slotCount > 0) {
-                /* outputBase itself walks the slots: its register is the cursor. */
-                outputBase = (Objects06B04Output *)slots;
-                sourceOffset = 0;
                 do {
-                    *(u16 *)outputBase = 0;
-                    *(u16 *)((u8 *)outputBase + 2) = 0;
-                    *(u16 *)((u8 *)outputBase + 4) = 0;
-                    index += 1;
-                    outputBase = (Objects06B04Output *)((u8 *)outputBase + 0x34);
-                    *(u16 *)((u8 *)outputBase - 0x2E) = *(u16 *)(asset->unk38 + sourceOffset);
-                    *(s8 *)((u8 *)outputBase - 0x2C) = *(s8 *)(asset->unk38 + sourceOffset + 2);
-                    *(u8 *)((u8 *)outputBase - 0x2B) = *(u8 *)(asset->unk38 + sourceOffset + 3);
-                    *(u16 *)((u8 *)outputBase - 0x2A) = 0;
-                    *(f32 *)((u8 *)outputBase - 0x10) = *(f32 *)(asset->unk38 + sourceOffset + 8) * object->unk8;
-                    *(f32 *)((u8 *)outputBase - 0xC) = *(f32 *)(asset->unk38 + sourceOffset + 8) * object->unk8;
-                    *(u8 *)((u8 *)outputBase - 0x6) = (u8)*(u16 *)(asset->unk38 + sourceOffset + 4);
-                    *(u8 *)((u8 *)outputBase - 0x5) = (u8)*(u16 *)(asset->unk38 + sourceOffset + 6);
-                    *(u8 *)((u8 *)outputBase - 0x4) = (*(u8 *)((u8 *)outputBase - 0x4) & 0xFF) | 0x80;
-                    *(u16 *)((u8 *)outputBase - 0x8) = 0;
-                    *(u8 *)((u8 *)outputBase - 0x4) &= 0xBF;
-                    sourceOffset += 0xC;
+                    slot = &slots[index];
+                    slot->unk0 = 0;
+                    slot->unk2 = 0;
+                    slot->unk4 = 0;
+                    slot->unk6 = ((Objects06B04Entry *) asset->unk38)[index].unk0;
+                    slot->unk8 = ((Objects06B04Entry *) asset->unk38)[index].unk2;
+                    slot->unk9 = ((Objects06B04Entry *) asset->unk38)[index].unk3;
+                    slot->unkA = 0;
+                    slot->unk24 = ((Objects06B04Entry *) asset->unk38)[index].unk8 * object->unk8;
+                    slot->unk28 = ((Objects06B04Entry *) asset->unk38)[index].unk8 * object->unk8;
+                    slot->unk2E = ((Objects06B04Entry *) asset->unk38)[index].unk4;
+                    slot->unk2F = ((Objects06B04Entry *) asset->unk38)[index].unk6;
+                    slot->flag80 = 1;
+                    slot->unk2C = 0;
+                    slot->flag40 = 0;
+                    index++;
                 } while (index < output->unkA);
             }
         }

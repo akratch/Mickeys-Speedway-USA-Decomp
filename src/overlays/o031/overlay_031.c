@@ -427,47 +427,24 @@ static Overlay31Record *overlay31CreateRecords(s32 count) {
     return records;
 }
 
-/* Frame 0x38, four relocations. An inner-loop OR-zero on a
- * last-declared s32 is an L109 probe: it creates a phantom a0 web
- * (save 100.5) so record is forbidden c3 and takes a1, and i takes a2.
- * Declaration order matters (`s32 i; s32 j;` first, `zero` last).
- * The inert OR-zero is tracked in docs/cleanup-queue.md. */
+/* Allocates `count` pool records, clears each record's sixteen state words
+ * and active flag, and registers a configuration sized for 15 words each.
+ * IDO unrolls the 15-word clear by four after peeling three words. */
 static Overlay31PoolRecord *overlay31CreatePool(s32 count) {
     s32 i;
     s32 j;
     Overlay31PoolRecord *records;
     Overlay31PoolRecord *record;
-    s32 *state;
-    s32 zero;
 
-    records = (Overlay31PoolRecord *)mmAlloc(
-        count * sizeof(Overlay31PoolRecord), 0x8C);
+    records = (Overlay31PoolRecord *)mmAlloc(count * sizeof(Overlay31PoolRecord), 0x8C);
     record = records;
-    zero = 0;
-
-    i = 0;
-    if (count > 0) {
-        do {
-            record->state[15] = 0;
-            record->active = 0;
-            record->state[0] = 0;
-            record->state[1] = 0;
-            record->state[2] = 0;
-
-            j = 3;
-            state = &record->state[3];
-            do {
-                zero |= 0;
-                j += 4;
-                state[1] = 0;
-                state[2] = 0;
-                state[3] = 0;
-                state += 4;
-                state[-4] = 0;
-            } while (j != 15);
-            i++;
-            record++;
-        } while (i != count);
+    for (i = 0; i < count; i++) {
+        record->state[15] = 0;
+        record->active = 0;
+        for (j = 0; j < 15; j++) {
+            record->state[j] = 0;
+        }
+        record++;
     }
 
     D_800D4120[4] = overlay31CreateConfig(0, 0, 0, 0, count * 15);

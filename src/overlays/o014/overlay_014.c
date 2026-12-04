@@ -409,47 +409,47 @@ static void *overlay14LoadRelocatedValue(s32 index, s32 source) {
     return buffer;
 }
 
-static Overlay14Asset *func_overlay_014_F00009F4_18702CC(s32 index, s32 context)
-{
-  s32 pad;
-  s32 start;
-  s32 size;
-  Overlay14Asset *asset;
-  s32 i;
-  Overlay14Asset *entry;
-  void *pointer;
-  pad = index;
-  start = gOverlay14State.ranges[index];
-  size = gOverlay14State.ranges[index + 1] - start;
-  asset = (Overlay14Asset *) mmAlloc(size, 0x85);
-  if (asset != 0)
-  {
-    piRomLoadSection(context, asset, start, size);
-    if (1)
-    {
-      for (i = 0, entry = asset; i < asset->count; i++, entry++)
-      {
-        pointer = entry->pointer;
-        if (pointer == 0)
-        {
-          if (entry->marker == 0x4000)
-          {
-            entry->pointer = o14ReturnLabel_o014Reloc;
-          }
-          else
-          {
-            entry->pointer = o14ExitLabel_o014Reloc;
-          }
-        }
-        else
-        {
-          entry->pointer = ((s32) pointer) + ((u8 *) asset);
-        }
-      }
+/*
+ * Loads asset block `index` from ROM and resolves its entries in place: an
+ * entry with no pointer gets the return or exit label by its marker, and any
+ * other pointer is rebased from a block offset to an address.
+ *
+ * `pad` is never used. Its home keeps `start`, `size` and `asset` at the
+ * retail frame offsets (L121); without it each is four bytes higher.
+ * The `if (1)` region (L97) gives the entry cursor v0; without it the
+ * cursor takes v1 and the pointer v0. Both are allocation aids listed in
+ * docs/cleanup-queue.md.
+ */
+static Overlay14Asset *func_overlay_014_F00009F4_18702CC(s32 index, s32 context) {
+    s32 pad;
+    s32 start;
+    s32 size;
+    Overlay14Asset *asset;
+    s32 i;
+    Overlay14Asset *entry;
+    void *pointer;
 
+    start = gOverlay14State.ranges[index];
+    size = gOverlay14State.ranges[index + 1] - start;
+    asset = (Overlay14Asset *)mmAlloc(size, 0x85);
+    if (asset != NULL) {
+        piRomLoadSection(context, asset, start, size);
+        if (1) {
+            for (i = 0, entry = asset; i < asset->count; i++, entry++) {
+                pointer = entry->pointer;
+                if (pointer == NULL) {
+                    if (entry->marker == 0x4000) {
+                        entry->pointer = o14ReturnLabel_o014Reloc;
+                    } else {
+                        entry->pointer = o14ExitLabel_o014Reloc;
+                    }
+                } else {
+                    entry->pointer = (s32)pointer + (u8 *)asset;
+                }
+            }
+        }
     }
-  }
-  return asset;
+    return asset;
 }
 
 void overlay14ResetFlags(void) {

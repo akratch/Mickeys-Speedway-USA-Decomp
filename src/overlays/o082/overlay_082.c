@@ -50,7 +50,6 @@ void overlay82Update(O82Object *object, s32 updateRate) {
     O82Resource *resource;
     const s16 (*targets)[6];
     const s16 *targetRow;
-    s32 *currentValues;
     const s8 *channelMap;
     const s8 *channelValues;
     O82DisplayPair *displayCursor;
@@ -162,12 +161,13 @@ void overlay82Update(O82Object *object, s32 updateRate) {
         }
     }
 
+    /* The label and value stores share one line: as1 breaks scheduling ties
+     * by line number, and on two lines the unrolled loop's last value store
+     * is scheduled one instruction earlier than shipped. */
     displayCursor = state->display;
-    currentValues = state->values;
     for (index = 0; index < 6; index++) {
         displayCursor->label = 14 + index * 3; displayCursor->value = state->values[index] >> 16;
         displayCursor++;
-        currentValues++;
     }
     displayCursor->label = 0x2000;
 }

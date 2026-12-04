@@ -485,8 +485,7 @@ s32 runlinkDownloadCode(s32 overlayIndex) {
  * asm/nonmatchings/runLink/runlinkEnsureJumpIsValid.s; role and skeleton
  * context only. Mickey's boundary, source spelling, object, and ROM bytes are
  * authoritative. */
-/* Exact C: 101 instruction words, frame -0x20, and all 21 relocations match.
- * Four inert allocation aids remain: one overlayCount block and three
+/* Three inert allocation aids remain: the empty overlayCount test and two
  * constant-true blocks. See docs/cleanup-queue.md. */
 s32 runlinkEnsureJumpIsValid(void **jumpAddress)
 {
@@ -507,7 +506,8 @@ s32 runlinkEnsureJumpIsValid(void **jumpAddress)
   {
   }
   overlay = overlayTable;
- if (1) { } if (1) { } if (1) { }
+  if (1) { }
+  if (1) { }
   for (overlayIndex = 0; overlayIndex < overlayCount; overlayIndex++)
   {
     if (overlay->vramBase != 0)

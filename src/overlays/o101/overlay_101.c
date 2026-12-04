@@ -1443,64 +1443,64 @@ void overlay101BuildIntensityColors(s32 intensity, s32 alpha, u32 *full,
     }
 }
 
-/* The two `if (1)` blocks are uopt region boundaries, and each is required
- * for the shipped bytes. Only a control-flow construct opens a region: a bare
- * compound statement compiles the same as no block at all. The first one
- * renumbers every geometry web -- it is what puts x, x + width, x + 1 and
- * y + height in a0..a3 and lets a2 carry y + 1 once x is dead. The second is
- * a join point between the two `trailingColor` reads, which is what stops
- * uopt from folding them into one load; that is why trailingColor needs no
- * `volatile` while leadingColor, whose two reads have no join between them,
- * still does. The operand order of the four geometry sums does not matter,
- * and dropping leadingColor's `volatile` folds its pair and costs an
- * instruction. The converse (trailingColor `volatile` too, second block
- * deleted) keeps size and registers but schedules two colour loads late. */
+/* The colours and records are plain locals, written the way
+ * overlay101DrawPanel writes its records:
+ *   - `rect = rects` is assigned before the BuildIntensityColors call, so the
+ *     pointer's value reaches the record stores across the call. uopt still
+ *     folds the first four records' addresses to frame offsets, but it does
+ *     not prove those stores miss the three address-taken colours, so each
+ *     record reloads its colour, and the last record is stored through the
+ *     pointer's own register rather than at a frame offset.
+ *   - the records are the left, bottom, right and top edges and then the
+ *     interior; each is filled in field order before `rect` steps on.
+ *   - BuildIntensityColors writes the colours through their addresses;
+ *     swapColors exchanges the leading and trailing colours. */
 void overlay101BuildBorder(Overlay101Gfx **displayList, s32 x, s32 y,
                            s32 width, s32 height, s32 intensity, s32 alpha,
                            s32 swapColors) {
     u32 trailingColor;
-    volatile u32 leadingColor;
-    volatile u32 interiorColor;
+    u32 leadingColor;
+    u32 interiorColor;
     MenuRectangle *rect;
     MenuRectangle rects[5];
 
-    if (swapColors != 0) {
-        overlay101BuildIntensityColors(
-            intensity + 1, alpha, (u32 *)&leadingColor,
-            (u32 *)&trailingColor, (u32 *)&interiorColor, NULL);
-    } else {
-        overlay101BuildIntensityColors(
-            intensity + 1, alpha, (u32 *)&trailingColor,
-            (u32 *)&leadingColor, (u32 *)&interiorColor, NULL);
-    }
-
     rect = rects;
-    rect[0].left = x;
-    rect[0].top = y;
-    rect[0].right = x + 1;
-    rect[0].bottom = y + height - 1;
-    rect[1].left = x;
-    rects[0].colour = leadingColor;
-    rect[1].top = y + height - 1;
-    rect[1].right = x + width;
-    if (1) {
-        rect[1].bottom = y + height;
-        rects[1].colour = leadingColor;
-        rect[2].left = x + width - 1;
-        rect[2].top = y + 1;
+    if (swapColors != 0) {
+        overlay101BuildIntensityColors(intensity + 1, alpha, &leadingColor,
+                                       &trailingColor, &interiorColor, NULL);
+    } else {
+        overlay101BuildIntensityColors(intensity + 1, alpha, &trailingColor,
+                                       &leadingColor, &interiorColor, NULL);
     }
-    rect[2].right = x + width;
-    rect[2].bottom = y + height - 1;
-    rects[2].colour = trailingColor;
-    rect[3].left = x + 1;
-    if (1) {
-    }
-    rect[3].top = y;
-    rect[3].right = x + width;
-    rect[3].bottom = y + 1;
-    rects[3].colour = trailingColor;
 
-    rect += 4;
+    rect->left = x;
+    rect->top = y;
+    rect->right = x + 1;
+    rect->bottom = y + height - 1;
+    rect->colour = leadingColor;
+    rect++;
+
+    rect->left = x;
+    rect->top = y + height - 1;
+    rect->right = x + width;
+    rect->bottom = y + height;
+    rect->colour = leadingColor;
+    rect++;
+
+    rect->left = x + width - 1;
+    rect->top = y + 1;
+    rect->right = x + width;
+    rect->bottom = y + height - 1;
+    rect->colour = trailingColor;
+    rect++;
+
+    rect->left = x + 1;
+    rect->top = y;
+    rect->right = x + width;
+    rect->bottom = y + 1;
+    rect->colour = trailingColor;
+    rect++;
+
     rect->left = x + 1;
     rect->top = y + 1;
     rect->right = x + width - 1;

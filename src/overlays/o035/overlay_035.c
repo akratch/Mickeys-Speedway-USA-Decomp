@@ -69,10 +69,10 @@ void func_overlay_035_F0000000_1881CE0(s32 modelId, s32 value1, s32 value2,
  * gOverlay35ModelTable is walked directly (its address web then outranks
  * 0x9F000 for s3), the copy loops post-decrement (the target's dead count
  * copy), and the walkers are read back through the stored colorData fields.
- * The unreferenced pad keeps mdl's home at sp+0x38 (L99).
+ * `delay` is declared first, which puts mdl's home at sp+0x38 (L99).
  * PROVENANCE: adapted from Diddy Kong Racing, src/tracks.c (generate_track). */
 static void func_overlay_035_F00001E0_1881EC0(s32 modelId) {
-    void *unusedPad;
+    s32 delay;
     s32 mdl;
     s32 i;
     s32 j;
@@ -163,11 +163,11 @@ static void func_overlay_035_F00001E0_1881EC0(s32 modelId) {
     cursor = align16(cursor);
     byteCount = cursor - (u8 *)D_800792E8;
     mainPreNMI();
-    temp = mmGetDelay();
+    delay = mmGetDelay();
     mmSetDelay(0);
     mmFree(D_800C95A8);
     mmAllocAtAddr(byteCount, D_800C95A8, 0x91);
-    mmSetDelay(temp);
+    mmSetDelay(delay);
     mainPreNMI();
 
     for (k = 0; k < D_800792E8->textureCount; k++) {

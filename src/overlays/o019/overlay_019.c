@@ -277,10 +277,15 @@ static s32 overlay19BuildPlanes(O19Context *context, O19Group *group, O19Output 
     return counter;
 }
 
-/* Tier A: the call-site fifth-argument assignment preserves IDO's selector
- * emission order and the target's 492-byte body. The assignment only names
- * the argument value; its local is not observed by any other argument.
- * Keep the two independent outer-loop updates on one physical line. */
+/*
+ * Builds each item's edge-neighbour table for every span of the group. A
+ * suppressed span marks all of its items' neighbours invalid; otherwise each
+ * edge is looked up with overlay19FindAdjacent, and 0xFFFE marks an edge
+ * with no neighbour.
+ *
+ * The two outer-loop updates share one physical line: as1 breaks the
+ * scheduling tie between their stores by source line (L59).
+ */
 static void overlay19BuildAdjacency(
     O19Context *context,
     O19Group *group,
@@ -297,9 +302,9 @@ static void overlay19BuildAdjacency(
     s32 itemIndex;
     s32 edgeIndex;
     s32 nextEdgeIndex;
-    s32 edgeOffset;
+    s32 endVertex;
     s32 adjacentItem;
-    s32 edgeLimit;
+    s32 startVertex;
     u16 invalid;
     s16 vertexBase;
     s16 spanCount;
@@ -310,19 +315,18 @@ static void overlay19BuildAdjacency(
     spanCount = group->spanCount;
     if (spanCount > 0) {
         frame.spanOffset = 0;
-        edgeLimit = 6;
         invalid = 0xFFFF;
         do {
             span = (O19Span *)((u8 *)group->spans + frame.spanOffset);
-            frame.itemEnd = (span + 1)->itemStart +
-                (itemStart = span->itemStart,
-                 vertexBase = span->vertexBase,
-                 0);
+            itemStart = span->itemStart;
+            vertexBase = span->vertexBase;
+            frame.itemEnd = (span + 1)->itemStart;
             itemIndex = itemStart;
             adjacentItem = span->flags;
             if (itemStart < frame.itemEnd) {
                 adjacentItem &= 0x1080;
-                frame.suppressed = adjacentItem; frame.outputOffset = itemIndex << 3;
+                frame.outputOffset = itemIndex << 3;
+                frame.suppressed = adjacentItem;
                 do {
                     if (frame.suppressed != 0) {
                         *(u16 *)((u8 *)output->records + frame.outputOffset) = invalid;
@@ -341,13 +345,9 @@ static void overlay19BuildAdjacency(
                             if (nextEdgeIndex >= 3) {
                                 nextEdgeIndex = 0;
                             }
-                            adjacentItem = overlay19FindAdjacent(
-                                context,
-                                group,
-                                itemIndex,
-                                group->points[itemIndex].selectors[edgeIndex] +
-                                    vertexBase,
-                                (edgeOffset = group->points[itemIndex].selectors[nextEdgeIndex] + vertexBase));
+                            startVertex = group->points[itemIndex].selectors[edgeIndex] + vertexBase;
+                            endVertex = group->points[itemIndex].selectors[nextEdgeIndex] + vertexBase;
+                            adjacentItem = overlay19FindAdjacent(context, group, itemIndex, startVertex, endVertex);
                             if (adjacentItem == -1) {
                                 *(u16 *)&output->records[itemIndex]
                                     .edgeNeighbor[edgeIndex] = 0xFFFE;

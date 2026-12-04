@@ -75,9 +75,10 @@ typedef struct O1RecordOwner { u8 pad00[0xC]; u16 index; } O1RecordOwner;
 extern void GetRomlistInfo(O1VariableRecord **records, s32 *length,
                                         s32 enabled);
 
-/* newIndex is the decoded record value; next is the candidate global maximum.
- * Keeping those roles distinct leaves a redundant assignment after optimization
- * but preserves IDO's shipped allocation. See docs/cleanup-queue.md. */
+/* Raises the path record count past every 0xCA record's index, then gives the
+ * owner the count as its index. The count is read and raised through
+ * `recordIndex`; raising it by its global name instead gives a different
+ * allocation. */
 void overlay1AssignRecordIndex(void *object, O1RecordOwner *owner) {
     O1VariableRecord *records;
     O1VariableRecord *record;
@@ -88,8 +89,6 @@ void overlay1AssignRecordIndex(void *object, O1RecordOwner *owner) {
     u8 size;
 
     if (owner->index == 0xFFFF) {
-        s32 newIndex;
-
         GetRomlistInfo(&records, &length, 1);
         offset = 0;
         record = records;
@@ -97,9 +96,10 @@ void overlay1AssignRecordIndex(void *object, O1RecordOwner *owner) {
             do {
                 if (record->type == 0xCA) {
                     recordIndex = &gOverlay1PathRecordCount_o001Reloc;
-                    newIndex = record->index + 1;
-                    next = newIndex;
-                    if (*recordIndex < next) gOverlay1PathRecordCount_o001Reloc = next;
+                    next = record->index + 1;
+                    if (*recordIndex < next) {
+                        *recordIndex = next;
+                    }
                 }
                 size = record->size;
                 offset += size;

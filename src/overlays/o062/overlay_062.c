@@ -43,7 +43,7 @@ void overlay62Initialize(void) {
 
 /* Exact C: 294 words, the 0x88 frame, and all 71 relocation records.
  *
- * Two spellings decide the match.
+ * Three spellings decide the match.
  * First, the two fading colour components are *multiplications* by negative
  * constants, not shifts of a negated operand. The target negates the timer
  * into the assembler temporary, and `ugen` never allocates that register
@@ -58,14 +58,14 @@ void overlay62Initialize(void) {
  * rest of the function. Writing each component out gives `red` its own pool
  * colour and puts `blue` after `green` in colour order.
  *
- * `screenBase` keeps a `volatile` qualifier it does not need semantically: the
- * value is the same constant on all three paths and IDO folds it away without
- * the qualifier, costing six words. Recorded in docs/cleanup-queue.md as a
- * naturalization candidate. */
+ * Third, the sprite position is a two-element array, y first and x second.
+ * The target keeps both coordinates in the array's frame cells across the
+ * calls below. The x coordinate is the same constant on all three paths, so
+ * as a scalar it would fold into the conversion and the function would lose
+ * six words. */
 void overlay62Update(s32 updateRate) {
     s32 alpha;
-    volatile s32 screenBase;
-    s32 intensity;
+    s32 spritePosition[2];
     s32 red;
     s32 green;
     s32 blue;
@@ -78,8 +78,8 @@ void overlay62Update(s32 updateRate) {
         }
 
         alpha = 0xFF - o62FadeInTicks * 8;
-        screenBase = 0xF8;
-        intensity = 0x78 + ((o62FadeInTicks * 0xDC) >> 5);
+        spritePosition[1] = 0xF8;
+        spritePosition[0] = 0x78 + ((o62FadeInTicks * 0xDC) >> 5);
         red = 0x40 + ((o62FadeInTicks * -0x40) >> 5);
         green = 0x40 + ((o62FadeInTicks * -0x40) >> 5);
         blue = 0x80 + ((o62FadeInTicks * -0x80) >> 5);
@@ -96,15 +96,15 @@ void overlay62Update(s32 updateRate) {
         }
 
         alpha = o62FadeOutTicks * 8;
-        screenBase = 0xF8;
-        intensity = 0x154 + ((o62FadeOutTicks * -0xDC) >> 5);
+        spritePosition[1] = 0xF8;
+        spritePosition[0] = 0x154 + ((o62FadeOutTicks * -0xDC) >> 5);
         red = (o62FadeOutTicks << 6) >> 5;
         green = (o62FadeOutTicks << 6) >> 5;
         blue = (o62FadeOutTicks << 7) >> 5;
     } else {
         alpha = 0xFF;
-        screenBase = 0xF8;
-        intensity = 0x78;
+        spritePosition[1] = 0xF8;
+        spritePosition[0] = 0x78;
         red = 0x40;
         green = 0x40;
         blue = 0x80;
@@ -126,8 +126,8 @@ void overlay62Update(s32 updateRate) {
     transform.x = 0;
     transform.y = 0;
     transform.z = 0;
-    transform.screenX = (f32)(screenBase - 0xA0);
-    transform.screenY = (f32)(0x78 - intensity);
+    transform.screenX = (f32)(spritePosition[1] - 0xA0);
+    transform.screenY = (f32)(0x78 - spritePosition[0]);
     transform.scale = 1.0f;
     transform.zero0 = 0.0f;
     transform.zero1 = 0.0f;

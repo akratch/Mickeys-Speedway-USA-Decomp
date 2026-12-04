@@ -795,31 +795,31 @@ void func_80035ADC(SpriteAsset *spriteAsset, Sprite *sprite, s32 frameId) {
             SPRITE_VERTEX(dlptr++, SPRITE_PHYSICAL(curVerts), left * 4);
         }
 
+        /* One polygon command draws the quad's two triangles. */
         SPRITE_POLYGON(dlptr++, SPRITE_PHYSICAL(triangle));
-        triangle[0].flags = 0x40;
-        triangle[0].vi0 = curVertIndex + 3;
-        triangle[0].vi1 = curVertIndex + 2;
-        triangle[0].vi2 = curVertIndex + 1;
-        triangle[0].uv0U = (texWidth - 1) << 5;
-        triangle[0].uv0V = (texHeight - 1) << 5;
-        triangle[0].uv1U = (texWidth - 1) << 5;
-        triangle[0].uv1V = 0;
-        triangle[0].uv2U = 1;
-        triangle[0].uv2V = 0;
-        triangle[1].flags = 0x40;
-        triangle[1].vi0 = curVertIndex + 4;
-        triangle[1].vi1 = curVertIndex + 3;
-        triangle[1].vi2 = curVertIndex + 1;
-        /* No-op pair; IDO's register allocation depends on it. */
+        triangle->flags = 0x40;
+        triangle->vi0 = curVertIndex + 3;
+        triangle->vi1 = curVertIndex + 2;
+        triangle->vi2 = curVertIndex + 1;
+        triangle->uv0U = (texWidth - 1) << 5;
+        triangle->uv0V = (texHeight - 1) << 5;
+        triangle->uv1U = (texWidth - 1) << 5;
+        triangle->uv1V = 0;
+        triangle->uv2U = 1;
+        triangle->uv2V = 0;
         triangle++;
-        triangle--;
-        triangle[1].uv0U = 1;
-        triangle[1].uv0V = (texHeight - 1) << 5;
-        triangle[1].uv1U = (texWidth - 1) << 5;
-        triangle[1].uv1V = (texHeight - 1) << 5;
-        triangle[1].uv2U = 1;
-        triangle[1].uv2V = 0;
-        triangle += 2;
+
+        triangle->flags = 0x40;
+        triangle->vi0 = curVertIndex + 4;
+        triangle->vi1 = curVertIndex + 3;
+        triangle->vi2 = curVertIndex + 1;
+        triangle->uv0U = 1;
+        triangle->uv0V = (texHeight - 1) << 5;
+        triangle->uv1U = (texWidth - 1) << 5;
+        triangle->uv1V = (texHeight - 1) << 5;
+        triangle->uv2U = 1;
+        triangle->uv2V = 0;
+        triangle++;
 
         curVertIndex += 4;
         numQuads++;

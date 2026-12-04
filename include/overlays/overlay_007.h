@@ -115,11 +115,11 @@ extern s32 D_8;
 /* Runtime SYMBOL ORT 1579 resolves this proxy to resident BSS D_800D3128. */
 extern u32 D_800D3128;
 extern u16 gOverlay7DispatchOverride[10];
-extern u16 gOverlay7DispatchValues[][30];
+extern u16 o7DispatchSoundIds[10][30];
 extern u8 gOverlay7DispatchTypes[];
 extern s8 gOverlay7DispatchMap[];
-extern Overlay7ModeRecord gOverlay7PrimaryModes[][10];
-extern Overlay7ModeRecord gOverlay7AlternateModes[][10];
+extern Overlay7ModeRecord o7PrimaryModePairs[10][10];
+extern Overlay7ModeRecord o7AlternateModePairs[10][10];
 /* Runtime ORT 1579 resolves this byte proxy to resident D_800D3128 + 2. */
 extern u8 gOverlay7DispatchModeReloc;
 extern u8 gOverlay7DispatchData[];
@@ -142,7 +142,7 @@ extern void amSndStopXYZ(void *object);
 extern void amSndPlay(u16 value, void **argument);
 
 extern u16 D_2AA;
-extern Overlay7Pair D_844[];
+extern Overlay7Pair o7RuntimeSoundVariants[44];
 extern s32 D_800C947C;
 extern void *overlay7RuntimeHandleReloc;
 extern s32 overlay7RuntimeTimerReloc;

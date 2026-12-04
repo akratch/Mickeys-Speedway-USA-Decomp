@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "tools/runlink_pack.py compare --write-residuals",
   "about": "Residuals of the runlink packer against the shipped tables. `gmake check-runlink-tables` fails on any difference or borrowing not listed here and on any listed entry that no longer occurs; regenerate with `gmake runlink-residuals` only to record progress.",
-  "totals": {"differences": 0, "borrowed_records": 2096},
+  "totals": {"differences": 0, "borrowed_records": 2088},
   "differences": {
   },
   "borrowed": {
@@ -53,7 +53,7 @@
     },
     "placeholder": {
       "about": "identity of a symbol the source names only by placeholder (module, symbol, sites)",
-      "count": 643,
+      "count": 639,
       "entries": [
         [1, "D_0", 4],
         [1, "D_1DA0_array", 8],
@@ -107,8 +107,6 @@
         [5, "overlay5AttachBankReloc", 1],
         [7, "D_2AA", 2],
         [7, "D_8", 10],
-        [7, "D_844", 2],
-        [7, "gOverlay7AlternateModes", 2],
         [7, "gOverlay7CommitArgument", 4],
         [7, "gOverlay7Current", 6],
         [7, "gOverlay7DispatchData", 4],
@@ -117,8 +115,6 @@
         [7, "gOverlay7DispatchObject", 2],
         [7, "gOverlay7DispatchOverride", 2],
         [7, "gOverlay7DispatchTypes", 2],
-        [7, "gOverlay7DispatchValues", 2],
-        [7, "gOverlay7PrimaryModes", 2],
         [7, "gOverlay7ValuesEnd", 2],
         [7, "overlay7Acquire", 2],
         [7, "overlay7RecordCheckReloc", 4],

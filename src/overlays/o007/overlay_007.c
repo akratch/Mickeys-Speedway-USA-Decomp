@@ -168,7 +168,7 @@ static void overlay7AppendEntry(void *owner, u16 value, u8 type) {
  * - the per-object decay factor is the float literal 0.995f from this TU's
  *   own .rodata (a LOCAL relocation, not a resident global), so uopt hoists
  *   the load itself and no local carries it;
- * - one `u16 *cursor` walks both the timer table and the D_844 pairs, which
+ * - one `u16 *cursor` walks both the timer table and the o7RuntimeSoundVariants pairs, which
  *   keeps the declaration block at eleven cells (frame 0x78) and emits the
  *   table address before the countdown initialiser;
  * - the first object loop is the plain `remaining = count; while
@@ -298,7 +298,7 @@ void func_overlay_007_F0000324_185C1AC(void *displayList, s32 elapsed) {
             }
             if (found) {
                 value = entry->value;
-                cursor = (u16 *)D_844;
+                cursor = (u16 *)o7RuntimeSoundVariants;
                 index = 0x2B;
                 do {
                     if (value == cursor[0]) {
@@ -367,8 +367,8 @@ void overlay7DispatchModes(Overlay7ModeOwner *first, Overlay7ModeOwner *second) 
 
     secondState = second->state;
     firstState = first->state;
-    modes = secondState->alternate == 0 ? gOverlay7AlternateModes
-                                        : gOverlay7PrimaryModes;
+    modes = secondState->alternate == 0 ? o7AlternateModePairs
+                                        : o7PrimaryModePairs;
     record = &modes[firstState->index][secondState->index];
 
     if ((D_800D3128 << 22) >> 31) {
@@ -501,7 +501,7 @@ void overlay7DispatchSelection(Overlay7DispatchOwner *owner, s32 selection) {
         } else {
 create:
             overlay7CreateEntry(owner,
-                                gOverlay7DispatchValues[state->index][selection],
+                                o7DispatchSoundIds[state->index][selection],
                                 gOverlay7DispatchTypes[selection]);
             goto query;
         }

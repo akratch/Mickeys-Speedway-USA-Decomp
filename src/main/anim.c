@@ -546,8 +546,10 @@ void animseqLoadLevelData(s32 levelId) {
 /*
  * PROVENANCE: adapted from JFG's animseqFreeGroup assembly. Mickey's data
  * boundaries, calls, scheduling, and final compiler output remain authoritative.
- * Preserve the same-line cursor setup and the integer identity expressions:
- * together they retain the stock compiler's exact temporary allocation.
+ * The same-line cursor setups order each loop's bound loads, and the zero-XOR
+ * loop test keeps the signed `slti` bound check: written as a plain
+ * `pathIndex < 0x100`, uopt tests `!=` against 0x100 held in a saved register.
+ * See docs/cleanup-queue.md.
  */
 void animseqFreeGroup(void) {
     s32 emptyIndex;
@@ -594,7 +596,7 @@ void animseqFreeGroup(void) {
         D_8007D6B0 = 0;
         for (i = 0; i < 12; i++) { D_800D6C58[i].unk0 = 0; }
 
-        D_800D6C3E = (pathIndex < 0x100) * 0;
+        D_800D6C3E = 0;
         D_800D6C44 = 0;
         D_800D6C48 = 0;
         D_800D6C52 = 0xFF;

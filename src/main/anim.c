@@ -2923,20 +2923,12 @@ void func_800557F8(HitCopyState *first, HitCopyState *second, f32 unused) {
     source = second->source;
     if ((firstVehicle->unk16A == 0) && (firstVehicle->unk168 == 0)) {
         overlay23SpawnAttachments(first, firstVehicle);
-        /* Inert aid preserving IDO's target v0 allocation; tracked in
-         * docs/cleanup-queue.md. */
-        if (1) {
-        }
         timer = 0x258;
         firstVehicle->unk158 = -0x7FFD;
         firstVehicle->unk15A = timer;
         firstVehicle->unk15C = timer;
         firstVehicle->unk150 = 10.0f;
         overlay7DispatchModes(secondTarget->state, first);
-        /* Inert aid preserving IDO's target v0 allocation; tracked in
-         * docs/cleanup-queue.md. */
-        if (1) {
-        }
         ((HitCollisionVehicle *) secondTarget->state->target)->unk3B6++;
         firstVehicle->unk3B8++;
         if (*func_80028F54() == 5) {

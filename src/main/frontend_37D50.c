@@ -320,13 +320,13 @@ void func_80037A78(void) {
     func_800378A4(64.0f, (s32) (0x400 - D_8007BEB0) >> 1);
 }
 /* Shades the backdrop grid with a travelling sine wave (sibling of
- * func_800378A4). The redundant `row = 0` initialiser is a dead store uopt
- * deletes, but it numbers `row` ahead of `phase` so the two take s6/s7 as
- * shipped while the D_8007BEB4 load is still scheduled first (the same
- * first-reference rule as `dst` in font.c's func_8004C690). */
+ * func_800378A4). Both loops step their index and their angle together in
+ * the loop header; `row = 0` ahead of `phase` there numbers `row` first, so
+ * the two take s6/s7 as shipped while the D_8007BEB4 load is still scheduled
+ * first. */
 void func_80037AEC(f32 amplitude, s32 intensity) {
     FrontendVertex *vertex;
-    s32 row = 0;
+    s32 row;
     s32 column;
     s32 phase;
     s32 angle;
@@ -337,25 +337,17 @@ void func_80037AEC(f32 amplitude, s32 intensity) {
     vertex = ((FrontendVertex **) &D_8007BE88)[D_8007BE84];
     if (vertex != NULL) {
         contrast = 0xFF - ((s32) amplitude * 2);
-        phase = D_8007BEB4;
-        row = 0;
-        do {
-            column = 0;
-            angle = phase;
-            do {
+        for (row = 0, phase = D_8007BEB4; row < 17; row++, phase += 0x800) {
+            for (column = 0, angle = phase; column < 17; column++, angle += 0x2000) {
                 height = (s32) (Sinf(angle) * amplitude);
-                column++;
-                angle += 0x2000;
                 vertex->unk4 = (s16) (height + 5);
                 value = (s32) ((height * 2 + contrast) * intensity) >> 8;
                 vertex->r = (s8) value;
                 vertex->g = (s8) value;
                 vertex->b = (s8) value;
                 vertex++;
-            } while (column != 0x11);
-            row++;
-            phase += 0x800;
-        } while (row != 0x11);
+            }
+        }
     }
 }
 void func_80037BF4(void) {

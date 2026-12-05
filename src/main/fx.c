@@ -1517,8 +1517,8 @@ void func_80049A8C(s32 index) {
  *    straight into carry;
  *  - case 2 has its own limit local, the flags clear is written through the
  *    field, and a negative limit breaks out early;
- *  - case 2 clears carry again in an else arm and case 3 only in its
- *    fall-back arms (block layout and the unhoisted clears);
+ *  - case 2 and case 3 clear carry only in their fall-back arms (block
+ *    layout and the unhoisted clears);
  *  - `bit = 4; do {` on one line orders the preheader constants (L59). */
 /* PROVENANCE: Mickey's own FxRecord layout and m2c draft supply the state transitions; no external body is adapted here. */
 s32 func_80049B14(s32 delta) {
@@ -1581,29 +1581,28 @@ s32 func_80049B14(s32 delta) {
                             carry = 0;
                             break;
                         }
-                            record->value14 = (s16) (record->value14 + carry);
-                            carry = 0;
-                            if (record->value14 >= limit) {
-                                carry = record->value1E;
-                                if (((carry != 0) && (record->value1F == 0)) ||
-                                    ((carry == 0) && (record->value1F != 0))) {
+                        record->value14 = (s16) (record->value14 + carry);
+                        if (record->value14 >= limit) {
+                            carry = record->value1E;
+                            if (((carry != 0) && (record->value1F == 0)) ||
+                                ((carry == 0) && (record->value1F != 0))) {
+                                carry = record->value14 - limit;
+                                record->state = 3;
+                                record->value14 = carry;
+                            } else {
+                                if (record->value1F != 0) {
                                     carry = record->value14 - limit;
-                                    record->state = 3;
+                                    record->state = 1;
                                     record->value14 = carry;
                                 } else {
-                                    if (record->value1F != 0) {
-                                        carry = record->value14 - limit;
-                                        record->state = 1;
-                                        record->value14 = carry;
-                                    } else {
-                                        carry = 0;
-                                        record->state = 0;
-                                        record->status = 0;
-                                    }
+                                    carry = 0;
+                                    record->state = 0;
+                                    record->status = 0;
                                 }
-                            } else {
-                                carry = 0;
                             }
+                        } else {
+                            carry = 0;
+                        }
                         break;
                     case 3:
                         record->value14 = (s16) (record->value14 + carry);

@@ -692,20 +692,18 @@ void func_80046AA8(s32 x, s32 y, u16 *glyph) {
     s32 height;
 
     viGetCurrentSize(&width, &height);
-    /* The do/while(0) closes the setup as its own basic block before the row
-     * loop; without that boundary IDO schedules the blit loop's registers
-     * differently and the function does not match. */
-    do {
-        destination = D_800D2FA8 + ((y * width) + x);
-        if (D_8007D030 == 2) {
-            palette = D_8007D300;
-        } else if (D_8007D030 != 0) {
-            palette = D_8007D2F8;
-        } else {
-            palette = D_8007D2F0;
-        }
-        rows = 5;
-    } while (0);
+    destination = D_800D2FA8 + ((y * width) + x);
+    /* rows is set ahead of the palette selection. Set after it, uopt folds
+     * the constant into the first row test and the blit loop's registers
+     * move. */
+    rows = 5;
+    if (D_8007D030 == 2) {
+        palette = D_8007D300;
+    } else if (D_8007D030 != 0) {
+        palette = D_8007D2F8;
+    } else {
+        palette = D_8007D2F0;
+    }
     while (rows--) {
         lines = 1;
         if (D_8007D02C != 0) {

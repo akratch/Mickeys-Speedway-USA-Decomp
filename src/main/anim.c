@@ -2958,18 +2958,17 @@ void func_800557F8(HitCopyState *first, HitCopyState *second, f32 unused) {
 /* Declaration order matters: uopt homes declared locals at descending
  * stack offsets in declaration order, and only firstVehicle (sp+0x48, the
  * call-crossing spill) and firstSource (sp+0x3C) surface in the object, so
- * firstVehicle must be the second declaration and firstSource the fifth
- * (uoptlist frame-ladder-guided; the volatile pad holds the 0x40 slot). */
+ * firstVehicle must be the second declaration and firstSource the fifth;
+ * distance, declared fourth, takes the 0x40 home between them. */
 void func_80055970(HitCopyState *first, HitCopyState *second, f32 unused) {
     HitCollisionNormalLink *secondTarget;
     HitCollisionVehicle *firstVehicle;
     HitCopySource *secondSource;
-    volatile s32 stackPad;
+    f32 distance;
     HitCopySource *firstSource;
     f32 deltaX;
     f32 deltaY;
     f32 deltaZ;
-    f32 distance;
 
     secondTarget = (HitCollisionNormalLink *) second->target;
     secondSource = second->source;
@@ -2977,10 +2976,6 @@ void func_80055970(HitCopyState *first, HitCopyState *second, f32 unused) {
     firstVehicle = (HitCollisionVehicle *) first->target;
     if (func_overlay_008_F0000E88_185EBE0(first, firstVehicle) != 0) {
         overlay7DispatchModes(secondTarget->state, first);
-        /* Inert allocation aid retained by exact C; tracked in
-         * docs/cleanup-queue.md. */
-        if (1) {
-        }
         ((HitCollisionVehicle *) secondTarget->state->target)->unk3B6++;
         firstVehicle->unk3B8++;
         if (*func_80028F54() == 5) {

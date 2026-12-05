@@ -768,9 +768,9 @@ void func_800517E0(void);
  * established from Mickey's ROM.
  *
  * The separate decoder/state lifetimes preserve the signed-byte narrowing.
- * Three initialized zero-XOR assignments are inert IDO allocation aids,
+ * Two initialized zero-XOR assignments are inert IDO allocation aids,
  * permitted under ADR 0017, not claims about the original source
- * spelling. The final duration self-assignment blocks rate
+ * spelling. The second duration XOR blocks rate
  * copy propagation before dead-store deletion; the earlier XOR retains the
  * duration's priority. The time scales name their retained literal-pool
  * entries. See docs/cleanup-queue.md for natural-source cleanup.
@@ -803,7 +803,6 @@ void func_80051364(s32 updateRate) {
             if ((f32) duration / 100.0f <
                 (f32) (D_8007D6A8 + updateRate) * timeScale) {
                 adjustedRate = duration;
-                adjustedRate ^= 0;
                 duration ^= 0U;
                 if (osTvType == 0) {
                     adjustedRate >>= 1;

@@ -2274,14 +2274,14 @@ s32 func_80006B04(Objects06B04Object *object, Objects06B04Output *outputBase, vo
         output = outputBase;
         count = asset->unk2F;
         if (count > 0) {
-            /* The slot base is never a named web: it stays in the ring
-               temporary that first computes it (t9), and the preheader
-               copies that register.  `slots` is read back from the record
-               across the empty region, so uopt forwards the store late and
-               colours `slots` (t1) without ever emitting it; that occupied
-               colour is what pushes the loop count to t2.  Without the
-               region the forward happens early and the base becomes a
-               coloured expression web. */
+            /* `slots` is read back from the record across the empty
+               region, so uopt forwards the store late and colours `slots`
+               (t1) without ever emitting it; that occupied colour is what
+               pushes the loop count to t2, as in the target.  Without the
+               region the forward happens early and the slot base becomes
+               a coloured expression web.  No region-free spelling found so
+               far reproduces this; docs/cleanup-queue.md lists those
+               tried. */
             output->unk74 = (u8 *)outputBase + 0x7C;
             do { } while (0);
             output->unkA = count;

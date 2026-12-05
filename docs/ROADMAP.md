@@ -53,7 +53,7 @@ one shared type before the record can have a C owner.
 
 ### 3. Source quality and names
 
-- 97 entries in the [source review queue](cleanup-queue.md) are exact matches
+- 71 entries in the [source review queue](cleanup-queue.md) are exact matches
   written in a form a reviewer would question.
 - 15 resident functions keep address labels. All are verified assembly: 11
   have no reference identity, one matches a JFG routine that JFG also leaves

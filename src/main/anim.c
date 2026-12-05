@@ -3020,6 +3020,7 @@ void func_80055B24(HitCopyState *first, HitCopyState *second, f32 unused) {
     f32 deltaY;
     f32 deltaZ;
     f32 distance;
+    s32 timer;
 
     secondTarget = (HitCollisionNormalLink *) second->target;
     secondSource = second->source;
@@ -3027,20 +3028,12 @@ void func_80055B24(HitCopyState *first, HitCopyState *second, f32 unused) {
     firstVehicle = (HitCollisionVehicle *) first->target;
     if ((firstVehicle->unk16A == 0) && (firstVehicle->unk168 == 0)) {
         overlay23SpawnAttachments(first, firstVehicle);
-        {
-            s32 timer;
-
-            timer = 0x258;
-            firstVehicle->unk158 = -0x7FFD;
-            firstVehicle->unk15A = timer;
-            firstVehicle->unk15C = timer;
-        }
+        timer = 0x258;
+        firstVehicle->unk158 = -0x7FFD;
+        firstVehicle->unk15A = timer;
+        firstVehicle->unk15C = timer;
         firstVehicle->unk150 = 10.0f;
         overlay7DispatchModes(secondTarget->state, first);
-        /* Inert allocation aid retained by exact C; tracked in
-         * docs/cleanup-queue.md. */
-        if (1) {
-        }
         ((HitCollisionVehicle *) secondTarget->state->target)->unk3B6++;
         firstVehicle->unk3B8++;
         if (*func_80028F54() == 5) {
